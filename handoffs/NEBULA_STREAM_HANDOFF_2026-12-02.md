@@ -1,65 +1,64 @@
 # Handoff: Nebula Stream
 **Stand:** 02.12.2026  
-**Status:** Übergabe ins eigenständige Repository `firetvstick2k2-afk/NEBULA` übernommen; Branch `development` angelegt. Projektgrundgerüst und App-Funktionen sind noch nicht implementiert.  
-**Zweck dieses Dokuments:** Zentrale Projekt-Übergabe für Nebula Stream. Dieses Dokument gehört ausschließlich zum eigenständigen NEBULA-Projekt und nicht zum ATS-Mini-Projekt.
+**Status:** Eigenständiges Repository `firetvstick2k2-afk/NEBULA`; Entwicklung ausschließlich auf `development`.  
+**Zweck:** Maßgebliche Projektübergabe für Nebula Stream. Dieses Dokument gehört ausschließlich zum NEBULA-Projekt.
 
 ## Projektziel
-Private, ausschließlich für das eigene Android-Smartphone gedachte Media-Center-App. Der Quellcode bleibt in einem privaten/persönlichen GitHub-Projekt; die App soll als installierbare APK bereitgestellt und langfristig aktualisierbar bleiben.
+Private Android-Media-Center-App mit installierbarer APK und langfristig stabiler Update-Strategie.
 
-## Name
-**Nebula Stream** (Arbeitsname / bevorzugter Name). Eine Verfügbarkeits- oder Markenprüfung ist für die private Nutzung zunächst nicht erforderlich.
-
-## Vereinbarte technische Richtung
-- Native Android-Entwicklung mit **Kotlin**.
-- Benutzeroberfläche mit **Jetpack Compose**.
-- Medienwiedergabe auf Basis von **AndroidX Media3**.
-- Lokale Datenhaltung mit **Room**.
+## Technische Richtung
+- Native Android-Entwicklung mit Kotlin und Jetpack Compose.
+- AndroidX Media3 für Medienwiedergabe, Room für lokale Datenhaltung.
 - Android-only; keine iOS-Zielplattform.
-- Modulare, wartbare Architektur; Android-Kompatibilität und gepflegte Abhängigkeiten regelmäßig überprüfen.
-- Installierbare APK und saubere Versions-/Update-Strategie.
-- Android Application ID und Release-Signaturschlüssel nach Projektstart dauerhaft sichern und bei Updates unverändert beibehalten.
-- `minSdk` und `targetSdk` bei Projektstart bewusst festlegen und im Lauf der Zeit gemäß Android-Anforderungen aktualisieren.
+- Modulare, wartbare Architektur.
+- Application ID und Release-Signaturschlüssel dauerhaft sichern.
+- `minSdk`, `compileSdk` und `targetSdk` bewusst und kompatibel festlegen.
 
-## Lizenzierung / Licence Studio
-- **Ausdrücklicher Nutzerwunsch:** Die vorhandenen Keys aus dem eigenen **Licence Studio** sollen auch für Nebula Stream verwendet werden.
-- Ziel ist, die bestehende Licence-Studio-Lizenzinfrastruktur und die dafür vorgesehenen Keys nach Möglichkeit projektübergreifend für NEBULA zu nutzen, statt ein separates Lizenzsystem zu erfinden.
-- Vor der Implementierung die technische Kompatibilität prüfen: Key-Typ und Gültigkeitsbereich, Produkt-/App-Zuordnung, Aktivierungs- und Prüfverfahren, API/Backend-Anbindung sowie Offline- und Gerätebindung.
-- Die konkrete Integration erst nach dieser Prüfung festlegen; keine Annahmen über bereits unterstützte NEBULA-Produkte oder Key-Berechtigungen treffen.
-- **Sicherheit:** Echte Lizenz-Keys, private Schlüssel, Tokens und Zugangsdaten niemals in GitHub-Quellcode, Handoff-Dateien, Build-Logs oder APK-Ressourcen eintragen. Secrets sicher über geeignete GitHub Actions Secrets bzw. eine geschützte Backend-Konfiguration bereitstellen. Client-seitige Lizenzprüfungen nicht als alleinige Sicherheitsgrenze behandeln.
-- Die vorhandene Licence-Studio-Infrastruktur nicht unaufgefordert verändern; zunächst nur die sichere Anbindung von NEBULA planen und abstimmen.
+## Verbindliche Priorität / Reihenfolge
+1. Aktuellen roten Build auf `development` anhand des tatsächlichen Logs reparieren und einen vollständig grünen Build samt APK-Artefakt verifizieren.
+2. **Sicherheits- und Lizenzsystem hat ausdrücklich Vorrang vor der weiteren EPG-/Medienfunktionalität.** TSL1-Kompatibilität implementieren und testen, bevor EPG weiter ausgebaut wird.
+3. Danach EPG und weitere Medienfunktionen fortsetzen.
 
-## Geplante Funktionen (noch nicht implementiert)
-1. M3U/M3U8-Wiedergabelisten importieren (URL und lokale Datei).
-2. Sendergruppen und Favoriten.
-3. EPG / elektronische Programmzeitschrift.
-4. Suche nach Sendern und Einträgen.
-5. Vollbild-Wiedergabe.
-6. Kleiner integrierter Browser für erlaubte/offizielle Streaming-Webseiten und gespeicherte Links.
-7. Später optional VPN-Unterstützung.
+## Lizenzierung / gemeinsamer TSL1-Standard
+- Ausdrücklicher Nutzerwunsch: Der vorhandene Licence-Studio-Prüfschlüssel und dieselbe Schlüsseltechnik wie in Topf Secret und ASTRALIUM sollen verwendet werden.
+- Ein gemeinsamer Lizenzschlüssel soll appübergreifend für alle Apps gelten. Die Lizenzprüfung muss daher denselben gemeinsamen Produkt-/Claim-Vertrag wie die bestehenden Apps akzeptieren; keine NEBULA-exklusive Produktkennung einführen, die vorhandene Lizenzen aussperrt.
+- Tokenformat: `TSL1.<base64url-payload>.<base64url-ECDSA-SHA256-signature>`.
+- Signatur: ECDSA P-256 / `prime256v1`, SHA-256, DER-kodierte ECDSA-Signatur.
+- Öffentlicher Schlüssel: X.509 SubjectPublicKeyInfo (SPKI), Base64URL-kodiert. Den vom Nutzer bereitgestellten öffentlichen Schlüssel als unveränderte Konstante in der Client-Prüfung verwenden; niemals einen privaten Schlüssel in die App aufnehmen.
+- Payload-Vertrag entsprechend den vorhandenen Prüfern: Version, gemeinsamer Produkt-Claim, Lizenz-ID als UUID, Kundenname, Lizenztyp, `issuedAt`, und bei zeitlich begrenzten Lizenzen `expiresAt`, `durationValue`, `durationUnit`.
+- Unterstützte Typen gemäß bestehendem Vertrag: `lifetime`, `monthly`, `quarterly`, `half_yearly`, `yearly`, `custom`.
+- Vor Freischaltung Signatur, Payload-Struktur, Version, Claim, UUID, Pflichtfelder, Zeitstempel und Ablauf prüfen. Manipulierte, ungültige oder abgelaufene Tokens ablehnen.
+- Lizenz-Token lokal in Android Secure Storage speichern und beim App-Start erneut verifizieren. Fehlerzustände und Ablauf sauber behandeln.
+- Tests: gültiges Token, ungültige Signatur, manipulierte Payload, falscher Claim/Version, ungültige UUID, fehlende Pflichtfelder, abgelaufene und Lifetime-Lizenz.
+- Referenzimplementierungen:
+  - Topf Secret: `app/src/main/java/de/topfsecret/app/LicenseVerifier.kt`
+  - ASTRALIUM: `lib/infrastructure/licensing/tsl1_license_verifier.dart` und `lib/services/tsl1_license_service.dart`
+- **Schutzregeln:** Nur der öffentliche Prüfschlüssel darf im Client liegen. Private Signierschlüssel und andere Geheimnisse bleiben ausschließlich in Licence Studio bzw. geschützter Backend-/Secret-Konfiguration. Niemals private Schlüssel, echte Tokens oder Zugangsdaten in Quellcode, Handoff, Logs oder APK-Ressourcen schreiben.
+- Licence Studio nicht unaufgefordert umbauen. Zunächst die Client-Kompatibilität mit dem vorhandenen TSL1-Vertrag umsetzen; falls Backend-/Aktivierungsänderungen nötig sind, vorher abstimmen.
+- Eine lokale Signaturprüfung bestätigt die Echtheit des Tokens, verhindert aber allein keine Token-Kopie zwischen Geräten. Gerätebindung/Widerruf/Online-Prüfung nur ergänzen, wenn der vorhandene Licence-Studio-Vertrag dies unterstützt und die Details geklärt sind.
 
-## VPN – wichtige Klarstellung
-- Nutzer möchte AVG Secure VPN perspektivisch loswerden und möglichst keine laufenden Kosten haben.
-- Gewünscht ist eine kleine Auswahl nicht-deutscher VPN-Ausgangsländer; **Niederlande** ist ein erster Kandidat, weitere Länder sollen später geprüft werden.
-- WireGuard ist nur die VPN-Technik/Software: Für einen ausländischen Ausgang wird zusätzlich ein erreichbarer VPN-Server in dem jeweiligen Land benötigt.
-- Kostenlose Cloud-Angebote sind nicht garantiert dauerhaft verfügbar; Kosten, Limits, Verfügbarkeit, Datenschutz und Nutzungsbedingungen vor Einsatz prüfen.
-- VPN ist optional und nicht Voraussetzung für den ersten Media-Center-Prototyp.
-- AVG erst kündigen, wenn eine Alternative tatsächlich eingerichtet, getestet und zuverlässig nutzbar ist.
+## Geplante Funktionen
+- M3U/M3U8-Import per URL und lokaler Datei.
+- Sendergruppen und Favoriten.
+- EPG / elektronische Programmzeitschrift.
+- Suche.
+- Vollbild-Wiedergabe.
+- Kleiner integrierter Browser für erlaubte/offizielle Streaming-Webseiten und gespeicherte Links.
+- Später optional VPN.
+
+## VPN
+- AVG Secure VPN perspektivisch ersetzen, möglichst ohne laufende Kosten.
+- Niederlande ist ein erster möglicher VPN-Ausgang; WireGuard benötigt dafür einen erreichbaren Server im Zielland.
+- Kosten, Limits, Verfügbarkeit, Datenschutz und Nutzungsbedingungen vor Einsatz prüfen.
+- AVG erst kündigen, wenn eine Alternative eingerichtet, getestet und zuverlässig nutzbar ist.
 
 ## GitHub-Arbeitsregeln
-- Eigenständiges Repository: `firetvstick2k2-afk/NEBULA`.
-- Ausschließlich auf dem Branch `development` entwickeln.
+- Repository: `firetvstick2k2-afk/NEBULA`.
+- Ausschließlich auf Branch `development entwickeln.
 - `main` niemals verändern, außer der Nutzer sagt ausdrücklich: **„Please overwrite main“**.
-- Keine Änderungen an anderen Projekten im Rahmen der Nebula-Stream-Arbeit.
-- Nach Änderungen GitHub Actions / Builds prüfen; Erfolg nur melden, wenn tatsächlich verifiziert.
-- Nach abgeschlossenen Schritten den passenden GitHub Actions-Link bereitstellen.
-- Dieses Handoff ist jetzt im NEBULA-Repository die maßgebliche Projektübergabe; die temporäre Kopie in `ats-mini-dev` bleibt unverändert.
+- Keine Änderungen an anderen Projekten im Rahmen der Nebula-Arbeit.
+- Nach jedem Push GitHub Actions prüfen; Erfolg nur nach tatsächlicher Verifikation melden.
+- Nach abgeschlossenen Schritten den Actions-Link bereitstellen.
 
-## Nächster Schritt
-1. Repository und Branches prüfen.
-2. Projektgrundgerüst für Kotlin + Jetpack Compose auf `development` einrichten.
-3. Android-ID, Signierung und Build-Konfiguration bewusst festlegen.
-4. Minimalen Debug-Build und GitHub-Actions-Workflow einrichten und verifizieren.
-5. Erst danach schrittweise Medienfunktionen integrieren.
-
-## Kommunikations-/Arbeitsstil
-Kurze, klare Statusmeldungen auf Deutsch. Bei fehlgeschlagenen Runs genügt zunächst eine knappe Fehlermeldung mit dem nächsten konkreten Schritt; lange Log-Ausgaben nur auf Nachfrage. Freundlicher, lockerer Ton ist willkommen.
+## Kommunikationsstil
+Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs zuerst den tatsächlichen Fehler untersuchen, keine geratenen Änderungen.
