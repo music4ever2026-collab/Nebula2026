@@ -118,7 +118,7 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
   - Vollbild-Modus setzt Querformat.
   - Fenster-Modus setzt Hochformat.
   - Beim Verlassen des Players wird die zuvor eingestellte Geräteausrichtung wiederhergestellt.
-  - **Wichtig:** Die Orientierungsumschaltung ist implementiert und CI-grün; der separate Praxistest dieser neuen Umschaltung auf dem Gerät steht noch aus.
+  - Der Nutzer hat auch die Orientierungsumschaltung auf dem Gerät getestet und bestätigt: Vollbild/Querformat und Fenster/Hochformat funktionieren wie gewünscht.
 - Alle Änderungen ausschließlich auf `development`; `main` blieb unangetastet.
 
 ### Relevante Commits und CI
@@ -145,3 +145,19 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - **Browser und Streaming-Webseiten kommen erst nach dem Menü-Ausbau.** Browserbereich für rechtmäßig nutzbare/offizielle Streaming-Seiten und gespeicherte Links.
 - Aktuelle Reihenfolge: (1) Menü-Ausbau inkl. Sprachwahl und RTL-Grundlage, (2) danach Browser und erlaubte Streaming-Webseiten/gespeicherte Links. Player-Feinschliff bleibt geparkt, bis der Nutzer ihn wieder priorisiert.
 - Bestehende Player-Funktionen nicht unbeabsichtigt regressieren; vor Änderungen an Player/Dialog/Orientierung prüfen, dass Vollbild, Stop und Orientierung erhalten bleiben.
+
+
+### Nutzerbestätigung nach Gerätetest
+- Der Nutzer hat bestätigt: „Vollbild/Fenster klappt MEGA“ und ist mit dem aktuellen Player-Stand sehr zufrieden.
+- Vollbild/Querformat und Fenster/Hochformat sind damit sowohl CI-grün als auch praktisch auf dem Gerät bestätigt.
+- Player-Feinschliff bleibt weiterhin bewusst geparkt.
+
+### Nächster konkreter Arbeitsabschnitt: Menü-Grundlage
+- Jetzt mit dem Menü-Ausbau beginnen; Browser bleibt bis nach dem Menü zurückgestellt.
+- Menü soll übersichtlich in Hauptbereiche und Unterbereiche gegliedert werden; bestehende Playlist-Verwaltung und EPG-Einstieg nicht verlieren.
+- Spracheinstellung als Teil der Einstellungen vorsehen: Deutsch (Standard), Englisch, Arabisch, Französisch.
+- Sprachwahl muss persistent sein und die App-Oberfläche wirklich umstellen; keine bloße dekorative Auswahl.
+- Arabisch benötigt RTL-Unterstützung auf Layout-/Komponentenebene.
+- Übersetzungen zentral über Android-Ressourcen organisieren, damit weitere Sprachen später durch zusätzliche Ressourcen ergänzt werden können.
+- Weitere Sprachen (insbesondere Amharisch/Äthiopische Sprachen) erst später.
+- Zuerst Menü-/Navigationsstruktur und Lokalisierungsgrundlage sauber umsetzen; danach weitere Browser-Funktionen ergänzen.
