@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import android.view.ViewGroup
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -185,8 +186,11 @@ fun NebulaPlayerScreen(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = {
-                        TrackSelectionDialogBuilder(context, "Ton / Untertitel", player).build().show()
-                    }) { Text("Ton / Untertitel", color = PlayerBlue) }
+                        TrackSelectionDialogBuilder(context, "Tonspur", player, C.TRACK_TYPE_AUDIO).build().show()
+                    }) { Text("Tonspur", color = PlayerBlue) }
+                    TextButton(onClick = {
+                        TrackSelectionDialogBuilder(context, "Untertitel", player, C.TRACK_TYPE_TEXT).build().show()
+                    }) { Text("Untertitel", color = PlayerBlue) }
                 }
             }
         }
