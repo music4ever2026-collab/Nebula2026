@@ -502,7 +502,7 @@ private fun NebulaHome(
     }
 
     selectedChannel?.let { channel ->
-        Dialog(onDismissRequest = { selectedChannel = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Dialog(onDismissRequest = { selectedChannel = null }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
             Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
                 NebulaPlayerScreen(
                     channel = channel,
