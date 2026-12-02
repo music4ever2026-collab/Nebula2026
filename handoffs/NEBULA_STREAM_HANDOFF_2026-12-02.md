@@ -240,3 +240,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Lautstärkefunktion und Verhalten bleiben unverändert; Änderung betrifft nur die Darstellung.
 - Commit auf development: `f504d5694531d724ddadfff895cf364f5119d235`.
 - CI-Verifikation für diesen Commit steht noch aus.
+
+
+## Player-Overlay insgesamt kompakter gestaltet (2026-12-02)
+- Nutzer präzisierte, dass nicht nur der Lautstärkeregler, sondern die gesamte untere Player-Leiste deutlich weniger Bildfläche einnehmen soll.
+- Steuerung in drei eng gesetzte Zeilen umgebaut: Kopfzeile mit Sendername/-gruppe, TS (Tonspur), UT (Untertitel), Fenster/Vollbild und Stop; Transportzeile mit Pfeil-zurück, kompakter Play/Pause-Taste und Pfeil-weiter; dritte Zeile mit Ton/Stumm, dünnem Lautstärkeregler und Fit/Fill/Zoom.
+- Lange Beschriftungen Zurück/Weiter/Tonspur/Untertitel entfallen zugunsten kompakter Kürzel bzw. Pfeile. Abstände und vertikales Padding stark reduziert.
+- Commit auf development: `84861c63c74df0054539762aab2f59cac4e04193`.
+- CI-Verifikation steht noch aus.
