@@ -73,7 +73,7 @@ class M3uParserTest {
 
     @Test
     fun ignoresUnrecognizedLinesAndKeepsReadableEntries() {
-        val channels = parseM3u("not a playlist\\n#EXTINF:-1,Channel\\nhttps://example.com/live")
+        val channels = parseM3u("not a playlist\n#EXTINF:-1,Channel\nhttps://example.com/live")
         assertEquals(1, channels.size)
     }
 
