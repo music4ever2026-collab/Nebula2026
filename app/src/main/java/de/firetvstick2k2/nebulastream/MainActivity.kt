@@ -272,99 +272,203 @@ private fun NebulaHome(
     val groups = listOf("Alle") + channels.map { it.group }.distinct().sorted()
     val visibleChannels = if (selectedGroup == "Alle") channels else channels.filter { it.group == selectedGroup }
 
-    Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("NEBULA", color = NeonBlue, fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 6.sp)
-                Text("Deine Medienwelt.", fontSize = 29.sp, fontWeight = FontWeight.Bold)
-                Text("Tiefschwarz. Neonblau. Ganz deine Welt.", color = NeonBlueSoft)
-            }
-            Card(colors = CardDefaults.cardColors(containerColor = NebulaPanel),
-                border = BorderStroke(1.dp, NeonBlue.copy(alpha = 0.75f)), shape = RoundedCornerShape(18.dp)) {
-                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text("PLAYLIST-VERWALTUNG", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                    Text("Playlists importieren, benennen und dauerhaft speichern.", color = MutedText)
-                    Button(onClick = { filePicker.launch(arrayOf("application/x-mpegURL", "audio/x-mpegurl", "text/plain", "*/*")) },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = NeonBlue, contentColor = NebulaBlack)) {
-                        Text("Neue Playlist aus Datei", fontWeight = FontWeight.Bold)
-                    }
-                    OutlinedButton(onClick = { showUrlDialog = true }, modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, NeonBlue), colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)) {
-                        Text("Neue Playlist per URL")
-                    }
-                    OutlinedButton(onClick = { showEpg = true }, modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, NeonBlue), colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)) {
-                        Text("Programmübersicht / EPG")
-                    }
-                    if (loading) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        CircularProgressIndicator(color = NeonBlue, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-                        Text("Playlist wird eingelesen …", color = NeonBlueSoft)
-                    }
-                    message?.let { Text(it, color = NeonBlueSoft) }
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("MEINE PLAYLISTS", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                Text("${playlists.size} gespeichert", color = MutedText, style = MaterialTheme.typography.labelMedium)
-            }
-            if (playlists.isNotEmpty()) {
-                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 190.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    items(playlists, key = { it.id }) { playlist ->
-                        Row(Modifier.fillMaxWidth().background(
-                            if (playlist.id == activePlaylist?.id) Color(0xFF071A28) else NebulaPanel,
-                            RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f).clickable {
-                                activeId = playlist.id; selectedGroup = "Alle"; onPlaylistsChanged(playlists.toList(), activeId)
-                            }.padding(vertical = 5.dp)) {
-                                Text(playlist.name, color = if (playlist.id == activePlaylist?.id) NeonBlue else Color.White,
-                                    fontWeight = FontWeight.SemiBold)
-                                Text("${playlist.channels.size} Sender", color = MutedText, style = MaterialTheme.typography.labelSmall)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val landscape = maxWidth > maxHeight
+        Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
+            if (landscape) {
+                Row(Modifier.fillMaxSize().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Column(Modifier.fillMaxHeight().fillMaxWidth(0.40f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("NEBULA", color = NeonBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
+                            Text("Deine Medienwelt.", fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Card(colors = CardDefaults.cardColors(containerColor = NebulaPanel),
+                            border = BorderStroke(1.dp, NeonBlue.copy(alpha = 0.75f)), shape = RoundedCornerShape(16.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Text("PLAYLIST-VERWALTUNG", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                                Button(onClick = { filePicker.launch(arrayOf("application/x-mpegURL", "audio/x-mpegurl", "text/plain", "*/*")) },
+                                    modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 7.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = NeonBlue, contentColor = NebulaBlack)) {
+                                    Text("Neue Playlist aus Datei")
+                                }
+                                OutlinedButton(onClick = { showUrlDialog = true }, modifier = Modifier.fillMaxWidth(),
+                                    contentPadding = PaddingValues(vertical = 7.dp), border = BorderStroke(1.dp, NeonBlue),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)) { Text("Neue Playlist per URL") }
+                                OutlinedButton(onClick = { showEpg = true }, modifier = Modifier.fillMaxWidth(),
+                                    contentPadding = PaddingValues(vertical = 7.dp), border = BorderStroke(1.dp, NeonBlue),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)) { Text("Programmübersicht / EPG") }
+                                if (loading) Row(verticalAlignment = Alignment.CenterVertically) {
+                                    CircularProgressIndicator(color = NeonBlue, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                                    Text("Playlist wird eingelesen …", color = NeonBlueSoft)
+                                }
+                                message?.let { Text(it, color = NeonBlueSoft, style = MaterialTheme.typography.labelSmall) }
                             }
-                            TextButton(onClick = { renameValue = playlist.name; activeId = playlist.id; showRenameDialog = true }) {
-                                Text("Umbenennen", color = NeonBlueSoft)
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("MEINE PLAYLISTS", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                            Text("${playlists.size}", color = MutedText)
+                        }
+                        if (playlists.isEmpty()) {
+                            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                Text("Noch keine Playlist vorhanden.", color = MutedText)
                             }
-                            TextButton(onClick = { activeId = playlist.id; showDeleteDialog = true }) {
-                                Text("Löschen", color = Color(0xFFFF8A80))
+                        } else LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(playlists, key = { it.id }) { playlist ->
+                                Row(Modifier.fillMaxWidth().background(
+                                    if (playlist.id == activePlaylist?.id) Color(0xFF071A28) else NebulaPanel,
+                                    RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f).clickable {
+                                        activeId = playlist.id; selectedGroup = "Alle"
+                                        onPlaylistsChanged(playlists.toList(), activeId)
+                                    }.padding(vertical = 4.dp)) {
+                                        Text(playlist.name, color = if (playlist.id == activePlaylist?.id) NeonBlue else Color.White,
+                                            fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                        Text("${playlist.channels.size} Sender", color = MutedText,
+                                            style = MaterialTheme.typography.labelSmall)
+                                    }
+                                    TextButton(onClick = { renameValue = playlist.name; activeId = playlist.id; showRenameDialog = true },
+                                        contentPadding = PaddingValues(horizontal = 4.dp)) { Text("✎", color = NeonBlueSoft) }
+                                    TextButton(onClick = { activeId = playlist.id; showDeleteDialog = true },
+                                        contentPadding = PaddingValues(horizontal = 4.dp)) { Text("×", color = Color(0xFFFF8A80)) }
+                                }
                             }
                         }
                     }
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("SENDER", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                Text("${channels.size} Sender", color = MutedText, style = MaterialTheme.typography.labelMedium)
-            }
-            if (channels.isEmpty()) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(if (playlists.isEmpty()) "Noch keine Playlist vorhanden.\nImportiere deine erste Playlist."
-                        else "Diese Playlist enthält keine Sender.", color = MutedText)
+                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("SENDER", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, fontSize = 16.sp)
+                            Text("${channels.size} Sender", color = MutedText)
+                        }
+                        if (channels.isEmpty()) {
+                            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                Text(if (playlists.isEmpty()) "Importiere links deine erste Playlist." else "Diese Playlist enthält keine Sender.",
+                                    color = MutedText)
+                            }
+                        } else {
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                groups.forEach { group ->
+                                    Text(group, color = if (selectedGroup == group) NebulaBlack else NeonBlueSoft,
+                                        modifier = Modifier.background(if (selectedGroup == group) NeonBlue else NebulaPanel, RoundedCornerShape(50))
+                                            .clickable { selectedGroup = group }.padding(horizontal = 13.dp, vertical = 8.dp),
+                                        style = MaterialTheme.typography.labelMedium)
+                                }
+                            }
+                            LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                items(visibleChannels) { channel ->
+                                    Card(modifier = Modifier.fillMaxWidth().clickable { selectedChannel = channel },
+                                        colors = CardDefaults.cardColors(containerColor = NebulaPanel),
+                                        border = BorderStroke(0.7.dp, NeonBlue.copy(alpha = 0.35f)), shape = RoundedCornerShape(12.dp)) {
+                                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                                            verticalAlignment = Alignment.CenterVertically) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text(channel.name, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                                Text(channel.group, color = NeonBlueSoft, style = MaterialTheme.typography.labelSmall)
+                                            }
+                                            Text("Abspielen  ›", color = MutedText, style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             } else {
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    groups.forEach { group ->
-                        Text(group, color = if (selectedGroup == group) NebulaBlack else NeonBlueSoft,
-                            modifier = Modifier.background(if (selectedGroup == group) NeonBlue else NebulaPanel, RoundedCornerShape(50))
-                                .clickable { selectedGroup = group }.padding(horizontal = 13.dp, vertical = 8.dp),
-                            style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(visibleChannels) { channel ->
-                        Card(modifier = Modifier.clickable { selectedChannel = channel },
-                            colors = CardDefaults.cardColors(containerColor = NebulaPanel),
-                            border = BorderStroke(0.7.dp, NeonBlue.copy(alpha = 0.35f)), shape = RoundedCornerShape(12.dp)) {
-                            Column(Modifier.fillMaxWidth().padding(13.dp)) {
-                                Text(channel.name, fontWeight = FontWeight.SemiBold)
-                                Spacer(Modifier.height(3.dp))
-                                Text(channel.group, color = NeonBlueSoft, style = MaterialTheme.typography.labelSmall)
-                                Text("Tippen zum Abspielen", color = MutedText, style = MaterialTheme.typography.labelSmall)
+                                Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text("NEBULA", color = NeonBlue, fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 6.sp)
+                                Text("Deine Medienwelt.", fontSize = 29.sp, fontWeight = FontWeight.Bold)
+                                Text("Tiefschwarz. Neonblau. Ganz deine Welt.", color = NeonBlueSoft)
+                            }
+                            Card(colors = CardDefaults.cardColors(containerColor = NebulaPanel),
+                                border = BorderStroke(1.dp, NeonBlue.copy(alpha = 0.75f)), shape = RoundedCornerShape(18.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    Text("PLAYLIST-VERWALTUNG", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                    Text("Playlists importieren, benennen und dauerhaft speichern.", color = MutedText)
+                                    Button(onClick = { filePicker.launch(arrayOf("application/x-mpegURL", "audio/x-mpegurl", "text/plain", "*/*")) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = ButtonDefaults.buttonColors(containerColor = NeonBlue, contentColor = NebulaBlack)) {
+                                        Text("Neue Playlist aus Datei", fontWeight = FontWeight.Bold)
+                                    }
+                                    OutlinedButton(onClick = { showUrlDialog = true }, modifier = Modifier.fillMaxWidth(),
+                                        border = BorderStroke(1.dp, NeonBlue), colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)) {
+                                        Text("Neue Playlist per URL")
+                                    }
+                                    OutlinedButton(onClick = { showEpg = true }, modifier = Modifier.fillMaxWidth(),
+                                        border = BorderStroke(1.dp, NeonBlue), colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)) {
+                                        Text("Programmübersicht / EPG")
+                                    }
+                                    if (loading) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        CircularProgressIndicator(color = NeonBlue, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                                        Text("Playlist wird eingelesen …", color = NeonBlueSoft)
+                                    }
+                                    message?.let { Text(it, color = NeonBlueSoft) }
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("MEINE PLAYLISTS", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                Text("${playlists.size} gespeichert", color = MutedText, style = MaterialTheme.typography.labelMedium)
+                            }
+                            if (playlists.isNotEmpty()) {
+                                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 190.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    items(playlists, key = { it.id }) { playlist ->
+                                        Row(Modifier.fillMaxWidth().background(
+                                            if (playlist.id == activePlaylist?.id) Color(0xFF071A28) else NebulaPanel,
+                                            RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 7.dp),
+                                            verticalAlignment = Alignment.CenterVertically) {
+                                            Column(Modifier.weight(1f).clickable {
+                                                activeId = playlist.id; selectedGroup = "Alle"; onPlaylistsChanged(playlists.toList(), activeId)
+                                            }.padding(vertical = 5.dp)) {
+                                                Text(playlist.name, color = if (playlist.id == activePlaylist?.id) NeonBlue else Color.White,
+                                                    fontWeight = FontWeight.SemiBold)
+                                                Text("${playlist.channels.size} Sender", color = MutedText, style = MaterialTheme.typography.labelSmall)
+                                            }
+                                            TextButton(onClick = { renameValue = playlist.name; activeId = playlist.id; showRenameDialog = true }) {
+                                                Text("Umbenennen", color = NeonBlueSoft)
+                                            }
+                                            TextButton(onClick = { activeId = playlist.id; showDeleteDialog = true }) {
+                                                Text("Löschen", color = Color(0xFFFF8A80))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("SENDER", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                Text("${channels.size} Sender", color = MutedText, style = MaterialTheme.typography.labelMedium)
+                            }
+                            if (channels.isEmpty()) {
+                                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    Text(if (playlists.isEmpty()) "Noch keine Playlist vorhanden.\nImportiere deine erste Playlist."
+                                        else "Diese Playlist enthält keine Sender.", color = MutedText)
+                                }
+                            } else {
+                                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    groups.forEach { group ->
+                                        Text(group, color = if (selectedGroup == group) NebulaBlack else NeonBlueSoft,
+                                            modifier = Modifier.background(if (selectedGroup == group) NeonBlue else NebulaPanel, RoundedCornerShape(50))
+                                                .clickable { selectedGroup = group }.padding(horizontal = 13.dp, vertical = 8.dp),
+                                            style = MaterialTheme.typography.labelMedium)
+                                    }
+                                }
+                                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(visibleChannels) { channel ->
+                                        Card(modifier = Modifier.clickable { selectedChannel = channel },
+                                            colors = CardDefaults.cardColors(containerColor = NebulaPanel),
+                                            border = BorderStroke(0.7.dp, NeonBlue.copy(alpha = 0.35f)), shape = RoundedCornerShape(12.dp)) {
+                                            Column(Modifier.fillMaxWidth().padding(13.dp)) {
+                                                Text(channel.name, fontWeight = FontWeight.SemiBold)
+                                                Spacer(Modifier.height(3.dp))
+                                                Text(channel.group, color = NeonBlueSoft, style = MaterialTheme.typography.labelSmall)
+                                                Text("Tippen zum Abspielen", color = MutedText, style = MaterialTheme.typography.labelSmall)
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
-                }
             }
         }
     }
