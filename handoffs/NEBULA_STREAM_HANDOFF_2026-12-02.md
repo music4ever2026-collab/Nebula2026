@@ -20,6 +20,14 @@ Private, ausschließlich für das eigene Android-Smartphone gedachte Media-Cente
 - Android Application ID und Release-Signaturschlüssel nach Projektstart dauerhaft sichern und bei Updates unverändert beibehalten.
 - `minSdk` und `targetSdk` bei Projektstart bewusst festlegen und im Lauf der Zeit gemäß Android-Anforderungen aktualisieren.
 
+## Lizenzierung / Licence Studio
+- **Ausdrücklicher Nutzerwunsch:** Die vorhandenen Keys aus dem eigenen **Licence Studio** sollen auch für Nebula Stream verwendet werden.
+- Ziel ist, die bestehende Licence-Studio-Lizenzinfrastruktur und die dafür vorgesehenen Keys nach Möglichkeit projektübergreifend für NEBULA zu nutzen, statt ein separates Lizenzsystem zu erfinden.
+- Vor der Implementierung die technische Kompatibilität prüfen: Key-Typ und Gültigkeitsbereich, Produkt-/App-Zuordnung, Aktivierungs- und Prüfverfahren, API/Backend-Anbindung sowie Offline- und Gerätebindung.
+- Die konkrete Integration erst nach dieser Prüfung festlegen; keine Annahmen über bereits unterstützte NEBULA-Produkte oder Key-Berechtigungen treffen.
+- **Sicherheit:** Echte Lizenz-Keys, private Schlüssel, Tokens und Zugangsdaten niemals in GitHub-Quellcode, Handoff-Dateien, Build-Logs oder APK-Ressourcen eintragen. Secrets sicher über geeignete GitHub Actions Secrets bzw. eine geschützte Backend-Konfiguration bereitstellen. Client-seitige Lizenzprüfungen nicht als alleinige Sicherheitsgrenze behandeln.
+- Die vorhandene Licence-Studio-Infrastruktur nicht unaufgefordert verändern; zunächst nur die sichere Anbindung von NEBULA planen und abstimmen.
+
 ## Geplante Funktionen (noch nicht implementiert)
 1. M3U/M3U8-Wiedergabelisten importieren (URL und lokale Datei).
 2. Sendergruppen und Favoriten.
