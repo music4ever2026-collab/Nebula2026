@@ -58,13 +58,23 @@ class M3uParserTest {
     }
 
     @Test
-    fun rejectsMissingM3uHeader() {
-        try {
-            parseM3u("#EXTINF:-1,Channel\nhttps://example.com/live.m3u8")
-            fail("Expected invalid playlist to be rejected")
-        } catch (expected: IllegalArgumentException) {
-            assertTrue(expected.message.orEmpty().contains("#EXTM3U"))
-        }
+    fun acceptsMissingM3uHeaderWhenEntriesAreReadable() {
+        val channels = parseM3u("#EXTINF:-1,Channel\nhttps://example.com/live.m3u8")
+        assertEquals(1, channels.size)
+        assertEquals("Channel", channels.single().name)
+    }
+
+    @Test
+    fun acceptsDirectStreamUrlsWithoutExtinfMetadata() {
+        val channels = parseM3u("https://example.com/live/channel.m3u8")
+        assertEquals(1, channels.size)
+        assertEquals("channel.m3u8", channels.single().name)
+    }
+
+    @Test
+    fun ignoresUnrecognizedLinesAndKeepsReadableEntries() {
+        val channels = parseM3u("not a playlist\\n#EXTINF:-1,Channel\\nhttps://example.com/live")
+        assertEquals(1, channels.size)
     }
 
     @Test
