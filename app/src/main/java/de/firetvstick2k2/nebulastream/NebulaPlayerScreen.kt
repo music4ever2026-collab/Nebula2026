@@ -160,78 +160,124 @@ fun NebulaPlayerScreen(
         if (controlsVisible) {
             Column(
                 Modifier.fillMaxWidth().align(Alignment.BottomCenter)
-                    .background(PlayerPanel).padding(horizontal = 16.dp, vertical = if (landscape) 8.dp else 14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .background(PlayerPanel)
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(channel.name, color = PlayerBlue, style = MaterialTheme.typography.titleMedium)
-                        Text(channel.group, color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
+                // Compact header: channel, mode, display, stop and track selectors.
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                        Text(channel.name, color = PlayerBlue, style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1)
+                        Text(channel.group, color = Color.LightGray, style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1)
                     }
-                    TextButton(onClick = {
-                        landscapeMode = !landscapeMode
-                        activity?.requestedOrientation = if (landscapeMode) {
-                            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-                        } else {
-                            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                        }
-                        immersive = true
-                    }) {
-                        Text(if (landscapeMode) "Fenster" else "⛶ Vollbild", color = PlayerBlue)
-                    }
-                    TextButton(onClick = onClose) { Text("Stop", color = PlayerBlue) }
+                    TextButton(
+                        onClick = { TrackSelectionDialogBuilder(context, "Tonspur", player, C.TRACK_TYPE_AUDIO).build().show() },
+                        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                        modifier = Modifier.height(30.dp)
+                    ) { Text("TS", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                    TextButton(
+                        onClick = { TrackSelectionDialogBuilder(context, "Untertitel", player, C.TRACK_TYPE_TEXT).build().show() },
+                        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                        modifier = Modifier.height(30.dp)
+                    ) { Text("UT", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                    TextButton(
+                        onClick = {
+                            landscapeMode = !landscapeMode
+                            activity?.requestedOrientation = if (landscapeMode) {
+                                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                            } else {
+                                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                            }
+                            immersive = true
+                        },
+                        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                        modifier = Modifier.height(30.dp)
+                    ) { Text(if (landscapeMode) "Fenster" else "⛶", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                    TextButton(onClick = onClose,
+                        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                        modifier = Modifier.height(30.dp)
+                    ) { Text("Stop", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(enabled = hasPrevious, onClick = {
-                        if (hasPrevious) onChannelSelected(playlistChannels[(currentIndex - 1 + playlistChannels.size) % playlistChannels.size])
-                    }) { Text("◀ Zurück", color = if (hasPrevious) Color.White else Color.Gray) }
-                    Button(onClick = {
-                        if (isPlaying) player.pause() else player.play()
-                    }, colors = ButtonDefaults.buttonColors(containerColor = PlayerBlue, contentColor = Color.Black)) {
-                        Text(if (isPlaying) "Ⅱ Pause" else "▶ Play")
-                    }
-                    TextButton(enabled = hasNext, onClick = {
-                        if (hasNext) onChannelSelected(playlistChannels[(currentIndex + 1) % playlistChannels.size])
-                    }) { Text("Weiter ▶", color = if (hasNext) Color.White else Color.Gray) }
+
+                // Transport controls stay centered and use arrows instead of long labels.
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(
+                        enabled = hasPrevious,
+                        onClick = {
+                            if (hasPrevious) onChannelSelected(playlistChannels[(currentIndex - 1 + playlistChannels.size) % playlistChannels.size])
+                        },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                        modifier = Modifier.height(32.dp)
+                    ) { Text("◀", color = if (hasPrevious) Color.White else Color.Gray) }
+                    Button(
+                        onClick = { if (isPlaying) player.pause() else player.play() },
+                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 0.dp),
+                        modifier = Modifier.height(34.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = PlayerBlue, contentColor = Color.Black)
+                    ) { Text(if (isPlaying) "Ⅱ" else "▶", style = MaterialTheme.typography.labelLarge) }
+                    TextButton(
+                        enabled = hasNext,
+                        onClick = {
+                            if (hasNext) onChannelSelected(playlistChannels[(currentIndex + 1) % playlistChannels.size])
+                        },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                        modifier = Modifier.height(32.dp)
+                    ) { Text("▶", color = if (hasNext) Color.White else Color.Gray) }
                 }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = {
-                        muted = !muted
-                        player.volume = if (muted) 0f else volume
-                    }) { Text(if (muted) "Stumm" else "Ton", color = PlayerBlue) }
-                    Slider(value = volume, onValueChange = {
-                        volume = it
-                        muted = false
-                        player.volume = it
-                    }, modifier = Modifier.weight(1f).height(24.dp),
+
+                // Volume, mute and aspect ratio share one slim row.
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    TextButton(
+                        onClick = {
+                            muted = !muted
+                            player.volume = if (muted) 0f else volume
+                        },
+                        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                        modifier = Modifier.height(28.dp)
+                    ) { Text(if (muted) "Stumm" else "Ton", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                    Slider(
+                        value = volume,
+                        onValueChange = {
+                            volume = it
+                            muted = false
+                            player.volume = it
+                        },
+                        modifier = Modifier.weight(1f).height(22.dp),
                         track = { sliderState ->
-                            SliderDefaults.Track(
-                                sliderState = sliderState,
-                                trackHeight = 3.dp
-                            )
-                        })
-                    TextButton(onClick = {
-                        resizeMode = when (resizeMode) {
-                            AspectRatioFrameLayout.RESIZE_MODE_FIT -> AspectRatioFrameLayout.RESIZE_MODE_FILL
-                            AspectRatioFrameLayout.RESIZE_MODE_FILL -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                            else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+                            SliderDefaults.Track(sliderState = sliderState, trackHeight = 3.dp)
                         }
-                    }) {
+                    )
+                    TextButton(
+                        onClick = {
+                            resizeMode = when (resizeMode) {
+                                AspectRatioFrameLayout.RESIZE_MODE_FIT -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+                                AspectRatioFrameLayout.RESIZE_MODE_FILL -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                                else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+                            }
+                        },
+                        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                        modifier = Modifier.height(28.dp)
+                    ) {
                         Text(when (resizeMode) {
                             AspectRatioFrameLayout.RESIZE_MODE_FILL -> "Fill"
                             AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> "Zoom"
                             else -> "Fit"
-                        }, color = PlayerBlue)
+                        }, color = PlayerBlue, style = MaterialTheme.typography.labelMedium)
                     }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = {
-                        TrackSelectionDialogBuilder(context, "Tonspur", player, C.TRACK_TYPE_AUDIO).build().show()
-                    }) { Text("Tonspur", color = PlayerBlue) }
-                    TextButton(onClick = {
-                        TrackSelectionDialogBuilder(context, "Untertitel", player, C.TRACK_TYPE_TEXT).build().show()
-                    }) { Text("Untertitel", color = PlayerBlue) }
                 }
             }
         }
