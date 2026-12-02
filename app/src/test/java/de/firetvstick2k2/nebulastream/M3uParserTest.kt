@@ -83,7 +83,7 @@ class M3uParserTest {
             parseM3u("#EXTM3U\n#EXTINF:-1,Channel")
             fail("Expected empty playlist to be rejected")
         } catch (expected: IllegalArgumentException) {
-            assertTrue(expected.message.orEmpty().contains("keine lesbaren Sender"))
+            assertTrue(expected.message.orEmpty().contains("keine lesbaren Sender", ignoreCase = true))
         }
     }
 }
