@@ -47,6 +47,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -216,6 +218,7 @@ private fun NebulaHome(
 ) {
     val channels = remember { mutableStateListOf<TvChannel>().apply { addAll(initialChannels) } }
     var showUrlDialog by remember { mutableStateOf(false) }
+    var showEpg by remember { mutableStateOf(false) }
     var playlistUrl by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -269,6 +272,11 @@ private fun NebulaHome(
                         border = BorderStroke(1.dp, NeonBlue),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)
                     ) { Text("Playlist-URL hinzufügen") }
+                    OutlinedButton(
+                        onClick = { showEpg = true }, modifier = Modifier.fillMaxWidth(),
+                        border = BorderStroke(1.dp, NeonBlue),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)
+                    ) { Text("Programmübersicht / EPG") }
                     if (loading) {
                         Row(verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -321,6 +329,17 @@ private fun NebulaHome(
                         }
                     }
                 }
+            }
+        }
+    }
+
+    if (showEpg) {
+        Dialog(
+            onDismissRequest = { showEpg = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
+                EpgScreen(channels = channels.toList(), onClose = { showEpg = false })
             }
         }
     }
