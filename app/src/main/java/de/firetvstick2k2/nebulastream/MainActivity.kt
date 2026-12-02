@@ -285,10 +285,6 @@ private fun NebulaHome(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val landscape = maxWidth > maxHeight
-        Box(Modifier.align(Alignment.TopEnd).padding(10.dp)) {
-            Text("☰", color = NeonBlue, fontSize = 28.sp,
-                modifier = Modifier.clickable { showMainMenu = true }.padding(8.dp))
-        }
         if (showMainMenu) {
             NebulaMenuDialog(
                 playlists = playlists.toList(),
@@ -494,6 +490,11 @@ private fun NebulaHome(
                 }
             }
         }
+        }
+        // Keep the menu trigger above the full-screen content surface.
+        Box(Modifier.align(Alignment.TopEnd).padding(10.dp)) {
+            Text("☰", color = NeonBlue, fontSize = 28.sp,
+                modifier = Modifier.clickable { showMainMenu = true }.padding(8.dp))
         }
     }
 
