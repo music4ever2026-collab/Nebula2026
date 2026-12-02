@@ -17,7 +17,9 @@ Private Android-Media-Center-App mit installierbarer APK und langfristig stabile
 ## Verbindliche Priorität / Reihenfolge
 1. Aktuellen roten Build auf `development` anhand des tatsächlichen Logs reparieren und einen vollständig grünen Build samt APK-Artefakt verifizieren.
 2. **Sicherheits- und Lizenzsystem hat ausdrücklich Vorrang vor der weiteren EPG-/Medienfunktionalität.** TSL1-Kompatibilität implementieren und testen, bevor EPG weiter ausgebaut wird.
-3. Danach EPG und weitere Medienfunktionen fortsetzen.
+3. **Danach haben Streaming-Funktionen und der integrierte Browser Vorrang.** Zuerst zuverlässigen Stream-Import, Senderverwaltung, Wiedergabe und Browser-Grundfunktionen umsetzen.
+4. EPG und weitere Live-TV-Funktionen passend in den Stream-Bereich integrieren und ausbauen.
+5. **Ein Universal-Mediaplayer ist ein ausdrücklich gewünschtes späteres Ausbauziel**, aber nicht vor Stream und Browser. Die Player-Architektur soll so geplant werden, dass dieser Ausbau ohne grundlegenden Umbau möglich ist.
 
 ## Lizenzierung / gemeinsamer TSL1-Standard
 - Ausdrücklicher Nutzerwunsch: Der vorhandene Licence-Studio-Prüfschlüssel und dieselbe Schlüsseltechnik wie in Topf Secret und ASTRALIUM sollen verwendet werden.
@@ -46,6 +48,22 @@ Private Android-Media-Center-App mit installierbarer APK und langfristig stabile
 - Kleiner integrierter Browser für erlaubte/offizielle Streaming-Webseiten und gespeicherte Links.
 - Später optional VPN.
 
+## Stream- und Browser-Ausbau – verbindliche Nutzerentscheidung (2026-12-02)
+- **Priorität:** Stream-Funktionen und integrierter Browser zuerst. Der Nutzer hat ausdrücklich festgelegt: „Stream und Browser vorrang.“
+- Streaming soll nicht auf M3U/M3U8 als Eingabeformate begrenzt bleiben. Weitere Playlist-/Streamformate sollen bei Bedarf modular ergänzt und anhand tatsächlicher Android-/Engine-Unterstützung geprüft werden.
+- Browser als eigenständiger NEBULA-Bereich: erlaubte/offizielle Streaming-Webseiten aufrufen und Links speichern. Browser und Stream-Wiedergabe sollen sauber getrennte, aber miteinander nutzbare Module bleiben.
+- Live-TV-Basis: M3U/M3U8-Import per URL und lokaler Datei, Sendergruppen, Favoriten, Suche, zuverlässige Wiedergabe und anschließend EPG-Integration.
+- **Späteres Ziel: Universal-Mediaplayer in Richtung VLC**, mit eigener NEBULA-Oberfläche und ohne zwingenden Wechsel in eine externe Player-App.
+- Der spätere Player soll nach Möglichkeit lokale Medien von USB-Stick, SD-Karte und NAS/Netzwerkfreigaben sowie Netzwerkstreams abspielen können.
+- Geplante Medienbereiche: Video, Audio, Untertitel und Wiedergabelisten. Zu prüfende Container-/Playlistformate sind unter anderem MP4, MKV, AVI, MOV, WebM, TS, M3U/M3U8, XSPF und PLS. Audioformate unter anderem MP3, AAC, FLAC, WAV, OGG und Opus. Untertitel unter anderem SRT, WebVTT, ASS/SSA und TTML.
+- Container und Codec sind getrennt zu behandeln: tatsächliche Wiedergabe hängt vom enthaltenen Codec, Android-Version, Gerät, Hardwaredecoder und gegebenenfalls zusätzlichen Softwaredecodern ab. Keine pauschale Codec-Garantie allein anhand der Dateiendung geben.
+- Architektur-Prüfrichtung für den späteren Universalplayer:
+  - AndroidX Media3/ExoPlayer als bevorzugte native Standard-Engine.
+  - libVLC als mögliche optionale Kompatibilitäts-Engine für zusätzliche bzw. problematische Formate und Streams.
+  - Engine-Auswahl und Fallback erst nach technischem Prototyp, Geräteprüfung, Größen-/Performancevergleich und Lizenzprüfung festlegen. LGPL-/weitere Lizenzpflichten von libVLC und mitgelieferten Komponenten vor Einbindung prüfen.
+- Der Universalplayer darf die aktuelle Stream-/Browser-Roadmap nicht verzögern. Zuerst TSL1 abschließen, danach Stream- und Browserfunktionen priorisiert umsetzen; Universalplayer anschließend als eigener Ausbauabschnitt.
+- Keine privaten oder nicht autorisierten Streamquellen integrieren; Browser-/Streamfunktionen sollen nur mit rechtmäßig nutzbaren Quellen verwendet werden.
+
 ## VPN
 - AVG Secure VPN perspektivisch ersetzen, möglichst ohne laufende Kosten.
 - Niederlande ist ein erster möglicher VPN-Ausgang; WireGuard benötigt dafür einen erreichbaren Server im Zielland.
@@ -54,7 +72,7 @@ Private Android-Media-Center-App mit installierbarer APK und langfristig stabile
 
 ## GitHub-Arbeitsregeln
 - Repository: `firetvstick2k2-afk/NEBULA`.
-- Ausschließlich auf Branch `development entwickeln.
+- Ausschließlich auf Branch `development` entwickeln.
 - `main` niemals verändern, außer der Nutzer sagt ausdrücklich: **„Please overwrite main“**.
 - Keine Änderungen an anderen Projekten im Rahmen der Nebula-Arbeit.
 - Nach jedem Push GitHub Actions prüfen; Erfolg nur nach tatsächlicher Verifikation melden.
