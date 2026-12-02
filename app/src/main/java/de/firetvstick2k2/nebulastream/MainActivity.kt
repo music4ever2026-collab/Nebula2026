@@ -400,9 +400,11 @@ private fun NebulaHome(
                 Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("NEBULA", color = NeonBlue, fontSize = 15.sp,
+                Box(Modifier.fillMaxWidth().height(42.dp), contentAlignment = Alignment.Center) {
+                    Text("NEBULA", color = NeonBlue, fontSize = 18.sp,
                         fontWeight = FontWeight.Black, letterSpacing = 6.sp)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text("Deine Medienwelt.", fontSize = 29.sp, fontWeight = FontWeight.Bold)
                     Text("Tiefschwarz. Neonblau. Ganz deine Welt.",
                         color = NeonBlueSoft, style = MaterialTheme.typography.bodyMedium)
@@ -492,7 +494,7 @@ private fun NebulaHome(
         }
         }
         // Keep the menu trigger above the full-screen content surface.
-        Box(Modifier.align(Alignment.TopEnd).padding(10.dp)) {
+        Box(Modifier.align(Alignment.TopStart).padding(10.dp)) {
             Text("☰", color = NeonBlue, fontSize = 28.sp,
                 modifier = Modifier.clickable { showMainMenu = true }.padding(8.dp))
         }
