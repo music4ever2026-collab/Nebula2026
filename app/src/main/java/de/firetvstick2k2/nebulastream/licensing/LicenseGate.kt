@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,7 +35,9 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 private val LicenseBlue = Color(0xFF00A8FF)
-private val LicenseMuted = Color(0xFF9AA9B8)
+private val LicenseMuted = Color(0xFFB8C5D1)
+private val LicenseFieldText = Color(0xFFF4F8FC)
+private val LicenseButtonDisabled = Color(0xFF174A66)
 
 @Composable
 fun NebulaLicenseGate(content: @Composable () -> Unit) {
@@ -90,7 +94,20 @@ fun NebulaLicenseGate(content: @Composable () -> Unit) {
                 placeholder = { Text("TSL1.…") },
                 minLines = 2,
                 maxLines = 4,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = LicenseFieldText,
+                    unfocusedTextColor = LicenseFieldText,
+                    focusedContainerColor = Color(0xFF080B12),
+                    unfocusedContainerColor = Color(0xFF080B12),
+                    focusedBorderColor = LicenseBlue,
+                    unfocusedBorderColor = LicenseMuted,
+                    focusedLabelColor = LicenseBlue,
+                    unfocusedLabelColor = LicenseMuted,
+                    focusedPlaceholderColor = LicenseMuted,
+                    unfocusedPlaceholderColor = LicenseMuted,
+                    cursorColor = LicenseBlue
+                )
             )
             error?.let {
                 Spacer(Modifier.height(8.dp))
@@ -111,7 +128,13 @@ fun NebulaLicenseGate(content: @Composable () -> Unit) {
                     }
                 },
                 enabled = tokenInput.isNotBlank(),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = LicenseBlue,
+                    contentColor = Color(0xFF00111D),
+                    disabledContainerColor = LicenseButtonDisabled,
+                    disabledContentColor = Color(0xFFE5F3FC)
+                )
             ) { Text("NEBULA freischalten") }
             Spacer(Modifier.height(12.dp))
             Text("Die Lizenz wird verschlüsselt im Android Keystore geschützt und beim Start erneut geprüft.",
