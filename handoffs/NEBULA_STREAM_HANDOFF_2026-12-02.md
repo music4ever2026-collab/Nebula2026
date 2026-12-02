@@ -205,3 +205,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Korrektur auf `development`: Menüknopf nach der Inhalts-`Surface` angeordnet, damit er sichtbar und antippbar über dem Startbildschirm liegt.
 - Fix-Commit: `be2346dd2425cd100c62f04151fbe0318934f00f` – „Show menu trigger above home screen surface“.
 - Nächster Schritt: Actions für den vollständigen Stand verifizieren und anschließend neue APK auf dem Gerät testen; insbesondere Menüknopf oben rechts öffnen.
+
+
+## Menü-Icons und unmittelbarer Sprachwechsel (2026-12-02)
+- Nutzer-Gerätetest bestätigt, dass die fünf Sprachoptionen angezeigt werden, aber die Auswahl die Oberfläche noch nicht sichtbar umstellt.
+- Ursache: Die Hauptaktivität basiert auf `ComponentActivity`; nach Setzen der App-Locale wurde keine explizite Activity-Neuerstellung ausgelöst. Sprachwahl speichert weiterhin `app_language` und setzt AppCompat-Locale; nun wird die Activity danach explizit neu erstellt, damit die Ressourcen neu geladen werden.
+- Nutzerwunsch: Menüeinträge benötigen eindeutige, sprachunabhängige Icons, damit Navigation auch bei unbekannter Sprache verständlich bleibt.
+- Ergänzt: Icons für Medien/Live-TV, EPG, Einstellungen, Browser, Mediathek, VPN, Playlist-Datei/-URL und Gruppen; Flaggen-Icons bei den fünf Sprachoptionen.
+- Commit auf `development`: `72288efbe87af67a344cbc24cf19c1718f2cfa87` – „Add visual menu icons and apply language changes immediately“.
+- Noch zu testen: tatsächlicher Sprachwechsel auf Gerät (Menütexte sofort; übrige fest codierte deutsche App-Texte werden in einem späteren Lokalisierungsschritt übertragen) sowie arabisches RTL.
