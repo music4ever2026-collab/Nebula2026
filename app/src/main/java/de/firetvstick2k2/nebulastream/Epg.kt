@@ -2,18 +2,18 @@ package de.firetvstick2k2.nebulastream
 
 import android.net.Uri
 import android.util.Xml
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -41,8 +41,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -117,11 +115,11 @@ private fun parseXmltv(xml: String): List<EpgProgramme> {
 }
 
 private fun parseXmltvDate(value: String): Long {
-    val formats = listOf("yyyyMMddHHmmss Z", "yyyyMMddHHmmss")
-    for (pattern in formats) {
+    val patterns = listOf("yyyyMMddHHmmss Z", "yyyyMMddHHmmss")
+    for (pattern in patterns) {
         try {
             val formatter = SimpleDateFormat(pattern, Locale.US)
-            if (pattern.endsWith("ss")) formatter.timeZone = TimeZone.getTimeZone("UTC")
+            if (pattern == "yyyyMMddHHmmss") formatter.timeZone = TimeZone.getTimeZone("UTC")
             return formatter.parse(value.trim())?.time ?: 0L
         } catch (_: Exception) { }
     }
@@ -134,7 +132,7 @@ private fun formatEpgTime(millis: Long): String =
 @Composable
 fun EpgScreen(channels: List<TvChannel>, onClose: () -> Unit) {
     val context = LocalContext.current
-    val owner = LocalLifecycleOwner.current
+    val activity = context as ComponentActivity
     var programmes by remember { mutableStateOf(loadEpg(context)) }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -142,12 +140,12 @@ fun EpgScreen(channels: List<TvChannel>, onClose: () -> Unit) {
     var url by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf<EpgProgramme?>(null) }
     val now = System.currentTimeMillis()
-    val channelById = remember(channels) { channels.associateBy { it.tvgId } }
     val programmesByChannel = remember(programmes) { programmes.groupBy { it.channelId } }
+
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             loading = true
-            owner.lifecycleScope.launch {
+            activity.lifecycleScope.launch {
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
                         context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use {
@@ -184,7 +182,7 @@ fun EpgScreen(channels: List<TvChannel>, onClose: () -> Unit) {
         }
         if (loading) Text("EPG wird geladen …", color = EpgBlueSoft)
         message?.let { Text(it, color = EpgBlueSoft) }
-        Text("MITTWOCH  •  ${SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())}  •  JETZT ${formatEpgTime(now)}",
+        Text("${SimpleDateFormat("EEEE, dd.MM.yyyy", Locale.getDefault()).format(Date())}  •  JETZT ${formatEpgTime(now)}",
             color = EpgMuted, fontSize = 12.sp)
         if (programmes.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -251,7 +249,7 @@ fun EpgScreen(channels: List<TvChannel>, onClose: () -> Unit) {
                 TextButton(enabled = url.isNotBlank() && !loading, onClick = {
                     showUrl = false
                     loading = true
-                    owner.lifecycleScope.launch {
+                    activity.lifecycleScope.launch {
                         val result = withContext(Dispatchers.IO) {
                             runCatching {
                                 val uri = Uri.parse(url.trim())
