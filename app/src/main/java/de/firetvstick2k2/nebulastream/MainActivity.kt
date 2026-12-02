@@ -302,11 +302,12 @@ private fun NebulaHome(
                     onPlaylistsChanged(playlists.toList(), activeId)
                 },
                 onImportFile = {
+                    showMainMenu = false
                     filePicker.launch(arrayOf("application/x-mpegURL", "audio/x-mpegurl", "text/plain", "*/*"))
                 },
-                onImportUrl = { showUrlDialog = true },
-                onOpenEpg = { showEpg = true },
-                onSelectGroup = { selectedGroup = it }
+                onImportUrl = { showMainMenu = false; showUrlDialog = true },
+                onOpenEpg = { showMainMenu = false; showEpg = true },
+                onSelectGroup = { selectedGroup = it; showMainMenu = false }
             )
         }
         if (landscape) {
