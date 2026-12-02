@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.lifecycleScope
+import de.firetvstick2k2.nebulastream.licensing.NebulaLicenseGate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -76,13 +77,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            NebulaTheme {
-                NebulaHome(
-                    initialChannels = loadChannels(),
-                    onImportText = ::importFromUrl,
-                    onImportFile = ::importFromFile,
-                    onChannelsChanged = ::saveChannels
-                )
+            NebulaLicenseGate {
+                NebulaTheme {
+                    NebulaHome(
+                        initialChannels = loadChannels(),
+                        onImportText = ::importFromUrl,
+                        onImportFile = ::importFromFile,
+                        onChannelsChanged = ::saveChannels
+                    )
+                }
             }
         }
     }
