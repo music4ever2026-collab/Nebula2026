@@ -229,6 +229,7 @@ private fun NebulaHome(
     val playlists = remember { mutableStateListOf<TvPlaylist>().apply { addAll(initialPlaylists) } }
     var activeId by remember { mutableStateOf(initialActiveId ?: initialPlaylists.firstOrNull()?.id) }
     var showUrlDialog by remember { mutableStateOf(false) }
+    var showMainMenu by remember { mutableStateOf(false) }
     var showNameDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -274,10 +275,49 @@ private fun NebulaHome(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val landscape = maxWidth > maxHeight
+        Box(Modifier.align(Alignment.TopEnd).padding(10.dp)) {
+            Text("☰", color = NeonBlue, fontSize = 28.sp,
+                modifier = Modifier.clickable { showMainMenu = true }.padding(8.dp))
+            DropdownMenu(expanded = showMainMenu, onDismissRequest = { showMainMenu = false },
+                modifier = Modifier.background(NebulaPanel)) {
+                DropdownMenuItem(text = { Text("PLAYLISTS", color = NeonBlue, fontWeight = FontWeight.Bold) },
+                    onClick = { showMainMenu = false })
+                playlists.forEach { playlist ->
+                    DropdownMenuItem(
+                        text = { Text((if (playlist.id == activePlaylist?.id) "✓  " else "") + playlist.name) },
+                        onClick = {
+                            activeId = playlist.id
+                            selectedGroup = "Alle"
+                            onPlaylistsChanged(playlists.toList(), activeId)
+                            showMainMenu = false
+                        }
+                    )
+                }
+                HorizontalDivider()
+                DropdownMenuItem(text = { Text("Neue Playlist aus Datei") }, onClick = {
+                    showMainMenu = false
+                    filePicker.launch(arrayOf("application/x-mpegURL", "audio/x-mpegurl", "text/plain", "*/*"))
+                })
+                DropdownMenuItem(text = { Text("Neue Playlist per URL") }, onClick = {
+                    showMainMenu = false; showUrlDialog = true
+                })
+                DropdownMenuItem(text = { Text("Programmübersicht / EPG") }, onClick = {
+                    showMainMenu = false; showEpg = true
+                })
+                HorizontalDivider()
+                DropdownMenuItem(text = { Text("SENDERKATEGORIEN", color = NeonBlue, fontWeight = FontWeight.Bold) },
+                    onClick = { showMainMenu = false })
+                groups.forEach { group ->
+                    DropdownMenuItem(text = {
+                        Text((if (selectedGroup == group) "✓  " else "") + group)
+                    }, onClick = { selectedGroup = group; showMainMenu = false })
+                }
+            }
+        }
         if (landscape) {
             Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
-                Row(Modifier.fillMaxSize().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Column(Modifier.fillMaxHeight().fillMaxWidth(0.40f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.fillMaxSize().padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.fillMaxHeight().fillMaxWidth(0.30f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text("NEBULA", color = NeonBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
                             Text("Deine Medienwelt.", fontSize = 23.sp, fontWeight = FontWeight.Bold)
@@ -365,7 +405,7 @@ private fun NebulaHome(
         } else {
         Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
             Column(
-                Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp),
+                Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
