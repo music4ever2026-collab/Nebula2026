@@ -227,12 +227,11 @@ internal fun parseM3u(content: String): List<TvChannel> {
                 line.startsWith("https://", true) ||
                 line.startsWith("rtsp://", true) -> {
                 val name = pendingName?.ifBlank { "Unbekannter Sender" }
-                    ?: runCatching {
-                        val uri = Uri.parse(line)
-                        uri.lastPathSegment?.substringBefore('?')?.ifBlank { null }
-                            ?: uri.host?.takeIf { it.isNotBlank() }
-                            ?: "Sender ${channels.size + 1}"
-                    }.getOrDefault("Sender ${channels.size + 1}")
+                    ?: line.substringBefore('#')
+                        .substringBefore('?')
+                        .trimEnd('/')
+                        .substringAfterLast('/')
+                        .ifBlank { line.substringAfter("://").substringBefore('/').ifBlank { "Sender ${channels.size + 1}" } }
                 channels += TvChannel(name, line, pendingGroup, pendingLogo, pendingTvgId)
                 resetPending()
             }
