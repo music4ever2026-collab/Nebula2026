@@ -224,3 +224,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Manifest verweist bereits auf @mipmap/ic_launcher und @mipmap/ic_launcher als Round Icon; diese Referenzen bleiben unverändert.
 - Commit auf development: 0e1b815f33fb2d944d3d0331eda5e195d2d8f078 – „Add custom NEBULA galaxy launcher icon“.
 - Noch offen: CI-Build verifizieren und anschließend auf dem Android-Gerät kontrollieren, wie der Launcher das Icon mit der jeweiligen Gerätemaske darstellt.
+
+
+## Toleranter M3U/M3U8-Import (2026-12-02)
+- Nutzer-Gerätetest zeigte eine importierbare IPTV-Playlist, die wegen fehlender `#EXTM3U`-Kopfzeile abgewiesen wurde.
+- Parser auf `development` toleranter gestaltet: fehlende Headerzeile ist erlaubt, sofern mindestens ein lesbarer HTTP(S)- oder RTSP-Stream gefunden wird; BOM/Leerzeilen werden bereinigt; unbekannte Kommentar-/Metadatenzeilen werden ignoriert; direkte Stream-URLs ohne `#EXTINF` erhalten einen automatisch abgeleiteten Sendernamen.
+- Unbrauchbare Dateien ohne erkennbare Stream-Adresse werden weiterhin mit verständlicher Fehlermeldung abgewiesen.
+- Unit-Tests ergänzen Fälle für fehlende Kopfzeile, direkte Stream-URL und unbekannte Zeilen.
+- Hinweis: Dies verbessert die Playlist-Importtoleranz. Container-/Codec-Fehler bei der eigentlichen Medienwiedergabe sind ein separater Bereich und hängen auch von Media3 und den Geräte-Decodern ab.
+- CI-Verifikation für den endgültigen Commit steht noch aus.
