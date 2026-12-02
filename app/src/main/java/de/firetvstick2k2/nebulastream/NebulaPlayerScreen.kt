@@ -256,10 +256,7 @@ fun NebulaPlayerScreen(
                             muted = false
                             player.volume = it
                         },
-                        modifier = Modifier.weight(1f).height(22.dp),
-                        track = { sliderState ->
-                            SliderDefaults.Track(sliderState = sliderState, trackHeight = 3.dp)
-                        }
+                        modifier = Modifier.weight(1f).height(24.dp)
                     )
                     TextButton(
                         onClick = {
