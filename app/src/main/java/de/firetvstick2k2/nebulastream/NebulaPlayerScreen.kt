@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import android.view.ViewGroup
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -36,6 +37,7 @@ fun NebulaPlayerScreen(
 ) {
     val context = LocalContext.current
     val hostView = LocalView.current
+    var immersive by remember { mutableStateOf(false) }
     val dialogWindow = (hostView.parent as? DialogWindowProvider)?.window
     DisposableEffect(dialogWindow) {
         dialogWindow?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -46,7 +48,7 @@ fun NebulaPlayerScreen(
     LaunchedEffect(dialogWindow, immersive) {
         dialogWindow?.let { window ->
             val controller = WindowCompat.getInsetsController(window, window.decorView)
-            controller.systemBarsBehavior = WindowInsetsCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             if (immersive) controller.hide(WindowInsetsCompat.Type.systemBars())
             else controller.show(WindowInsetsCompat.Type.systemBars())
         }
@@ -54,7 +56,6 @@ fun NebulaPlayerScreen(
     var playbackError by remember(channel.streamUrl) { mutableStateOf<String?>(null) }
     var isBuffering by remember(channel.streamUrl) { mutableStateOf(true) }
     var controlsVisible by remember { mutableStateOf(true) }
-    var immersive by remember { mutableStateOf(false) }
     var muted by remember { mutableStateOf(false) }
     var volume by remember { mutableFloatStateOf(1f) }
     var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
