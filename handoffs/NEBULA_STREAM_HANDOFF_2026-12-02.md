@@ -197,3 +197,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Actions-Link: https://github.com/firetvstick2k2-afk/NEBULA/actions/runs/46870763817
 - Der erfolgreiche CI-Lauf bestätigt den Build für diesen Commit. Ein erneuter Installationstest der aktuellen Menü-/Sprachwahlversion auf dem realen Android-Gerät steht noch aus.
 - Nächster Schritt: Menü, Sprachwechsel/Persistenz und insbesondere arabisches RTL auf dem Gerät prüfen. Danach die noch fest deutsch codierten Texte in Hauptansicht, EPG, Player und Dialogen vollständig in die fünf Sprachressourcen überführen.
+
+
+## Menüknopf auf dem Startbildschirm sichtbar gemacht (2026-12-02)
+- Gerätetest des Nutzers zeigte: Auf dem Hochformat-Startbildschirm war kein Menüknopf sichtbar.
+- Ursache: Das ☰-Element war im Compose-`BoxWithConstraints` vor der vollflächigen `Surface` angeordnet und wurde dadurch überzeichnet.
+- Korrektur auf `development`: Menüknopf nach der Inhalts-`Surface` angeordnet, damit er sichtbar und antippbar über dem Startbildschirm liegt.
+- Fix-Commit: `be2346dd2425cd100c62f04151fbe0318934f00f` – „Show menu trigger above home screen surface“.
+- Nächster Schritt: Actions für den vollständigen Stand verifizieren und anschließend neue APK auf dem Gerät testen; insbesondere Menüknopf oben rechts öffnen.
