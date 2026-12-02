@@ -24,6 +24,7 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import androidx.media3.ui.TrackSelectionDialogBuilder
 
 private val PlayerBlue = Color(0xFF00A8FF)
 private val PlayerPanel = Color(0xE6080B12)
@@ -37,12 +38,19 @@ fun NebulaPlayerScreen(
 ) {
     val context = LocalContext.current
     val hostView = LocalView.current
-    var immersive by remember { mutableStateOf(false) }
+    var immersive by remember { mutableStateOf(true) }
     val dialogWindow = (hostView.parent as? DialogWindowProvider)?.window
     DisposableEffect(dialogWindow) {
-        dialogWindow?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        dialogWindow?.let { window ->
+            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+        }
         onDispose {
-            dialogWindow?.let { WindowCompat.getInsetsController(it, it.decorView).show(WindowInsetsCompat.Type.systemBars()) }
+            dialogWindow?.let { window ->
+                WindowCompat.getInsetsController(window, window.decorView)
+                    .show(WindowInsetsCompat.Type.systemBars())
+                WindowCompat.setDecorFitsSystemWindows(window, true)
+            }
         }
     }
     LaunchedEffect(dialogWindow, immersive) {
@@ -176,25 +184,14 @@ fun NebulaPlayerScreen(
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = { menu = "tracks" }) { Text("Ton / Untertitel", color = PlayerBlue) }
+                    TextButton(onClick = {
+                        TrackSelectionDialogBuilder(context, "Ton / Untertitel", player).build().show()
+                    }) { Text("Ton / Untertitel", color = PlayerBlue) }
                 }
             }
         }
     }
 
-    if (menu == "tracks") {
-        AlertDialog(
-            onDismissRequest = { menu = null },
-            title = { Text("Ton und Untertitel", color = PlayerBlue) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Die Auswahl verfügbarer Tonspuren und Untertitel wird im nächsten Player-Ausbauschritt ergänzt.", color = Color.White)
-                    Text("Der Stream spielt weiterhin mit den vom Sender bereitgestellten Standardeinstellungen.", color = Color.LightGray)
-                }
-            },
-            confirmButton = { TextButton(onClick = { menu = null }) { Text("OK", color = PlayerBlue) } }
-        )
-    }
 
     playbackError?.let { error ->
         AlertDialog(
