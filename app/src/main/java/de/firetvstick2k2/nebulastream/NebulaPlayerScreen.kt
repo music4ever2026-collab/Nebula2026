@@ -10,6 +10,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import android.view.ViewGroup
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
@@ -30,9 +35,26 @@ fun NebulaPlayerScreen(
     onClose: () -> Unit
 ) {
     val context = LocalContext.current
+    val hostView = LocalView.current
+    val dialogWindow = (hostView.parent as? DialogWindowProvider)?.window
+    DisposableEffect(dialogWindow) {
+        dialogWindow?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        onDispose {
+            dialogWindow?.let { WindowCompat.getInsetsController(it, it.decorView).show(WindowInsetsCompat.Type.systemBars()) }
+        }
+    }
+    LaunchedEffect(dialogWindow, immersive) {
+        dialogWindow?.let { window ->
+            val controller = WindowCompat.getInsetsController(window, window.decorView)
+            controller.systemBarsBehavior = WindowInsetsCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (immersive) controller.hide(WindowInsetsCompat.Type.systemBars())
+            else controller.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
     var playbackError by remember(channel.streamUrl) { mutableStateOf<String?>(null) }
     var isBuffering by remember(channel.streamUrl) { mutableStateOf(true) }
     var controlsVisible by remember { mutableStateOf(true) }
+    var immersive by remember { mutableStateOf(false) }
     var muted by remember { mutableStateOf(false) }
     var volume by remember { mutableFloatStateOf(1f) }
     var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
@@ -109,6 +131,9 @@ fun NebulaPlayerScreen(
                     Column(Modifier.weight(1f)) {
                         Text(channel.name, color = PlayerBlue, style = MaterialTheme.typography.titleMedium)
                         Text(channel.group, color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
+                    }
+                    TextButton(onClick = { immersive = !immersive }) {
+                        Text(if (immersive) "Fenster" else "⛶ Vollbild", color = PlayerBlue)
                     }
                     TextButton(onClick = onClose) { Text("Schließen", color = PlayerBlue) }
                 }
