@@ -150,7 +150,7 @@ fun NebulaPlayerScreen(
                     TextButton(onClick = { immersive = !immersive }) {
                         Text(if (immersive) "Fenster" else "⛶ Vollbild", color = PlayerBlue)
                     }
-                    TextButton(onClick = onClose) { Text("Schließen", color = PlayerBlue) }
+                    TextButton(onClick = onClose) { Text("Stop", color = PlayerBlue) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically) {
