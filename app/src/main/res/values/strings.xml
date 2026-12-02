@@ -13,6 +13,7 @@
     <string name="language_arabic">العربية</string>
     <string name="language_french">Français</string>
     <string name="language_turkish">Türkçe</string>
+    <string name="language_amharic">አማርኛ</string>
     <string name="menu_playlists">Meine Playlists</string>
     <string name="menu_no_playlists">Noch keine Playlist vorhanden.</string>
     <string name="menu_import_file">Playlist aus Datei importieren</string>
