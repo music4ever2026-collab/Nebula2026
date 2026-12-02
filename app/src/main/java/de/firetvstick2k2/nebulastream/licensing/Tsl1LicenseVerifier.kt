@@ -1,6 +1,6 @@
 package de.firetvstick2k2.nebulastream.licensing
 
-import android.util.Base64
+import java.util.Base64
 import org.json.JSONObject
 import java.security.KeyFactory
 import java.security.Signature
@@ -93,7 +93,7 @@ internal object Tsl1LicenseVerifier {
 
     private fun decodeBase64Url(value: String): ByteArray {
         require(value.isNotEmpty() && BASE64_URL_REGEX.matches(value))
-        return Base64.decode(value, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        return Base64.getUrlDecoder().decode(value)
     }
 
     private val BASE64_URL_REGEX = Regex("^[A-Za-z0-9_-]+$")
