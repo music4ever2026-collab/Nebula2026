@@ -1,25 +1,11 @@
 package de.firetvstick2k2.nebulastream
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,105 +19,161 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 
+private val PlayerBlue = Color(0xFF00A8FF)
+private val PlayerPanel = Color(0xE6080B12)
+
 @Composable
-fun NebulaPlayerScreen(channel: TvChannel, onClose: () -> Unit) {
+fun NebulaPlayerScreen(
+    channel: TvChannel,
+    playlistChannels: List<TvChannel>,
+    onChannelSelected: (TvChannel) -> Unit,
+    onClose: () -> Unit
+) {
     val context = LocalContext.current
     var playbackError by remember(channel.streamUrl) { mutableStateOf<String?>(null) }
     var isBuffering by remember(channel.streamUrl) { mutableStateOf(true) }
-    val player = remember(channel.streamUrl) {
+    var controlsVisible by remember { mutableStateOf(true) }
+    var muted by remember { mutableStateOf(false) }
+    var volume by remember { mutableFloatStateOf(1f) }
+    var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
+    var menu by remember { mutableStateOf<String?>(null) }
+    val player = remember {
         ExoPlayer.Builder(context).build().apply {
-            addListener(object : Player.Listener {
-                override fun onPlayerError(error: PlaybackException) {
-                    playbackError = when (error.errorCode) {
-                        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-                        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
-                            "Keine Verbindung zum Sender. Bitte Internetverbindung prüfen."
-                        PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED ->
-                            "Der Stream hat ein ungültiges oder nicht unterstütztes Format."
-                        PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
-                        PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES ->
-                            "Das Videoformat wird von diesem Gerät nicht unterstützt."
-                        else -> "Der Sender konnte nicht abgespielt werden. Bitte später erneut versuchen."
-                    }
-                    isBuffering = false
-                }
-
-                override fun onPlaybackStateChanged(playbackState: Int) {
-                    isBuffering = playbackState == Player.STATE_BUFFERING
-                }
-            })
-            setMediaItem(MediaItem.fromUri(channel.streamUrl))
             playWhenReady = true
-            prepare()
         }
     }
+    val currentIndex = playlistChannels.indexOfFirst { it.streamUrl == channel.streamUrl }
+    val hasPrevious = playlistChannels.size > 1 && currentIndex >= 0
+    val hasNext = hasPrevious
 
     DisposableEffect(player) {
-        onDispose { player.release() }
+        val listener = object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) {
+                playbackError = when (error.errorCode) {
+                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
+                        "Keine Verbindung zum Sender. Bitte Internetverbindung prüfen."
+                    PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED ->
+                        "Der Stream hat ein ungültiges oder nicht unterstütztes Format."
+                    PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
+                    PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES ->
+                        "Das Videoformat wird von diesem Gerät nicht unterstützt."
+                    else -> "Der Sender konnte nicht abgespielt werden. Bitte später erneut versuchen."
+                }
+                isBuffering = false
+            }
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                isBuffering = playbackState == Player.STATE_BUFFERING
+            }
+        }
+        player.addListener(listener)
+        onDispose { player.removeListener(listener); player.release() }
     }
 
-    androidx.compose.foundation.layout.BoxWithConstraints(
-        modifier = Modifier.fillMaxSize()
-    ) {
+    LaunchedEffect(channel.streamUrl) {
+        playbackError = null
+        isBuffering = true
+        player.setMediaItem(MediaItem.fromUri(channel.streamUrl))
+        player.prepare()
+        player.play()
+        controlsVisible = true
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
         val landscape = maxWidth > maxHeight
-        if (landscape) {
-            // In landscape the video owns the complete dialog surface.
-            // PlayerView keeps its controller as an overlay on touch.
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = { viewContext ->
-                        PlayerView(viewContext).apply {
-                            this.player = player
-                            useController = true
-                            controllerAutoShow = true
-                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                        }
-                    },
-                    update = { it.player = player }
-                )
-                if (isBuffering && playbackError == null) {
-                    CircularProgressIndicator(color = Color(0xFF00A8FF))
+        AndroidView(
+            modifier = Modifier.fillMaxSize().clickable { controlsVisible = !controlsVisible },
+            factory = { viewContext ->
+                PlayerView(viewContext).apply {
+                    this.player = player
+                    useController = false
+                    resizeMode = resizeMode
+                    setShutterBackgroundColor(android.graphics.Color.BLACK)
                 }
+            },
+            update = {
+                it.player = player
+                it.resizeMode = resizeMode
             }
-        } else {
+        )
+        if (isBuffering && playbackError == null) {
+            CircularProgressIndicator(Modifier.align(Alignment.Center), color = PlayerBlue)
+        }
+        if (controlsVisible) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                Modifier.fillMaxWidth().align(Alignment.BottomCenter)
+                    .background(PlayerPanel).padding(horizontal = 16.dp, vertical = if (landscape) 8.dp else 14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(channel.name, color = Color(0xFF00A8FF), style = MaterialTheme.typography.titleLarge)
-                Text(channel.group, color = Color(0xFF9AA9B8), style = MaterialTheme.typography.bodyMedium)
-                Box(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    AndroidView(
-                        modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
-                        factory = { viewContext ->
-                            PlayerView(viewContext).apply {
-                                this.player = player
-                                useController = true
-                                controllerAutoShow = true
-                                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                            }
-                        },
-                        update = { it.player = player }
-                    )
-                    if (isBuffering && playbackError == null) {
-                        CircularProgressIndicator(color = Color(0xFF00A8FF))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(channel.name, color = PlayerBlue, style = MaterialTheme.typography.titleMedium)
+                        Text(channel.group, color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
+                    }
+                    TextButton(onClick = onClose) { Text("Schließen", color = PlayerBlue) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(enabled = hasPrevious, onClick = {
+                        if (hasPrevious) onChannelSelected(playlistChannels[(currentIndex - 1 + playlistChannels.size) % playlistChannels.size])
+                    }) { Text("◀ Zurück", color = if (hasPrevious) Color.White else Color.Gray) }
+                    Button(onClick = { if (player.isPlaying) player.pause() else player.play() },
+                        colors = ButtonDefaults.buttonColors(containerColor = PlayerBlue, contentColor = Color.Black)) {
+                        Text(if (player.isPlaying) "Ⅱ Pause" else "▶ Play")
+                    }
+                    TextButton(enabled = hasNext, onClick = {
+                        if (hasNext) onChannelSelected(playlistChannels[(currentIndex + 1) % playlistChannels.size])
+                    }) { Text("Weiter ▶", color = if (hasNext) Color.White else Color.Gray) }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = {
+                        muted = !muted
+                        player.volume = if (muted) 0f else volume
+                    }) { Text(if (muted) "Stumm" else "Ton", color = PlayerBlue) }
+                    Slider(value = volume, onValueChange = {
+                        volume = it
+                        muted = false
+                        player.volume = it
+                    }, modifier = Modifier.weight(1f))
+                    TextButton(onClick = {
+                        resizeMode = when (resizeMode) {
+                            AspectRatioFrameLayout.RESIZE_MODE_FIT -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+                            AspectRatioFrameLayout.RESIZE_MODE_FILL -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                            else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        }
+                    }) {
+                        Text(when (resizeMode) {
+                            AspectRatioFrameLayout.RESIZE_MODE_FILL -> "Fill"
+                            AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> "Zoom"
+                            else -> "Fit"
+                        }, color = PlayerBlue)
                     }
                 }
-                Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
-                    Text("Zurück zur Senderliste")
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { menu = "tracks" }) { Text("Ton / Untertitel", color = PlayerBlue) }
                 }
             }
         }
+    }
+
+    if (menu == "tracks") {
+        AlertDialog(
+            onDismissRequest = { menu = null },
+            title = { Text("Ton und Untertitel", color = PlayerBlue) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Die Auswahl verfügbarer Tonspuren und Untertitel wird im nächsten Player-Ausbauschritt ergänzt.", color = Color.White)
+                    Text("Der Stream spielt weiterhin mit den vom Sender bereitgestellten Standardeinstellungen.", color = Color.LightGray)
+                }
+            },
+            confirmButton = { TextButton(onClick = { menu = null }) { Text("OK", color = PlayerBlue) } }
+        )
     }
 
     playbackError?.let { error ->
         AlertDialog(
             onDismissRequest = { playbackError = null },
-            title = { Text("Wiedergabeproblem", color = Color(0xFF00A8FF)) },
+            title = { Text("Wiedergabeproblem", color = PlayerBlue) },
             text = { Text(error) },
             confirmButton = {
                 TextButton(onClick = {
@@ -140,9 +182,7 @@ fun NebulaPlayerScreen(channel: TvChannel, onClose: () -> Unit) {
                     player.play()
                 }) { Text("Erneut versuchen") }
             },
-            dismissButton = {
-                TextButton(onClick = onClose) { Text("Zur Senderliste") }
-            }
+            dismissButton = { TextButton(onClick = onClose) { Text("Zur Senderliste") } }
         )
     }
 }
