@@ -75,7 +75,8 @@ fun NebulaMenuDialog(
                             "de" to stringResource(R.string.language_german),
                             "en" to stringResource(R.string.language_english),
                             "ar" to stringResource(R.string.language_arabic),
-                            "fr" to stringResource(R.string.language_french)
+                            "fr" to stringResource(R.string.language_french),
+                            "tr" to stringResource(R.string.language_turkish)
                         ).forEach { (tag, label) ->
                             MenuEntry(label, selected = currentLanguage == tag) {
                                 context.getSharedPreferences("nebula_settings", android.content.Context.MODE_PRIVATE)
