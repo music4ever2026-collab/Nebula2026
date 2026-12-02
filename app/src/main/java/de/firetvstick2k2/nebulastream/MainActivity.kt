@@ -182,37 +182,69 @@ class MainActivity : ComponentActivity() {
 }
 
 internal fun parseM3u(content: String): List<TvChannel> {
-    val lines = content.removePrefix("\uFEFF").lineSequence().map { it.trim() }.toList()
-    require(lines.any { it.equals("#EXTM3U", ignoreCase = true) }) {
-        "Das ist keine gültige M3U/M3U8-Playlist (Kopfzeile #EXTM3U fehlt)."
-    }
+    // Be forgiving with real-world IPTV exports: BOM, blank lines, CRLF and a
+    // missing #EXTM3U header are common. We still require at least one usable URL.
+    val lines = content.removePrefix("\uFEFF")
+        .lineSequence()
+        .map { it.trim().removePrefix("\uFEFF").trim() }
+        .filter { it.isNotBlank() }
+        .toList()
+
     val channels = mutableListOf<TvChannel>()
     var pendingName: String? = null
     var pendingGroup = "Allgemein"
     var pendingLogo = ""
     var pendingTvgId = ""
+
+    fun resetPending() {
+        pendingName = null
+        pendingGroup = "Allgemein"
+        pendingLogo = ""
+        pendingTvgId = ""
+    }
+
     for (line in lines) {
-        if (line.isBlank()) continue
-        if (line.startsWith("#EXTINF", ignoreCase = true)) {
-            val comma = line.indexOf(',')
-            val attributes = if (comma >= 0) line.substring(0, comma) else line
-            pendingName = if (comma >= 0) line.substring(comma + 1).trim() else "Unbekannter Sender"
-            pendingGroup = Regex("""group-title="([^"]*)"""").find(attributes)
-                ?.groupValues?.get(1)?.ifBlank { "Allgemein" } ?: "Allgemein"
-            pendingLogo = Regex("""tvg-logo="([^"]*)"""").find(attributes)?.groupValues?.get(1).orEmpty()
-            pendingTvgId = Regex("""tvg-id="([^"]*)"""").find(attributes)?.groupValues?.get(1).orEmpty()
-        } else if (line.startsWith("#EXTGRP:", ignoreCase = true)) {
-            pendingGroup = line.substringAfter(':').trim().ifBlank { "Allgemein" }
-        } else if (!line.startsWith("#") && pendingName != null) {
-            if (line.startsWith("http://", true) || line.startsWith("https://", true) ||
-                line.startsWith("rtsp://", true)) {
-                channels += TvChannel(pendingName!!.ifBlank { "Unbekannter Sender" },
-                    line, pendingGroup, pendingLogo, pendingTvgId)
+        when {
+            line.startsWith("#EXTINF", ignoreCase = true) -> {
+                val comma = line.indexOf(',')
+                val attributes = if (comma >= 0) line.substring(0, comma) else line
+                pendingName = if (comma >= 0) line.substring(comma + 1).trim()
+                    .ifBlank { "Unbekannter Sender" } else "Unbekannter Sender"
+                pendingGroup = Regex("""group-title="([^"]*)"""").find(attributes)
+                    ?.groupValues?.get(1)?.ifBlank { "Allgemein" } ?: "Allgemein"
+                pendingLogo = Regex("""tvg-logo="([^"]*)"""").find(attributes)
+                    ?.groupValues?.get(1).orEmpty()
+                pendingTvgId = Regex("""tvg-id="([^"]*)"""").find(attributes)
+                    ?.groupValues?.get(1).orEmpty()
             }
-            pendingName = null; pendingGroup = "Allgemein"; pendingLogo = ""; pendingTvgId = ""
+            line.startsWith("#EXTGRP:", ignoreCase = true) -> {
+                pendingGroup = line.substringAfter(':').trim().ifBlank { "Allgemein" }
+            }
+            line.startsWith("#") -> {
+                // Ignore optional IPTV/VLC/Kodi metadata lines we do not need.
+            }
+            line.startsWith("http://", true) ||
+                line.startsWith("https://", true) ||
+                line.startsWith("rtsp://", true) -> {
+                val name = pendingName?.ifBlank { "Unbekannter Sender" }
+                    ?: runCatching {
+                        val uri = Uri.parse(line)
+                        uri.lastPathSegment?.substringBefore('?')?.ifBlank { null }
+                            ?: uri.host?.takeIf { it.isNotBlank() }
+                            ?: "Sender ${channels.size + 1}"
+                    }.getOrDefault("Sender ${channels.size + 1}")
+                channels += TvChannel(name, line, pendingGroup, pendingLogo, pendingTvgId)
+                resetPending()
+            }
+            else -> {
+                // Ignore unrecognized lines instead of aborting the whole import.
+            }
         }
     }
-    require(channels.isNotEmpty()) { "Die Playlist enthält keine lesbaren Sender mit Stream-Adressen." }
+
+    require(channels.isNotEmpty()) {
+        "Keine lesbaren Sender gefunden. Bitte eine M3U/M3U8-Datei mit Stream-Adressen wählen."
+    }
     return channels
 }
 
