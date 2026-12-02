@@ -36,6 +36,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
@@ -222,6 +224,7 @@ private fun NebulaHome(
     val channels = remember { mutableStateListOf<TvChannel>().apply { addAll(initialChannels) } }
     var showUrlDialog by remember { mutableStateOf(false) }
     var showEpg by remember { mutableStateOf(false) }
+    var selectedChannel by remember { mutableStateOf<TvChannel?>(null) }
     var playlistUrl by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -319,6 +322,7 @@ private fun NebulaHome(
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(visibleChannels) { channel ->
                         Card(
+                            modifier = Modifier.clickable { selectedChannel = channel },
                             colors = CardDefaults.cardColors(containerColor = NebulaPanel),
                             border = BorderStroke(0.7.dp, NeonBlue.copy(alpha = 0.35f)),
                             shape = RoundedCornerShape(12.dp)
@@ -328,10 +332,23 @@ private fun NebulaHome(
                                 Spacer(Modifier.height(3.dp))
                                 Text(channel.group, color = NeonBlueSoft,
                                     style = MaterialTheme.typography.labelSmall)
+                                Text("Tippen zum Abspielen", color = MutedText,
+                                    style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    selectedChannel?.let { channel ->
+        Dialog(
+            onDismissRequest = { selectedChannel = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
+                NebulaPlayerScreen(channel = channel, onClose = { selectedChannel = null })
             }
         }
     }
