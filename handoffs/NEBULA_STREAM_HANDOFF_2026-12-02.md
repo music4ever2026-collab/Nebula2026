@@ -233,3 +233,10 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Unit-Tests ergänzen Fälle für fehlende Kopfzeile, direkte Stream-URL und unbekannte Zeilen.
 - Hinweis: Dies verbessert die Playlist-Importtoleranz. Container-/Codec-Fehler bei der eigentlichen Medienwiedergabe sind ein separater Bereich und hängen auch von Media3 und den Geräte-Decodern ab.
 - CI-Verifikation für den endgültigen Commit steht noch aus.
+
+
+## Player-Lautstärkeregler verschlankt (2026-12-02)
+- Laut Nutzerwunsch wurde der horizontale Lautstärkeregler in `NebulaPlayerScreen.kt` kompakter gemacht: Höhe 24 dp, Track-Höhe 3 dp.
+- Lautstärkefunktion und Verhalten bleiben unverändert; Änderung betrifft nur die Darstellung.
+- Commit auf development: `f504d5694531d724ddadfff895cf364f5119d235`.
+- CI-Verifikation für diesen Commit steht noch aus.
