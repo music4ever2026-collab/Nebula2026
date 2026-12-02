@@ -161,3 +161,20 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Übersetzungen zentral über Android-Ressourcen organisieren, damit weitere Sprachen später durch zusätzliche Ressourcen ergänzt werden können.
 - Weitere Sprachen (insbesondere Amharisch/Äthiopische Sprachen) erst später.
 - Zuerst Menü-/Navigationsstruktur und Lokalisierungsgrundlage sauber umsetzen; danach weitere Browser-Funktionen ergänzen.
+
+
+## Menü-Grundlage und Sprachwahl – erste Umsetzung (2026-12-02)
+- Beginn des Menü-Umbaus ausschließlich auf `development`.
+- Das bisherige kleine Dropdown wurde durch einen eigenständigen, vollflächigen NEBULA-Menüdialog mit Unterbereichen ersetzt.
+- Erste Navigationsbereiche:
+  - Medien & Live-TV: gespeicherte Playlists auswählen, Playlist per Datei/URL importieren und Senderkategorien filtern.
+  - Programmübersicht: Einstieg in das vorhandene EPG.
+  - Einstellungen: App-Sprache auswählen.
+  - Vorbereitete, noch deaktivierte Bereiche: Browser/Streaming-Webseiten, Mediathek/lokale Medien und VPN. Diese Einträge sind ausdrücklich Platzhalter und noch keine implementierten Funktionen.
+- Sprachressourcen für Deutsch (Standard), Englisch, Französisch und Arabisch angelegt.
+- Sprachwahl wird in `nebula_settings` gespeichert und über AndroidX AppCompat `setApplicationLocales` angewendet.
+- Unterstützte App-Sprachen sind in `res/xml/locales_config.xml` deklariert; Manifest unterstützt RTL. Arabische Ressourcen sind vorhanden; RTL muss zusätzlich auf echten Geräten geprüft werden.
+- **Wichtige Abgrenzung:** In diesem ersten Schritt sind die Menütexte lokalisiert. Viele bestehende Bildschirm-, Dialog-, EPG- und Player-Texte in `MainActivity.kt`, `Epg.kt` und `NebulaPlayerScreen.kt` sind weiterhin fest deutsch codiert. Die vollständige Übersetzung der gesamten App ist daher noch offen und wird als nächster Lokalisierungsschritt erledigt.
+- Weitere Sprachen (insbesondere Amharisch und andere äthiopische Sprachen) bleiben für später vorgemerkt.
+- Nach dem Einbau wurden die schnellen Push-bedingten Zwischenläufe von GitHub Actions abgebrochen, weil unmittelbar weitere Dateien committed wurden. Ein abschließender Build für den vollständigen Menüstand muss noch erfolgreich durchlaufen und geprüft werden.
+- Nächste Schritte: abschließenden CI-Build verifizieren, etwaige Fehler anhand der Logs beheben, anschließend vollständige UI-Lokalisierung und RTL-Gerätetest.
