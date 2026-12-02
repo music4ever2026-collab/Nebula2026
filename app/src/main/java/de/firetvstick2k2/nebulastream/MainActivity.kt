@@ -161,7 +161,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun parseM3u(content: String): List<TvChannel> {
+internal fun parseM3u(content: String): List<TvChannel> {
     val lines = content.removePrefix("\uFEFF").lineSequence().map { it.trim() }.toList()
     require(lines.any { it.equals("#EXTM3U", ignoreCase = true) }) {
         "Das ist keine gültige M3U/M3U8-Playlist (Kopfzeile #EXTM3U fehlt)."
