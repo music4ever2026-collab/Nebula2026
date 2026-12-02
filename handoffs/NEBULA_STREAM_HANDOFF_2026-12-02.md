@@ -138,7 +138,7 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Der Nutzer ist mit dem aktuellen Vollbildverhalten zufrieden; die darunterliegende Senderliste ist nicht mehr sichtbar.
 - Kleinere Player-Verfeinerungen (z. B. weitere Stabilitäts-/Bedienungsprüfungen, Format-/Senderwechsel-Feinschliff) werden ausdrücklich **vorerst zurückgestellt**. Es sind keine aktuell bestätigten Blocker; als spätere Verbesserungen vormerken und nicht ungefragt weiter ausbauen.
 - Nächster größerer Arbeitsschritt ist der **Menü-Ausbau**.
-- Für den ersten Sprachumfang verbindlich vorgesehen: **Deutsch (Standardsprache), Englisch, Arabisch und Französisch**.
+- Für den ersten Sprachumfang verbindlich vorgesehen: **Deutsch (Standardsprache), Englisch, Arabisch, Französisch und Türkisch**.
 - Spracharchitektur von Beginn an erweiterbar gestalten; weitere Sprachen später ergänzen, insbesondere Amharisch und weitere äthiopische Sprachen.
 - Arabisch muss RTL-Layout unterstützen, nicht nur übersetzte Texte.
 - Menüstruktur: klare Kategorien und Unterbereiche; geplante Funktionen können als vorbereitete Menüeinträge/Schaltflächen vorgesehen werden.
@@ -155,7 +155,7 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 ### Nächster konkreter Arbeitsabschnitt: Menü-Grundlage
 - Jetzt mit dem Menü-Ausbau beginnen; Browser bleibt bis nach dem Menü zurückgestellt.
 - Menü soll übersichtlich in Hauptbereiche und Unterbereiche gegliedert werden; bestehende Playlist-Verwaltung und EPG-Einstieg nicht verlieren.
-- Spracheinstellung als Teil der Einstellungen vorsehen: Deutsch (Standard), Englisch, Arabisch, Französisch.
+- Spracheinstellung als Teil der Einstellungen vorsehen: Deutsch (Standard), Englisch, Arabisch, Französisch und Türkisch.
 - Sprachwahl muss persistent sein und die App-Oberfläche wirklich umstellen; keine bloße dekorative Auswahl.
 - Arabisch benötigt RTL-Unterstützung auf Layout-/Komponentenebene.
 - Übersetzungen zentral über Android-Ressourcen organisieren, damit weitere Sprachen später durch zusätzliche Ressourcen ergänzt werden können.
@@ -171,10 +171,18 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
   - Programmübersicht: Einstieg in das vorhandene EPG.
   - Einstellungen: App-Sprache auswählen.
   - Vorbereitete, noch deaktivierte Bereiche: Browser/Streaming-Webseiten, Mediathek/lokale Medien und VPN. Diese Einträge sind ausdrücklich Platzhalter und noch keine implementierten Funktionen.
-- Sprachressourcen für Deutsch (Standard), Englisch, Französisch und Arabisch angelegt.
+- Sprachressourcen für Deutsch (Standard), Englisch, Französisch, Arabisch und Türkisch angelegt.
 - Sprachwahl wird in `nebula_settings` gespeichert und über AndroidX AppCompat `setApplicationLocales` angewendet.
 - Unterstützte App-Sprachen sind in `res/xml/locales_config.xml` deklariert; Manifest unterstützt RTL. Arabische Ressourcen sind vorhanden; RTL muss zusätzlich auf echten Geräten geprüft werden.
 - **Wichtige Abgrenzung:** In diesem ersten Schritt sind die Menütexte lokalisiert. Viele bestehende Bildschirm-, Dialog-, EPG- und Player-Texte in `MainActivity.kt`, `Epg.kt` und `NebulaPlayerScreen.kt` sind weiterhin fest deutsch codiert. Die vollständige Übersetzung der gesamten App ist daher noch offen und wird als nächster Lokalisierungsschritt erledigt.
 - Weitere Sprachen (insbesondere Amharisch und andere äthiopische Sprachen) bleiben für später vorgemerkt.
 - Nach dem Einbau wurden die schnellen Push-bedingten Zwischenläufe von GitHub Actions abgebrochen, weil unmittelbar weitere Dateien committed wurden. Ein abschließender Build für den vollständigen Menüstand muss noch erfolgreich durchlaufen und geprüft werden.
 - Nächste Schritte: abschließenden CI-Build verifizieren, etwaige Fehler anhand der Logs beheben, anschließend vollständige UI-Lokalisierung und RTL-Gerätetest.
+
+
+## Erweiterung Sprachumfang: Türkisch (2026-12-02)
+- Auf ausdrücklichen Nutzerwunsch wurde Türkisch bereits in den ersten Sprachumfang aufgenommen.
+- Türkische Menü-Übersetzungsressourcen unter `res/values-tr/strings.xml` ergänzt.
+- Türkisch in der App-Sprachauswahl und der Android-Locale-Konfiguration registriert.
+- Aktueller Sprachumfang: Deutsch (Standard), Englisch, Arabisch (mit RTL-Anforderung), Französisch und Türkisch.
+- Weitere Sprachen wie Amharisch und andere äthiopische Sprachen bleiben für spätere Erweiterung vorgesehen.
