@@ -54,3 +54,25 @@ Kotlin Multiplatform wird nur dann weiterverfolgt, wenn ein konkreter Prototyp z
 ## Offene Hardware-Information
 
 Vor dem finalen Performance-Ziel wird das konkrete Lenovo-Modell benötigt: Prozessor, RAM und ob Windows x64 oder ARM64 läuft. Bis dahin wird kein Mindestgerät oder garantierter Ressourcenverbrauch behauptet.
+
+
+## Bestehender Android-Code – Architekturaufnahme (02.12.2026)
+
+Bei der Prüfung des aktuellen `development`-Stands wurden folgende Grenzen festgestellt:
+
+- `TvChannel` ist aktuell in `MainActivity.kt` deklariert und enthält Name, Stream-URL, Gruppe, Logo und tvgId.
+- Das M3U/M3U8-Parsing (`parseM3u`), der URL-Abruf und die JSON-Serialisierung der Sender liegen ebenfalls in `MainActivity.kt`.
+- Der Dateizugriff nutzt Android `Uri` und `ContentResolver`; diese Adapterlogik ist plattformspezifisch.
+- Das EPG-Modell `EpgProgramme` und das XMLTV-Parsing liegen in `Epg.kt`. Der Parser verwendet Android `Xml.newPullParser()`; Speicherung nutzt Android SharedPreferences und JSON.
+- `MainActivity.kt` verbindet derzeit UI, Import-Orchestrierung, Persistenz und Senderliste. Es gibt noch keine dedizierte Domain-/Daten-Schicht und keine neutralen Tests für M3U-/XMLTV-Verarbeitung.
+- Media3/ExoPlayer-Abhängigkeiten sind in `app/build.gradle.kts` vorhanden; im aktuellen Quellbaum ist aber noch keine Player-Implementierung auffindbar.
+
+### Empfohlene kleinschrittige Trennung
+
+1. Bei der anstehenden Player-Arbeit `TvChannel` und Playlist-Parser zuerst in ein eigenständiges, Android-freies Kernpaket überführen. Parsing soll reine Kotlin-Logik sein und mit JVM-Unit-Tests abgesichert werden.
+2. Netzabruf und Dokumentauswahl als getrennte Plattformadapter behandeln; Parser erhält nur Text und liefert Senderdaten.
+3. Persistenzschnittstelle für Sender/EPG definieren; Android kann zunächst SharedPreferences/Room verwenden, Windows später eine passende lokale Speicherung.
+4. EPG/XMLTV-Trennung analog durchführen, wenn EPG im Stream-Ausbau wieder aktiv bearbeitet wird.
+5. Erst wenn konkrete gemeinsame Logik entstanden ist, über ein Gradle-`:core`-Modul oder eine andere gemeinsam konsumierbare Bibliothek entscheiden. Noch keine Kotlin-Multiplatform-Migration und keine Windows-Laufzeitabhängigkeit in Android ergänzen.
+
+Diese Aufnahme ist eine Bestandsanalyse und ändert weder Android-Verhalten noch Lizenzlogik. Stream und Browser bleiben die nächste Produktpriorität; Windows-Prototyp folgt parallel in kleinen, messbaren Schritten.
