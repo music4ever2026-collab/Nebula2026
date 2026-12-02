@@ -104,3 +104,44 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Vor der endgültigen Zielplattformentscheidung das genaue Lenovo-Modell, CPU, RAM und Windows-Architektur (x64/ARM64) erfragen.
 - Die Windows-Vorbereitung darf die vereinbarte Reihenfolge TSL1, danach Stream und Browser nicht blockieren. Bestehende TSL1-Infrastruktur und Lizenzverträge bleiben unverändert.
 - Architekturentscheidung im Detail: `docs/architecture/WINDOWS_DESKTOP_DECISION.md`.
+
+
+## Aktueller Arbeitsstand – Stream-Player und nächste Schritte (2026-12-02, aktualisiert)
+
+### Zuletzt umgesetzt
+- Player startet im immersiven Vollbild; Dialogfenster nutzt Edge-to-Edge und füllt den Bildschirm.
+- Der Nutzer hat den Vollbild-Hintergrund auf einem realen Android-Gerät geprüft und bestätigt: Die darunterliegende Senderliste scheint nicht mehr links durch; die Player-Steuerung lässt sich sauber ein-/ausblenden.
+- Beschriftung der Player-Aktion „Schließen“ wurde auf **„Stop“** geändert, damit das Beenden der Wiedergabe nicht mit dem Ausblenden der Steuerung verwechselt wird.
+- Play/Pause-Anzeige wird über Media3-Player-Callbacks mit dem tatsächlichen Wiedergabestatus synchronisiert.
+- Tonspur- und Untertitelauswahl sind über Media3 `TrackSelectionDialogBuilder` an den Player angebunden.
+- Player-Orientierungsumschaltung implementiert:
+  - Vollbild-Modus setzt Querformat.
+  - Fenster-Modus setzt Hochformat.
+  - Beim Verlassen des Players wird die zuvor eingestellte Geräteausrichtung wiederhergestellt.
+  - **Wichtig:** Die Orientierungsumschaltung ist implementiert und CI-grün; der separate Praxistest dieser neuen Umschaltung auf dem Gerät steht noch aus.
+- Alle Änderungen ausschließlich auf `development`; `main` blieb unangetastet.
+
+### Relevante Commits und CI
+- `d905342b7f9f9ad02acebb81a0635ac5c325c81f` – Media3-Tonspur-/Untertitel-Dialogkonstruktoren korrigiert.
+  - Actions Run #62: `46860541034` – success.
+- `3222573557ab40850cfe74d5252e3f07d22054ea` – Play/Pause-Zustand mit Media3 synchronisieren.
+  - Actions Run #63: `46863542299` – success.
+- `8c496fce66d18e507c529751c18fb920b29c3fe6` – Player-Aktion in „Stop“ umbenennen.
+  - Separater Run #64 wurde durch den direkt folgenden Push abgebrochen; die Änderung ist im nachfolgenden Quellstand enthalten.
+- `1fd7cb7c7bafdc6e171a5f9ecf34df95a60fd770` – Player-Dialog Edge-to-Edge.
+  - Actions Run #65: `46865567821` – success.
+- `04c8e1ea52d15fcc8862c0a82576c672dabc1938` – Player zwischen Quer- und Hochformat umschalten.
+  - Actions Run #66: `46866968386` – **completed / success**.
+- Actions: https://github.com/firetvstick2k2-afk/NEBULA/actions
+
+### Aktuelle Nutzerentscheidung / Prioritäten
+- Der Nutzer ist mit dem aktuellen Vollbildverhalten zufrieden; die darunterliegende Senderliste ist nicht mehr sichtbar.
+- Kleinere Player-Verfeinerungen (z. B. weitere Stabilitäts-/Bedienungsprüfungen, Format-/Senderwechsel-Feinschliff) werden ausdrücklich **vorerst zurückgestellt**. Es sind keine aktuell bestätigten Blocker; als spätere Verbesserungen vormerken und nicht ungefragt weiter ausbauen.
+- Nächster größerer Arbeitsschritt ist der **Menü-Ausbau**.
+- Für den ersten Sprachumfang verbindlich vorgesehen: **Deutsch (Standardsprache), Englisch, Arabisch und Französisch**.
+- Spracharchitektur von Beginn an erweiterbar gestalten; weitere Sprachen später ergänzen, insbesondere Amharisch und weitere äthiopische Sprachen.
+- Arabisch muss RTL-Layout unterstützen, nicht nur übersetzte Texte.
+- Menüstruktur: klare Kategorien und Unterbereiche; geplante Funktionen können als vorbereitete Menüeinträge/Schaltflächen vorgesehen werden.
+- **Browser und Streaming-Webseiten kommen erst nach dem Menü-Ausbau.** Browserbereich für rechtmäßig nutzbare/offizielle Streaming-Seiten und gespeicherte Links.
+- Aktuelle Reihenfolge: (1) Menü-Ausbau inkl. Sprachwahl und RTL-Grundlage, (2) danach Browser und erlaubte Streaming-Webseiten/gespeicherte Links. Player-Feinschliff bleibt geparkt, bis der Nutzer ihn wieder priorisiert.
+- Bestehende Player-Funktionen nicht unbeabsichtigt regressieren; vor Änderungen an Player/Dialog/Orientierung prüfen, dass Vollbild, Stop und Orientierung erhalten bleiben.
