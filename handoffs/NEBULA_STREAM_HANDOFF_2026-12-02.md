@@ -62,3 +62,14 @@ Private Android-Media-Center-App mit installierbarer APK und langfristig stabile
 
 ## Kommunikationsstil
 Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs zuerst den tatsächlichen Fehler untersuchen, keine geratenen Änderungen.
+
+
+## Build-Verifikation: EPG-Compile-Fix erfolgreich (2026-12-02)
+- Der vorher rote Build wurde anhand des tatsächlichen Kotlin-Fehlers korrigiert: In `Epg.kt` fehlte der Import `androidx.lifecycle.lifecycleScope`.
+- Fix-Commit auf `development`: `be956c8d7871cbf212a18d0efa40cd0379f58555` – „Fix missing lifecycleScope import in EPG screen“.
+- GitHub Actions Run #19: `46790001668` – **completed / success**.
+- Job „Build and test“ erfolgreich; Schritte „Run unit tests“, „Build debug APK“ und „Upload debug APK“ jeweils erfolgreich.
+- Debug-APK-Artefakt `nebula-stream-debug-apk` vorhanden (14.774.726 Bytes; nicht abgelaufen).
+- Actions-Link: https://github.com/firetvstick2k2-afk/NEBULA/actions/runs/46790001668
+- Damit ist der CI-Build samt Unit-Tests und Debug-APK-Upload für diesen Commit bestätigt. Ein Installationstest auf einem realen Android-Gerät ist davon getrennt und noch nicht dokumentiert.
+- Nächster Arbeitsschritt bleibt gemäß Priorität: TSL1-Sicherheits-/Lizenzsystem mit dem gemeinsamen `topf_secret`-Produkt-Claim integrieren und testen. EPG-/Medienfeatures erst danach weiter ausbauen.
