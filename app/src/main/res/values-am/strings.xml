@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_title">ምናሌ</string>
+    <string name="menu_close">ዝጋ</string>
+    <string name="menu_back">ተመለስ</string>
+    <string name="menu_settings">ቅንብሮች</string>
+    <string name="menu_media">ሚዲያ እና ቀጥታ ቲቪ</string>
+    <string name="menu_program">የፕሮግራም መመሪያ</string>
+    <string name="menu_language">የመተግበሪያ ቋንቋ</string>
+    <string name="menu_language_hint">ምርጫዎ ይቀመጣል እና በሚቀጥለው ጊዜ ሲከፈት ይተገበራል።</string>
+    <string name="language_german">ጀርመንኛ</string>
+    <string name="language_english">እንግሊዝኛ</string>
+    <string name="language_arabic">ዓረብኛ</string>
+    <string name="language_french">ፈረንሳይኛ</string>
+    <string name="language_turkish">ቱርክኛ</string>
+    <string name="language_amharic">አማርኛ</string>
+    <string name="menu_playlists">የእኔ የዝርዝር ማጫወቻዎች</string>
+    <string name="menu_no_playlists">እስካሁን ምንም የዝርዝር ማጫወቻ የለም።</string>
+    <string name="menu_import_file">የዝርዝር ማጫወቻን ከፋይል አስገባ</string>
+    <string name="menu_import_url">የዝርዝር ማጫወቻን በURL አስገባ</string>
+    <string name="menu_groups">የቻናል ምድቦች</string>
+    <string name="menu_open_epg">የፕሮግራም መመሪያን ክፈት</string>
+    <string name="menu_future">ሌሎች ክፍሎች – በዕቅድ ላይ</string>
+    <string name="menu_browser">አሳሽ እና የስትሪሚንግ ድረ-ገጾች</string>
+    <string name="menu_library">የሚዲያ ቤተ-መጽሐፍት እና የአካባቢ ሚዲያ</string>
+    <string name="menu_vpn">የVPN ግንኙነት</string>
+    <string name="menu_future_hint">እነዚህ ክፍሎች በኋለኞቹ የልማት ደረጃዎች ይነቃሉ።</string>
+</resources>
