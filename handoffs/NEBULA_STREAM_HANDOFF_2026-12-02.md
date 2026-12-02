@@ -214,3 +214,13 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Ergänzt: Icons für Medien/Live-TV, EPG, Einstellungen, Browser, Mediathek, VPN, Playlist-Datei/-URL und Gruppen; Flaggen-Icons bei den fünf Sprachoptionen.
 - Commit auf `development`: `72288efbe87af67a344cbc24cf19c1718f2cfa87` – „Add visual menu icons and apply language changes immediately“.
 - Noch zu testen: tatsächlicher Sprachwechsel auf Gerät (Menütexte sofort; übrige fest codierte deutsche App-Texte werden in einem späteren Lokalisierungsschritt übertragen) sowie arabisches RTL.
+
+
+## Eigenes NEBULA Launcher-Icon integriert (2026-12-02)
+- Nutzer stellte das finale quadratische NEBULA-Logo bereit: Galaxie, leuchtendes Play-Symbol, Neon-Blau-Rahmen und Schriftzug „NEBULA – IPTV STREAM PLAYER“.
+- Das Motiv wurde als WebP-Launcher-Grafik in die Android-Ressourcen übernommen.
+- Adaptive-Icon-Konfiguration (mipmap-anydpi-v26/ic_launcher.xml) nutzt nun das originale NEBULA-Motiv als Vordergrund auf schwarzem Hintergrund.
+- Zusätzlich wurde eine mipmap-nodpi/ic_launcher.webp-Fallback-Ressource für Geräte ohne Adaptive-Icon-Unterstützung ergänzt.
+- Manifest verweist bereits auf @mipmap/ic_launcher und @mipmap/ic_launcher als Round Icon; diese Referenzen bleiben unverändert.
+- Commit auf development: 0e1b815f33fb2d944d3d0331eda5e195d2d8f078 – „Add custom NEBULA galaxy launcher icon“.
+- Noch offen: CI-Build verifizieren und anschließend auf dem Android-Gerät kontrollieren, wie der Launcher das Icon mit der jeweiligen Gerätemaske darstellt.
