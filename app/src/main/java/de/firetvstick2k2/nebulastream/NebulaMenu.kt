@@ -1,5 +1,6 @@
 package de.firetvstick2k2.nebulastream
 
+import android.app.Activity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -72,16 +73,17 @@ fun NebulaMenuDialog(
                         Text(stringResource(R.string.menu_language), color = MenuBlue, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.menu_language_hint), color = MenuMuted)
                         listOf(
-                            "de" to stringResource(R.string.language_german),
-                            "en" to stringResource(R.string.language_english),
-                            "ar" to stringResource(R.string.language_arabic),
-                            "fr" to stringResource(R.string.language_french),
-                            "tr" to stringResource(R.string.language_turkish)
-                        ).forEach { (tag, label) ->
-                            MenuEntry(label, selected = currentLanguage == tag) {
+                            Triple("de", "🇩🇪", stringResource(R.string.language_german)),
+                            Triple("en", "🇬🇧", stringResource(R.string.language_english)),
+                            Triple("ar", "🇸🇦", stringResource(R.string.language_arabic)),
+                            Triple("fr", "🇫🇷", stringResource(R.string.language_french)),
+                            Triple("tr", "🇹🇷", stringResource(R.string.language_turkish))
+                        ).forEach { (tag, icon, label) ->
+                            MenuEntry(label, selected = currentLanguage == tag, icon = icon) {
                                 context.getSharedPreferences("nebula_settings", android.content.Context.MODE_PRIVATE)
                                     .edit().putString("app_language", tag).apply()
                                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                                (context as? Activity)?.recreate()
                             }
                         }
                     }
@@ -89,28 +91,28 @@ fun NebulaMenuDialog(
                         Text(stringResource(R.string.menu_playlists), color = MenuBlue, fontWeight = FontWeight.Bold)
                         if (playlists.isEmpty()) Text(stringResource(R.string.menu_no_playlists), color = MenuMuted)
                         playlists.forEach { playlist ->
-                            MenuEntry(playlist.name + "  ·  " + playlist.channels.size, activePlaylistId == playlist.id) {
+                            MenuEntry(playlist.name + "  ·  " + playlist.channels.size, activePlaylistId == playlist.id, icon = "📺") {
                                 onSelectPlaylist(playlist)
                             }
                         }
-                        MenuEntry(stringResource(R.string.menu_import_file)) { onImportFile() }
-                        MenuEntry(stringResource(R.string.menu_import_url)) { onImportUrl() }
+                        MenuEntry(stringResource(R.string.menu_import_file), icon = "📂") { onImportFile() }
+                        MenuEntry(stringResource(R.string.menu_import_url), icon = "🔗") { onImportUrl() }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
                         Text(stringResource(R.string.menu_groups), color = MenuBlue, fontWeight = FontWeight.Bold)
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            items(groups) { group -> MenuEntry(group, selectedGroup == group) { onSelectGroup(group) } }
+                            items(groups) { group -> MenuEntry(group, selectedGroup == group, icon = "📁") { onSelectGroup(group) } }
                         }
                     }
-                    "program" -> MenuEntry(stringResource(R.string.menu_open_epg)) { onOpenEpg() }
+                    "program" -> MenuEntry(stringResource(R.string.menu_open_epg), icon = "🗓️") { onOpenEpg() }
                     else -> {
-                        MenuEntry(stringResource(R.string.menu_media)) { page = "media" }
-                        MenuEntry(stringResource(R.string.menu_program)) { page = "program" }
-                        MenuEntry(stringResource(R.string.menu_settings)) { page = "settings" }
+                        MenuEntry(stringResource(R.string.menu_media), icon = "📺") { page = "media" }
+                        MenuEntry(stringResource(R.string.menu_program), icon = "🗓️") { page = "program" }
+                        MenuEntry(stringResource(R.string.menu_settings), icon = "⚙️") { page = "settings" }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
                         Text(stringResource(R.string.menu_future), color = MenuBlue, fontWeight = FontWeight.Bold)
-                        MenuEntry(stringResource(R.string.menu_browser), enabled = false) {}
-                        MenuEntry(stringResource(R.string.menu_library), enabled = false) {}
-                        MenuEntry(stringResource(R.string.menu_vpn), enabled = false) {}
+                        MenuEntry(stringResource(R.string.menu_browser), enabled = false, icon = "🌐") {}
+                        MenuEntry(stringResource(R.string.menu_library), enabled = false, icon = "🎞️") {}
+                        MenuEntry(stringResource(R.string.menu_vpn), enabled = false, icon = "🔒") {}
                         Text(stringResource(R.string.menu_future_hint), color = MenuMuted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -122,7 +124,7 @@ fun NebulaMenuDialog(
 }
 
 @Composable
-private fun MenuEntry(label: String, selected: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+private fun MenuEntry(label: String, selected: Boolean = false, enabled: Boolean = true, icon: String = "•", onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth()
             .background(if (selected) Color(0xFF071A28) else MenuPanel, RoundedCornerShape(12.dp))
@@ -130,7 +132,8 @@ private fun MenuEntry(label: String, selected: Boolean = false, enabled: Boolean
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(if (selected) "✓  " else "  ", color = MenuBlue, fontWeight = FontWeight.Bold)
+        Text(icon, modifier = Modifier.width(34.dp), fontSize = 20.sp)
+        if (selected) Text("✓", color = MenuBlue, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 10.dp))
         Text(label, color = when { !enabled -> MenuMuted.copy(alpha = 0.55f); selected -> MenuBlue; else -> Color.White },
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.weight(1f))
         if (!enabled) Text("•", color = MenuMuted)
