@@ -65,6 +65,7 @@ fun NebulaPlayerScreen(
     var playbackError by remember(channel.streamUrl) { mutableStateOf<String?>(null) }
     var isBuffering by remember(channel.streamUrl) { mutableStateOf(true) }
     var controlsVisible by remember { mutableStateOf(true) }
+    var isPlaying by remember { mutableStateOf(false) }
     var muted by remember { mutableStateOf(false) }
     var volume by remember { mutableFloatStateOf(1f) }
     var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
@@ -96,6 +97,10 @@ fun NebulaPlayerScreen(
             }
             override fun onPlaybackStateChanged(playbackState: Int) {
                 isBuffering = playbackState == Player.STATE_BUFFERING
+                isPlaying = player.isPlaying
+            }
+            override fun onIsPlayingChanged(playing: Boolean) {
+                isPlaying = playing
             }
         }
         player.addListener(listener)
@@ -152,9 +157,10 @@ fun NebulaPlayerScreen(
                     TextButton(enabled = hasPrevious, onClick = {
                         if (hasPrevious) onChannelSelected(playlistChannels[(currentIndex - 1 + playlistChannels.size) % playlistChannels.size])
                     }) { Text("◀ Zurück", color = if (hasPrevious) Color.White else Color.Gray) }
-                    Button(onClick = { if (player.isPlaying) player.pause() else player.play() },
-                        colors = ButtonDefaults.buttonColors(containerColor = PlayerBlue, contentColor = Color.Black)) {
-                        Text(if (player.isPlaying) "Ⅱ Pause" else "▶ Play")
+                    Button(onClick = {
+                        if (isPlaying) player.pause() else player.play()
+                    }, colors = ButtonDefaults.buttonColors(containerColor = PlayerBlue, contentColor = Color.Black)) {
+                        Text(if (isPlaying) "Ⅱ Pause" else "▶ Play")
                     }
                     TextButton(enabled = hasNext, onClick = {
                         if (hasNext) onChannelSelected(playlistChannels[(currentIndex + 1) % playlistChannels.size])
