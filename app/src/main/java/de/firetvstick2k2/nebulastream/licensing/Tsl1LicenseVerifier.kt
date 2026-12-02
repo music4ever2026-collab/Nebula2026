@@ -71,7 +71,7 @@ internal object Tsl1LicenseVerifier {
         val issuedValue = payload.opt("issuedAt")
         require(issuedValue is Long || issuedValue is Int)
         val issuedAt = (issuedValue as Number).toLong()
-        require(issuedAt > 0L && issuedAt <= nowSeconds + MAX_FUTURE_ISSUED_SKEW_SECONDS)
+        require(issuedAt > 0L)
 
         if (type == "lifetime") {
             require(!payload.has("expiresAt"))
@@ -98,5 +98,4 @@ internal object Tsl1LicenseVerifier {
 
     private val BASE64_URL_REGEX = Regex("^[A-Za-z0-9_-]+$")
     private val UUID_REGEX = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
-    private const val MAX_FUTURE_ISSUED_SKEW_SECONDS = 300L
 }
