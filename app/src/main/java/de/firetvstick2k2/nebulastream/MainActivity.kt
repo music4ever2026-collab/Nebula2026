@@ -9,40 +9,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -60,6 +34,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.UUID
 
 private val NebulaBlack = Color(0xFF000000)
 private val NebulaPanel = Color(0xFF080B12)
@@ -75,50 +50,86 @@ data class TvChannel(
     val tvgId: String = ""
 )
 
+data class TvPlaylist(
+    val id: String,
+    val name: String,
+    val channels: List<TvChannel>
+)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val library = loadPlaylists()
         setContent {
             NebulaTheme {
                 NebulaLicenseGate {
                     NebulaHome(
-                        initialChannels = loadChannels(),
+                        initialPlaylists = library.first,
+                        initialActiveId = library.second,
                         onImportText = ::importFromUrl,
                         onImportFile = ::importFromFile,
-                        onChannelsChanged = ::saveChannels
+                        onPlaylistsChanged = ::savePlaylists
                     )
                 }
             }
         }
     }
 
-    private fun loadChannels(): List<TvChannel> {
-        val raw = getSharedPreferences("nebula_library", MODE_PRIVATE)
-            .getString("channels", null) ?: return emptyList()
+    private fun loadPlaylists(): Pair<List<TvPlaylist>, String?> {
+        val prefs = getSharedPreferences("nebula_library", MODE_PRIVATE)
+        val saved = prefs.getString("playlists", null)
+        if (saved != null) {
+            return try {
+                val array = JSONArray(saved)
+                val lists = (0 until array.length()).map { i ->
+                    val item = array.getJSONObject(i)
+                    val entries = item.optJSONArray("channels") ?: JSONArray()
+                    val channels = (0 until entries.length()).map { j ->
+                        val c = entries.getJSONObject(j)
+                        TvChannel(c.optString("name"), c.optString("url"),
+                            c.optString("group", "Allgemein"), c.optString("logo"), c.optString("tvgId"))
+                    }
+                    TvPlaylist(item.optString("id", UUID.randomUUID().toString()),
+                        item.optString("name", "Playlist"), channels)
+                }
+                lists to prefs.getString("active_playlist", lists.firstOrNull()?.id)
+            } catch (_: Exception) { emptyList<TvPlaylist>() to null }
+        }
+        // Migrate the previous single-playlist library without losing its contents.
+        val legacy = prefs.getString("channels", null) ?: return emptyList<TvPlaylist>() to null
         return try {
-            val array = JSONArray(raw)
-            (0 until array.length()).map { index ->
-                val item = array.getJSONObject(index)
-                TvChannel(item.optString("name"), item.optString("url"),
-                    item.optString("group", "Allgemein"), item.optString("logo"),
-                    item.optString("tvgId"))
+            val array = JSONArray(legacy)
+            val channels = (0 until array.length()).map { i ->
+                val c = array.getJSONObject(i)
+                TvChannel(c.optString("name"), c.optString("url"),
+                    c.optString("group", "Allgemein"), c.optString("logo"), c.optString("tvgId"))
             }
-        } catch (_: Exception) { emptyList() }
+            if (channels.isEmpty()) emptyList<TvPlaylist>() to null
+            else {
+                val migrated = TvPlaylist(UUID.randomUUID().toString(), "Meine Playlist", channels)
+                listOf(migrated) to migrated.id
+            }
+        } catch (_: Exception) { emptyList<TvPlaylist>() to null }
     }
 
-    private fun saveChannels(channels: List<TvChannel>) {
+    private fun savePlaylists(playlists: List<TvPlaylist>, activeId: String?) {
         val array = JSONArray()
-        channels.forEach { channel ->
+        playlists.forEach { playlist ->
+            val channels = JSONArray()
+            playlist.channels.forEach { c ->
+                channels.put(JSONObject().apply {
+                    put("name", c.name); put("url", c.streamUrl); put("group", c.group)
+                    put("logo", c.logo); put("tvgId", c.tvgId)
+                })
+            }
             array.put(JSONObject().apply {
-                put("name", channel.name)
-                put("url", channel.streamUrl)
-                put("group", channel.group)
-                put("logo", channel.logo)
-                put("tvgId", channel.tvgId)
+                put("id", playlist.id); put("name", playlist.name); put("channels", channels)
             })
         }
-        getSharedPreferences("nebula_library", MODE_PRIVATE)
-            .edit().putString("channels", array.toString()).apply()
+        getSharedPreferences("nebula_library", MODE_PRIVATE).edit()
+            .putString("playlists", array.toString())
+            .putString("active_playlist", activeId)
+            .apply()
     }
 
     private fun importFromFile(uri: Uri, onResult: (Result<List<TvChannel>>) -> Unit) {
@@ -151,10 +162,7 @@ class MainActivity : ComponentActivity() {
                         require(connection.responseCode in 200..299) {
                             "Serverantwort: HTTP ${connection.responseCode}"
                         }
-                        val content = connection.inputStream.bufferedReader(Charsets.UTF_8).use {
-                            it.readText()
-                        }
-                        parseM3u(content)
+                        parseM3u(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
                     } finally { connection.disconnect() }
                 }
             }
@@ -191,10 +199,7 @@ internal fun parseM3u(content: String): List<TvChannel> {
                 channels += TvChannel(pendingName!!.ifBlank { "Unbekannter Sender" },
                     line, pendingGroup, pendingLogo, pendingTvgId)
             }
-            pendingName = null
-            pendingGroup = "Allgemein"
-            pendingLogo = ""
-            pendingTvgId = ""
+            pendingName = null; pendingGroup = "Allgemein"; pendingLogo = ""; pendingTvgId = ""
         }
     }
     require(channels.isNotEmpty()) { "Die Playlist enthält keine lesbaren Sender mit Stream-Adressen." }
@@ -209,131 +214,153 @@ private fun NebulaTheme(content: @Composable () -> Unit) {
             background = NebulaBlack, surface = NebulaPanel,
             onBackground = Color.White, onSurface = Color.White,
             onSurfaceVariant = MutedText, outline = NeonBlue.copy(alpha = 0.65f)
-        ),
-        content = content
+        ), content = content
     )
 }
 
 @Composable
 private fun NebulaHome(
-    initialChannels: List<TvChannel>,
+    initialPlaylists: List<TvPlaylist>,
+    initialActiveId: String?,
     onImportText: (String, (Result<List<TvChannel>>) -> Unit) -> Unit,
     onImportFile: (Uri, (Result<List<TvChannel>>) -> Unit) -> Unit,
-    onChannelsChanged: (List<TvChannel>) -> Unit
+    onPlaylistsChanged: (List<TvPlaylist>, String?) -> Unit
 ) {
-    val channels = remember { mutableStateListOf<TvChannel>().apply { addAll(initialChannels) } }
+    val playlists = remember { mutableStateListOf<TvPlaylist>().apply { addAll(initialPlaylists) } }
+    var activeId by remember { mutableStateOf(initialActiveId ?: initialPlaylists.firstOrNull()?.id) }
     var showUrlDialog by remember { mutableStateOf(false) }
+    var showNameDialog by remember { mutableStateOf(false) }
+    var showRenameDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
     var showEpg by remember { mutableStateOf(false) }
     var selectedChannel by remember { mutableStateOf<TvChannel?>(null) }
     var playlistUrl by remember { mutableStateOf("") }
+    var playlistName by remember { mutableStateOf("") }
+    var renameValue by remember { mutableStateOf("") }
+    var pendingChannels by remember { mutableStateOf<List<TvChannel>?>(null) }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var selectedGroup by remember { mutableStateOf("Alle") }
+
+    val activePlaylist = playlists.firstOrNull { it.id == activeId } ?: playlists.firstOrNull()
+    val channels = activePlaylist?.channels.orEmpty()
+    fun persist(updated: List<TvPlaylist>, selected: String?) {
+        playlists.clear(); playlists.addAll(updated); activeId = selected
+        onPlaylistsChanged(updated, selected)
+    }
+    fun addImported(name: String, imported: List<TvChannel>) {
+        val cleanName = name.trim().ifBlank { "Neue Playlist" }
+        val entry = TvPlaylist(UUID.randomUUID().toString(), cleanName, imported)
+        persist(playlists.toList() + entry, entry.id)
+        selectedGroup = "Alle"
+        message = "${imported.size} Sender in „${cleanName}“ gespeichert."
+    }
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             loading = true
             onImportFile(uri) { result ->
                 loading = false
-                result.onSuccess { imported ->
-                    channels.clear(); channels.addAll(imported); onChannelsChanged(imported)
-                    selectedGroup = "Alle"; message = "${imported.size} Sender erfolgreich importiert."
+                result.onSuccess {
+                    pendingChannels = it
+                    playlistName = ""
+                    showNameDialog = true
                 }.onFailure { message = it.message ?: "Import fehlgeschlagen." }
             }
         }
     }
     val groups = listOf("Alle") + channels.map { it.group }.distinct().sorted()
-    val visibleChannels = if (selectedGroup == "Alle") channels.toList()
-        else channels.filter { it.group == selectedGroup }
+    val visibleChannels = if (selectedGroup == "Alle") channels else channels.filter { it.group == selectedGroup }
 
     Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
-        Column(
-            Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("NEBULA", color = NeonBlue, fontSize = 15.sp,
-                    fontWeight = FontWeight.Black, letterSpacing = 6.sp)
+                Text("NEBULA", color = NeonBlue, fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 6.sp)
                 Text("Deine Medienwelt.", fontSize = 29.sp, fontWeight = FontWeight.Bold)
-                Text("Tiefschwarz. Neonblau. Ganz deine Welt.",
-                    color = NeonBlueSoft, style = MaterialTheme.typography.bodyMedium)
+                Text("Tiefschwarz. Neonblau. Ganz deine Welt.", color = NeonBlueSoft)
             }
-            Card(
-                colors = CardDefaults.cardColors(containerColor = NebulaPanel),
-                border = BorderStroke(1.dp, NeonBlue.copy(alpha = 0.75f)),
-                shape = RoundedCornerShape(18.dp)
-            ) {
-                Column(Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("PLAYLIST IMPORT", color = NeonBlue, fontWeight = FontWeight.Bold,
-                        letterSpacing = 2.sp)
-                    Text("M3U und M3U8 – per Datei oder Internetadresse", color = MutedText)
-                    Button(
-                        onClick = { filePicker.launch(arrayOf("application/x-mpegURL", "audio/x-mpegurl", "text/plain", "*/*")) },
+            Card(colors = CardDefaults.cardColors(containerColor = NebulaPanel),
+                border = BorderStroke(1.dp, NeonBlue.copy(alpha = 0.75f)), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text("PLAYLIST-VERWALTUNG", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Text("Playlists importieren, benennen und dauerhaft speichern.", color = MutedText)
+                    Button(onClick = { filePicker.launch(arrayOf("application/x-mpegURL", "audio/x-mpegurl", "text/plain", "*/*")) },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = NeonBlue, contentColor = NebulaBlack)
-                    ) { Text("Datei auswählen", fontWeight = FontWeight.Bold) }
-                    OutlinedButton(
-                        onClick = { showUrlDialog = true }, modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, NeonBlue),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)
-                    ) { Text("Playlist-URL hinzufügen") }
-                    OutlinedButton(
-                        onClick = { showEpg = true }, modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, NeonBlue),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)
-                    ) { Text("Programmübersicht / EPG") }
-                    if (loading) {
-                        Row(verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            CircularProgressIndicator(color = NeonBlue,
-                                modifier = Modifier.width(22.dp).height(22.dp), strokeWidth = 2.dp)
-                            Text("Playlist wird eingelesen …", color = NeonBlueSoft)
-                        }
+                        colors = ButtonDefaults.buttonColors(containerColor = NeonBlue, contentColor = NebulaBlack)) {
+                        Text("Neue Playlist aus Datei", fontWeight = FontWeight.Bold)
                     }
-                    message?.let {
-                        Text(it, color = if (it.contains("erfolgreich")) NeonBlueSoft else Color(0xFFFF8A80))
+                    OutlinedButton(onClick = { showUrlDialog = true }, modifier = Modifier.fillMaxWidth(),
+                        border = BorderStroke(1.dp, NeonBlue), colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)) {
+                        Text("Neue Playlist per URL")
+                    }
+                    OutlinedButton(onClick = { showEpg = true }, modifier = Modifier.fillMaxWidth(),
+                        border = BorderStroke(1.dp, NeonBlue), colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)) {
+                        Text("Programmübersicht / EPG")
+                    }
+                    if (loading) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CircularProgressIndicator(color = NeonBlue, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                        Text("Playlist wird eingelesen …", color = NeonBlueSoft)
+                    }
+                    message?.let { Text(it, color = NeonBlueSoft) }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("MEINE PLAYLISTS", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Text("${playlists.size} gespeichert", color = MutedText, style = MaterialTheme.typography.labelMedium)
+            }
+            if (playlists.isNotEmpty()) {
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 190.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    items(playlists, key = { it.id }) { playlist ->
+                        Row(Modifier.fillMaxWidth().background(
+                            if (playlist.id == activePlaylist?.id) Color(0xFF071A28) else NebulaPanel,
+                            RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f).clickable {
+                                activeId = playlist.id; selectedGroup = "Alle"; onPlaylistsChanged(playlists.toList(), activeId)
+                            }.padding(vertical = 5.dp)) {
+                                Text(playlist.name, color = if (playlist.id == activePlaylist?.id) NeonBlue else Color.White,
+                                    fontWeight = FontWeight.SemiBold)
+                                Text("${playlist.channels.size} Sender", color = MutedText, style = MaterialTheme.typography.labelSmall)
+                            }
+                            TextButton(onClick = { renameValue = playlist.name; activeId = playlist.id; showRenameDialog = true }) {
+                                Text("Umbenennen", color = NeonBlueSoft)
+                            }
+                            TextButton(onClick = { activeId = playlist.id; showDeleteDialog = true }) {
+                                Text("Löschen", color = Color(0xFFFF8A80))
+                            }
+                        }
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("SENDER", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                Text("${channels.size} gespeichert", color = MutedText,
-                    style = MaterialTheme.typography.labelMedium)
+                Text("${channels.size} Sender", color = MutedText, style = MaterialTheme.typography.labelMedium)
             }
             if (channels.isEmpty()) {
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Text("Noch keine Sender vorhanden.\nImportiere deine erste Playlist.", color = MutedText)
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(if (playlists.isEmpty()) "Noch keine Playlist vorhanden.\nImportiere deine erste Playlist."
+                        else "Diese Playlist enthält keine Sender.", color = MutedText)
                 }
             } else {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     groups.forEach { group ->
-                        Text(group,
-                            color = if (selectedGroup == group) NebulaBlack else NeonBlueSoft,
-                            modifier = Modifier.background(
-                                if (selectedGroup == group) NeonBlue else NebulaPanel,
-                                RoundedCornerShape(50)
-                            ).clickable { selectedGroup = group }
-                                .padding(horizontal = 13.dp, vertical = 8.dp),
+                        Text(group, color = if (selectedGroup == group) NebulaBlack else NeonBlueSoft,
+                            modifier = Modifier.background(if (selectedGroup == group) NeonBlue else NebulaPanel, RoundedCornerShape(50))
+                                .clickable { selectedGroup = group }.padding(horizontal = 13.dp, vertical = 8.dp),
                             style = MaterialTheme.typography.labelMedium)
                     }
                 }
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(visibleChannels) { channel ->
-                        Card(
-                            modifier = Modifier.clickable { selectedChannel = channel },
+                        Card(modifier = Modifier.clickable { selectedChannel = channel },
                             colors = CardDefaults.cardColors(containerColor = NebulaPanel),
-                            border = BorderStroke(0.7.dp, NeonBlue.copy(alpha = 0.35f)),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
+                            border = BorderStroke(0.7.dp, NeonBlue.copy(alpha = 0.35f)), shape = RoundedCornerShape(12.dp)) {
                             Column(Modifier.fillMaxWidth().padding(13.dp)) {
                                 Text(channel.name, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.height(3.dp))
-                                Text(channel.group, color = NeonBlueSoft,
-                                    style = MaterialTheme.typography.labelSmall)
-                                Text("Tippen zum Abspielen", color = MutedText,
-                                    style = MaterialTheme.typography.labelSmall)
+                                Text(channel.group, color = NeonBlueSoft, style = MaterialTheme.typography.labelSmall)
+                                Text("Tippen zum Abspielen", color = MutedText, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
@@ -343,55 +370,77 @@ private fun NebulaHome(
     }
 
     selectedChannel?.let { channel ->
-        Dialog(
-            onDismissRequest = { selectedChannel = null },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
-        ) {
+        Dialog(onDismissRequest = { selectedChannel = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
                 NebulaPlayerScreen(channel = channel, onClose = { selectedChannel = null })
             }
         }
     }
-
-    if (showEpg) {
-        Dialog(
-            onDismissRequest = { showEpg = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
-        ) {
-            Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
-                EpgScreen(channels = channels.toList(), onClose = { showEpg = false })
-            }
-        }
+    if (showEpg) Dialog(onDismissRequest = { showEpg = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = NebulaBlack) { EpgScreen(channels = channels, onClose = { showEpg = false }) }
     }
 
-    if (showUrlDialog) {
-        AlertDialog(
-            onDismissRequest = { showUrlDialog = false },
-            containerColor = NebulaPanel,
-            title = { Text("Playlist per URL", color = NeonBlue) },
-            text = {
-                OutlinedTextField(
-                    value = playlistUrl, onValueChange = { playlistUrl = it },
-                    label = { Text("https://…/playlist.m3u") },
-                    singleLine = true, modifier = Modifier.fillMaxWidth()
-                )
-            },
-            confirmButton = {
-                TextButton(enabled = playlistUrl.isNotBlank() && !loading, onClick = {
-                    showUrlDialog = false
-                    loading = true
-                    onImportText(playlistUrl) { result ->
-                        loading = false
-                        result.onSuccess { imported ->
-                            channels.clear(); channels.addAll(imported); onChannelsChanged(imported)
-                            selectedGroup = "Alle"; message = "${imported.size} Sender erfolgreich importiert."
-                        }.onFailure { message = it.message ?: "Import fehlgeschlagen." }
-                    }
-                }) { Text("Importieren", color = NeonBlue) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showUrlDialog = false }) { Text("Abbrechen", color = MutedText) }
+    if (showUrlDialog) AlertDialog(
+        onDismissRequest = { showUrlDialog = false }, containerColor = NebulaPanel,
+        title = { Text("Neue Playlist per URL", color = NeonBlue) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(value = playlistName, onValueChange = { playlistName = it },
+                    label = { Text("Name der Playlist") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = playlistUrl, onValueChange = { playlistUrl = it },
+                    label = { Text("https://…/playlist.m3u") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
-        )
-    }
+        },
+        confirmButton = { TextButton(enabled = playlistUrl.isNotBlank() && playlistName.isNotBlank() && !loading, onClick = {
+            showUrlDialog = false; loading = true
+            onImportText(playlistUrl) { result ->
+                loading = false
+                result.onSuccess { addImported(playlistName, it); playlistUrl = ""; playlistName = "" }
+                    .onFailure { message = it.message ?: "Import fehlgeschlagen." }
+            }
+        }) { Text("Importieren", color = NeonBlue) } },
+        dismissButton = { TextButton(onClick = { showUrlDialog = false }) { Text("Abbrechen", color = MutedText) } }
+    )
+
+    if (showNameDialog) AlertDialog(
+        onDismissRequest = { showNameDialog = false; pendingChannels = null }, containerColor = NebulaPanel,
+        title = { Text("Playlist benennen", color = NeonBlue) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("${pendingChannels?.size ?: 0} Sender wurden gefunden.")
+                OutlinedTextField(value = playlistName, onValueChange = { playlistName = it },
+                    label = { Text("Name der Playlist") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = { TextButton(enabled = playlistName.isNotBlank(), onClick = {
+            pendingChannels?.let { addImported(playlistName, it) }
+            pendingChannels = null; playlistName = ""; showNameDialog = false
+        }) { Text("Speichern", color = NeonBlue) } },
+        dismissButton = { TextButton(onClick = { showNameDialog = false; pendingChannels = null }) { Text("Abbrechen", color = MutedText) } }
+    )
+
+    if (showRenameDialog) AlertDialog(
+        onDismissRequest = { showRenameDialog = false }, containerColor = NebulaPanel,
+        title = { Text("Playlist umbenennen", color = NeonBlue) },
+        text = { OutlinedTextField(value = renameValue, onValueChange = { renameValue = it },
+            label = { Text("Neuer Name") }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
+        confirmButton = { TextButton(enabled = renameValue.isNotBlank(), onClick = {
+            val updated = playlists.map { if (it.id == activeId) it.copy(name = renameValue.trim()) else it }
+            persist(updated, activeId); showRenameDialog = false
+        }) { Text("Speichern", color = NeonBlue) } },
+        dismissButton = { TextButton(onClick = { showRenameDialog = false }) { Text("Abbrechen", color = MutedText) } }
+    )
+
+    if (showDeleteDialog) AlertDialog(
+        onDismissRequest = { showDeleteDialog = false }, containerColor = NebulaPanel,
+        title = { Text("Playlist löschen?", color = Color(0xFFFF8A80)) },
+        text = { Text("„${playlists.firstOrNull { it.id == activeId }?.name ?: "Playlist"}“ und ihre gespeicherten Sender werden gelöscht. Andere Playlists bleiben erhalten.") },
+        confirmButton = { TextButton(onClick = {
+            val remaining = playlists.filterNot { it.id == activeId }
+            val nextId = remaining.firstOrNull()?.id
+            persist(remaining, nextId); selectedGroup = "Alle"; showDeleteDialog = false
+            message = if (remaining.isEmpty()) "Alle Playlists wurden gelöscht." else "Playlist gelöscht."
+        }) { Text("Endgültig löschen", color = Color(0xFFFF8A80)) } },
+        dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Abbrechen", color = MutedText) } }
+    )
 }
