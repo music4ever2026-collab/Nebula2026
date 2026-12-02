@@ -186,3 +186,14 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Türkisch in der App-Sprachauswahl und der Android-Locale-Konfiguration registriert.
 - Aktueller Sprachumfang: Deutsch (Standard), Englisch, Arabisch (mit RTL-Anforderung), Französisch und Türkisch.
 - Weitere Sprachen wie Amharisch und andere äthiopische Sprachen bleiben für spätere Erweiterung vorgesehen.
+
+
+## Menü-Lokalisierung: Türkischer XML-Fix und CI-Verifikation (2026-12-02)
+- Ursache des roten Runs #86 war das nicht maskierte Apostroph im türkischen Menütext `EPG'yi aç` in `app/src/main/res/values-tr/strings.xml`.
+- Korrektur: Apostroph Android-konform maskiert: `EPG\\'yi aç`.
+- Fix-Commit auf `development`: `a388ea6456311069e26fb20ad97a2763c2d612bd` – „Escape apostrophe in Turkish EPG resource“.
+- GitHub Actions Run #87: `46870763817` – **completed / success**.
+- Job „Build and test“ vollständig erfolgreich; Unit-Tests, Debug-APK-Build, APK-Umbenennung und Veröffentlichung des direkten APK-Releases erfolgreich.
+- Actions-Link: https://github.com/firetvstick2k2-afk/NEBULA/actions/runs/46870763817
+- Der erfolgreiche CI-Lauf bestätigt den Build für diesen Commit. Ein erneuter Installationstest der aktuellen Menü-/Sprachwahlversion auf dem realen Android-Gerät steht noch aus.
+- Nächster Schritt: Menü, Sprachwechsel/Persistenz und insbesondere arabisches RTL auf dem Gerät prüfen. Danach die noch fest deutsch codierten Texte in Hauptansicht, EPG, Player und Dialogen vollständig in die fünf Sprachressourcen überführen.
