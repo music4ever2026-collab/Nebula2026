@@ -2,7 +2,7 @@ package de.firetvstick2k2.nebulastream
 
 import android.net.Uri
 import android.util.Xml
-import androidx.activity.ComponentActivity
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,7 +42,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.lifecycleScope
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -133,8 +134,8 @@ private fun formatEpgTime(millis: Long): String =
 @Composable
 fun EpgScreen(channels: List<TvChannel>, onClose: () -> Unit) {
     val context = LocalContext.current
-    val activity = context as ComponentActivity
-    var programmes by remember { mutableStateOf(loadEpg(context)) }
+    val coroutineScope = rememberCoroutineScope()
+var programmes by remember { mutableStateOf(loadEpg(context)) }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var showUrl by remember { mutableStateOf(false) }
@@ -146,7 +147,7 @@ fun EpgScreen(channels: List<TvChannel>, onClose: () -> Unit) {
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             loading = true
-            activity.lifecycleScope.launch {
+            coroutineScope.launch {
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
                         context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use {
@@ -250,7 +251,7 @@ fun EpgScreen(channels: List<TvChannel>, onClose: () -> Unit) {
                 TextButton(enabled = url.isNotBlank() && !loading, onClick = {
                     showUrl = false
                     loading = true
-                    activity.lifecycleScope.launch {
+                    coroutineScope.launch {
                         val result = withContext(Dispatchers.IO) {
                             runCatching {
                                 val uri = Uri.parse(url.trim())
