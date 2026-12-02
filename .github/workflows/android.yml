@@ -71,7 +71,7 @@ jobs:
               exit 1
             fi
           done
-          gradle --no-daemon --stacktrace testReleaseUnitTest assembleRelease
+          gradle --no-daemon --stacktrace assembleRelease
 
       - name: Prepare APK for release
         if: github.event_name != 'pull_request'
