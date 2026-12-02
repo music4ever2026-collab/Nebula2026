@@ -204,7 +204,13 @@ fun NebulaPlayerScreen(
                         volume = it
                         muted = false
                         player.volume = it
-                    }, modifier = Modifier.weight(1f))
+                    }, modifier = Modifier.weight(1f).height(24.dp),
+                        track = { sliderState ->
+                            SliderDefaults.Track(
+                                sliderState = sliderState,
+                                trackHeight = 3.dp
+                            )
+                        })
                     TextButton(onClick = {
                         resizeMode = when (resizeMode) {
                             AspectRatioFrameLayout.RESIZE_MODE_FIT -> AspectRatioFrameLayout.RESIZE_MODE_FILL
