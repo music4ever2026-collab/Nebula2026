@@ -248,3 +248,13 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Lange Beschriftungen Zurück/Weiter/Tonspur/Untertitel entfallen zugunsten kompakter Kürzel bzw. Pfeile. Abstände und vertikales Padding stark reduziert.
 - Commit auf development: `84861c63c74df0054539762aab2f59cac4e04193`.
 - CI-Verifikation steht noch aus.
+
+
+## Amharisch als App-Sprache ergänzt (2026-12-02)
+- Auf Nutzerhinweis zur Landessprache eines Kollegen wurde Amharisch (አማርኛ, Android locale `am`) aufgenommen.
+- Sprachwahl um Äthiopien-Flagge und Amharisch-Eintrag erweitert.
+- Android `locales_config.xml` registriert `am`; `values-am/strings.xml` enthält Übersetzungen der vorhandenen Menü-/Einstellungsstrings.
+- In der Standardsprache wird der Sprachname als `አማርኛ` angezeigt.
+- Amharisch verwendet LTR; keine RTL-Sonderbehandlung erforderlich.
+- Commits auf development: `7b28cff3f511809fd3ac537fda2c4edcab2b7504`, `d41e39afd2e887a7006c4b2c7bce0c9e3a5776e6`, `af3b3d9c70caa59382c8fba1870f5cb9fa61c2b8`, `8c3695d0395d32b0d0a4178b396329ce0840791d`.
+- CI-Verifikation steht noch aus.
