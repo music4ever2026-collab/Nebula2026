@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_title">Menu</string>
+    <string name="menu_close">Close</string>
+    <string name="menu_back">Back</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_media">Media &amp; Live TV</string>
+    <string name="menu_program">Program guide</string>
+    <string name="menu_language">App language</string>
+    <string name="menu_language_hint">Your choice is saved and restored on the next launch.</string>
+    <string name="language_german">German</string>
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_french">Français</string>
+    <string name="menu_playlists">My playlists</string>
+    <string name="menu_no_playlists">No playlists yet.</string>
+    <string name="menu_import_file">Import playlist from file</string>
+    <string name="menu_import_url">Import playlist from URL</string>
+    <string name="menu_groups">Channel categories</string>
+    <string name="menu_open_epg">Open EPG</string>
+    <string name="menu_future">More sections – planned</string>
+    <string name="menu_browser">Browser &amp; streaming websites</string>
+    <string name="menu_library">Media library &amp; local media</string>
+    <string name="menu_vpn">VPN connection</string>
+    <string name="menu_future_hint">These sections are planned and will be enabled in later development steps.</string>
+</resources>
