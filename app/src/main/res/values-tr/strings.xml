@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_title">Menü</string>
+    <string name="menu_close">Kapat</string>
+    <string name="menu_back">Geri</string>
+    <string name="menu_settings">Ayarlar</string>
+    <string name="menu_media">Medya ve Canlı TV</string>
+    <string name="menu_program">Program rehberi</string>
+    <string name="menu_language">Uygulama dili</string>
+    <string name="menu_language_hint">Seçiminiz kaydedilir ve uygulama yeniden açıldığında kullanılır.</string>
+    <string name="language_german">Almanca</string>
+    <string name="language_english">İngilizce</string>
+    <string name="language_arabic">Arapça</string>
+    <string name="language_french">Fransızca</string>
+    <string name="language_turkish">Türkçe</string>
+    <string name="menu_playlists">Oynatma listelerim</string>
+    <string name="menu_no_playlists">Henüz oynatma listesi yok.</string>
+    <string name="menu_import_file">Dosyadan oynatma listesi içe aktar</string>
+    <string name="menu_import_url">URL üzerinden oynatma listesi içe aktar</string>
+    <string name="menu_groups">Kanal kategorileri</string>
+    <string name="menu_open_epg">EPG'yi aç</string>
+    <string name="menu_future">Diğer bölümler – planlandı</string>
+    <string name="menu_browser">Tarayıcı ve yayın siteleri</string>
+    <string name="menu_library">Medya kitaplığı ve yerel medya</string>
+    <string name="menu_vpn">VPN bağlantısı</string>
+    <string name="menu_future_hint">Bu bölümler planlanmıştır ve sonraki geliştirme aşamalarında etkinleştirilecektir.</string>
+</resources>
