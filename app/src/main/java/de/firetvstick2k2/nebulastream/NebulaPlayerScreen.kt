@@ -16,6 +16,10 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import android.view.ViewGroup
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.pm.ActivityInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.C
@@ -30,6 +34,12 @@ import androidx.media3.ui.TrackSelectionDialogBuilder
 private val PlayerBlue = Color(0xFF00A8FF)
 private val PlayerPanel = Color(0xE6080B12)
 
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
 @Composable
 fun NebulaPlayerScreen(
     channel: TvChannel,
@@ -38,8 +48,19 @@ fun NebulaPlayerScreen(
     onClose: () -> Unit
 ) {
     val context = LocalContext.current
+    val activity = remember(context) { context.findActivity() }
     val hostView = LocalView.current
     var immersive by remember { mutableStateOf(true) }
+    var landscapeMode by remember { mutableStateOf(true) }
+
+    DisposableEffect(activity) {
+        val previousOrientation = activity?.requestedOrientation
+            ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        onDispose {
+            activity?.requestedOrientation = previousOrientation
+        }
+    }
     val dialogWindow = (hostView.parent as? DialogWindowProvider)?.window
     DisposableEffect(dialogWindow) {
         dialogWindow?.let { window ->
@@ -147,8 +168,16 @@ fun NebulaPlayerScreen(
                         Text(channel.name, color = PlayerBlue, style = MaterialTheme.typography.titleMedium)
                         Text(channel.group, color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
                     }
-                    TextButton(onClick = { immersive = !immersive }) {
-                        Text(if (immersive) "Fenster" else "⛶ Vollbild", color = PlayerBlue)
+                    TextButton(onClick = {
+                        landscapeMode = !landscapeMode
+                        activity?.requestedOrientation = if (landscapeMode) {
+                            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                        } else {
+                            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                        }
+                        immersive = true
+                    }) {
+                        Text(if (landscapeMode) "Fenster" else "⛶ Vollbild", color = PlayerBlue)
                     }
                     TextButton(onClick = onClose) { Text("Stop", color = PlayerBlue) }
                 }
