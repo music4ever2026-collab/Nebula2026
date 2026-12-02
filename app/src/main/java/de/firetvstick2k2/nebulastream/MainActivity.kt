@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -59,6 +61,14 @@ data class TvPlaylist(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val localePrefs = getSharedPreferences("nebula_settings", MODE_PRIVATE)
+        val savedLocale = localePrefs.getString("app_language", null)
+        if (savedLocale == null) {
+            localePrefs.edit().putString("app_language", "de").apply()
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("de"))
+        } else {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(savedLocale))
+        }
         val library = loadPlaylists()
         setContent {
             NebulaTheme {
@@ -278,41 +288,26 @@ private fun NebulaHome(
         Box(Modifier.align(Alignment.TopEnd).padding(10.dp)) {
             Text("☰", color = NeonBlue, fontSize = 28.sp,
                 modifier = Modifier.clickable { showMainMenu = true }.padding(8.dp))
-            DropdownMenu(expanded = showMainMenu, onDismissRequest = { showMainMenu = false },
-                modifier = Modifier.background(NebulaPanel)) {
-                DropdownMenuItem(text = { Text("PLAYLISTS", color = NeonBlue, fontWeight = FontWeight.Bold) },
-                    onClick = { showMainMenu = false })
-                playlists.forEach { playlist ->
-                    DropdownMenuItem(
-                        text = { Text((if (playlist.id == activePlaylist?.id) "✓  " else "") + playlist.name) },
-                        onClick = {
-                            activeId = playlist.id
-                            selectedGroup = "Alle"
-                            onPlaylistsChanged(playlists.toList(), activeId)
-                            showMainMenu = false
-                        }
-                    )
-                }
-                HorizontalDivider()
-                DropdownMenuItem(text = { Text("Neue Playlist aus Datei") }, onClick = {
-                    showMainMenu = false
+        }
+        if (showMainMenu) {
+            NebulaMenuDialog(
+                playlists = playlists.toList(),
+                activePlaylistId = activePlaylist?.id,
+                groups = groups,
+                selectedGroup = selectedGroup,
+                onDismiss = { showMainMenu = false },
+                onSelectPlaylist = { playlist ->
+                    activeId = playlist.id
+                    selectedGroup = "Alle"
+                    onPlaylistsChanged(playlists.toList(), activeId)
+                },
+                onImportFile = {
                     filePicker.launch(arrayOf("application/x-mpegURL", "audio/x-mpegurl", "text/plain", "*/*"))
-                })
-                DropdownMenuItem(text = { Text("Neue Playlist per URL") }, onClick = {
-                    showMainMenu = false; showUrlDialog = true
-                })
-                DropdownMenuItem(text = { Text("Programmübersicht / EPG") }, onClick = {
-                    showMainMenu = false; showEpg = true
-                })
-                HorizontalDivider()
-                DropdownMenuItem(text = { Text("SENDERKATEGORIEN", color = NeonBlue, fontWeight = FontWeight.Bold) },
-                    onClick = { showMainMenu = false })
-                groups.forEach { group ->
-                    DropdownMenuItem(text = {
-                        Text((if (selectedGroup == group) "✓  " else "") + group)
-                    }, onClick = { selectedGroup = group; showMainMenu = false })
-                }
-            }
+                },
+                onImportUrl = { showUrlDialog = true },
+                onOpenEpg = { showEpg = true },
+                onSelectGroup = { selectedGroup = it }
+            )
         }
         if (landscape) {
             Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
