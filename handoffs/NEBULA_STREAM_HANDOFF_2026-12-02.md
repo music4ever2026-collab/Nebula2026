@@ -4,12 +4,13 @@
 **Zweck:** Maßgebliche Projektübergabe für Nebula Stream. Dieses Dokument gehört ausschließlich zum NEBULA-Projekt.
 
 ## Projektziel
-Private Android-Media-Center-App mit installierbarer APK und langfristig stabiler Update-Strategie.
+Plattformübergreifendes Mediencenter mit nativer Android-App (APK) und perspektivisch schlanker Windows-Desktop-App (EXE) sowie langfristig stabiler Update-Strategie.
 
 ## Technische Richtung
 - Native Android-Entwicklung mit Kotlin und Jetpack Compose.
 - AndroidX Media3 für Medienwiedergabe, Room für lokale Datenhaltung.
-- Android-only; keine iOS-Zielplattform.
+- Android bleibt eine native Kotlin-/Jetpack-Compose-App. Zusätzlich ist eine eigenständige Windows-Version vorgesehen; keine iOS-Zielplattform.
+- Android- und Windows-Oberflächen bleiben plattformspezifisch; gemeinsame Datenverträge und nachweislich plattformneutrale Logik werden gezielt geteilt.
 - Modulare, wartbare Architektur.
 - Application ID und Release-Signaturschlüssel dauerhaft sichern.
 - `minSdk`, `compileSdk` und `targetSdk` bewusst und kompatibel festlegen.
@@ -91,3 +92,15 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Actions-Link: https://github.com/firetvstick2k2-afk/NEBULA/actions/runs/46790001668
 - Damit ist der CI-Build samt Unit-Tests und Debug-APK-Upload für diesen Commit bestätigt. Ein Installationstest auf einem realen Android-Gerät ist davon getrennt und noch nicht dokumentiert.
 - Nächster Arbeitsschritt bleibt gemäß Priorität: TSL1-Sicherheits-/Lizenzsystem mit dem gemeinsamen `topf_secret`-Produkt-Claim integrieren und testen. EPG-/Medienfeatures erst danach weiter ausbauen.
+
+
+## Windows-Version – verbindliche Nutzerentscheidung (2026-12-02)
+- Der Nutzer hat entschieden, NEBULA zusätzlich als Windows-EXE für schwächere Lenovo-Windows-Tablets vorzubereiten.
+- **Kein Neustart und keine Umwandlung der APK:** Die Windows-App wird als separates Desktop-Modul im selben Repository ergänzt; das Android-Modul bleibt bestehen.
+- Vorgehen: Windows von Anfang an bei Datenmodellen, Playlist-/Sender-/EPG-Verträgen und plattformneutraler Logik mitdenken; Android- und Windows-UI getrennt halten.
+- Eine spätere Portierung soll dadurch gezielt und ohne grundlegenden Umbau möglich sein. Gemeinsamen Code nur dort extrahieren, wo er technisch tatsächlich gemeinsam nutzbar ist.
+- Für die Windows-Technologie wird zunächst ein schlanker nativer .NET-Prototyp (WinForms/WPF im Vergleich zu WinUI 3) geprüft. Kotlin Multiplatform bleibt eine Alternative, falls ein Prototyp messbar Vorteile bringt. Noch keine endgültige Framework-Festlegung.
+- Performance ist ein zentrales Abnahmekriterium: Startzeit, RAM- und CPU-Verbrauch im Leerlauf, Ressourcenverbrauch beim Navigieren und Stream-Wiedergabe werden auf realer schwacher Hardware gemessen.
+- Vor der endgültigen Zielplattformentscheidung das genaue Lenovo-Modell, CPU, RAM und Windows-Architektur (x64/ARM64) erfragen.
+- Die Windows-Vorbereitung darf die vereinbarte Reihenfolge TSL1, danach Stream und Browser nicht blockieren. Bestehende TSL1-Infrastruktur und Lizenzverträge bleiben unverändert.
+- Architekturentscheidung im Detail: `docs/architecture/WINDOWS_DESKTOP_DECISION.md`.
