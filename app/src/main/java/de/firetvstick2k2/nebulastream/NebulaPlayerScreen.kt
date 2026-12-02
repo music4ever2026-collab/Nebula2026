@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,9 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -75,49 +71,40 @@ fun NebulaPlayerScreen(channel: TvChannel, onClose: () -> Unit) {
     }
 
     androidx.compose.foundation.layout.BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().padding(12.dp)
+        modifier = Modifier.fillMaxSize()
     ) {
         val landscape = maxWidth > maxHeight
         if (landscape) {
-            Row(
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(channel.name, color = Color(0xFF00A8FF), style = MaterialTheme.typography.titleLarge)
-                    Text(channel.group, color = Color(0xFF9AA9B8), style = MaterialTheme.typography.bodyMedium)
-                    Button(onClick = onClose) { Text("Zurück zur Senderliste") }
-                }
-                Box(modifier = Modifier.weight(2.4f).fillMaxSize(), contentAlignment = Alignment.Center) {
-                    AndroidView(
-                        modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
-                        factory = { viewContext ->
-                            PlayerView(viewContext).apply {
-                                this.player = player
-                                useController = true
-                                controllerAutoShow = true
-                                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                            }
-                        },
-                        update = { it.player = player }
-                    )
-                    if (isBuffering && playbackError == null) {
-                        CircularProgressIndicator(color = Color(0xFF00A8FF))
-                    }
+            // In landscape the video owns the complete dialog surface.
+            // PlayerView keeps its controller as an overlay on touch.
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { viewContext ->
+                        PlayerView(viewContext).apply {
+                            this.player = player
+                            useController = true
+                            controllerAutoShow = true
+                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        }
+                    },
+                    update = { it.player = player }
+                )
+                if (isBuffering && playbackError == null) {
+                    CircularProgressIndicator(color = Color(0xFF00A8FF))
                 }
             }
         } else {
             Column(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(channel.name, color = Color(0xFF00A8FF), style = MaterialTheme.typography.titleLarge)
                 Text(channel.group, color = Color(0xFF9AA9B8), style = MaterialTheme.typography.bodyMedium)
-                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
                     AndroidView(
                         modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
                         factory = { viewContext ->
