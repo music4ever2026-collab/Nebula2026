@@ -451,6 +451,7 @@ private fun NebulaHome(
     var liveChannels by remember { mutableStateOf<List<TvChannel>>(emptyList()) }
     var liveLoading by remember { mutableStateOf(false) }
     var liveMessage by remember { mutableStateOf<String?>(null) }
+    var liveSearchQuery by remember { mutableStateOf("") }
 
     val activePlaylist = playlists.firstOrNull { it.id == activeId } ?: playlists.firstOrNull()
     val channels = if (isNebulaLiveTv) liveChannels else activePlaylist?.channels.orEmpty()
@@ -493,7 +494,18 @@ private fun NebulaHome(
         }
     }
     val groups = listOf("Alle") + channels.map { it.group }.distinct().sorted()
-    val visibleChannels = if (selectedGroup == "Alle") channels else channels.filter { it.group == selectedGroup }
+    val groupFilteredChannels = if (selectedGroup == "Alle") channels else channels.filter { it.group == selectedGroup }
+    val searchTerm = liveSearchQuery.trim()
+    val visibleChannels = if (searchTerm.isBlank()) groupFilteredChannels else groupFilteredChannels.filter { channel ->
+        val searchableText = buildString {
+            append(channel.name).append(' ')
+            append(channel.group).append(' ')
+            append(channel.tvgId).append(' ')
+            append(channel.logo).append(' ')
+            channel.sources.forEach { append(it.provider).append(' ') }
+        }
+        searchableText.contains(searchTerm, ignoreCase = true)
+    }
 
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -580,6 +592,29 @@ private fun NebulaHome(
                             Text(if (isNebulaLiveTv) "${channels.size} Sender" else "${channels.size} gespeichert", color = MutedText,
                                 style = MaterialTheme.typography.labelMedium)
                         }
+                        if (isNebulaLiveTv) {
+                            OutlinedTextField(
+                                value = liveSearchQuery,
+                                onValueChange = { liveSearchQuery = it },
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                singleLine = true,
+                                placeholder = { Text("Sender oder Begriff suchen …", color = MutedText) },
+                                trailingIcon = {
+                                    if (liveSearchQuery.isNotEmpty()) {
+                                        TextButton(onClick = { liveSearchQuery = "" }) { Text("Löschen", color = NeonBlue) }
+                                    }
+                                },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = Color.White,
+                                    unfocusedTextColor = Color.White,
+                                    focusedBorderColor = NeonBlue,
+                                    unfocusedBorderColor = NeonBlue.copy(alpha = 0.45f),
+                                    cursorColor = NeonBlue,
+                                    focusedPlaceholderColor = MutedText,
+                                    unfocusedPlaceholderColor = MutedText
+                                )
+                            )
+                        }
                         if (groups.isNotEmpty()) {
                             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -615,7 +650,8 @@ private fun NebulaHome(
                         if (visibleChannels.isEmpty() && !liveLoading) {
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                                 Text(
-                                    if (isNebulaLiveTv) "NEBULA Live TV konnte keine Sender laden.\nBitte Internetverbindung prüfen."
+                                    if (isNebulaLiveTv && searchTerm.isNotBlank()) "Keine Sender für „$searchTerm“ gefunden."
+                                    else if (isNebulaLiveTv) "NEBULA Live TV konnte keine Sender laden.\nBitte Internetverbindung prüfen."
                                     else if (playlists.isEmpty()) "Noch keine Playlist vorhanden.\nImport über das Menü möglich."
                                     else "In dieser Kategorie sind keine Sender vorhanden.",
                                     color = MutedText
