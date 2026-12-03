@@ -44,12 +44,18 @@ private val NeonBlue = Color(0xFF00A8FF)
 private val NeonBlueSoft = Color(0xFF69C9FF)
 private val MutedText = Color(0xFF9AA9B8)
 
+data class TvStreamSource(
+    val url: String,
+    val provider: String
+)
+
 data class TvChannel(
     val name: String,
     val streamUrl: String,
     val group: String = "Allgemein",
     val logo: String = "",
-    val tvgId: String = ""
+    val tvgId: String = "",
+    val sources: List<TvStreamSource> = emptyList()
 )
 
 data class TvPlaylist(
@@ -147,12 +153,12 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 val sources = listOf(
-                    "https://broadcastatlas.com/data/playlists/DE.m3u",
-                    "https://m3uplayerpro.com/free-streams/de/playlist.m3u"
+                    "Broadcast Atlas" to "https://broadcastatlas.com/data/playlists/DE.m3u",
+                    "M3U Player Pro" to "https://m3uplayerpro.com/free-streams/de/playlist.m3u"
                 )
                 val combined = mutableListOf<TvChannel>()
                 val sourceErrors = mutableListOf<String>()
-                sources.forEach { address ->
+                sources.forEach { (provider, address) ->
                     runCatching {
                         val connection = URL(address).openConnection() as HttpURLConnection
                         connection.connectTimeout = 12000
@@ -164,13 +170,16 @@ class MainActivity : ComponentActivity() {
                                 "HTTP ${connection.responseCode}"
                             }
                             parseM3u(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+                                .map { channel ->
+                                    channel.copy(sources = listOf(TvStreamSource(channel.streamUrl, provider)))
+                                }
                         } finally { connection.disconnect() }
                     }.onSuccess { combined += it }
-                        .onFailure { sourceErrors += "${address}: ${it.message ?: "unbekannter Fehler"}" }
+                        .onFailure { sourceErrors += "${provider}: ${it.message ?: "unbekannter Fehler"}" }
                 }
 
-                val seen = mutableSetOf<String>()
-                val fresh = combined.asSequence()
+                val grouped = linkedMapOf<String, MutableList<TvChannel>>()
+                combined.asSequence()
                     .filter { it.streamUrl.startsWith("https://", true) }
                     .filterNot {
                         val value = "${it.name} ${it.streamUrl}".lowercase()
@@ -178,14 +187,23 @@ class MainActivity : ComponentActivity() {
                             value.contains("dazn") || value.contains("drm") ||
                             value.contains("visit-x") || value.contains("adult")
                     }
-                    .map { channel -> channel.copy(group = liveTvLanguage(channel)) }
-                    .filter { channel ->
+                    .forEach { channel ->
                         val key = channel.tvgId.trim().lowercase().ifBlank {
                             channel.name.lowercase().replace(Regex("[^a-z0-9]"), "")
                         }
-                        key.isNotBlank() && seen.add(key)
+                        if (key.isNotBlank()) grouped.getOrPut(key) { mutableListOf() }.add(channel)
                     }
-                    .toList()
+
+                val fresh = grouped.values.map { matches ->
+                    val first = matches.first()
+                    val variants = matches.flatMap { entry ->
+                        entry.sources.ifEmpty { listOf(TvStreamSource(entry.streamUrl, "Unbekannte Quelle")) }
+                    }.distinctBy { it.url.trim().lowercase() }
+                    first.copy(
+                        group = liveTvLanguage(first),
+                        sources = variants
+                    )
+                }
 
                 if (fresh.isNotEmpty()) {
                     val cache = JSONArray()
@@ -196,6 +214,14 @@ class MainActivity : ComponentActivity() {
                             put("group", channel.group)
                             put("logo", channel.logo)
                             put("tvgId", channel.tvgId)
+                            put("sources", JSONArray().apply {
+                                channel.sources.forEach { source ->
+                                    put(JSONObject().apply {
+                                        put("url", source.url)
+                                        put("provider", source.provider)
+                                    })
+                                }
+                            })
                         })
                     }
                     getSharedPreferences("nebula_library", MODE_PRIVATE).edit()
@@ -210,12 +236,18 @@ class MainActivity : ComponentActivity() {
                         val array = JSONArray(saved ?: "[]")
                         (0 until array.length()).map { index ->
                             val item = array.getJSONObject(index)
+                            val alternatives = item.optJSONArray("sources") ?: JSONArray()
+                            val streamSources = (0 until alternatives.length()).map { sourceIndex ->
+                                val source = alternatives.getJSONObject(sourceIndex)
+                                TvStreamSource(source.optString("url"), source.optString("provider", "Unbekannte Quelle"))
+                            }.filter { it.url.isNotBlank() }
                             TvChannel(
                                 item.optString("name"),
                                 item.optString("url"),
                                 item.optString("group", "Weitere Sprachen"),
                                 item.optString("logo"),
-                                item.optString("tvgId")
+                                item.optString("tvgId"),
+                                streamSources
                             )
                         }
                     }.getOrDefault(emptyList())
@@ -597,8 +629,13 @@ private fun NebulaHome(
                                             verticalAlignment = Alignment.CenterVertically) {
                                             Column(Modifier.weight(1f)) {
                                                 Text(channel.name, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                                Text(channel.group, color = NeonBlueSoft,
-                                                    style = MaterialTheme.typography.labelSmall)
+                                                Text(
+                                                    if (isNebulaLiveTv && channel.sources.size > 1)
+                                                        "${channel.group} · ${channel.sources.size} Stream-Quellen"
+                                                    else channel.group,
+                                                    color = NeonBlueSoft,
+                                                    style = MaterialTheme.typography.labelSmall
+                                                )
                                             }
                                             Text("Abspielen  ›", color = MutedText,
                                                 style = MaterialTheme.typography.labelSmall)
