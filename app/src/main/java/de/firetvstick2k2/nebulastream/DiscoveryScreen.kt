@@ -1,0 +1,297 @@
+package de.firetvstick2k2.nebulastream
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URI
+import java.net.URL
+import java.net.URLEncoder
+
+private val DiscoveryBlue = Color(0xFF00A8FF)
+private val DiscoveryPanel = Color(0xFF080B12)
+private val DiscoveryMuted = Color(0xFF9AA9B8)
+
+internal data class DocumentaryItem(
+    val title: String,
+    val topic: String,
+    val description: String,
+    val channel: String,
+    val streamUrl: String,
+    val websiteUrl: String,
+    val durationSeconds: Int,
+    val imageUrl: String = "",
+    val source: String = "MediathekView",
+    val language: String = "Deutsch"
+)
+
+internal data class StreamCheckResult(
+    val reachable: Boolean,
+    val detail: String,
+    val httpCode: Int? = null
+)
+
+/**
+ * First Discovery provider: MediathekViewWeb's public search API.
+ * Searches title/topic/description/channel and prefers longer entries so
+ * documentary-length content appears before short clips.
+ */
+internal object DocumentaryDiscoveryRepository {
+    suspend fun search(query: String, offset: Int = 0): List<DocumentaryItem> =
+        withContext(Dispatchers.IO) {
+            require(query.isNotBlank()) { "Bitte einen Suchbegriff eingeben." }
+            val connection = (URL("https://mediathekviewweb.de/api/query").openConnection() as HttpURLConnection)
+            connection.requestMethod = "POST"
+            connection.connectTimeout = 12_000
+            connection.readTimeout = 20_000
+            connection.doOutput = true
+            connection.setRequestProperty("Content-Type", "text/plain; charset=utf-8")
+            connection.setRequestProperty("Accept", "application/json")
+            connection.setRequestProperty("User-Agent", "NebulaDiscovery/0.1 (Android)")
+            val body = JSONObject().apply {
+                put("queries", org.json.JSONArray().put(JSONObject().apply {
+                    put("fields", org.json.JSONArray(listOf("title", "topic", "description", "channel")))
+                    put("query", query)
+                }))
+                put("sortBy", "timestamp")
+                put("sortOrder", "desc")
+                put("future", false)
+                put("offset", offset)
+                put("size", 40)
+                put("duration_min", 1200)
+            }.toString()
+            try {
+                connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                val code = connection.responseCode
+                require(code in 200..299) { "MediathekView antwortet mit HTTP $code." }
+                val json = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val root = JSONObject(json)
+                val result = root.optJSONObject("result") ?: root
+                val rows = result.optJSONArray("results") ?: org.json.JSONArray()
+                (0 until rows.length()).mapNotNull { index ->
+                    val row = rows.optJSONObject(index) ?: return@mapNotNull null
+                    val stream = sequenceOf("url_video_hd", "url_video", "url_video_low")
+                        .map { row.optString(it) }.firstOrNull { it.startsWith("http") }.orEmpty()
+                    if (stream.isBlank()) return@mapNotNull null
+                    val title = row.optString("title").ifBlank { "Dokumentation" }
+                    DocumentaryItem(
+                        title = title,
+                        topic = row.optString("topic"),
+                        description = row.optString("description"),
+                        channel = row.optString("channel"),
+                        streamUrl = stream,
+                        websiteUrl = row.optString("url_website"),
+                        durationSeconds = row.optInt("duration"),
+                        source = "MediathekView"
+                    )
+                }
+            } finally {
+                connection.disconnect()
+            }
+        }
+
+    suspend fun checkStream(item: DocumentaryItem): StreamCheckResult =
+        withContext(Dispatchers.IO) {
+            try {
+                val url = URL(item.streamUrl)
+                require(url.protocol == "https" || url.protocol == "http") {
+                    "Nur öffentliche HTTP(S)-Streams werden geprüft."
+                }
+                val connection = (url.openConnection() as HttpURLConnection)
+                connection.requestMethod = "GET"
+                connection.connectTimeout = 8_000
+                connection.readTimeout = 8_000
+                connection.instanceFollowRedirects = true
+                connection.setRequestProperty("Range", "bytes=0-8191")
+                connection.setRequestProperty("User-Agent", "NebulaDiscovery/0.1 (Android)")
+                try {
+                    val code = connection.responseCode
+                    if (code !in 200..299 && code != 206) {
+                        return@withContext StreamCheckResult(false, "HTTP $code", code)
+                    }
+                    val contentType = connection.contentType.orEmpty()
+                    val prefix = (if (code >= 400) connection.errorStream else connection.inputStream)
+                        ?.use { input ->
+                            val bytes = ByteArray(16 * 1024)
+                            val count = input.read(bytes)
+                            if (count > 0) String(bytes, 0, count, Charsets.UTF_8) else ""
+                        }.orEmpty()
+                    val looksLikeHls = contentType.contains("mpegurl", true) ||
+                        item.streamUrl.contains(".m3u8", true) || prefix.trimStart().startsWith("#EXTM3U")
+                    if (looksLikeHls && !prefix.contains("#EXTM3U")) {
+                        StreamCheckResult(false, "Antwort ist keine lesbare HLS-Playlist.", code)
+                    } else {
+                        StreamCheckResult(true, if (looksLikeHls) "HLS-Playlist erreichbar" else "Videostream erreichbar", code)
+                    }
+                } finally {
+                    connection.disconnect()
+                }
+            } catch (error: Exception) {
+                StreamCheckResult(false, error.message ?: "Verbindung fehlgeschlagen")
+            }
+        }
+}
+
+@Composable
+internal fun NebulaDiscoveryScreen(
+    onClose: () -> Unit,
+    onPlay: (TvChannel) -> Unit,
+    onSave: (TvChannel) -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    var query by remember { mutableStateOf("Dokumentation") }
+    var selectedCategory by remember { mutableStateOf("Alle Dokus") }
+    var results by remember { mutableStateOf<List<DocumentaryItem>>(emptyList()) }
+    var checks by remember { mutableStateOf<Map<String, StreamCheckResult>>(emptyMap()) }
+    var searching by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("Suche in der deutschsprachigen MediathekView-Sammlung.") }
+
+    val categories = listOf(
+        "Alle Dokus" to "Dokumentation",
+        "Natur" to "Natur Tierwelt",
+        "Geschichte" to "Geschichte Archäologie",
+        "Weltraum" to "Weltraum Astronomie",
+        "Technik" to "Technik Wissenschaft",
+        "Zeitgeschichte" to "Zeitgeschichte",
+        "True Crime" to "True Crime"
+    )
+
+    fun runSearch(term: String) {
+        if (term.isBlank() || searching) return
+        searching = true
+        message = "Suche läuft …"
+        scope.launch {
+            runCatching { DocumentaryDiscoveryRepository.search(term) }
+                .onSuccess {
+                    results = it
+                    checks = emptyMap()
+                    message = if (it.isEmpty()) "Keine passenden Beiträge gefunden. Probiere einen anderen Begriff." else "${it.size} Beiträge gefunden – Streamtests bei Bedarf starten."
+                }
+                .onFailure { message = it.message ?: "Suche fehlgeschlagen." }
+            searching = false
+        }
+    }
+
+    Surface(Modifier.fillMaxSize(), color = Color.Black) {
+        Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("NEBULA DISCOVERY", color = DiscoveryBlue, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                    Text("Dokumentationen entdecken", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                }
+                TextButton(onClick = onClose) { Text("Schließen", color = DiscoveryBlue) }
+            }
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text("Dokumentation suchen") },
+                placeholder = { Text("z. B. Universum, Ozean, Ägypten …") },
+                keyboardActions = KeyboardActions(onSearch = { runSearch(query) }),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = DiscoveryBlue,
+                    focusedLabelColor = DiscoveryBlue,
+                    cursorColor = DiscoveryBlue
+                )
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { runSearch(query) },
+                    enabled = !searching && query.isNotBlank(),
+                    colors = ButtonDefaults.buttonColors(containerColor = DiscoveryBlue, contentColor = Color.Black)
+                ) { Text(if (searching) "Suche …" else "Suchen") }
+                TextButton(onClick = { query = "Dokumentation"; selectedCategory = "Alle Dokus"; runSearch("Dokumentation") }) {
+                    Text("Zurücksetzen", color = DiscoveryBlue)
+                }
+            }
+            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                items(categories) { (label, term) ->
+                    FilterChip(
+                        selected = selectedCategory == label,
+                        onClick = { selectedCategory = label; query = term; runSearch(term) },
+                        label = { Text(label) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = DiscoveryBlue,
+                            selectedLabelColor = Color.Black
+                        )
+                    )
+                }
+            }
+            Text(message, color = DiscoveryMuted, style = MaterialTheme.typography.bodySmall)
+            if (results.isEmpty() && !searching) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text("Deine Doku-Bibliothek wartet auf ihre ersten Entdeckungen.\nWähle oben ein Thema oder starte eine Suche.",
+                        color = DiscoveryMuted)
+                }
+            } else {
+                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    items(results, key = { it.streamUrl }) { item ->
+                        val check = checks[item.streamUrl]
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = DiscoveryPanel),
+                            border = BorderStroke(0.7.dp, DiscoveryBlue.copy(alpha = 0.4f)),
+                            shape = RoundedCornerShape(13.dp)
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(item.title, color = Color.White, fontWeight = FontWeight.SemiBold)
+                                Text(listOf(item.channel, item.topic, durationLabel(item.durationSeconds))
+                                    .filter { it.isNotBlank() }.joinToString("  •  "),
+                                    color = DiscoveryBlue, style = MaterialTheme.typography.labelSmall)
+                                if (item.description.isNotBlank()) {
+                                    Text(item.description, color = DiscoveryMuted, maxLines = 3,
+                                        style = MaterialTheme.typography.bodySmall)
+                                }
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Button(
+                                        onClick = { onPlay(TvChannel(item.title, item.streamUrl, "Dokumentationen", item.imageUrl)) },
+                                        colors = ButtonDefaults.buttonColors(containerColor = DiscoveryBlue, contentColor = Color.Black)
+                                    ) { Text("Abspielen") }
+                                    OutlinedButton(onClick = { onSave(TvChannel(item.title, item.streamUrl, "Dokumentationen", item.imageUrl)) }) {
+                                        Text("Merken")
+                                    }
+                                    TextButton(onClick = {
+                                        scope.launch {
+                                            val tested = DocumentaryDiscoveryRepository.checkStream(item)
+                                            checks = checks + (item.streamUrl to tested)
+                                        }
+                                    }) { Text("Schnelltest", color = DiscoveryBlue) }
+                                }
+                                check?.let {
+                                    Text(
+                                        (if (it.reachable) "✓ " else "✕ ") + it.detail,
+                                        color = if (it.reachable) Color(0xFF59D98E) else Color(0xFFFF8A80),
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Text("Quelle: MediathekViewWeb · Streamrechte und Verfügbarkeit richten sich nach dem jeweiligen Sender.",
+                color = DiscoveryMuted, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+private fun durationLabel(seconds: Int): String =
+    if (seconds <= 0) "" else "${seconds / 60} Min."
