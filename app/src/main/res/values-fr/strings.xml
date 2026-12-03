@@ -5,7 +5,7 @@
     <string name="menu_back">Retour</string>
     <string name="menu_settings">Paramètres</string>
     <string name="menu_media">Médias &amp; TV en direct</string>
-    <string name="menu_program">Guide des programmes</string>
+    <string name="menu_program">TV Aktuell</string>
     <string name="menu_language">Langue de l’application</string>
     <string name="menu_language_hint">Votre choix est enregistré et restauré au prochain démarrage.</string>
     <string name="language_german">Allemand</string>
@@ -17,7 +17,7 @@
     <string name="menu_import_file">Importer une playlist depuis un fichier</string>
     <string name="menu_import_url">Importer une playlist depuis une URL</string>
     <string name="menu_groups">Catégories de chaînes</string>
-    <string name="menu_open_epg">Ouvrir l’EPG</string>
+    <string name="menu_open_epg">Ouvrir TV Aktuell</string>
     <string name="menu_future">Autres rubriques – prévues</string>
     <string name="menu_browser">Navigateur et sites de streaming</string>
     <string name="menu_library">Médiathèque et médias locaux</string>
