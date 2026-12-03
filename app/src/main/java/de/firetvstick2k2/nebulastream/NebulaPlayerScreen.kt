@@ -86,6 +86,12 @@ fun NebulaPlayerScreen(
             else controller.show(WindowInsetsCompat.Type.systemBars())
         }
     }
+    val streamSources = remember(channel) {
+        channel.sources.ifEmpty { listOf(TvStreamSource(channel.streamUrl, "Standard")) }
+    }
+    var activeSourceIndex by remember(channel.name, channel.streamUrl) { mutableIntStateOf(0) }
+    val activeSource = streamSources.getOrNull(activeSourceIndex) ?: streamSources.first()
+    var sourceMenuExpanded by remember { mutableStateOf(false) }
     var playbackError by remember(channel.streamUrl) { mutableStateOf<String?>(null) }
     var isBuffering by remember(channel.streamUrl) { mutableStateOf(true) }
     var controlsVisible by remember { mutableStateOf(true) }
@@ -117,6 +123,13 @@ fun NebulaPlayerScreen(
                 }
             }
             override fun onPlayerError(error: PlaybackException) {
+                if (activeSourceIndex < streamSources.lastIndex &&
+                    error.errorCode != PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED &&
+                    error.errorCode != PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES
+                ) {
+                    activeSourceIndex += 1
+                    return
+                }
                 playbackError = when (error.errorCode) {
                     PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
                     PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
@@ -149,10 +162,10 @@ fun NebulaPlayerScreen(
         }
     }
 
-    LaunchedEffect(channel.streamUrl) {
+    LaunchedEffect(activeSource.url) {
         playbackError = null
         isBuffering = true
-        player.setMediaItem(MediaItem.fromUri(channel.streamUrl))
+        player.setMediaItem(MediaItem.fromUri(activeSource.url))
         player.prepare()
         player.play()
         controlsVisible = true
@@ -194,8 +207,32 @@ fun NebulaPlayerScreen(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                         Text(channel.name, color = PlayerBlue, style = MaterialTheme.typography.titleSmall,
                             maxLines = 1)
-                        Text(channel.group, color = Color.LightGray, style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1)
+                        Text(
+                            if (streamSources.size > 1) "${channel.group} · ${activeSource.provider}" else channel.group,
+                            color = Color.LightGray,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1
+                        )
+                    }
+                    if (streamSources.size > 1) {
+                        Box {
+                            TextButton(
+                                onClick = { sourceMenuExpanded = true },
+                                contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                                modifier = Modifier.height(30.dp)
+                            ) { Text("Quelle ${activeSourceIndex + 1}/${streamSources.size}", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                            DropdownMenu(expanded = sourceMenuExpanded, onDismissRequest = { sourceMenuExpanded = false }) {
+                                streamSources.forEachIndexed { index, source ->
+                                    DropdownMenuItem(
+                                        text = { Text("${source.provider} · Stream ${index + 1}") },
+                                        onClick = {
+                                            activeSourceIndex = index
+                                            sourceMenuExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
                     TextButton(
                         enabled = audioSelectionAvailable,
