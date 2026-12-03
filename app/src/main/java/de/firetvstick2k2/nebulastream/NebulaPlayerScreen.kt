@@ -289,6 +289,13 @@ fun NebulaPlayerScreen(
 
     BoxWithConstraints((if (embedded) Modifier.fillMaxWidth().aspectRatio(frameRatio) else Modifier.fillMaxSize()).background(Color.Black)) {
         val landscape = maxWidth > maxHeight
+        LaunchedEffect(landscape, showRadioVisualization) {
+            if (showRadioVisualization) {
+                // In landscape, let the equalizer occupy the whole screen.
+                // Portrait restores the familiar player controls.
+                controlsVisible = !landscape
+            }
+        }
         AndroidView(
             modifier = Modifier.fillMaxSize().clickable { controlsVisible = !controlsVisible },
             factory = { viewContext ->
