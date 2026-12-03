@@ -280,6 +280,7 @@ private fun NebulaHome(
     var selectedSection by remember { mutableStateOf("TV") }
     var deletePlaylistId by remember { mutableStateOf<String?>(null) }
     var selectedChannel by remember { mutableStateOf<TvChannel?>(null) }
+    var playerFullscreen by remember { mutableStateOf(false) }
     var playlistUrl by remember { mutableStateOf("") }
     var playlistName by remember { mutableStateOf("") }
     var renameValue by remember { mutableStateOf("") }
@@ -354,6 +355,17 @@ private fun NebulaHome(
             when (selectedSection) {
                 "TV" -> {
                     Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+                        selectedChannel?.let { channel ->
+                            NebulaPlayerScreen(
+                                channel = channel,
+                                playlistChannels = channels,
+                                embedded = true,
+                                onChannelSelected = { selectedChannel = it },
+                                onFullscreen = { playerFullscreen = true },
+                                onClose = { selectedChannel = null; playerFullscreen = false }
+                            )
+                            Spacer(Modifier.height(10.dp))
+                        }
                         if (playlists.isNotEmpty()) {
                             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -418,9 +430,9 @@ private fun NebulaHome(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(visibleChannels) { channel ->
                                     Card(
-                                        modifier = Modifier.fillMaxWidth().clickable { selectedChannel = channel },
+                                        modifier = Modifier.fillMaxWidth().clickable { selectedChannel = channel; playerFullscreen = false },
                                         colors = CardDefaults.cardColors(containerColor = NebulaPanel),
-                                        border = BorderStroke(0.7.dp, NeonBlue.copy(alpha = 0.35f)),
+                                        border = BorderStroke(1.dp, if (selectedChannel?.streamUrl == channel.streamUrl) NeonBlue else NeonBlue.copy(alpha = 0.35f)),
                                         shape = RoundedCornerShape(12.dp)
                                     ) {
                                         Row(Modifier.fillMaxWidth().padding(13.dp),
@@ -516,14 +528,14 @@ private fun NebulaHome(
         }
     }
 
-    selectedChannel?.let { channel ->
-        Dialog(onDismissRequest = { selectedChannel = null }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    if (playerFullscreen) selectedChannel?.let { channel ->
+        Dialog(onDismissRequest = { playerFullscreen = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
             Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
                 NebulaPlayerScreen(
                     channel = channel,
                     playlistChannels = channels,
                     onChannelSelected = { selectedChannel = it },
-                    onClose = { selectedChannel = null }
+                    onClose = { playerFullscreen = false; selectedChannel = null }
                 )
             }
         }
