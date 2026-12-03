@@ -169,7 +169,7 @@ var programmes by remember { mutableStateOf(loadEpg(context)) }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
-                Text("NEBULA  /  EPG", color = EpgBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Text("NEBULA  /  TV AKTUELL", color = EpgBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 Text("Programmübersicht", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
             }
             TextButton(onClick = onClose) { Text("Schließen", color = EpgBlueSoft) }
