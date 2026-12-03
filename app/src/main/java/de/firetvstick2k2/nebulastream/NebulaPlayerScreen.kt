@@ -182,10 +182,40 @@ fun NebulaPlayerScreen(
 
     LaunchedEffect(activeSource.url) {
         playbackError = null
-         player.setMediaItem(MediaItem.fromUri(activeSource.url))
+        // Reset detection for every source change, including switching back to a
+        // previously visited channel/source.
+        hasAudioTrack = false
+        hasVideoTrack = false
+        audioSelectionAvailable = false
+        subtitlesAvailable = false
+        player.setMediaItem(MediaItem.fromUri(activeSource.url))
         player.prepare()
         player.play()
         controlsVisible = true
+
+        // Track discovery can arrive late for some IPTV streams. Retry only while
+        // the stream is still unclassified; do not poll continuously.
+        repeat(2) { attempt ->
+            delay(if (attempt == 0) 2_000L else 3_000L)
+            val groups = player.currentTracks.groups
+            val audioFound = groups.any {
+                it.type == C.TRACK_TYPE_AUDIO && it.isSupported
+            }
+            val videoFound = groups.any {
+                it.type == C.TRACK_TYPE_VIDEO && it.isSupported
+            }
+            if (audioFound || videoFound) {
+                hasAudioTrack = audioFound
+                hasVideoTrack = videoFound
+                audioSelectionAvailable = groups.any {
+                    it.type == C.TRACK_TYPE_AUDIO && it.isSupported && it.length > 1
+                }
+                subtitlesAvailable = groups.any {
+                    it.type == C.TRACK_TYPE_TEXT && it.isSupported && it.length > 0
+                }
+                return@repeat
+            }
+        }
     }
 
     BoxWithConstraints((if (embedded) Modifier.fillMaxWidth().aspectRatio(frameRatio) else Modifier.fillMaxSize()).background(Color.Black)) {
