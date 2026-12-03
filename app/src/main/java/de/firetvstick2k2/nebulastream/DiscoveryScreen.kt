@@ -1,5 +1,8 @@
 package de.firetvstick2k2.nebulastream
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -54,6 +57,84 @@ internal data class StreamCheckResult(
  * documentary-length content appears before short clips.
  */
 internal object DocumentaryDiscoveryRepository {
+    private val doksiteCache = linkedMapOf<String, List<DocumentaryItem>>()
+    private var lastDoksiteRequestAt = 0L
+
+    suspend fun searchAll(query: String): List<DocumentaryItem> {
+        val mediathekView = search(query)
+        val doksite = runCatching { searchDoksite(query) }.getOrDefault(emptyList())
+        return mediathekView + doksite
+    }
+
+    /**
+     * DOKsite is a metadata catalogue, not a stream provider.
+     * Results are cached and requests are limited to one per minute as required
+     * by DOKsite. Only records with an actual DOKsite page URL are displayed.
+     */
+    private suspend fun searchDoksite(query: String): List<DocumentaryItem> =
+        withContext(Dispatchers.IO) {
+            val term = query.trim()
+            require(term.isNotBlank())
+            synchronized(doksiteCache) {
+                doksiteCache[term]?.let { return@withContext it }
+                if (System.currentTimeMillis() - lastDoksiteRequestAt < 60_000L) {
+                    return@withContext emptyList()
+                }
+                lastDoksiteRequestAt = System.currentTimeMillis()
+            }
+            val address = "https://doksite.de/api/appmediathekenumschau/search.json?q=" +
+                URLEncoder.encode(term, "UTF-8") + "&sort=lastminute&si=0"
+            val connection = URL(address).openConnection() as HttpURLConnection
+            connection.connectTimeout = 12_000
+            connection.readTimeout = 18_000
+            connection.instanceFollowRedirects = true
+            connection.setRequestProperty("Accept", "application/json")
+            connection.setRequestProperty("User-Agent", "NEBULA-Discovery/1.0 (Android)")
+            try {
+                val code = connection.responseCode
+                require(code in 200..299) { "DOKsite antwortet mit HTTP $code." }
+                val root = JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+                val error = root.optJSONObject("error")
+                require(error == null || error.optInt("id", 0) == 0) {
+                    "DOKsite meldet einen API-Fehler."
+                }
+                val payload = root.opt("result")
+                val rows = when (payload) {
+                    is org.json.JSONArray -> payload
+                    is JSONObject -> sequenceOf("results", "entries", "items", "data", "list")
+                        .mapNotNull { payload.optJSONArray(it) }.firstOrNull()
+                    else -> null
+                } ?: sequenceOf("results", "entries", "items", "data")
+                    .mapNotNull { root.optJSONArray(it) }.firstOrNull()
+                    ?: org.json.JSONArray()
+
+                val parsed = (0 until rows.length()).mapNotNull { index ->
+                    val row = rows.optJSONObject(index) ?: return@mapNotNull null
+                    fun field(vararg names: String): String = names.asSequence()
+                        .map { row.optString(it).trim() }
+                        .firstOrNull { it.isNotBlank() && it != "null" }.orEmpty()
+                    val title = field("title", "name", "titel")
+                    var page = field("url", "link", "website", "url_website", "permalink", "detail_url", "href")
+                    if (page.startsWith("/")) page = "https://doksite.de$page"
+                    if (title.isBlank() || !page.startsWith("https://doksite.de/")) return@mapNotNull null
+                    DocumentaryItem(
+                        title = title,
+                        topic = field("topic", "genre", "category"),
+                        description = field("description", "teaser", "summary", "text"),
+                        channel = field("provider", "sender", "channel"),
+                        streamUrl = "",
+                        websiteUrl = page,
+                        durationSeconds = row.optInt("duration_seconds", row.optInt("duration", 0)),
+                        source = "DOKsite",
+                        language = field("language", "sprache")
+                    )
+                }
+                synchronized(doksiteCache) { doksiteCache[term] = parsed }
+                parsed
+            } finally {
+                connection.disconnect()
+            }
+        }
     suspend fun search(query: String, offset: Int = 0): List<DocumentaryItem> =
         withContext(Dispatchers.IO) {
             require(query.isNotBlank()) { "Bitte einen Suchbegriff eingeben." }
@@ -156,6 +237,7 @@ internal fun NebulaDiscoveryScreen(
     onSave: (TvChannel) -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var query by remember { mutableStateOf("Dokumentation") }
     var selectedCategory by remember { mutableStateOf("Alle Dokus") }
     var results by remember { mutableStateOf<List<DocumentaryItem>>(emptyList()) }
@@ -178,7 +260,7 @@ internal fun NebulaDiscoveryScreen(
         searching = true
         message = "Suche läuft …"
         scope.launch {
-            runCatching { DocumentaryDiscoveryRepository.search(term) }
+            runCatching { DocumentaryDiscoveryRepository.searchAll(term) }
                 .onSuccess {
                     results = it
                     checks = emptyMap()
@@ -243,7 +325,7 @@ internal fun NebulaDiscoveryScreen(
                 }
             } else {
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    items(results, key = { it.streamUrl }) { item ->
+                    items(results, key = { it.source + "|" + (it.streamUrl.ifBlank { it.websiteUrl }) }) { item ->
                         val check = checks[item.streamUrl]
                         Card(
                             colors = CardDefaults.cardColors(containerColor = DiscoveryPanel),
@@ -259,35 +341,46 @@ internal fun NebulaDiscoveryScreen(
                                     Text(item.description, color = DiscoveryMuted, maxLines = 3,
                                         style = MaterialTheme.typography.bodySmall)
                                 }
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp),
-                                    verticalAlignment = Alignment.CenterVertically) {
-                                    Button(
-                                        onClick = { onPlay(TvChannel(item.title, item.streamUrl, "Dokumentationen", item.imageUrl)) },
-                                        colors = ButtonDefaults.buttonColors(containerColor = DiscoveryBlue, contentColor = Color.Black)
-                                    ) { Text("Abspielen") }
-                                    OutlinedButton(onClick = { onSave(TvChannel(item.title, item.streamUrl, "Dokumentationen", item.imageUrl)) }) {
-                                        Text("Merken")
-                                    }
-                                    TextButton(onClick = {
-                                        scope.launch {
-                                            val tested = DocumentaryDiscoveryRepository.checkStream(item)
-                                            checks = checks + (item.streamUrl to tested)
+                                Text("Quelle: ${item.source}", color = DiscoveryBlue, style = MaterialTheme.typography.labelSmall)
+                                if (item.streamUrl.isNotBlank()) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                        verticalAlignment = Alignment.CenterVertically) {
+                                        Button(
+                                            onClick = { onPlay(TvChannel(item.title, item.streamUrl, "Dokumentationen", item.imageUrl)) },
+                                            colors = ButtonDefaults.buttonColors(containerColor = DiscoveryBlue, contentColor = Color.Black)
+                                        ) { Text("Abspielen") }
+                                        OutlinedButton(onClick = { onSave(TvChannel(item.title, item.streamUrl, "Dokumentationen", item.imageUrl)) }) {
+                                            Text("Merken")
                                         }
-                                    }) { Text("Schnelltest", color = DiscoveryBlue) }
-                                }
-                                check?.let {
+                                        TextButton(onClick = {
+                                            scope.launch {
+                                                val tested = DocumentaryDiscoveryRepository.checkStream(item)
+                                                checks = checks + (item.streamUrl to tested)
+                                            }
+                                        }) { Text("Schnelltest", color = DiscoveryBlue) }
+                                    }
+                                    check?.let {
                                     Text(
                                         (if (it.reachable) "✓ " else "✕ ") + it.detail,
                                         color = if (it.reachable) Color(0xFF59D98E) else Color(0xFFFF8A80),
                                         style = MaterialTheme.typography.labelSmall
                                     )
                                 }
+                                } else {
+                                    Text("Katalogeintrag – kein direkter Stream hinterlegt.", color = DiscoveryMuted,
+                                        style = MaterialTheme.typography.labelSmall)
+                                    TextButton(onClick = {
+                                        runCatching {
+                                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.websiteUrl)))
+                                        }
+                                    }) { Text("Originalseite bei DOKsite öffnen", color = DiscoveryBlue) }
+                                }
                             }
                         }
                     }
                 }
             }
-            Text("Quelle: MediathekViewWeb · Streamrechte und Verfügbarkeit richten sich nach dem jeweiligen Sender.",
+            Text("Quellen: MediathekViewWeb und DOKsite / Haus des Dokumentarfilms. DOKsite-Einträge führen zur Originalseite; abgespielt werden nur bestätigte Stream-Adressen.",
                 color = DiscoveryMuted, style = MaterialTheme.typography.labelSmall)
         }
     }
