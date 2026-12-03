@@ -95,6 +95,8 @@ fun NebulaPlayerScreen(
     var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
     var frameRatio by remember { mutableFloatStateOf(16f / 9f) }
     var formatMenuExpanded by remember { mutableStateOf(false) }
+    var audioSelectionAvailable by remember(channel.streamUrl) { mutableStateOf(false) }
+    var subtitlesAvailable by remember(channel.streamUrl) { mutableStateOf(false) }
     val player = remember {
         ExoPlayer.Builder(context).build().apply {
             playWhenReady = true
@@ -106,6 +108,14 @@ fun NebulaPlayerScreen(
 
     DisposableEffect(player) {
         val listener = object : Player.Listener {
+            override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+                audioSelectionAvailable = tracks.groups.any { group ->
+                    group.type == C.TRACK_TYPE_AUDIO && group.isSupported && group.length > 1
+                }
+                subtitlesAvailable = tracks.groups.any { group ->
+                    group.type == C.TRACK_TYPE_TEXT && group.isSupported && group.length > 0
+                }
+            }
             override fun onPlayerError(error: PlaybackException) {
                 playbackError = when (error.errorCode) {
                     PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
@@ -188,15 +198,35 @@ fun NebulaPlayerScreen(
                             maxLines = 1)
                     }
                     TextButton(
-                        onClick = { TrackSelectionDialogBuilder(context, "Tonspur", player, C.TRACK_TYPE_AUDIO).build().show() },
+                        enabled = audioSelectionAvailable,
+                        onClick = {
+                            if (audioSelectionAvailable) {
+                                runCatching {
+                                    TrackSelectionDialogBuilder(context, "Tonspur", player, C.TRACK_TYPE_AUDIO).build().show()
+                                }
+                            }
+                        },
                         contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
                         modifier = Modifier.height(30.dp)
-                    ) { Text("TS", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                    ) {
+                        Text("TS", color = if (audioSelectionAvailable) PlayerBlue else Color.Gray,
+                            style = MaterialTheme.typography.labelMedium)
+                    }
                     TextButton(
-                        onClick = { TrackSelectionDialogBuilder(context, "Untertitel", player, C.TRACK_TYPE_TEXT).build().show() },
+                        enabled = subtitlesAvailable,
+                        onClick = {
+                            if (subtitlesAvailable) {
+                                runCatching {
+                                    TrackSelectionDialogBuilder(context, "Untertitel", player, C.TRACK_TYPE_TEXT).build().show()
+                                }
+                            }
+                        },
                         contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
                         modifier = Modifier.height(30.dp)
-                    ) { Text("UT", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                    ) {
+                        Text("UT", color = if (subtitlesAvailable) PlayerBlue else Color.Gray,
+                            style = MaterialTheme.typography.labelMedium)
+                    }
                     if (embedded) {
                         TextButton(onClick = onFullscreen,
                             contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
