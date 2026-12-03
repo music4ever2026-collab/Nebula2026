@@ -324,7 +324,6 @@ fun NebulaPlayerScreen(
                 spectrum = spectrumBars,
                 skin = visualizerSkin,
                 landscape = landscape,
-                onSkinSelected = { visualizerSkin = it },
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -385,6 +384,12 @@ fun NebulaPlayerScreen(
                     ) {
                         Text("TS", color = if (audioSelectionAvailable) PlayerBlue else Color.Gray,
                             style = MaterialTheme.typography.labelMedium)
+                    }
+                    if (showRadioVisualization) {
+                        RadioVisualizerSkinSelector(
+                            selected = visualizerSkin,
+                            onSelected = { visualizerSkin = it }
+                        )
                     }
                     TextButton(
                         enabled = subtitlesAvailable,
