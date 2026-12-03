@@ -277,6 +277,7 @@ private fun NebulaHome(
     var showEpg by remember { mutableStateOf(false) }
     var showBrowser by remember { mutableStateOf(false) }
     var showDiscovery by remember { mutableStateOf(false) }
+    var selectedSection by remember { mutableStateOf("TV") }
     var deletePlaylistId by remember { mutableStateOf<String?>(null) }
     var selectedChannel by remember { mutableStateOf<TvChannel?>(null) }
     var playlistUrl by remember { mutableStateOf("") }
@@ -330,8 +331,152 @@ private fun NebulaHome(
     val groups = listOf("Alle") + channels.map { it.group }.distinct().sorted()
     val visibleChannels = if (selectedGroup == "Alle") channels else channels.filter { it.group == selectedGroup }
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val landscape = maxWidth > maxHeight
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().background(NebulaBlack)) {
+            Row(
+                Modifier.fillMaxWidth().background(NebulaPanel).padding(horizontal = 18.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("NEBULA", color = NeonBlue, fontSize = 15.sp,
+                        fontWeight = FontWeight.Black, letterSpacing = 5.sp)
+                    Text(selectedSection, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
+                Text("☰", color = NeonBlue, fontSize = 27.sp,
+                    modifier = Modifier.clickable { showMainMenu = true }.padding(6.dp))
+            }
+
+            when (selectedSection) {
+                "TV" -> {
+                    Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+                        if (playlists.isNotEmpty()) {
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                playlists.forEach { playlist ->
+                                    Text(
+                                        playlist.name,
+                                        color = if (playlist.id == activePlaylist?.id) NebulaBlack else NeonBlueSoft,
+                                        modifier = Modifier.background(
+                                            if (playlist.id == activePlaylist?.id) NeonBlue else NebulaPanel,
+                                            RoundedCornerShape(50)
+                                        ).clickable {
+                                            activeId = playlist.id
+                                            selectedGroup = "Alle"
+                                            onPlaylistsChanged(playlists.toList(), activeId)
+                                        }.padding(horizontal = 13.dp, vertical = 9.dp),
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(10.dp))
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text("SENDER", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                            Text("${channels.size} gespeichert", color = MutedText,
+                                style = MaterialTheme.typography.labelMedium)
+                        }
+                        if (groups.isNotEmpty()) {
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                groups.forEach { group ->
+                                    Text(group,
+                                        color = if (selectedGroup == group) NebulaBlack else NeonBlueSoft,
+                                        modifier = Modifier.background(
+                                            if (selectedGroup == group) NeonBlue else NebulaPanel,
+                                            RoundedCornerShape(50)
+                                        ).clickable { selectedGroup = group }
+                                            .padding(horizontal = 13.dp, vertical = 8.dp),
+                                        style = MaterialTheme.typography.labelMedium)
+                                }
+                            }
+                        }
+                        if (loading) {
+                            Row(verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                CircularProgressIndicator(color = NeonBlue,
+                                    modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                Text("Playlist wird eingelesen …", color = NeonBlueSoft)
+                            }
+                        }
+                        message?.let { Text(it, color = NeonBlueSoft, style = MaterialTheme.typography.labelSmall) }
+                        if (visibleChannels.isEmpty()) {
+                            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                Text(
+                                    if (playlists.isEmpty()) "Noch keine Playlist vorhanden.\nImport über das Menü möglich."
+                                    else "In dieser Kategorie sind keine Sender vorhanden.",
+                                    color = MutedText
+                                )
+                            }
+                        } else {
+                            LazyColumn(Modifier.weight(1f).fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(visibleChannels) { channel ->
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth().clickable { selectedChannel = channel },
+                                        colors = CardDefaults.cardColors(containerColor = NebulaPanel),
+                                        border = BorderStroke(0.7.dp, NeonBlue.copy(alpha = 0.35f)),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Row(Modifier.fillMaxWidth().padding(13.dp),
+                                            verticalAlignment = Alignment.CenterVertically) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text(channel.name, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                                Text(channel.group, color = NeonBlueSoft,
+                                                    style = MaterialTheme.typography.labelSmall)
+                                            }
+                                            Text("Abspielen  ›", color = MutedText,
+                                                style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                "Aktuell" -> EpgScreen(channels = channels, onClose = { selectedSection = "TV" })
+                "Browser" -> NebulaBrowserScreen(onClose = { selectedSection = "TV" })
+                "Discovery" -> NebulaDiscoveryScreen(
+                    onClose = { selectedSection = "TV" },
+                    onPlay = { channel -> selectedChannel = channel; selectedSection = "TV" },
+                    onSave = ::saveDiscoveryItem
+                )
+                "Player" -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("PLAYER", color = NeonBlue, fontSize = 22.sp,
+                            fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                        Text("Der eigenständige Universal Player folgt im nächsten Ausbauschritt.",
+                            color = MutedText, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+
+            NavigationBar(containerColor = NebulaPanel, contentColor = NeonBlue) {
+                listOf(
+                    "TV" to "📺",
+                    "Aktuell" to "📰",
+                    "Browser" to "🌐",
+                    "Discovery" to "✨",
+                    "Player" to "▶"
+                ).forEach { (label, glyph) ->
+                    NavigationBarItem(
+                        selected = selectedSection == label,
+                        onClick = { selectedSection = label },
+                        icon = { Text(glyph, fontSize = 18.sp) },
+                        label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelSmall) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = NeonBlue,
+                            selectedTextColor = NeonBlue,
+                            indicatorColor = Color(0xFF071A28),
+                            unselectedIconColor = MutedText,
+                            unselectedTextColor = MutedText
+                        )
+                    )
+                }
+            }
+        }
+
         if (showMainMenu) {
             NebulaMenuDialog(
                 playlists = playlists.toList(),
@@ -342,6 +487,7 @@ private fun NebulaHome(
                 onSelectPlaylist = { playlist ->
                     activeId = playlist.id
                     selectedGroup = "Alle"
+                    selectedSection = "TV"
                     onPlaylistsChanged(playlists.toList(), activeId)
                 },
                 onImportFile = {
@@ -350,211 +496,10 @@ private fun NebulaHome(
                 },
                 onImportUrl = { showMainMenu = false; showUrlDialog = true },
                 onOpenEpg = { showMainMenu = false; showEpg = true },
-                onSelectGroup = { selectedGroup = it; showMainMenu = false },
-                onOpenBrowser = { showMainMenu = false; showBrowser = true },
+                onSelectGroup = { selectedGroup = it; selectedSection = "TV"; showMainMenu = false },
+                onOpenBrowser = { showMainMenu = false; selectedSection = "Browser" },
                 onDeletePlaylist = { playlist -> deletePlaylistId = playlist.id; showDeleteDialog = true }
             )
-        }
-        if (landscape) {
-            Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
-                Row(Modifier.fillMaxSize().padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Column(Modifier.fillMaxHeight().fillMaxWidth(0.30f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("NEBULA", color = NeonBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
-                            Text("Deine Medienwelt.", fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Card(colors = CardDefaults.cardColors(containerColor = NebulaPanel),
-                            border = BorderStroke(1.dp, NeonBlue.copy(alpha = 0.75f)), shape = RoundedCornerShape(16.dp)) {
-                            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("PLAYLIST-VERWALTUNG", color = NeonBlue, fontWeight = FontWeight.Bold)
-                                Button(onClick = { filePicker.launch(arrayOf("application/x-mpegURL", "audio/x-mpegurl", "text/plain", "*/*")) },
-                                    modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 5.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = NeonBlue, contentColor = NebulaBlack)) { Text("Neue Playlist aus Datei") }
-                                OutlinedButton(onClick = { showUrlDialog = true }, modifier = Modifier.fillMaxWidth(),
-                                    contentPadding = PaddingValues(vertical = 5.dp), border = BorderStroke(1.dp, NeonBlue),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)) { Text("Neue Playlist per URL") }
-                                OutlinedButton(onClick = { showEpg = true }, modifier = Modifier.fillMaxWidth(),
-                                    contentPadding = PaddingValues(vertical = 5.dp), border = BorderStroke(1.dp, NeonBlue),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)) { Text("Programmübersicht / EPG") }
-                                Button(onClick = { showDiscovery = true }, modifier = Modifier.fillMaxWidth(),
-                                    contentPadding = PaddingValues(vertical = 5.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = NeonBlue, contentColor = NebulaBlack)) {
-                                    Text("Dokumentationen entdecken")
-                                }
-                                if (loading) Text("Playlist wird eingelesen …", color = NeonBlueSoft)
-                                message?.let { Text(it, color = NeonBlueSoft, style = MaterialTheme.typography.labelSmall) }
-                            }
-                        }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("MEINE PLAYLISTS", color = NeonBlue, fontWeight = FontWeight.Bold)
-                            Text("${playlists.size}", color = MutedText)
-                        }
-                        if (playlists.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            Text("Noch keine Playlist vorhanden.", color = MutedText)
-                        } else LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            items(playlists, key = { it.id }) { playlist ->
-                                Row(Modifier.fillMaxWidth().background(
-                                    if (playlist.id == activePlaylist?.id) Color(0xFF071A28) else NebulaPanel,
-                                    RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f).clickable {
-                                        activeId = playlist.id; selectedGroup = "Alle"
-                                        onPlaylistsChanged(playlists.toList(), activeId)
-                                    }.padding(vertical = 4.dp)) {
-                                        Text(playlist.name, color = if (playlist.id == activePlaylist?.id) NeonBlue else Color.White,
-                                            fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                        Text("${playlist.channels.size} Sender", color = MutedText, style = MaterialTheme.typography.labelSmall)
-                                    }
-                                    TextButton(onClick = { renameValue = playlist.name; activeId = playlist.id; showRenameDialog = true },
-                                        contentPadding = PaddingValues(horizontal = 4.dp)) { Text("✎", color = NeonBlueSoft) }
-                                    TextButton(onClick = { deletePlaylistId = playlist.id; showDeleteDialog = true },
-                                        contentPadding = PaddingValues(horizontal = 4.dp)) { Text("×", color = Color(0xFFFF8A80)) }
-                                }
-                            }
-                        }
-                    }
-                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("SENDER", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, fontSize = 16.sp)
-                            Text("${channels.size} Sender", color = MutedText)
-                        }
-                        if (channels.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            Text(if (playlists.isEmpty()) "Importiere links deine erste Playlist." else "Diese Playlist enthält keine Sender.", color = MutedText)
-                        } else {
-                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                groups.forEach { group ->
-                                    Text(group, color = if (selectedGroup == group) NebulaBlack else NeonBlueSoft,
-                                        modifier = Modifier.background(if (selectedGroup == group) NeonBlue else NebulaPanel, RoundedCornerShape(50))
-                                            .clickable { selectedGroup = group }.padding(horizontal = 13.dp, vertical = 8.dp),
-                                        style = MaterialTheme.typography.labelMedium)
-                                }
-                            }
-                            LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                items(visibleChannels) { channel ->
-                                    Card(modifier = Modifier.fillMaxWidth().clickable { selectedChannel = channel },
-                                        colors = CardDefaults.cardColors(containerColor = NebulaPanel),
-                                        border = BorderStroke(0.7.dp, NeonBlue.copy(alpha = 0.35f)), shape = RoundedCornerShape(12.dp)) {
-                                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Column(Modifier.weight(1f)) {
-                                                Text(channel.name, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                                Text(channel.group, color = NeonBlueSoft, style = MaterialTheme.typography.labelSmall)
-                                            }
-                                            Text("Abspielen  ›", color = MutedText, style = MaterialTheme.typography.labelSmall)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
-        Surface(Modifier.fillMaxSize(), color = NebulaBlack) {
-            Column(
-                Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Box(Modifier.fillMaxWidth().height(42.dp), contentAlignment = Alignment.Center) {
-                    Text("NEBULA", color = NeonBlue, fontSize = 18.sp,
-                        fontWeight = FontWeight.Black, letterSpacing = 6.sp)
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("Deine Medienwelt.", fontSize = 29.sp, fontWeight = FontWeight.Bold)
-                    Text("Tiefschwarz. Neonblau. Ganz deine Welt.",
-                        color = NeonBlueSoft, style = MaterialTheme.typography.bodyMedium)
-                }
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = NebulaPanel),
-                    border = BorderStroke(1.dp, NeonBlue.copy(alpha = 0.75f)),
-                    shape = RoundedCornerShape(18.dp)
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("PLAYLIST IMPORT", color = NeonBlue, fontWeight = FontWeight.Bold,
-                            letterSpacing = 2.sp)
-                        Text("M3U und M3U8 – per Datei oder Internetadresse", color = MutedText)
-                        Button(
-                            onClick = { filePicker.launch(arrayOf("application/x-mpegURL", "audio/x-mpegurl", "text/plain", "*/*")) },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = NeonBlue, contentColor = NebulaBlack)
-                        ) { Text("Datei auswählen", fontWeight = FontWeight.Bold) }
-                        OutlinedButton(
-                            onClick = { showUrlDialog = true }, modifier = Modifier.fillMaxWidth(),
-                            border = BorderStroke(1.dp, NeonBlue),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)
-                        ) { Text("Playlist-URL hinzufügen") }
-                        OutlinedButton(
-                            onClick = { showEpg = true }, modifier = Modifier.fillMaxWidth(),
-                            border = BorderStroke(1.dp, NeonBlue),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)
-                        ) { Text("Programmübersicht / EPG") }
-                        Button(
-                            onClick = { showDiscovery = true }, modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = NeonBlue, contentColor = NebulaBlack)
-                        ) { Text("Dokumentationen entdecken", fontWeight = FontWeight.Bold) }
-                        if (loading) {
-                            Row(verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                CircularProgressIndicator(color = NeonBlue,
-                                    modifier = Modifier.width(22.dp).height(22.dp), strokeWidth = 2.dp)
-                                Text("Playlist wird eingelesen …", color = NeonBlueSoft)
-                            }
-                        }
-                        message?.let {
-                            Text(it, color = if (it.contains("erfolgreich")) NeonBlueSoft else Color(0xFFFF8A80))
-                        }
-                    }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text("SENDER", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                    Text("${channels.size} gespeichert", color = MutedText,
-                        style = MaterialTheme.typography.labelMedium)
-                }
-                if (channels.isEmpty()) {
-                    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                        Text("Noch keine Sender vorhanden.\nImportiere deine erste Playlist.", color = MutedText)
-                    }
-                } else {
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        groups.forEach { group ->
-                            Text(group,
-                                color = if (selectedGroup == group) NebulaBlack else NeonBlueSoft,
-                                modifier = Modifier.background(
-                                    if (selectedGroup == group) NeonBlue else NebulaPanel,
-                                    RoundedCornerShape(50)
-                                ).clickable { selectedGroup = group }
-                                    .padding(horizontal = 13.dp, vertical = 8.dp),
-                                style = MaterialTheme.typography.labelMedium)
-                        }
-                    }
-                    LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(visibleChannels) { channel ->
-                            Card(
-                                modifier = Modifier.clickable { selectedChannel = channel },
-                                colors = CardDefaults.cardColors(containerColor = NebulaPanel),
-                                border = BorderStroke(0.7.dp, NeonBlue.copy(alpha = 0.35f)),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Column(Modifier.fillMaxWidth().padding(13.dp)) {
-                                    Text(channel.name, fontWeight = FontWeight.SemiBold)
-                                    Spacer(Modifier.height(3.dp))
-                                    Text(channel.group, color = NeonBlueSoft,
-                                        style = MaterialTheme.typography.labelSmall)
-                                    Text("Tippen zum Abspielen", color = MutedText,
-                                        style = MaterialTheme.typography.labelSmall)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        }
-        // Keep the menu trigger above the full-screen content surface.
-        Box(Modifier.align(Alignment.TopStart).padding(10.dp)) {
-            Text("☰", color = NeonBlue, fontSize = 28.sp,
-                modifier = Modifier.clickable { showMainMenu = true }.padding(8.dp))
         }
     }
 
