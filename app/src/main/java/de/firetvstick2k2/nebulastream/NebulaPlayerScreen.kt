@@ -180,7 +180,7 @@ fun NebulaPlayerScreen(
         }
     }
 
-    LaunchedEffect(activeSource.url) {
+    LaunchedEffect(activeSource.url, radioDisplayMode) {
         playbackError = null
         // Reset detection for every source change, including switching back to a
         // previously visited channel/source.
@@ -192,6 +192,9 @@ fun NebulaPlayerScreen(
         player.prepare()
         player.play()
         controlsVisible = true
+
+        // Manual Radio On/Off takes full control and disables automatic retries.
+        if (radioDisplayMode != 0) return@LaunchedEffect
 
         // Track discovery can arrive late for some IPTV streams. Retry only while
         // the stream is still unclassified; do not poll continuously.
