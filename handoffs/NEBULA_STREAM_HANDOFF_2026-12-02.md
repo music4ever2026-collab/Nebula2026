@@ -299,3 +299,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Keine Tabs, Lesezeichenverwaltung, Verlauf, Downloadmanager, private Modi, umfangreiche Berechtigungskonsole oder Engine-Austausch, solange kein konkreter Bedarf besteht.
 - Ziel ist, normale und öffentlich zugängliche Streaming-Webseiten möglichst zuverlässig darzustellen und bedienen zu können, ohne DRM/Login/Paywall/Geo-/Zugriffsschutz zu umgehen.
 - Bestehende Android-Gerätetests für Browsernavigation und Playlistverwaltung bleiben gültig; neue Browseränderungen müssen erneut auf dem Gerät getestet werden.
+
+
+## Private Space browser feature (2026-12-03)
+- User-approved behavior: local special address `nebula://private` opens an offline NEBULA Private Space portal; first visit creates a 4–12 digit PIN, later visits require the same PIN; PIN verifier is stored as salted PBKDF2-HMAC-SHA256 (120,000 iterations), not plaintext.
+- Private Space runs in a dedicated Android process (`:private`) and uses a separate WebView data directory on Android 9+ so cleanup does not clear normal browser cookies.
+- Closing/backing out of the private session clears WebView history/cache/form/SSL state, cookies, and WebStorage. PIN remains saved.
+- Initial portal has shortcut tiles for user-requested adult websites and an embedded private WebView. Mixed content remains blocked; no DRM/login/paywall/access-control bypasses.
+- Implementation commits: PrivateSpaceActivity.kt, manifest isolated process, browser local-address routing. Build and device verification still required; do not describe as complete until CI and Android device test pass.
