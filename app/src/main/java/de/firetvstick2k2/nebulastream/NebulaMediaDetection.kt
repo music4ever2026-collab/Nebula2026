@@ -13,9 +13,9 @@ internal object NebulaMediaDetection {
         val path = runCatching { android.net.Uri.parse(rawUrl).path.orEmpty() }.getOrDefault(rawUrl)
             .lowercase()
         return when {
-            listOf(".m3u8", ".mpd").any(path::endsWith) -> "Streaming-Quelle"
-            listOf(".mp4", ".m4v", ".webm", ".mov", ".ogv").any(path::endsWith) -> "Video"
-            listOf(".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".flac").any(path::endsWith) -> "Audio"
+            listOf(".m3u8", ".mpd").any { path.endsWith(it) } -> "Streaming-Quelle"
+            listOf(".mp4", ".m4v", ".webm", ".mov", ".ogv").any { path.endsWith(it) } -> "Video"
+            listOf(".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".flac").any { path.endsWith(it) } -> "Audio"
             else -> null
         }
     }
