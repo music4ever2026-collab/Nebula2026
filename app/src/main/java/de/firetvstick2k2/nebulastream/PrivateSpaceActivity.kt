@@ -155,6 +155,9 @@ class PrivateSpaceActivity : ComponentActivity() {
                             TextButton(onClick = { target = null; wipeSession() }) { Text("Zurück", color = PrivateBlue) }
                             Text("PRIVATE SPACE", color = PrivateBlue, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f))
+                            if (detectedMedia.isNotEmpty()) {
+                                TextButton(onClick = { showMediaDialog = true }) { Text("● MEDIEN ${detectedMedia.size}", color = Color(0xFF35D07F)) }
+                            }
                             TextButton(onClick = { finishPrivateSpace() }) { Text("Schließen", color = PrivateBlue) }
                         }
                         OutlinedTextField(
@@ -179,7 +182,17 @@ class PrivateSpaceActivity : ComponentActivity() {
                                     settings.mediaPlaybackRequiresUserGesture = true
                                     CookieManager.getInstance().setAcceptCookie(true)
                                     CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                                    webViewClient = WebViewClient()
+                                    webViewClient = object : WebViewClient() {
+                                        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                                            detectedMedia.clear()
+                                        }
+                                        override fun onLoadResource(view: WebView, url: String?) {
+                                            url?.let(::recordMedia)
+                                        }
+                                        override fun onPageFinished(view: WebView, url: String?) {
+                                            NebulaMediaDetection.scanPage(view) { mediaUrl, _ -> recordMedia(mediaUrl) }
+                                        }
+                                    }
                                     webChromeClient = WebChromeClient()
                                     loadUrl(target!!)
                                 }
