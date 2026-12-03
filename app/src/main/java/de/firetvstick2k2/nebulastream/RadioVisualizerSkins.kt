@@ -3,6 +3,7 @@ package de.firetvstick2k2.nebulastream
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -15,6 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -285,10 +289,9 @@ private fun NebulaMusicSkin(
 
 
 /**
- * First Android-native NEBULA DJane stage prototype.
- * All light, deck and movement accents are driven by the same live player FFT
- * used by the other skins. The character is intentionally a graphic prototype;
- * a photorealistic animated character asset/model is a separate next phase.
+ * Photorealistic NEBULA DJANE artwork with subtle live-FFT reactive lighting.
+ * The source artwork is a static image; the overlay reacts to the actual player FFT.
+ * Character animation (face, hair, hands) remains a separate future phase.
  */
 @Composable
 private fun NebulaDjaneSkin(
@@ -300,168 +303,106 @@ private fun NebulaDjaneSkin(
     val bass = (spectrum.take(6).average().toFloat() / 255f).coerceIn(0f, 1f)
     val mids = (spectrum.drop(6).take(10).average().toFloat() / 255f).coerceIn(0f, 1f)
     val highs = (spectrum.drop(16).average().toFloat() / 255f).coerceIn(0f, 1f)
-    val bodyMotion by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = (mids - 0.5f) * 2.4f,
-        animationSpec = tween(260),
-        label = "djane-body-motion"
-    )
-    val bassLight by androidx.compose.animation.core.animateFloatAsState(
+    val bassLight by animateFloatAsState(
         targetValue = bass,
-        animationSpec = tween(90),
-        label = "djane-bass-light"
+        animationSpec = tween(100),
+        label = "djane-art-bass"
     )
-    val highLight by androidx.compose.animation.core.animateFloatAsState(
+    val midLight by animateFloatAsState(
+        targetValue = mids,
+        animationSpec = tween(150),
+        label = "djane-art-mids"
+    )
+    val highLight by animateFloatAsState(
         targetValue = highs,
-        animationSpec = tween(130),
-        label = "djane-high-light"
+        animationSpec = tween(110),
+        label = "djane-art-highs"
     )
+    val imageScale = 1f + bassLight * 0.006f
 
-    BoxWithConstraints(
-        modifier = modifier.background(
-            Brush.radialGradient(
-                colors = listOf(Color(0xFF102746), Color(0xFF050B17), Color.Black),
-                radius = 1100f
-            )
-        )
+    Box(
+        modifier = modifier
+            .background(Color.Black)
+            .clipToBounds()
     ) {
-        val compact = !landscape
-        val titleSize = if (compact) 18.sp else 22.sp
-        Box(Modifier.fillMaxSize()) {
-            // Moving club beams and the performer/deck are drawn in one GPU canvas.
-            Canvas(Modifier.fillMaxSize()) {
-                val w = size.width
-                val h = size.height
-                val centerX = w * 0.5f
-                val performerScale = if (landscape) 1f else 0.78f
-                val headY = h * if (landscape) 0.30f else 0.34f
-                val headRadius = (h * 0.105f * performerScale).coerceAtLeast(22f)
-                val bodyShift = bodyMotion * h * 0.012f
+        Image(
+            painter = painterResource(id = R.drawable.nebula_djane),
+            contentDescription = "NEBULA DJANE",
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = imageScale
+                    scaleY = imageScale
+                },
+            contentScale = ContentScale.Crop
+        )
 
-                // FFT-reactive moving light beams behind the DJ.
-                val beamAlpha = 0.08f + bassLight * 0.22f
-                drawLine(
-                    Color(0xFF087BFF).copy(alpha = beamAlpha),
-                    androidx.compose.ui.geometry.Offset(w * 0.12f, 0f),
-                    androidx.compose.ui.geometry.Offset(centerX - headRadius, h * 0.78f),
-                    strokeWidth = (w * 0.035f).coerceAtLeast(8f)
+        // Restrained light overlays preserve the portrait while responding to real FFT.
+        Canvas(Modifier.fillMaxSize()) {
+            val width = size.width
+            val height = size.height
+            val bottomGlow = 0.035f + bassLight * 0.12f
+            drawRect(
+                brush = Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.68f to Color(0xFF087BFF).copy(alpha = 0.015f + midLight * 0.035f),
+                    1f to Color(0xFF087BFF).copy(alpha = bottomGlow)
                 )
-                drawLine(
-                    Color(0xFF36C8FF).copy(alpha = 0.06f + highLight * 0.24f),
-                    androidx.compose.ui.geometry.Offset(w * 0.88f, 0f),
-                    androidx.compose.ui.geometry.Offset(centerX + headRadius, h * 0.78f),
-                    strokeWidth = (w * 0.028f).coerceAtLeast(6f)
-                )
-
-                // Long, loose black hair framing the face; no headphones.
-                val hair = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(centerX - headRadius * 0.72f, headY - headRadius * 0.52f)
-                    cubicTo(centerX - headRadius * 1.65f, headY - headRadius * 1.1f,
-                        centerX - headRadius * 1.55f, headY + headRadius * 1.45f,
-                        centerX - headRadius * 1.15f, headY + headRadius * 2.9f)
-                    lineTo(centerX + headRadius * 1.18f, headY + headRadius * 2.9f)
-                    cubicTo(centerX + headRadius * 1.65f, headY + headRadius * 1.2f,
-                        centerX + headRadius * 1.45f, headY - headRadius * 1.0f,
-                        centerX + headRadius * 0.65f, headY - headRadius * 0.55f)
-                    close()
-                }
-                drawPath(hair, Color(0xFF05060B))
-                drawCircle(Color(0xFFB87968), headRadius, androidx.compose.ui.geometry.Offset(centerX, headY))
-                drawCircle(
-                    Color(0xFF171018),
-                    headRadius * 1.08f,
-                    androidx.compose.ui.geometry.Offset(centerX - headRadius * 0.08f, headY - headRadius * 0.20f),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = headRadius * 0.18f)
-                )
-                // Hair falls over both shoulders.
-                drawLine(Color(0xFF05060B), androidx.compose.ui.geometry.Offset(centerX - headRadius * 0.78f, headY + headRadius * 0.55f),
-                    androidx.compose.ui.geometry.Offset(centerX - headRadius * 1.05f, headY + headRadius * 3.1f),
-                    strokeWidth = headRadius * 0.62f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                drawLine(Color(0xFF05060B), androidx.compose.ui.geometry.Offset(centerX + headRadius * 0.78f, headY + headRadius * 0.55f),
-                    androidx.compose.ui.geometry.Offset(centerX + headRadius * 1.05f, headY + headRadius * 3.1f),
-                    strokeWidth = headRadius * 0.62f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-
-                // Tailored dark outfit and shoulders, edged by NEBULA rim light.
-                val shoulders = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(centerX - headRadius * 0.72f, headY + headRadius * 1.0f + bodyShift)
-                    cubicTo(centerX - headRadius * 1.7f, headY + headRadius * 1.2f,
-                        centerX - headRadius * 2.15f, headY + headRadius * 2.4f,
-                        centerX - headRadius * 2.65f, headY + headRadius * 4.0f)
-                    lineTo(centerX + headRadius * 2.65f, headY + headRadius * 4.0f)
-                    cubicTo(centerX + headRadius * 2.15f, headY + headRadius * 2.4f,
-                        centerX + headRadius * 1.7f, headY + headRadius * 1.2f,
-                        centerX + headRadius * 0.72f, headY + headRadius * 1.0f + bodyShift)
-                    close()
-                }
-                drawPath(shoulders, Color(0xFF111827))
-                drawPath(shoulders, Color(0xFF087BFF).copy(alpha = 0.30f + bassLight * 0.45f),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5f))
-
-                // DJ deck in the foreground with FFT-reactive channel LEDs.
-                val deckTop = h * if (landscape) 0.72f else 0.76f
-                drawRoundRect(
-                    brush = Brush.verticalGradient(listOf(Color(0xFF1A2638), Color(0xFF05080F))),
-                    topLeft = androidx.compose.ui.geometry.Offset(w * 0.08f, deckTop),
-                    size = androidx.compose.ui.geometry.Size(w * 0.84f, h * 0.23f),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(18f)
-                )
-                drawRoundRect(
-                    Color(0xFF087BFF).copy(alpha = 0.45f + bassLight * 0.5f),
-                    topLeft = androidx.compose.ui.geometry.Offset(w * 0.08f, deckTop),
-                    size = androidx.compose.ui.geometry.Size(w * 0.84f, 3f),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f)
-                )
-                for (i in 0 until 18) {
-                    val x = w * (0.13f + i * 0.043f)
-                    val value = spectrum.getOrElse((i * 24 / 18).coerceIn(0, 23)) { 0f } / 255f
-                    val ledHeight = h * (0.018f + value * 0.075f)
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFF35C8FF).copy(alpha = highLight * 0.16f),
+                        Color.Transparent
+                    ),
+                    center = androidx.compose.ui.geometry.Offset(width * 0.5f, height * 0.30f),
+                    radius = width * (0.18f + highLight * 0.10f)
+                ),
+                radius = width * (0.18f + highLight * 0.10f),
+                center = androidx.compose.ui.geometry.Offset(width * 0.5f, height * 0.30f)
+            )
+            // Small FFT meter accents sit at the extreme lower edge, away from her face.
+            if (landscape) {
+                val count = 24
+                val gap = width * 0.003f
+                val side = width * 0.12f
+                val barWidth = ((width - side * 2f - gap * (count - 1)) / count).coerceAtLeast(1f)
+                for (i in 0 until count) {
+                    val value = spectrum.getOrElse(i) { 0f }.coerceIn(0f, 255f) / 255f
+                    val barHeight = height * (0.004f + value * 0.026f)
                     drawRoundRect(
-                        Color(0xFF087BFF).copy(alpha = 0.25f + value * 0.75f),
-                        topLeft = androidx.compose.ui.geometry.Offset(x, deckTop + h * 0.16f - ledHeight),
-                        size = androidx.compose.ui.geometry.Size(w * 0.018f, ledHeight),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f)
+                        color = Color(0xFF35C8FF).copy(alpha = 0.18f + value * 0.48f),
+                        topLeft = androidx.compose.ui.geometry.Offset(
+                            side + i * (barWidth + gap),
+                            height - barHeight
+                        ),
+                        size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(barWidth)
                     )
                 }
-                // Two illuminated jog wheels and central fader strip.
-                for (wheel in 0..1) {
-                    val cx = w * if (wheel == 0) 0.25f else 0.75f
-                    val cy = deckTop + h * 0.105f
-                    val radius = h * 0.065f
-                    drawCircle(Color(0xFF080D16), radius, androidx.compose.ui.geometry.Offset(cx, cy))
-                    drawCircle(Color(0xFF087BFF).copy(alpha = 0.30f + bassLight * 0.65f),
-                        radius, androidx.compose.ui.geometry.Offset(cx, cy),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f + bassLight * 3f))
-                    drawCircle(Color(0xFF26384D), radius * 0.38f, androidx.compose.ui.geometry.Offset(cx, cy))
-                }
-                drawRoundRect(Color(0xFF087BFF).copy(alpha = 0.75f),
-                    topLeft = androidx.compose.ui.geometry.Offset(centerX - w * 0.012f, deckTop + h * 0.035f),
-                    size = androidx.compose.ui.geometry.Size(w * 0.024f, h * 0.13f),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(8f))
             }
+        }
 
-            Text(
-                "NEBULA DJANE",
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = if (compact) 18.dp else 22.dp),
-                color = Color(0xFF48B8FF),
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = titleSize),
-                letterSpacing = 4.sp
+        Surface(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = if (landscape) 12.dp else 18.dp)
+                .fillMaxWidth(if (landscape) 0.48f else 0.82f),
+            color = Color(0xB8080B12),
+            shape = RoundedCornerShape(14.dp),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                Color(0xFF087BFF).copy(alpha = 0.30f + bassLight * 0.35f)
             )
-            Surface(
-                modifier = Modifier.align(Alignment.BottomCenter)
-                    .fillMaxWidth(0.82f)
-                    .padding(bottom = if (compact) 14.dp else 18.dp),
-                color = Color(0xCC080B12),
-                shape = RoundedCornerShape(16.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF087BFF).copy(alpha = 0.45f))
-            ) {
-                Text(
-                    channelName,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    textAlign = TextAlign.Center
-                )
-            }
+        ) {
+            Text(
+                channelName,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                color = Color.White,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
