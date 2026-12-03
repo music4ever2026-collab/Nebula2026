@@ -278,3 +278,16 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Alle Playlists löschen: Nutzer bestätigt, dass die App sauber mit leerer Playlistliste bleibt.
 - **Abnahme:** Browser-Grundnavigation und Playlist-Löschverwaltung sind auf dem Gerät erfolgreich bestätigt. Eine grüne CI allein war zuvor kein Ersatz für diesen Gerätetest.
 - **Nächster Entwicklungsschritt:** Stream-Extractor-Grundlage. Öffentlich erreichbare HLS/M3U8- und MP4-Quellen erkennen, gefundene Streams auswählbar machen und ausgewählte Einträge in eine separate M3U8-Playlist übernehmen. Direkte Stream-URLs sollen an den vorhandenen Media3-Player übergeben werden. Keine DRM-/Login-/Geo-/Bezahlschranken-Umgehung. Browser und M3U-Player bleiben getrennte Bereiche.
+
+
+## Prioritätskorrektur nach Android-Browser-Gerätetest (2026-12-03)
+- Nutzer hat klargestellt: **Vor einem Stream-Extractor müssen Streaming-Webseiten im integrierten Browser zuverlässig angezeigt und bedient werden können.** Der Extractor ist nachrangig.
+- `example.com` wurde auf dem Gerät erfolgreich dargestellt; Browsernavigation (Zurück/Vorwärts/Neu laden/Schließen) funktioniert.
+- `geil.to` zeigte im selben Browser zunächst eine graue Fläche. Ursache ist noch nicht ermittelt. Daraus darf nicht geschlossen werden, dass die Seite grundsätzlich inkompatibel ist oder dass eine bestimmte Schutzmaßnahme blockiert.
+- **Neue Reihenfolge:**
+  1. Browserdiagnose und Fehleranzeige ergänzen (WebView-Fehler, HTTP-Status, SSL-Fehler, Konsolen-/Ladezustand nachvollziehbar darstellen; keine sensiblen Inhalte protokollieren).
+  2. Normale, öffentlich erreichbare Streaming-Portale auf Darstellung, Navigation, Cookies/Sitzungszustand, Weiterleitungen, Pop-ups/neue Fenster und HTML5-Medienwiedergabe prüfen. Erforderliche WebView-Funktionen gezielt und sicher ergänzen.
+  3. Streaming-Seiten im Browser praktisch bedienen und – soweit die Quelle es zulässt – Video-/Audiowiedergabe im Browser testen.
+  4. Erst wenn Browser und Seitenbedienung stabil sind: Stream-Extractor für öffentlich zugängliche HLS/M3U8-/MP4-Streams entwickeln.
+- Keine DRM-, Login-, Geo-, Paywall- oder sonstigen Zugriffsschutz-Umgehungen. Browser darf normale, vom Nutzer autorisierte Seitenfunktionen unterstützen, aber keine Schutzmaßnahmen umgehen.
+- Browser, M3U-Player und späterer Stream-Extractor bleiben getrennte Module mit klarer Übergabe an Media3.
