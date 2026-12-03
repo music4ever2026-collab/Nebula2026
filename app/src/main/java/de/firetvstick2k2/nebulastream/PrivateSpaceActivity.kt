@@ -62,7 +62,7 @@ class PrivateSpaceActivity : ComponentActivity() {
         var confirmPin by remember { mutableStateOf("") }
         var error by remember { mutableStateOf<String?>(null) }
         var target by remember { mutableStateOf<String?>(null) }
-        var address by remember { mutableStateOf("") }
+        var address by remember { mutableStateOf("") }\n        val detectedMedia = remember { mutableStateMapOf<String, String>() }\n        var showMediaDialog by remember { mutableStateOf(false) }\n\n        fun recordMedia(url: String) {\n            NebulaMediaDetection.typeForUrl(url)?.let { detectedMedia[url] = it }\n        }
 
         BackHandler(enabled = true) {
             if (target != null) {
@@ -71,7 +71,7 @@ class PrivateSpaceActivity : ComponentActivity() {
             } else finishPrivateSpace()
         }
 
-        MaterialTheme(colorScheme = darkColorScheme(primary = PrivateBlue, background = PrivateBlack, surface = PrivateCard)) {
+        if (showMediaDialog) {\n            AlertDialog(\n                onDismissRequest = { showMediaDialog = false },\n                title = { Text("Medien erkannt") },\n                text = {\n                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {\n                        Text("NEBULA hat folgende öffentlich erkennbare Medienquellen gefunden:")\n                        detectedMedia.entries.take(12).forEach { entry ->\n                            Column {\n                                Text(entry.value, color = Color(0xFF35D07F), style = MaterialTheme.typography.labelLarge)\n                                Text(entry.key, style = MaterialTheme.typography.bodySmall, maxLines = 2)\n                            }\n                        }\n                        if (detectedMedia.size > 12) Text("Weitere Quellen: ${detectedMedia.size - 12}")\n                        Text("Nur Erkennung – es wird nichts heruntergeladen.", style = MaterialTheme.typography.bodySmall)\n                    }\n                },\n                confirmButton = { TextButton(onClick = { showMediaDialog = false }) { Text("Schließen") } }\n            )\n        }\n\n        MaterialTheme(colorScheme = darkColorScheme(primary = PrivateBlue, background = PrivateBlack, surface = PrivateCard)) {
             Surface(Modifier.fillMaxSize(), color = PrivateBlack) {
                 when {
                     !unlocked -> Column(
