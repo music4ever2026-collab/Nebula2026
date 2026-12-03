@@ -31,16 +31,26 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import org.json.JSONArray
+import org.json.JSONObject
 
 private val BrowserBlack = Color(0xFF000000)
 private val BrowserBlue = Color(0xFF00A8FF)
 private val BrowserMuted = Color(0xFF9AA9B8)
 private val MediaGreen = Color(0xFF35D07F)
 
+private data class BrowserFavorite(val title: String, val url: String)
+
 @Composable
 fun NebulaBrowserScreen(onClose: () -> Unit) {
     val context = LocalContext.current
-    var address by remember { mutableStateOf("https://") }
+    var address by remember { mutableStateOf("about:blank") }
+    var startPage by remember { mutableStateOf(true) }
+    var favoriteDialog by remember { mutableStateOf(false) }
+    val favorites = remember { mutableStateListOf<BrowserFavorite>().apply {
+        val raw = context.getSharedPreferences("nebula_browser_favorites", android.content.Context.MODE_PRIVATE).getString("items", "[]")
+        runCatching { JSONArray(raw).let { array -> for (i in 0 until array.length()) { val item = array.getJSONObject(i); add(BrowserFavorite(item.optString("title"), item.optString("url"))) } } }
+    } }
     var progress by remember { mutableIntStateOf(0) }
     var canGoBack by remember { mutableStateOf(false) }
     var canGoForward by remember { mutableStateOf(false) }
@@ -60,6 +70,12 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
         detectedMedia.putIfAbsent(url, NebulaMediaInfo(type))
     }
 
+    fun saveFavorites() {
+        val array = JSONArray()
+        favorites.forEach { array.put(JSONObject().put("title", it.title).put("url", it.url)) }
+        context.getSharedPreferences("nebula_browser_favorites", android.content.Context.MODE_PRIVATE).edit().putString("items", array.toString()).apply()
+    }
+
     fun navigate(raw: String) {
         val value = raw.trim()
         if (value.isBlank()) return
@@ -76,6 +92,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
         }
         browserError = null
         consoleIssue = null
+        startPage = false
         detectedMedia.clear()
         address = uri.toString()
         webView?.loadUrl(address)
@@ -99,8 +116,10 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     BackHandler(enabled = true) {
         when {
             showMediaDialog -> showMediaDialog = false
+            favoriteDialog -> favoriteDialog = false
             fullScreen -> exitFullScreen()
             webView?.canGoBack() == true -> webView?.goBack()
+            !startPage -> { startPage = true; address = "about:blank"; detectedMedia.clear(); webView?.loadUrl("about:blank") }
             else -> onClose()
         }
     }
@@ -132,13 +151,23 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
         )
     }
 
+    if (favoriteDialog) {
+        AlertDialog(onDismissRequest = { favoriteDialog = false }, title = { Text("Favorit entfernen?") }, text = { Text("Möchtest du diesen Favoriten wirklich löschen?") }, confirmButton = { TextButton(onClick = { /* selected removal handled below */ favoriteDialog = false }) { Text("Schließen") } })
+    }
+
     Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         if (!fullScreen) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("NEBULA  •  BROWSER", color = BrowserBlue, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 if (detectedMedia.isNotEmpty()) {
-                    TextButton(onClick = { showMediaDialog = true }) { Text("● MEDIEN ${detectedMedia.size}", color = MediaGreen) }
+                    TextButton(onClick = { showMediaDialog = true }) { Text("⬇", color = MediaGreen, style = MaterialTheme.typography.headlineLarge) }
                 }
+                TextButton(onClick = {
+                    val current = webView?.url
+                    if (!current.isNullOrBlank() && current != "about:blank" && favorites.none { it.url == current }) {
+                        favorites.add(BrowserFavorite(webView?.title?.takeIf { it.isNotBlank() } ?: current, current)); saveFavorites()
+                    }
+                }) { Text(if (favorites.any { it.url == webView?.url }) "♥" else "♡", color = Color(0xFFFF5B8A), style = MaterialTheme.typography.headlineSmall) }
                 TextButton(onClick = onClose) { Text("Schließen", color = BrowserBlue) }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -152,7 +181,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                 OutlinedButton(onClick = { webView?.goBack() }, enabled = canGoBack) { Text("‹") }
                 OutlinedButton(onClick = { webView?.goForward() }, enabled = canGoForward) { Text("›") }
                 OutlinedButton(onClick = { browserError = null; webView?.reload() }, enabled = webView != null) { Text("↻") }
-                OutlinedButton(onClick = { address = "https://"; browserError = null; detectedMedia.clear(); webView?.loadUrl("about:blank") }) { Text("⌂") }
+                OutlinedButton(onClick = { address = "about:blank"; startPage = true; browserError = null; detectedMedia.clear(); webView?.loadUrl("about:blank") }) { Text("⌂") }
                 Spacer(Modifier.weight(1f))
                 Text("$progress%", color = BrowserMuted, style = MaterialTheme.typography.labelSmall)
             }
@@ -160,7 +189,25 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             browserError?.let { message -> Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             consoleIssue?.let { message -> Text("Webseiten-Hinweis: $message", color = BrowserMuted, style = MaterialTheme.typography.labelSmall, maxLines = 2) }
         }
-        AndroidView(
+        if (startPage && !fullScreen) {
+            Column(Modifier.weight(1f).fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("NEBULA FAVORITEN", color = BrowserBlue, style = MaterialTheme.typography.titleLarge)
+                if (favorites.isEmpty()) Text("Deine gespeicherten Webseiten erscheinen hier.", color = BrowserMuted)
+                favorites.forEach { favorite ->
+                    var askDelete by remember(favorite.url) { mutableStateOf(false) }
+                    Surface(color = Color(0xFF101722), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+                        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f).clickable { navigate(favorite.url) }) {
+                                Text(favorite.title, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                                Text(favorite.url, color = BrowserMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                            }
+                            TextButton(onClick = { askDelete = true }) { Text("Entfernen", color = Color(0xFFFF7B7B)) }
+                        }
+                    }
+                    if (askDelete) AlertDialog(onDismissRequest = { askDelete = false }, title = { Text("Favorit löschen?") }, text = { Text(favorite.title) }, confirmButton = { TextButton(onClick = { favorites.remove(favorite); saveFavorites(); askDelete = false }) { Text("Löschen") } }, dismissButton = { TextButton(onClick = { askDelete = false }) { Text("Abbrechen") } })
+                }
+            }
+        } else AndroidView(
             modifier = if (fullScreen) Modifier.fillMaxSize() else Modifier.weight(1f).fillMaxWidth(),
             factory = { ctx ->
                 FrameLayout(ctx).apply {
@@ -199,7 +246,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                                 url?.let(::recordMedia)
                             }
                             override fun onPageFinished(view: WebView, url: String?) {
-                                url?.let { address = it }
+                                url?.let { address = it; if (it == "about:blank") startPage = true }
                                 progress = 100
                                 canGoBack = view.canGoBack()
                                 canGoForward = view.canGoForward()
