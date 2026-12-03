@@ -461,3 +461,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - NEON BARS und NEBULA MUSIC wurden nicht geändert.
 - **Abgrenzung:** Das Bild ist jetzt in der DJANE-Skin eingebunden, aber Gesicht, Haare und Hände sind noch nicht unabhängig animiert. Die FFT-Overlays sind live-reaktiv; echte Charakter-/Handbewegungen bleiben ein eigener Animationsschritt.
 - Nach dem Commit GitHub Actions prüfen. Nach erfolgreichem Build am Gerät insbesondere Bildausschnitt im Querformat, Skinwechsel und FFT-Lichtreaktion testen.
+
+
+### NEBULA DJANE – Bildformatsteuerung und erste Idle-Animation (2026-12-03)
+- Nutzerfeedback zum ersten Gerätestand: Motiv wird korrekt angezeigt, aber Vollbild-Crop schneidet Teile des Motivs ab; 16:9 / 4:3 / Original-Auto / Fit / Fill hatten auf DJANE keinen sichtbaren Einfluss.
+- DJANE-Renderer nutzt jetzt die übergebenen `frameRatio`- und `resizeMode`-Werte. Der Artwork-Frame wird innerhalb des Viewports mit gewähltem Seitenverhältnis zentriert; FIT zeigt das vollständige Bild mit Letterboxing, FILL füllt den Frame, ZOOM croppt bewusst.
+- Erster Bewegungsbaustein hinzugefügt: langsame, subtile Idle-Atmung und minimale seitliche Neigung/Vertikalbewegung der gesamten Artwork-Ebene (kein separater Gesicht-/Haar-/Hand-Rig). Die FFT-Reaktion bleibt zusätzlich aktiv.
+- Commit `393c890a550a1974dc55301140665becf5359cfb` – „Add subtle idle breathing and sway animation to DJane“.
+- Zu prüfen: Compile/CI, sichtbare Seitenverhältnisänderung bei 4:3/16:9, FIT/FILL/ZOOM und Vollbild; Motion darf nicht störend wirken oder Gesicht/Hände abschneiden.
+- Ehrliche Grenze: Die Figur bewegt sich als Ganzes sehr leicht; Blinzeln, Blickrichtung, Kopf-/Haar- und Handanimation erfordern ein separates animiertes Asset bzw. Video-/3D-Charakterpipeline.
