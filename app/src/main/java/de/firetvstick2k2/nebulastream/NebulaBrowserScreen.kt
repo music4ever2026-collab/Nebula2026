@@ -246,7 +246,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                                 url?.let(::recordMedia)
                             }
                             override fun onPageFinished(view: WebView, url: String?) {
-                                url?.let { address = it; if (it == "about:blank") startPage = true }
+                                url?.let { address = it; if (it == "about:blank" && address == "about:blank") startPage = true }
                                 progress = 100
                                 canGoBack = view.canGoBack()
                                 canGoForward = view.canGoForward()
@@ -303,7 +303,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                     }
                     webView = browser
                     addView(browser, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-                    browser.loadUrl("about:blank")
+                    browser.loadUrl(address.ifBlank { "about:blank" })
                 }
             },
             update = { container -> browserContainer = container }
