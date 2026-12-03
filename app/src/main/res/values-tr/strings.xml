@@ -18,7 +18,7 @@
     <string name="menu_import_file">Dosyadan oynatma listesi içe aktar</string>
     <string name="menu_import_url">URL üzerinden oynatma listesi içe aktar</string>
     <string name="menu_groups">Kanal kategorileri</string>
-    <string name="menu_open_epg">TV Aktuell'i aç</string>
+    <string name="menu_open_epg">TV Aktuell sayfasını aç</string>
     <string name="menu_future">Diğer bölümler – planlandı</string>
     <string name="menu_browser">Tarayıcı ve yayın siteleri</string>
     <string name="menu_library">Medya kitaplığı ve yerel medya</string>
