@@ -2,7 +2,9 @@ package de.firetvstick2k2.nebulastream
 
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebStorage
@@ -41,6 +43,41 @@ private val PrivateCard = Color(0xFF101722)
 
 class PrivateSpaceActivity : ComponentActivity() {
     private var privateWebView: WebView? = null
+    private var fullscreenView: View? = null
+    private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
+
+    private fun showVideoFullscreen(view: View, callback: WebChromeClient.CustomViewCallback) {
+        if (fullscreenView != null) {
+            callback.onCustomViewHidden()
+            return
+        }
+        fullscreenView = view
+        fullscreenCallback = callback
+        privateWebView?.visibility = View.GONE
+        (window.decorView as? ViewGroup)?.addView(
+            view,
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        window.decorView.systemUiVisibility =
+            (View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN)
+    }
+
+    private fun hideVideoFullscreen() {
+        val view = fullscreenView ?: return
+        (view.parent as? ViewGroup)?.removeView(view)
+        fullscreenView = null
+        fullscreenCallback?.onCustomViewHidden()
+        fullscreenCallback = null
+        privateWebView?.visibility = View.VISIBLE
+        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // This activity runs in its own Android process, so WebView gets an isolated
@@ -71,7 +108,9 @@ class PrivateSpaceActivity : ComponentActivity() {
         }
 
         BackHandler(enabled = true) {
-            if (showMediaDialog) {
+            if (fullscreenView != null) {
+                hideVideoFullscreen()
+            } else if (showMediaDialog) {
                 showMediaDialog = false
             } else if (target != null) {
                 target = null
@@ -193,7 +232,15 @@ class PrivateSpaceActivity : ComponentActivity() {
                                             NebulaMediaDetection.scanPage(view) { mediaUrl, _ -> recordMedia(mediaUrl) }
                                         }
                                     }
-                                    webChromeClient = WebChromeClient()
+                                    webChromeClient = object : WebChromeClient() {
+                                        override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+                                            showVideoFullscreen(view, callback)
+                                        }
+
+                                        override fun onHideCustomView() {
+                                            hideVideoFullscreen()
+                                        }
+                                    }
                                     loadUrl(target!!)
                                 }
                             }
@@ -269,6 +316,7 @@ class PrivateSpaceActivity : ComponentActivity() {
     }
 
     private fun wipeSession() {
+        if (fullscreenView != null) hideVideoFullscreen()
         privateWebView?.apply {
             stopLoading()
             loadUrl("about:blank")
