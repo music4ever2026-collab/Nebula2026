@@ -260,30 +260,9 @@ class MainActivity : ComponentActivity() {
                         .apply()
                     Result.success(fresh)
                 } else {
-                    val saved = getSharedPreferences("nebula_library", MODE_PRIVATE)
-                        .getString("live_tv_cache", null)
-                    val cached = runCatching {
-                        val array = JSONArray(saved ?: "[]")
-                        (0 until array.length()).map { index ->
-                            val item = array.getJSONObject(index)
-                            val alternatives = item.optJSONArray("sources") ?: JSONArray()
-                            val streamSources = (0 until alternatives.length()).map { sourceIndex ->
-                                val source = alternatives.getJSONObject(sourceIndex)
-                                TvStreamSource(source.optString("url"), source.optString("provider", "Unbekannte Quelle"))
-                            }.filter { it.url.isNotBlank() }
-                            TvChannel(
-                                item.optString("name"),
-                                item.optString("url"),
-                                item.optString("group", "Weitere Sprachen"),
-                                item.optString("logo"),
-                                item.optString("tvgId"),
-                                streamSources
-                            )
-                        }
-                    }.getOrDefault(emptyList())
-                    if (cached.isNotEmpty()) Result.success(cached)
-                    else Result.failure(IllegalStateException(
-                        if (sourceErrors.isNotEmpty()) "Keine Live-TV-Quelle erreichbar und noch kein Offline-Senderbestand vorhanden."
+                    Result.failure(IllegalStateException(
+                        if (sourceErrors.isNotEmpty())
+                            "Aktualisierung fehlgeschlagen: ${sourceErrors.joinToString("; ")}"
                         else "Die Quellen haben keine geeigneten HTTPS-Sender geliefert."
                     ))
                 }
