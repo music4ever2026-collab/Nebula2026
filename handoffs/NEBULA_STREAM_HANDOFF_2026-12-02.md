@@ -367,3 +367,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 
 ### Arbeitsregel für Handoffs
 - Aktuelle Nutzerentscheidungen, neue Ideen, gepostete Inspirationsquellen, ausdrücklich geparkte Themen, offene Fehler und nächste konkrete Schritte fortlaufend in diesem Stream-Handoff aktualisieren. Bei Übergabe an einen neuen Chat zuerst dieses Dokument lesen, damit Wünsche und offene Arbeit nicht verloren gehen.
+
+
+### Buildfehler #219/#220 analysiert und Compose-Scope-Fix gepusht (2026-12-03)
+- Run #219 (`47176854009`) scheiterte beim Kotlin-Compile in `NebulaPlayerScreen.kt:622`: `maxHeight` konnte im impliziten Receiver-Kontext des inneren `Column` nicht aufgelöst werden (`DSL_SCOPE_VIOLATION`).
+- Run #220 (`47178307117`) wurde durch den Handoff-Dokumentationscommit ausgelöst, verwendete denselben fehlerhaften Quellstand und ist ebenfalls rot; kein separater Dokumentationsfehler.
+- Korrektur: `maxHeight` wird direkt im `BoxWithConstraints`-Scope in `availableHeight` übernommen und innerhalb der nachfolgenden Layout-Modifier verwendet.
+- Fix-Commit auf `development`: `fbed414bc8efecd6d4764e9b18a18d22b73b6bb2` – „Fix visualizer height scope in Compose layout“.
+- Neuer Android-Build wurde durch den Push ausgelöst; Run-ID/Ergebnis nach Abschluss ergänzen.
