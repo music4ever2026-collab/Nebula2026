@@ -506,9 +506,11 @@ private fun NebulaHome(
                     filePicker.launch(arrayOf("application/x-mpegURL", "audio/x-mpegurl", "text/plain", "*/*"))
                 },
                 onImportUrl = { showMainMenu = false; showUrlDialog = true },
-                onOpenEpg = { showMainMenu = false; showEpg = true },
+                onOpenEpg = { showMainMenu = false; selectedSection = "Aktuell" },
                 onSelectGroup = { selectedGroup = it; selectedSection = "TV"; showMainMenu = false },
                 onOpenBrowser = { showMainMenu = false; selectedSection = "Browser" },
+                onOpenDiscovery = { showMainMenu = false; selectedSection = "Discovery" },
+                onOpenPlayer = { showMainMenu = false; selectedSection = "Player" },
                 onDeletePlaylist = { playlist -> deletePlaylistId = playlist.id; showDeleteDialog = true }
             )
         }
