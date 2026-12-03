@@ -10,6 +10,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -168,10 +169,10 @@ class PrivateSpaceActivity : ComponentActivity() {
                         }
                         Text("Dein privater Browserbereich", color = Color.LightGray, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
                         val sites = listOf(
-                            "XNXX" to "https://www.xnxx.com",
-                            "XVideos" to "https://www.xvideos.com",
-                            "Pornhub" to "https://www.pornhub.com",
-                            "RedTube" to "https://www.redtube.com"
+                            "Chaturbate" to "https://chaturbate.com/",
+                            "1820Club" to "https://1820club.com/check.php",
+                            "WhereToPorn" to "https://wheretoporn.com/",
+                            "Astrina" to "https://astrina.io/catalog/?cat=adult"
                         )
                         LazyVerticalGrid(columns = GridCells.Adaptive(140.dp), contentPadding = PaddingValues(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             items(sites) { site ->
