@@ -316,3 +316,54 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Added the missing `androidx.activity.compose.setContent` import required by PrivateSpaceActivity.
 - Commit: `c8ff503a4fa305920b79f5679266e3c32f00211d`.
 - CI/device verification pending.
+
+
+## Aktueller Arbeitsabschnitt: Audio-Visualizer für NEBULA Live TV (2026-12-03)
+
+### Ziel und verbindlicher Umfang
+- Bei reinen Audio-/Radio-Streams im NEBULA-Live-TV-Player soll statt einer schwarzen Videofläche eine vollwertige Visualisierung erscheinen.
+- Audio-only-Erkennung erfolgt anhand der Media3-Trackgruppen: unterstützte Audiospur vorhanden, keine unterstützte Videospur. Bei Stream-/Quellenwechsel Erkennung zurücksetzen und nach dem Laden erneut versuchen.
+- **Primärer Visualizer: ATS Mini V4 „NEON BARS“** aus dem Repository `glucosedaten/Mini-Dev`, Branch `development`. Gemeint ist ausdrücklich nur NEON BARS, nicht Ridge 3D oder Classic Spectrum.
+- Stilmerkmale des NEON-BARS-Vorbilds: segmentierte Balken, schneller Anstieg, langsamer Abfall, Peak-Hold-Markierungen. In NEBULA mit Neonblau und dunklem Hintergrund.
+- Die Visualisierung soll echte Audiodaten des laufenden Media3-Players auswerten, nicht das Mikrofon und nicht bloß zufällige/dekorative Animationen. Androids `Visualizer`-API ist dafür vorgesehen; die Berechtigung `RECORD_AUDIO` kann Android-seitig erforderlich sein, obwohl keine Mikrofonaufnahme beabsichtigt ist. Visualizer an die Audio-Session des Players binden und Lifecycle/Freigabe sauber behandeln.
+- Frequenzbereiche sollen Bass, Mitten und Höhen erkennbar abbilden. Balkenhöhen und Peak-Marker müssen bei lauter/leiser Musik reagieren und bei Stille abfallen.
+- Dieselben FFT-/Spektraldaten sollen auch die alternative Ringdarstellung speisen: Bass beeinflusst Ringbewegung/Puls, Gesamtpegel die Pulsstärke, Höhen können zusätzliche Lichtimpulse auslösen.
+- Ein kleiner Skin-Auswahlknopf im Player ist vorgesehen. NEON BARS ist zunächst die aktive Skin; weitere Skins folgen nach und nach. Auswahl nicht als funktionsfähig ausgeben, solange nur ein Eintrag/Platzhalter vorhanden ist.
+- Bei Audio-only-Wiedergabe im Querformat soll die Visualisierung den Bildschirm vollständig nutzen; Player-Steuerung blendet sich dafür aus. Bei Hochformat zurück zur normalen Playeransicht.
+- **Kein Uhr-/Radiowecker-Modus im Live-TV-Player.** Eine spätere eigenständige Internet-Radio-Funktion darf separat Radio-Uhr, Dimmen, Sleep-Timer und Wecker bekommen; diese Funktionen gehören ausdrücklich nicht in diesen aktuellen Player-Arbeitsabschnitt.
+- Normale TV-/Videostreams dürfen durch die Visualizer-Funktion nicht verändert werden.
+
+### Bereits im Code vorhandener Stand
+- Bisherige Audio-only-Ring-/Musikdarstellung: Commit `b8f556aa7d3c0e069b683918c224403393ce0d2e`; fehlenden `sp`-Import anschließend mit `af01fbe06cb5baa748d3c119ada1a64c18f27152` behoben.
+- Manuelle Auto/An/Aus-Umschaltung wurde zwischenzeitlich getestet, später auf Nutzerwunsch wieder entfernt. Automatische Erkennung mit erneuten Track-Prüfungen nach Streamwechsel blieb erhalten.
+- Verfeinerte bisherige Ringdarstellung mit Überschrift „NEBULA MUSIC“, Sendername unten und ohne „LIVE AUDIO STREAM“: Commit `541848e14fbf812f359e67bcdd98728db23601d9`; Build #214 / Run `47172202972` erfolgreich.
+- Orientierung nicht mehr beim Öffnen des Players erzwingen; tatsächliche Geräteausrichtung erkennen: Commit `2b1dae1c` (vollständige SHA bei Bedarf aus Git-Historie nachschlagen).
+- Live-FFT/NEON-BARS-Implementierung begonnen: Commit `913b0c74b8bd7c2177dbd97a30ca786166598737`. Vorgesehen sind Android `Visualizer`, FFT-Verarbeitung in 24 logarithmische Balken, Player-Audio-Session und animierte segmentierte Bars mit schneller Attack/slow decay/Peak-Markern.
+- Manifest-Berechtigung `RECORD_AUDIO` ergänzt: Commit `1f64dd3a51551dc90dc677a530c5699548fe68b0`.
+- Querformat-Vollbild für Audio-only-Visualizer (Steuerung ausgeblendet) begonnen: Commit `639f2a4d37a65cf1252101f932d3b9abf585c11a`.
+- Erster zusammengeführter CI-Lauf #218 / Run `47174270646` schlug fehl.
+- Importkorrektur für Canvas, Activity Result API, PackageManager und Android Visualizer sowie Umstellung auf `context.checkSelfPermission`: Commit `d5af251b62395f9a971cb671fcb29901b202fd5b`.
+- **Aktueller CI-Status:** Build #219 / Run `47176854009`, Commit `d5af251b62395f9a971cb671fcb29901b202fd5b`, abgeschlossen mit **failure**. Actions: https://github.com/firetvstick2k2-afk/NEBULA/actions/runs/47176854009
+- Der aktuelle Stand ist daher nicht als build-grün oder auf Gerät getestet zu bezeichnen. Vor jeder neuen Visualizer-Erweiterung zuerst Job-/Compile-Logs von Run #219 lesen und den tatsächlichen Fehler beheben.
+
+### Neue Visualizer-Idee des Nutzers: „NEBULA DJ“ (Idee / noch nicht implementiert)
+- Nutzer hat ein YouTube-Beispiel geteilt: https://youtube.com/watch?v=RHq-Irm-kJA und die gewünschte Richtung beschrieben: eine KI-generierte Dame an einem DJ-Mischpult mit Animation.
+- Gewünschter Look: möglichst **fotorealistisch**, wie eine echte Frau; kein Comic-/Anime-Stil. Futuristisches Musikstudio/Club-Setting mit professionellem DJ-Mischpult, dunkler Umgebung und NEBULA-Neonblau.
+- Denkbare Animationen: natürliche Körper-/Kopfbewegungen, Hände bedienen Regler/Jogwheels, Mischpult-Lichteffekte und Studio-Beleuchtung reagieren synchron auf Bass/Mitten/Höhen bzw. dieselben Live-FFT-Daten des Players.
+- Das soll eine **zusätzliche Skin** werden; NEON BARS bleibt erhalten. Weitere vom Nutzer nach und nach gepostete Videos/Bilder/Links dienen als Inspirationsquellen für eine wachsende Visualizer-Galerie.
+- Jede neue Inspiration bei Sichtung hinsichtlich Stil, Animation, Audioreaktivität und realistischer Android-Umsetzung bewerten und anschließend hier im Handoff dokumentieren. Bei nicht direkt abspielbaren Links offen sagen, welche Inhalte tatsächlich zugänglich waren; keine Videoanalyse vortäuschen.
+- Technische Präferenz: eher Echtzeit-3D/animiertes Modell oder sinnvoll kombinierte Animation plus FFT-Steuerung als ein statisches Bild oder eine einfache, musikunabhängige Videoschleife. Zunächst Machbarkeit/Performance auf Android prüfen, bevor eine aufwendige 3D-Implementierung festgelegt wird.
+- Querformat-Ansicht für Audio-only soll auch diese Skin bildschirmfüllend zeigen; Hochformat kehrt zur normalen Playeransicht zurück.
+- Die spätere eigenständige Internet-Radio-Funktion bleibt getrennt; kein Radiowecker, keine Uhr, kein Sleep-Timer/Alarm im Live-TV-Visualizer.
+
+### Nächste konkrete Schritte
+1. Run #219 öffnen und vollständige Fehlerlogs auswerten.
+2. Buildfehler gezielt korrigieren, CI erneut laufen lassen und erst bei erfolgreichem Build den Code auf Gerät testen.
+3. Verifizieren, dass Android-`Visualizer` tatsächlich Daten für die Media3-Audio-Session liefert, Berechtigungsablauf verständlich ist und die Visualizer-Instanz bei Streamwechsel/Player-Ende sauber freigegeben wird.
+4. Prüfen, ob 24 Balken korrekt und flüssig auf Bass/Mitten/Höhen reagieren; Stille-/Peak-Hold-Verhalten testen.
+5. Ringdarstellung an dieselben FFT-Daten anschließen.
+6. Audio-only Querformat-Vollbild und Hochformat-Rückkehr testen, ohne normale Videostreams oder bestehende Player-Steuerung zu regressieren.
+7. Erst danach NEBULA-DJ-Skin technisch prototypisieren und mit weiteren Inspirationsbeispielen des Nutzers verfeinern.
+
+### Arbeitsregel für Handoffs
+- Aktuelle Nutzerentscheidungen, neue Ideen, gepostete Inspirationsquellen, ausdrücklich geparkte Themen, offene Fehler und nächste konkrete Schritte fortlaufend in diesem Stream-Handoff aktualisieren. Bei Übergabe an einen neuen Chat zuerst dieses Dokument lesen, damit Wünsche und offene Arbeit nicht verloren gehen.
