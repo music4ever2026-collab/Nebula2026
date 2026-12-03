@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.ContentScale
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -37,6 +38,8 @@ fun NebulaRadioVisualization(
     spectrum: FloatArray,
     skin: RadioVisualizerSkin,
     landscape: Boolean,
+    frameRatio: Float = 16f / 9f,
+    resizeMode: Int = AspectRatioFrameLayout.RESIZE_MODE_FIT,
     onSkinSelected: (RadioVisualizerSkin) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -48,7 +51,7 @@ fun NebulaRadioVisualization(
             channelName, spectrum, landscape, skin, onSkinSelected, modifier
         )
         RadioVisualizerSkin.DJANE -> NebulaDjaneSkin(
-            channelName, spectrum, landscape, modifier
+            channelName, spectrum, landscape, frameRatio, resizeMode, modifier
         )
     }
 }
@@ -298,6 +301,8 @@ private fun NebulaDjaneSkin(
     channelName: String,
     spectrum: FloatArray,
     landscape: Boolean,
+    frameRatio: Float,
+    resizeMode: Int,
     modifier: Modifier
 ) {
     val bass = (spectrum.take(6).average().toFloat() / 255f).coerceIn(0f, 1f)
@@ -320,11 +325,26 @@ private fun NebulaDjaneSkin(
     )
     val imageScale = 1f + bassLight * 0.006f
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .background(Color.Black)
             .clipToBounds()
     ) {
+        // Keep the selected video frame ratio for the artwork too. In fullscreen this
+        // creates intentional side/top letterboxing instead of silently cropping the DJ.
+        val viewportRatio = maxWidth.value / maxHeight.value.coerceAtLeast(1f)
+        val safeRatio = frameRatio.takeIf { it.isFinite() && it > 0f } ?: (16f / 9f)
+        val frameModifier = if (safeRatio >= viewportRatio) {
+            Modifier.fillMaxWidth().aspectRatio(safeRatio).align(Alignment.Center)
+        } else {
+            Modifier.fillMaxHeight().aspectRatio(safeRatio).align(Alignment.Center)
+        }
+        val artworkScale = when (resizeMode) {
+            AspectRatioFrameLayout.RESIZE_MODE_FILL -> ContentScale.FillBounds
+            AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> ContentScale.Crop
+            else -> ContentScale.Fit
+        }
+        Box(frameModifier.background(Color.Black)) {
         Image(
             painter = painterResource(id = R.drawable.nebula_djane),
             contentDescription = "NEBULA DJANE",
@@ -334,7 +354,7 @@ private fun NebulaDjaneSkin(
                     scaleX = imageScale
                     scaleY = imageScale
                 },
-            contentScale = ContentScale.Crop
+            contentScale = artworkScale
         )
 
         // Restrained light overlays preserve the portrait while responding to real FFT.
@@ -403,6 +423,7 @@ private fun NebulaDjaneSkin(
                 maxLines = 1,
                 textAlign = TextAlign.Center
             )
+        }
         }
     }
 }
