@@ -440,3 +440,14 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
   - Männeraugenfreundlicher, glamouröser und selbstbewusster Look, dabei geschmackvoll und hochwertig statt billig oder explizit.
 - Diese Charaktergestaltung ergänzt die bereits festgelegte futuristische, dunkle NEBULA-Clubumgebung mit Neonblau #087BFF.
 - Fotorealismus, natürliche Bewegungen und echte FFT-gesteuerte Licht-/Mixerreaktionen bleiben unverändert.
+
+
+### NEBULA DJane – erster FFT-reaktiver Skin-Prototyp (2026-12-03)
+- Erster additive Code-Schritt auf `development`: Commit `2a91275b5ad6219a3956d8049528fe99634f7ff1` – „Add FFT-reactive NEBULA DJane visualizer skin“.
+- `RadioVisualizerSkin.DJANE` / Anzeige „NEBULA DJANE“ als dritter Eintrag im bestehenden Skin-Selector ergänzt. Dispatcher leitet nur bei Auswahl dieses Eintrags auf `NebulaDjaneSkin`; NEON BARS und NEBULA MUSIC bleiben eigenständige, unveränderte Zweige.
+- Neuer Android-Canvas-Prototyp: dunkle Clubbühne, schwarze lange offene Haare, kein Headset/Kopfhörer, DJ-Deck mit Jogwheels, Fader-/LED-Elementen und NEBULA-blauen Lichtstrahlen. Kanalname und Titel sind integriert.
+- Reaktivität nutzt dieselben 24 Live-FFT-Werte: Bass steuert Lichtintensität/Deck-Akzente, Mitten subtile Körperbewegung, Höhen zusätzliche Lichtimpulse und die Deck-LEDs. Keine Zufallsdaten und keine Mikrofonaufnahme.
+- **Wichtige Qualitätsabgrenzung:** Dies ist ausdrücklich ein erster grafischer/technischer Prototyp, noch keine fotorealistische Figur und keine echte skelettbasierte DJ-Animation mit unabhängig animierten Händen/Fadern. Dafür braucht es als nächsten Schritt ein geeignetes fotorealistisches Charakter-Asset bzw. animiertes Modell und eine Android-taugliche Animationspipeline. Nicht als fertig oder fotorealistisch bezeichnen.
+- Android-Build nach Commit muss noch geprüft werden; anschließend auf Gerät testen (Querformat, FFT-Reaktion, Temperatur/Performance, Umschalten zwischen allen drei Skins).
+- Neue spätere Idee des Nutzers: Für die Damenwelt soll zusätzlich ein eigener schöner, eleganter männlicher DJ als separates Gegenstück entstehen. Nicht mit der DJane vermischen; erst nach dem DJane-Ausbau angehen.
+- Stabilitätsregel bleibt bestehen: Build #234 ist die bestätigte Basis. Keine Änderungen an NEON-BARS-FFT-Balancing, NEBULA MUSIC oder deren Darstellung.
