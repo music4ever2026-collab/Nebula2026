@@ -94,6 +94,7 @@ fun NebulaPlayerScreen(
     var sourceMenuExpanded by remember { mutableStateOf(false) }
     var playbackError by remember(channel.streamUrl) { mutableStateOf<String?>(null) }
     var isBuffering by remember(channel.streamUrl) { mutableStateOf(true) }
+    var showBufferingIndicator by remember(channel.streamUrl) { mutableStateOf(false) }
     var controlsVisible by remember { mutableStateOf(true) }
     var isPlaying by remember { mutableStateOf(false) }
     var muted by remember { mutableStateOf(false) }
@@ -144,15 +145,25 @@ fun NebulaPlayerScreen(
                 isBuffering = false
             }
             override fun onPlaybackStateChanged(playbackState: Int) {
-                isBuffering = playbackState == Player.STATE_BUFFERING
+                isBuffering = playbackState == Player.STATE_BUFFERING && !player.isPlaying
                 isPlaying = player.isPlaying
             }
             override fun onIsPlayingChanged(playing: Boolean) {
                 isPlaying = playing
+                if (playing) isBuffering = false
             }
         }
         player.addListener(listener)
         onDispose { player.removeListener(listener); player.release() }
+    }
+
+    LaunchedEffect(isBuffering, activeSource.url) {
+        if (isBuffering) {
+            delay(1_200)
+            showBufferingIndicator = isBuffering && !player.isPlaying
+        } else {
+            showBufferingIndicator = false
+        }
     }
 
     LaunchedEffect(controlsVisible) {
@@ -165,6 +176,7 @@ fun NebulaPlayerScreen(
     LaunchedEffect(activeSource.url) {
         playbackError = null
         isBuffering = true
+        showBufferingIndicator = false
         player.setMediaItem(MediaItem.fromUri(activeSource.url))
         player.prepare()
         player.play()
@@ -188,7 +200,7 @@ fun NebulaPlayerScreen(
                 it.resizeMode = resizeMode
             }
         )
-        if (isBuffering && playbackError == null) {
+        if (showBufferingIndicator && playbackError == null) {
             CircularProgressIndicator(Modifier.align(Alignment.Center), color = PlayerBlue)
         }
         if (controlsVisible) {
