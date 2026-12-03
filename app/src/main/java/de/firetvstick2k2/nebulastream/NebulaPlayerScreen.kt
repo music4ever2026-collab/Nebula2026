@@ -215,6 +215,7 @@ fun NebulaPlayerScreen(
                             val next = FloatArray(24)
                             val nyquistBin = (fft.size / 2).coerceAtLeast(2)
                             for (bar in next.indices) {
+                                val position = bar / (next.size - 1f)
                                 val low = (2.0 * Math.pow(nyquistBin / 2.0, bar / 24.0))
                                     .toInt().coerceIn(1, nyquistBin - 1)
                                 val high = (2.0 * Math.pow(nyquistBin / 2.0, (bar + 1) / 24.0))
@@ -228,8 +229,16 @@ fun NebulaPlayerScreen(
                                     )
                                     if (value > magnitude) magnitude = value
                                 }
-                                next[bar] = (kotlin.math.ln(1.0 + magnitude) / kotlin.math.ln(29.0) * 255.0)
-                                    .toFloat().coerceIn(0f, 255f)
+
+                                // Mild overall attenuation prevents bass-heavy bars from dominating.
+                                // Progressive high-band compensation gives the right side useful movement
+                                // without fabricating activity: every value still comes from the live FFT.
+                                val normalized = (kotlin.math.ln(1.0 + magnitude) / kotlin.math.ln(29.0))
+                                    .toFloat().coerceIn(0f, 1f)
+                                val compressed = normalized.toDouble().pow(0.88).toFloat()
+                                val highBandGain = 0.90f + 0.95f * position.pow(1.35f)
+                                next[bar] = (compressed * highBandGain * 0.94f * 255f)
+                                    .coerceIn(0f, 255f)
                             }
                             spectrumBars = next
                         }
