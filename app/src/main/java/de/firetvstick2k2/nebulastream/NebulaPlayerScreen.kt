@@ -13,6 +13,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -124,6 +125,7 @@ fun NebulaPlayerScreen(
     var audioSelectionAvailable by remember(channel.streamUrl) { mutableStateOf(false) }
     var subtitlesAvailable by remember(channel.streamUrl) { mutableStateOf(false) }
     var spectrumBars by remember { mutableStateOf(FloatArray(24)) }
+    var visualizerSkin by remember { mutableStateOf(RadioVisualizerSkin.NEON_BARS) }
     var hasRecordAudioPermission by remember {
         mutableStateOf(
             context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) ==
@@ -226,7 +228,7 @@ fun NebulaPlayerScreen(
                                     )
                                     if (value > magnitude) magnitude = value
                                 }
-                                next[bar] = ((magnitude / 180.0) * 255.0)
+                                next[bar] = (kotlin.math.ln(1.0 + magnitude) / kotlin.math.ln(29.0) * 255.0)
                                     .toFloat().coerceIn(0f, 255f)
                             }
                             spectrumBars = next
@@ -320,7 +322,10 @@ fun NebulaPlayerScreen(
             NebulaRadioVisualization(
                 channelName = channel.name,
                 spectrum = spectrumBars,
-                modifier = Modifier.fillMaxSize().clickable { controlsVisible = !controlsVisible }
+                skin = visualizerSkin,
+                landscape = landscape,
+                onSkinSelected = { visualizerSkin = it },
+                modifier = Modifier.fillMaxSize()
             )
         }
          if (controlsVisible) {
