@@ -241,7 +241,6 @@ class PrivateSpaceActivity : ComponentActivity() {
         CookieManager.getInstance().removeAllCookies(null)
         CookieManager.getInstance().flush()
         WebStorage.getInstance().deleteAllData()
-        target = null
     }
 
     private fun finishPrivateSpace() {
