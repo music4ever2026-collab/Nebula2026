@@ -1,6 +1,10 @@
 package de.firetvstick2k2.nebulastream
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -323,7 +327,29 @@ private fun NebulaDjaneSkin(
         animationSpec = tween(110),
         label = "djane-art-highs"
     )
-    val imageScale = 1f + bassLight * 0.006f
+    // First idle character motion: a very restrained breathing/sway loop.
+    // The full artwork moves as one layer; facial and hand animation needs a separate
+    // animated character/video asset and is intentionally not faked here.
+    val idleMotion = rememberInfiniteTransition(label = "djane-idle-motion")
+    val idleSway by idleMotion.animateFloat(
+        initialValue = -0.35f,
+        targetValue = 0.35f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 4_800),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "djane-idle-sway"
+    )
+    val idleBreath by idleMotion.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.008f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3_600),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "djane-idle-breath"
+    )
+    val imageScale = idleBreath + bassLight * 0.006f
 
     BoxWithConstraints(
         modifier = modifier
@@ -353,6 +379,8 @@ private fun NebulaDjaneSkin(
                 .graphicsLayer {
                     scaleX = imageScale
                     scaleY = imageScale
+                    rotationZ = idleSway
+                    translationY = idleSway * 1.8f
                 },
             contentScale = artworkScale
         )
