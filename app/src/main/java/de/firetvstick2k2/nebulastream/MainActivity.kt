@@ -76,12 +76,17 @@ class MainActivity : ComponentActivity() {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(savedLocale))
         }
         val library = loadPlaylists()
+        val cachedLiveTv = loadCachedLiveTv()
+        val liveTvCacheUpdated = getSharedPreferences("nebula_library", MODE_PRIVATE)
+            .getLong("live_tv_cache_updated", 0L)
         setContent {
             NebulaTheme {
                 NebulaLicenseGate {
                     NebulaHome(
                         initialPlaylists = library.first,
                         initialActiveId = library.second,
+                        initialLiveTvChannels = cachedLiveTv,
+                        initialLiveTvUpdatedAt = liveTvCacheUpdated,
                         onImportText = ::importFromUrl,
                         onImportFile = ::importFromFile,
                         onLoadLiveTv = ::loadNebulaLiveTv,
@@ -147,6 +152,25 @@ class MainActivity : ComponentActivity() {
             .putString("playlists", array.toString())
             .putString("active_playlist", activeId)
             .apply()
+    }
+
+    private fun loadCachedLiveTv(): List<TvChannel> {
+        val saved = getSharedPreferences("nebula_library", MODE_PRIVATE)
+            .getString("live_tv_cache", null) ?: return emptyList()
+        return runCatching {
+            val array = JSONArray(saved)
+            (0 until array.length()).map { index ->
+                val item = array.getJSONObject(index)
+                val alternatives = item.optJSONArray("sources") ?: JSONArray()
+                val streamSources = (0 until alternatives.length()).map { sourceIndex ->
+                    val source = alternatives.getJSONObject(sourceIndex)
+                    TvStreamSource(source.optString("url"), source.optString("provider", "Unbekannte Quelle"))
+                }.filter { it.url.isNotBlank() }
+                TvChannel(item.optString("name"), item.optString("url"),
+                    item.optString("group", "Weitere Sprachen"), item.optString("logo"),
+                    item.optString("tvgId"), streamSources)
+            }
+        }.getOrDefault(emptyList())
     }
 
     private fun loadNebulaLiveTv(onResult: (Result<List<TvChannel>>) -> Unit) {
@@ -421,6 +445,8 @@ private fun NebulaTheme(content: @Composable () -> Unit) {
 private fun NebulaHome(
     initialPlaylists: List<TvPlaylist>,
     initialActiveId: String?,
+    initialLiveTvChannels: List<TvChannel>,
+    initialLiveTvUpdatedAt: Long,
     onImportText: (String, (Result<List<TvChannel>>) -> Unit) -> Unit,
     onImportFile: (Uri, (Result<List<TvChannel>>) -> Unit) -> Unit,
     onLoadLiveTv: ((Result<List<TvChannel>>) -> Unit) -> Unit,
@@ -448,10 +474,9 @@ private fun NebulaHome(
     var message by remember { mutableStateOf<String?>(null) }
     var selectedGroup by remember { mutableStateOf("Alle") }
     var isNebulaLiveTv by remember { mutableStateOf(false) }
-    var liveChannels by remember { mutableStateOf<List<TvChannel>>(emptyList()) }
+    var liveChannels by remember { mutableStateOf(initialLiveTvChannels) }
     var liveLoading by remember { mutableStateOf(false) }
-    // Synchronize Live TV once per app session, not on every category revisit.
-    var liveSyncAttempted by remember { mutableStateOf(false) }
+    var liveUpdatedAt by remember { mutableLongStateOf(initialLiveTvUpdatedAt) }
     var liveMessage by remember { mutableStateOf<String?>(null) }
     var liveSearchQuery by remember { mutableStateOf("") }
 
@@ -570,19 +595,10 @@ private fun NebulaHome(
                                 ).clickable {
                                     isNebulaLiveTv = true
                                     selectedGroup = "Alle"
-                                    if (!liveSyncAttempted && !liveLoading) {
-                                        liveSyncAttempted = true
-                                        liveLoading = true
-                                        liveMessage = if (liveChannels.isEmpty()) "Senderquellen werden synchronisiert …" else "Senderliste wird aktualisiert …"
-                                        onLoadLiveTv { result ->
-                                            liveLoading = false
-                                            result.onSuccess {
-                                                liveChannels = it
-                                                liveMessage = "${it.size} Sender verfügbar · zuletzt synchronisiert"
-                                            }.onFailure {
-                                                liveMessage = it.message ?: "Live-TV-Sender konnten nicht geladen werden."
-                                            }
-                                        }
+                                    liveMessage = if (liveChannels.isEmpty()) {
+                                        "Noch keine gespeicherte Senderliste. Bitte manuell aktualisieren."
+                                    } else {
+                                        "${liveChannels.size} gespeicherte Sender · automatisches Update deaktiviert"
                                     }
                                 }.padding(horizontal = 13.dp, vertical = 9.dp),
                                 style = MaterialTheme.typography.labelMedium
@@ -596,6 +612,47 @@ private fun NebulaHome(
                                 style = MaterialTheme.typography.labelMedium)
                         }
                         if (isNebulaLiveTv) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        if (liveUpdatedAt > 0L) "Zuletzt aktualisiert: " +
+                                            java.text.DateFormat.getDateTimeInstance(
+                                                java.text.DateFormat.SHORT,
+                                                java.text.DateFormat.SHORT
+                                            ).format(java.util.Date(liveUpdatedAt))
+                                        else "Noch keine Senderliste gespeichert",
+                                        color = MutedText,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                    Text("Automatische Updates: Aus", color = NeonBlueSoft,
+                                        style = MaterialTheme.typography.labelSmall)
+                                }
+                                Button(
+                                    enabled = !liveLoading,
+                                    onClick = {
+                                        liveLoading = true
+                                        liveMessage = "Senderliste wird manuell aktualisiert …"
+                                        onLoadLiveTv { result ->
+                                            liveLoading = false
+                                            result.onSuccess {
+                                                liveChannels = it
+                                                liveUpdatedAt = System.currentTimeMillis()
+                                                liveMessage = "${it.size} Sender gespeichert · Update abgeschlossen"
+                                            }.onFailure {
+                                                liveMessage = (it.message ?: "Update fehlgeschlagen.") +
+                                                    " Die bisher gespeicherte Liste bleibt erhalten."
+                                            }
+                                        }
+                                    },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = NeonBlue, contentColor = NebulaBlack
+                                    )
+                                ) { Text(if (liveLoading) "Aktualisiere …" else "Senderliste aktualisieren") }
+                            }
                             OutlinedTextField(
                                 value = liveSearchQuery,
                                 onValueChange = { liveSearchQuery = it },
