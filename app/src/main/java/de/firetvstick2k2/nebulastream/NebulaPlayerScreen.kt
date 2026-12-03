@@ -30,6 +30,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.TrackSelectionDialogBuilder
+import kotlinx.coroutines.delay
 
 private val PlayerBlue = Color(0xFF00A8FF)
 private val PlayerPanel = Color(0xE6080B12)
@@ -92,7 +93,8 @@ fun NebulaPlayerScreen(
     var muted by remember { mutableStateOf(false) }
     var volume by remember { mutableFloatStateOf(1f) }
     var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
-    var menu by remember { mutableStateOf<String?>(null) }
+    var frameRatio by remember { mutableFloatStateOf(16f / 9f) }
+    var formatMenuExpanded by remember { mutableStateOf(false) }
     val player = remember {
         ExoPlayer.Builder(context).build().apply {
             playWhenReady = true
@@ -130,6 +132,13 @@ fun NebulaPlayerScreen(
         onDispose { player.removeListener(listener); player.release() }
     }
 
+    LaunchedEffect(controlsVisible) {
+        if (controlsVisible) {
+            delay(3_000)
+            controlsVisible = false
+        }
+    }
+
     LaunchedEffect(channel.streamUrl) {
         playbackError = null
         isBuffering = true
@@ -139,7 +148,7 @@ fun NebulaPlayerScreen(
         controlsVisible = true
     }
 
-    BoxWithConstraints((if (embedded) Modifier.fillMaxWidth().aspectRatio(16f / 9f) else Modifier.fillMaxSize()).background(Color.Black)) {
+    BoxWithConstraints((if (embedded) Modifier.fillMaxWidth().aspectRatio(frameRatio) else Modifier.fillMaxSize()).background(Color.Black)) {
         val landscape = maxWidth > maxHeight
         AndroidView(
             modifier = Modifier.fillMaxSize().clickable { controlsVisible = !controlsVisible },
@@ -267,22 +276,47 @@ fun NebulaPlayerScreen(
                         },
                         modifier = Modifier.weight(1f).height(24.dp)
                     )
-                    TextButton(
-                        onClick = {
-                            resizeMode = when (resizeMode) {
-                                AspectRatioFrameLayout.RESIZE_MODE_FIT -> AspectRatioFrameLayout.RESIZE_MODE_FILL
-                                AspectRatioFrameLayout.RESIZE_MODE_FILL -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                                else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
-                            }
-                        },
-                        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
-                        modifier = Modifier.height(28.dp)
-                    ) {
-                        Text(when (resizeMode) {
-                            AspectRatioFrameLayout.RESIZE_MODE_FILL -> "Fill"
-                            AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> "Zoom"
-                            else -> "Fit"
-                        }, color = PlayerBlue, style = MaterialTheme.typography.labelMedium)
+                    Box {
+                        TextButton(
+                            onClick = { formatMenuExpanded = true },
+                            contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                            modifier = Modifier.height(28.dp)
+                        ) {
+                            Text(
+                                when {
+                                    frameRatio == 4f / 3f -> "4:3"
+                                    frameRatio == 16f / 9f -> if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FILL) "Fill" else if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM) "Zoom" else "16:9"
+                                    else -> "Auto"
+                                },
+                                color = PlayerBlue,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                        DropdownMenu(expanded = formatMenuExpanded, onDismissRequest = { formatMenuExpanded = false }) {
+                            DropdownMenuItem(text = { Text("Original / Auto") }, onClick = {
+                                frameRatio = 16f / 9f
+                                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                                formatMenuExpanded = false
+                            })
+                            DropdownMenuItem(text = { Text("4:3") }, onClick = {
+                                frameRatio = 4f / 3f
+                                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                                formatMenuExpanded = false
+                            })
+                            DropdownMenuItem(text = { Text("16:9") }, onClick = {
+                                frameRatio = 16f / 9f
+                                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                                formatMenuExpanded = false
+                            })
+                            DropdownMenuItem(text = { Text("Fit") }, onClick = {
+                                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                                formatMenuExpanded = false
+                            })
+                            DropdownMenuItem(text = { Text("Fill") }, onClick = {
+                                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+                                formatMenuExpanded = false
+                            })
+                        }
                     }
                 }
             }
