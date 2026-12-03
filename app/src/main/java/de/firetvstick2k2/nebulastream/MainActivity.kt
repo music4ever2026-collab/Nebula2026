@@ -332,18 +332,23 @@ private fun NebulaHome(
     val visibleChannels = if (selectedGroup == "Alle") channels else channels.filter { it.group == selectedGroup }
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().background(NebulaBlack)) {
+        Column(
+            Modifier.fillMaxSize()
+                .background(NebulaBlack)
+                .windowInsetsPadding(WindowInsets.statusBars)
+        ) {
             Row(
-                Modifier.fillMaxWidth().background(NebulaPanel).padding(horizontal = 18.dp, vertical = 13.dp),
+                Modifier.fillMaxWidth().background(NebulaPanel)
+                    .padding(horizontal = 18.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Text("☰", color = NeonBlue, fontSize = 27.sp,
+                    modifier = Modifier.clickable { showMainMenu = true }.padding(end = 16.dp))
                 Column(Modifier.weight(1f)) {
                     Text("NEBULA", color = NeonBlue, fontSize = 15.sp,
                         fontWeight = FontWeight.Black, letterSpacing = 5.sp)
                     Text(selectedSection, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
-                Text("☰", color = NeonBlue, fontSize = 27.sp,
-                    modifier = Modifier.clickable { showMainMenu = true }.padding(6.dp))
             }
 
             when (selectedSection) {
@@ -434,13 +439,19 @@ private fun NebulaHome(
                         }
                     }
                 }
-                "Aktuell" -> EpgScreen(channels = channels, onClose = { selectedSection = "TV" })
-                "Browser" -> NebulaBrowserScreen(onClose = { selectedSection = "TV" })
-                "Discovery" -> NebulaDiscoveryScreen(
-                    onClose = { selectedSection = "TV" },
-                    onPlay = { channel -> selectedChannel = channel; selectedSection = "TV" },
-                    onSave = ::saveDiscoveryItem
-                )
+                "Aktuell" -> Box(Modifier.weight(1f).fillMaxWidth()) {
+                    EpgScreen(channels = channels, onClose = { selectedSection = "TV" })
+                }
+                "Browser" -> Box(Modifier.weight(1f).fillMaxWidth()) {
+                    NebulaBrowserScreen(onClose = { selectedSection = "TV" })
+                }
+                "Discovery" -> Box(Modifier.weight(1f).fillMaxWidth()) {
+                    NebulaDiscoveryScreen(
+                        onClose = { selectedSection = "TV" },
+                        onPlay = { channel -> selectedChannel = channel; selectedSection = "TV" },
+                        onSave = ::saveDiscoveryItem
+                    )
+                }
                 "Player" -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {
