@@ -429,3 +429,14 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Technische Umsetzung noch offen: vor einer aufwendigen 3D-Lösung zunächst Android-taugliche Machbarkeit, Bild-/Animationsqualität, GPU-/Akkuverbrauch und Synchronität mit FFT prüfen. Ziel ist eine glaubwürdige animierte Darstellung (z. B. Echtzeit-3D/animiertes Modell oder sinnvoll kombinierte Animation mit FFT-gesteuerten Licht-/Mixer-Effekten), nicht bloß ein statisches Bild oder eine unverbundene Videoschleife.
 - Vorgehen: DJane als isolierte neue Skin prototypisieren, vorhandene Audio-FFT-Schnittstelle wiederverwenden, bestehende Skins nicht umbauen. Nutzer wird weitere Referenzen liefern; diese jeweils konkret nach Aussehen, Bewegung, Audioreaktivität und Android-Umsetzbarkeit bewerten.
 - Nächster Arbeitsschritt: vorhandene Skin-Dispatcher-/Skin-Dateistruktur prüfen und eine saubere, additive NEBULA-DJ-Skin-Architektur planen, bevor Codeänderungen erfolgen.
+
+
+
+### NEBULA DJane – visuelle Charakterpräferenzen ergänzt (2026-12-03)
+- Nutzerpräferenz für die erwachsene, fotorealistische DJane:
+  - Schwarze Haare, bevorzugt lang und offen.
+  - **Keine Kopfhörer** – weder auf den Ohren noch auf dem Kopf.
+  - Attraktive, figurbetonte und eher freizügige Club-/DJ-Kleidung; etwas mehr Ausschnitt und sichtbare Schulterpartie sind ausdrücklich erwünscht.
+  - Männeraugenfreundlicher, glamouröser und selbstbewusster Look, dabei geschmackvoll und hochwertig statt billig oder explizit.
+- Diese Charaktergestaltung ergänzt die bereits festgelegte futuristische, dunkle NEBULA-Clubumgebung mit Neonblau #087BFF.
+- Fotorealismus, natürliche Bewegungen und echte FFT-gesteuerte Licht-/Mixerreaktionen bleiben unverändert.
