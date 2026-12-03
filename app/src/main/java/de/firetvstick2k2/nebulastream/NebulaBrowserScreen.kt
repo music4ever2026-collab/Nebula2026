@@ -2,10 +2,17 @@ package de.firetvstick2k2.nebulastream
 
 import android.graphics.Bitmap
 import android.net.Uri
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.CookieManager
+import android.webkit.ConsoleMessage
+import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -13,7 +20,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardActions
@@ -32,73 +38,192 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     var canGoBack by remember { mutableStateOf(false) }
     var canGoForward by remember { mutableStateOf(false) }
     var webView by remember { mutableStateOf<WebView?>(null) }
+    var browserError by remember { mutableStateOf<String?>(null) }
+    var consoleIssue by remember { mutableStateOf<String?>(null) }
+    var fullScreen by remember { mutableStateOf(false) }
+    var fullScreenView by remember { mutableStateOf<View?>(null) }
+    var customViewCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
+    var browserContainer by remember { mutableStateOf<FrameLayout?>(null) }
 
     fun navigate(raw: String) {
         val value = raw.trim()
         if (value.isBlank()) return
         val candidate = if (value.contains("://")) value else if (value.contains('.') && !value.contains(' ')) "https://$value" else "https://www.google.com/search?q=" + Uri.encode(value)
         val uri = runCatching { Uri.parse(candidate) }.getOrNull() ?: return
-        if (uri.scheme != "http" && uri.scheme != "https") return
+        if (uri.scheme != "http" && uri.scheme != "https") {
+            browserError = "Nur normale HTTP- und HTTPS-Webseiten werden geöffnet."
+            return
+        }
+        browserError = null
+        consoleIssue = null
         address = uri.toString()
         webView?.loadUrl(address)
     }
 
-    BackHandler(enabled = true) { if (webView?.canGoBack() == true) webView?.goBack() else onClose() }
+    fun exitFullScreen() {
+        val container = browserContainer
+        fullScreenView?.let { view -> (view.parent as? ViewGroup)?.removeView(view) }
+        fullScreenView = null
+        customViewCallback?.onCustomViewHidden()
+        customViewCallback = null
+        fullScreen = false
+        webView?.visibility = View.VISIBLE
+        container?.requestLayout()
+    }
+
+    BackHandler(enabled = true) {
+        when {
+            fullScreen -> exitFullScreen()
+            webView?.canGoBack() == true -> webView?.goBack()
+            else -> onClose()
+        }
+    }
 
     Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("NEBULA  •  BROWSER", color = BrowserBlue, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            TextButton(onClick = onClose) { Text("Schließen", color = BrowserBlue) }
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            OutlinedTextField(value = address, onValueChange = { address = it }, modifier = Modifier.weight(1f), singleLine = true,
-                label = { Text("Webadresse oder Suche") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
-                keyboardActions = KeyboardActions(onGo = { navigate(address) }))
-            Button(onClick = { navigate(address) }, colors = ButtonDefaults.buttonColors(containerColor = BrowserBlue, contentColor = BrowserBlack)) { Text("Los") }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { webView?.goBack() }, enabled = canGoBack) { Text("‹") }
-            OutlinedButton(onClick = { webView?.goForward() }, enabled = canGoForward) { Text("›") }
-            OutlinedButton(onClick = { webView?.reload() }, enabled = webView != null) { Text("↻") }
-            OutlinedButton(onClick = { address = "https://"; webView?.loadUrl("about:blank") }) { Text("⌂") }
-            Spacer(Modifier.weight(1f))
-            Text("$progress%", color = BrowserMuted, style = MaterialTheme.typography.labelSmall)
-        }
-        if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth(), color = BrowserBlue)
-        AndroidView(modifier = Modifier.fillMaxSize(), factory = { ctx ->
-            WebView(ctx).apply {
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                settings.loadsImagesAutomatically = true
-                settings.allowFileAccess = false
-                settings.allowContentAccess = false
-                settings.javaScriptCanOpenWindowsAutomatically = false
-                settings.setSupportMultipleWindows(false)
-                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                webViewClient = object : WebViewClient() {
-                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                        val scheme = request.url.scheme?.lowercase()
-                        return scheme != "http" && scheme != "https"
-                    }
-                    override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
-                        url?.let { address = it }; progress = 5
-                        canGoBack = view.canGoBack(); canGoForward = view.canGoForward()
-                    }
-                    override fun onPageFinished(view: WebView, url: String?) {
-                        url?.let { address = it }; progress = 100
-                        canGoBack = view.canGoBack(); canGoForward = view.canGoForward()
-                    }
-                }
-                webChromeClient = object : WebChromeClient() {
-                    override fun onProgressChanged(view: WebView, newProgress: Int) { progress = newProgress }
-                }
-                webView = this
-                loadUrl("about:blank")
+        if (!fullScreen) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("NEBULA  •  BROWSER", color = BrowserBlue, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                TextButton(onClick = onClose) { Text("Schließen", color = BrowserBlue) }
             }
-        }, update = { webView = it })
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                OutlinedTextField(value = address, onValueChange = { address = it }, modifier = Modifier.weight(1f), singleLine = true,
+                    label = { Text("Webadresse oder Suche") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+                    keyboardActions = KeyboardActions(onGo = { navigate(address) }))
+                Button(onClick = { navigate(address) }, colors = ButtonDefaults.buttonColors(containerColor = BrowserBlue, contentColor = BrowserBlack)) { Text("Los") }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(onClick = { webView?.goBack() }, enabled = canGoBack) { Text("‹") }
+                OutlinedButton(onClick = { webView?.goForward() }, enabled = canGoForward) { Text("›") }
+                OutlinedButton(onClick = { browserError = null; webView?.reload() }, enabled = webView != null) { Text("↻") }
+                OutlinedButton(onClick = { address = "https://"; browserError = null; webView?.loadUrl("about:blank") }) { Text("⌂") }
+                Spacer(Modifier.weight(1f))
+                Text("$progress%", color = BrowserMuted, style = MaterialTheme.typography.labelSmall)
+            }
+            if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth(), color = BrowserBlue)
+            browserError?.let { message ->
+                Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+            consoleIssue?.let { message ->
+                Text("Webseiten-Hinweis: $message", color = BrowserMuted, style = MaterialTheme.typography.labelSmall, maxLines = 2)
+            }
+        }
+        AndroidView(
+            modifier = if (fullScreen) Modifier.fillMaxSize() else Modifier.weight(1f).fillMaxWidth(),
+            factory = { ctx ->
+                FrameLayout(ctx).apply {
+                    browserContainer = this
+                    val browser = WebView(ctx).apply {
+                        settings.javaScriptEnabled = true
+                        settings.domStorageEnabled = true
+                        settings.loadsImagesAutomatically = true
+                        settings.allowFileAccess = false
+                        settings.allowContentAccess = false
+                        settings.javaScriptCanOpenWindowsAutomatically = true
+                        // Keep popups in the current browser surface; do not create unmanaged windows.
+                        settings.setSupportMultipleWindows(false)
+                        settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                        settings.mediaPlaybackRequiresUserGesture = true
+                        CookieManager.getInstance().setAcceptCookie(true)
+                        CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+
+                        webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                                val scheme = request.url.scheme?.lowercase()
+                                if (scheme != "http" && scheme != "https") {
+                                    browserError = "Dieser Linktyp wird im Browser nicht geöffnet."
+                                    return true
+                                }
+                                return false
+                            }
+
+                            override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                                url?.let { address = it }
+                                progress = 5
+                                browserError = null
+                                canGoBack = view.canGoBack()
+                                canGoForward = view.canGoForward()
+                            }
+
+                            override fun onPageFinished(view: WebView, url: String?) {
+                                url?.let { address = it }
+                                progress = 100
+                                canGoBack = view.canGoBack()
+                                canGoForward = view.canGoForward()
+                            }
+
+                            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                                if (request.isForMainFrame) {
+                                    browserError = "Seite konnte nicht geladen werden: ${error.description} (Code ${error.errorCode})"
+                                    progress = 100
+                                }
+                            }
+
+                            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: android.webkit.WebResourceResponse) {
+                                if (request.isForMainFrame) {
+                                    browserError = "Serverantwort: HTTP ${errorResponse.statusCode} ${errorResponse.reasonPhrase}"
+                                }
+                            }
+
+                            override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: android.net.http.SslError) {
+                                handler.cancel()
+                                browserError = "Sichere Verbindung abgelehnt: Das SSL-Zertifikat der Seite ist ungültig."
+                            }
+                        }
+
+                        webChromeClient = object : WebChromeClient() {
+                            override fun onProgressChanged(view: WebView, newProgress: Int) { progress = newProgress }
+
+                            override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                                if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                                    consoleIssue = message.message().take(180)
+                                }
+                                return true
+                            }
+
+                            override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+                                if (fullScreenView != null) {
+                                    callback.onCustomViewHidden()
+                                    return
+                                }
+                                fullScreenView = view
+                                customViewCallback = callback
+                                visibility = View.GONE
+                                (this@apply as FrameLayout).addView(
+                                    view,
+                                    FrameLayout.LayoutParams(
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                        ViewGroup.LayoutParams.MATCH_PARENT
+                                    )
+                                )
+                                fullScreen = true
+                            }
+
+                            override fun onHideCustomView() {
+                                exitFullScreen()
+                            }
+                        }
+                    }
+                    webView = browser
+                    addView(browser, FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    ))
+                    browser.loadUrl("about:blank")
+                }
+            },
+            update = { container -> browserContainer = container }
+        )
     }
+
     DisposableEffect(Unit) {
-        onDispose { webView?.stopLoading(); webView?.destroy(); webView = null }
+        onDispose {
+            fullScreenView?.let { view -> (view.parent as? ViewGroup)?.removeView(view) }
+            customViewCallback?.onCustomViewHidden()
+            webView?.stopLoading()
+            webView?.destroy()
+            webView = null
+            browserContainer = null
+        }
     }
 }
