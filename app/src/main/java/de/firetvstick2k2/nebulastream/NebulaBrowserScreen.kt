@@ -236,7 +236,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                                 activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                                 fullScreenView = view
                                 customViewCallback = callback
-                                this.visibility = View.GONE
+                                webView?.visibility = View.GONE
                                 (activity?.window?.decorView as? ViewGroup)?.addView(
                                     view,
                                     ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
