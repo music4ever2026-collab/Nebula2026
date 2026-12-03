@@ -32,7 +32,7 @@ fun NebulaRadioVisualization(
     spectrum: FloatArray,
     skin: RadioVisualizerSkin,
     landscape: Boolean,
-    onSkinSelected: (RadioVisualizerSkin) -> Unit,
+    onSkinSelected: (RadioVisualizerSkin) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     when (skin) {
@@ -232,7 +232,6 @@ private fun NebulaMusicSkin(
         val heightFactor = if (landscape) 0.72f else 0.48f
         val diameter = minOf(maxWidth * 0.72f, maxHeight * heightFactor)
         Box(Modifier.fillMaxSize()) {
-            SkinSelector(selected, onSelected, Modifier.align(Alignment.TopEnd).padding(10.dp))
             Text(
                 "NEBULA MUSIC",
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 18.dp else 58.dp),
