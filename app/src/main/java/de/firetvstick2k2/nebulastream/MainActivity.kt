@@ -146,15 +146,14 @@ class MainActivity : ComponentActivity() {
     private fun loadNebulaLiveTv(onResult: (Result<List<TvChannel>>) -> Unit) {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val sources = listOf(
-                        "https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/iptv/clean/clean_tv_main.m3u",
-                        "https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/iptv/clean/clean_tv_extra.m3u",
-                        "https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/iptv/clean/clean_tv_local.m3u",
-                        "https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/iptv/clean/clean_tv_regional.m3u"
-                    )
-                    val combined = mutableListOf<TvChannel>()
-                    sources.forEach { address ->
+                val sources = listOf(
+                    "https://broadcastatlas.com/data/playlists/DE.m3u",
+                    "https://m3uplayerpro.com/free-streams/de/playlist.m3u"
+                )
+                val combined = mutableListOf<TvChannel>()
+                val sourceErrors = mutableListOf<String>()
+                sources.forEach { address ->
+                    runCatching {
                         val connection = URL(address).openConnection() as HttpURLConnection
                         connection.connectTimeout = 12000
                         connection.readTimeout = 18000
@@ -162,31 +161,69 @@ class MainActivity : ComponentActivity() {
                         connection.setRequestProperty("User-Agent", "NebulaStream/1.0 Android")
                         try {
                             require(connection.responseCode in 200..299) {
-                                "Senderliste nicht erreichbar (HTTP ${connection.responseCode})."
+                                "HTTP ${connection.responseCode}"
                             }
-                            val parsed = parseM3u(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
-                            combined += parsed
+                            parseM3u(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
                         } finally { connection.disconnect() }
+                    }.onSuccess { combined += it }
+                        .onFailure { sourceErrors += "${address}: ${it.message ?: "unbekannter Fehler"}" }
+                }
+
+                val seen = mutableSetOf<String>()
+                val fresh = combined.asSequence()
+                    .filter { it.streamUrl.startsWith("https://", true) }
+                    .filterNot {
+                        val value = "${it.name} ${it.streamUrl}".lowercase()
+                        value.contains("youtube.com") || value.contains("googlevideo.com") ||
+                            value.contains("dazn") || value.contains("drm") ||
+                            value.contains("visit-x") || value.contains("adult")
                     }
-                    val seen = mutableSetOf<String>()
-                    combined.asSequence()
-                        .filter { it.streamUrl.startsWith("https://", true) }
-                        .filter { it.streamUrl.contains(".m3u8", true) }
-                        .filterNot {
-                            val value = "${it.name} ${it.streamUrl}".lowercase()
-                            value.contains("youtube.com") || value.contains("googlevideo.com") ||
-                                value.contains("dazn") || value.contains("drm") ||
-                                value.contains("visit-x") || value.contains("adult")
+                    .map { channel -> channel.copy(group = liveTvLanguage(channel)) }
+                    .filter { channel ->
+                        val key = channel.tvgId.trim().lowercase().ifBlank {
+                            channel.name.lowercase().replace(Regex("[^a-z0-9]"), "")
                         }
-                        .map { channel ->
-                            channel.copy(group = liveTvLanguage(channel))
+                        key.isNotBlank() && seen.add(key)
+                    }
+                    .toList()
+
+                if (fresh.isNotEmpty()) {
+                    val cache = JSONArray()
+                    fresh.forEach { channel ->
+                        cache.put(JSONObject().apply {
+                            put("name", channel.name)
+                            put("url", channel.streamUrl)
+                            put("group", channel.group)
+                            put("logo", channel.logo)
+                            put("tvgId", channel.tvgId)
+                        })
+                    }
+                    getSharedPreferences("nebula_library", MODE_PRIVATE).edit()
+                        .putString("live_tv_cache", cache.toString())
+                        .putLong("live_tv_cache_updated", System.currentTimeMillis())
+                        .apply()
+                    Result.success(fresh)
+                } else {
+                    val saved = getSharedPreferences("nebula_library", MODE_PRIVATE)
+                        .getString("live_tv_cache", null)
+                    val cached = runCatching {
+                        val array = JSONArray(saved ?: "[]")
+                        (0 until array.length()).map { index ->
+                            val item = array.getJSONObject(index)
+                            TvChannel(
+                                item.optString("name"),
+                                item.optString("url"),
+                                item.optString("group", "Weitere Sprachen"),
+                                item.optString("logo"),
+                                item.optString("tvgId")
+                            )
                         }
-                        .filter { channel ->
-                            val key = channel.tvgId.ifBlank { channel.name.lowercase().replace(Regex("[^a-z0-9]"), "") }
-                            seen.add(key)
-                        }
-                        .toList()
-                        .also { require(it.isNotEmpty()) { "Es wurden keine geeigneten freien Sender gefunden." } }
+                    }.getOrDefault(emptyList())
+                    if (cached.isNotEmpty()) Result.success(cached)
+                    else Result.failure(IllegalStateException(
+                        if (sourceErrors.isNotEmpty()) "Keine Live-TV-Quelle erreichbar und noch kein Offline-Senderbestand vorhanden."
+                        else "Die Quellen haben keine geeigneten HTTPS-Sender geliefert."
+                    ))
                 }
             }
             onResult(result)
@@ -481,14 +518,14 @@ private fun NebulaHome(
                                 ).clickable {
                                     isNebulaLiveTv = true
                                     selectedGroup = "Alle"
-                                    if (liveChannels.isEmpty() && !liveLoading) {
+                                    if (!liveLoading) {
                                         liveLoading = true
-                                        liveMessage = null
+                                        liveMessage = if (liveChannels.isEmpty()) "Senderquellen werden synchronisiert …" else "Senderliste wird aktualisiert …"
                                         onLoadLiveTv { result ->
                                             liveLoading = false
                                             result.onSuccess {
                                                 liveChannels = it
-                                                liveMessage = "${it.size} Sender geladen."
+                                                liveMessage = "${it.size} Sender verfügbar · zuletzt synchronisiert"
                                             }.onFailure {
                                                 liveMessage = it.message ?: "Live-TV-Sender konnten nicht geladen werden."
                                             }
