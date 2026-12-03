@@ -1,6 +1,9 @@
 package de.firetvstick2k2.nebulastream
 
 import android.content.Intent
+import android.app.Activity
+import android.content.pm.ActivityInfo
+import android.view.WindowManager
 import androidx.compose.ui.platform.LocalContext
 import android.graphics.Bitmap
 import android.net.Uri
@@ -48,6 +51,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     var fullScreenView by remember { mutableStateOf<View?>(null) }
     var customViewCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
     var browserContainer by remember { mutableStateOf<FrameLayout?>(null) }
+    var orientationBeforeFullscreen by remember { mutableIntStateOf(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) }
     val detectedMedia = remember { mutableStateMapOf<String, String>() }
     var showMediaDialog by remember { mutableStateOf(false) }
 
@@ -78,14 +82,18 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     }
 
     fun exitFullScreen() {
-        val container = browserContainer
         fullScreenView?.let { view -> (view.parent as? ViewGroup)?.removeView(view) }
         fullScreenView = null
         customViewCallback?.onCustomViewHidden()
         customViewCallback = null
         fullScreen = false
         webView?.visibility = View.VISIBLE
-        container?.requestLayout()
+        (context as? Activity)?.let { activity ->
+            activity.requestedOrientation = orientationBeforeFullscreen
+            activity.window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+            activity.window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        }
+        browserContainer?.requestLayout()
     }
 
     BackHandler(enabled = true) {
@@ -190,6 +198,10 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                                 canGoBack = view.canGoBack()
                                 canGoForward = view.canGoForward()
                                 NebulaMediaDetection.scanPage(view) { mediaUrl, _ -> recordMedia(mediaUrl) }
+                                view.evaluateJavascript(
+                                    "(function(){if(window.__nebulaFsOrientation)return;window.__nebulaFsOrientation=true;document.addEventListener('fullscreenchange',function(){if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(function(){});}else if(screen.orientation&&screen.orientation.unlock){screen.orientation.unlock();}});})();",
+                                    null
+                                )
                             }
                             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                                 if (request.isForMainFrame) {
@@ -213,10 +225,24 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                             }
                             override fun onShowCustomView(view: View, callback: CustomViewCallback) {
                                 if (fullScreenView != null) { callback.onCustomViewHidden(); return }
+                                val activity = context as? Activity
+                                orientationBeforeFullscreen = activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                                activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                                 fullScreenView = view
                                 customViewCallback = callback
-                                this@apply.visibility = View.GONE
-                                container.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                                browser.visibility = View.GONE
+                                (activity?.window?.decorView as? ViewGroup)?.addView(
+                                    view,
+                                    ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                                )
+                                activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                                activity?.window?.decorView?.systemUiVisibility =
+                                    (View.SYSTEM_UI_FLAG_FULLSCREEN
+                                        or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                        or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                        or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                                        or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                                        or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN)
                                 fullScreen = true
                             }
                             override fun onHideCustomView() { exitFullScreen() }
