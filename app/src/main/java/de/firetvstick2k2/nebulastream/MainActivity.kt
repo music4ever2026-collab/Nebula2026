@@ -276,6 +276,7 @@ private fun NebulaHome(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showEpg by remember { mutableStateOf(false) }
     var showBrowser by remember { mutableStateOf(false) }
+    var showDiscovery by remember { mutableStateOf(false) }
     var deletePlaylistId by remember { mutableStateOf<String?>(null) }
     var selectedChannel by remember { mutableStateOf<TvChannel?>(null) }
     var playlistUrl by remember { mutableStateOf("") }
@@ -298,6 +299,19 @@ private fun NebulaHome(
         persist(playlists.toList() + entry, entry.id)
         selectedGroup = "Alle"
         message = "${imported.size} Sender in „${cleanName}“ gespeichert."
+    }
+
+    fun saveDiscoveryItem(channel: TvChannel) {
+        val current = playlists.firstOrNull { it.id == activeId }
+        if (current != null) {
+            if (current.channels.none { it.streamUrl == channel.streamUrl }) {
+                persist(playlists.map { if (it.id == current.id) it.copy(channels = it.channels + channel) else it }, current.id)
+            }
+        } else {
+            val entry = TvPlaylist(UUID.randomUUID().toString(), "Nebula Discovery – Dokus", listOf(channel))
+            persist(playlists.toList() + entry, entry.id)
+        }
+        message = "Dokumentation in deiner Playlist gespeichert."
     }
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -362,6 +376,11 @@ private fun NebulaHome(
                                 OutlinedButton(onClick = { showEpg = true }, modifier = Modifier.fillMaxWidth(),
                                     contentPadding = PaddingValues(vertical = 5.dp), border = BorderStroke(1.dp, NeonBlue),
                                     colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)) { Text("Programmübersicht / EPG") }
+                                Button(onClick = { showDiscovery = true }, modifier = Modifier.fillMaxWidth(),
+                                    contentPadding = PaddingValues(vertical = 5.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = NeonBlue, contentColor = NebulaBlack)) {
+                                    Text("Dokumentationen entdecken")
+                                }
                                 if (loading) Text("Playlist wird eingelesen …", color = NeonBlueSoft)
                                 message?.let { Text(it, color = NeonBlueSoft, style = MaterialTheme.typography.labelSmall) }
                             }
@@ -469,6 +488,10 @@ private fun NebulaHome(
                             border = BorderStroke(1.dp, NeonBlue),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonBlueSoft)
                         ) { Text("Programmübersicht / EPG") }
+                        Button(
+                            onClick = { showDiscovery = true }, modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = NeonBlue, contentColor = NebulaBlack)
+                        ) { Text("Dokumentationen entdecken", fontWeight = FontWeight.Bold) }
                         if (loading) {
                             Row(verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -549,6 +572,14 @@ private fun NebulaHome(
     }
     if (showBrowser) Dialog(onDismissRequest = { showBrowser = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = NebulaBlack) { NebulaBrowserScreen(onClose = { showBrowser = false }) }
+    }
+
+    if (showDiscovery) Dialog(onDismissRequest = { showDiscovery = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        NebulaDiscoveryScreen(
+            onClose = { showDiscovery = false },
+            onPlay = { channel -> selectedChannel = channel; showDiscovery = false },
+            onSave = ::saveDiscoveryItem
+        )
     }
 
     if (showEpg) Dialog(onDismissRequest = { showEpg = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
