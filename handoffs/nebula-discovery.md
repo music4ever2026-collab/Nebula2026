@@ -54,3 +54,28 @@ NEBULA Discovery wird eine große, deutschsprachige Mediathek-Such- und Katalogs
 ## Testhinweise
 - Build und Unit-Tests über .github/workflows/android.yml prüfen.
 - Live-API-Tests nicht als deterministische Unit-Tests ausführen; Parser und Mapping mit gespeicherten anonymisierten JSON-Fixtures testen.
+
+## Quellen-Audit: Freigabeampel (3. Dezember 2026)
+Grundsatz: Nur Quellen mit nachvollziehbarer öffentlicher Schnittstelle und klaren Nutzungsbedingungen aktiv integrieren. Wo nur der Link zur Originalseite sicher ist, wird ausschließlich dieser angeboten. Keine Stream-URL-Extraktion, kein Fremdhosting, kein Download, keine Schutzumgehung.
+
+### Grün – nutzbar im klar dokumentierten Umfang
+- **DOKsite API:** Offizielle Dokumentation erlaubt freie, lesende Nutzung ohne Anmeldung. Quellenangabe DOKsite/Haus des Dokumentarfilms und Link zur jeweiligen DOKsite-Seite sind Pflicht. Abfrage maximal einmal pro Minute; Antworten zwischenspeichern. Als Katalog-/Metadatenquelle freigegeben. Ein DOKsite-Katalogeintrag ist keine Erlaubnis zur direkten Stream-Wiedergabe.
+- **MediathekViewWeb als Suchindex:** Öffentliche Aggregationssuche und öffentlich zugängliche Filmliste; MediathekViewWeb beschreibt sich als Vermittler zu externen Senderinhalten und hostet diese nicht. Weiter als Suchindex verwenden, aber die Bedingungen des jeweiligen ursprünglichen Senders bleiben maßgeblich.
+
+### Gelb – vorerst nicht als direkte Wiedergabequelle integrieren
+- **ARD/ARD Mediathek:** Offizielle Nutzungsbedingungen erlauben die Einbettung des bereitgestellten ARD-Players nur unter Bedingungen (u. a. privat/nicht kommerziell, unveränderter Player, werbefreie Wiedergabe). NEBULAs direkter Media3-Aufruf einer extrahierten Stream-URL ist nicht dasselbe wie die offizielle Player-Einbettung. Daher keine neue direkte ARD-Stream-Integration, bis die konkrete Nutzung geklärt ist. Originalseiten-Link bleibt der sichere Fallback.
+- **ZDF:** Offizielle Bedingungen sehen eine Einbettung über den bereitgestellten Embed-Code vor; andere Verfahren sind untersagt. Direkte Media3-Stream-URLs nicht integrieren. Originalseiten-Link als Fallback.
+- **bpb:** Langform-Katalog ist inhaltlich attraktiv, aber Video-/Audiorechte sind je Beitrag unterschiedlich und müssen laut bpb individuell geprüft werden. Kein allgemeiner aktueller öffentlicher Video-Suchfeed verifiziert. Bis Freigabe nur manuelle Recherche/Originalseiten-Link; keine automatisierte Katalogintegration und keine direkte Wiedergabe.
+- **WDR-Player:** Es existieren offizielle Embed-Bedingungen. Einbettung ist an konkrete Bedingungen geknüpft; keine direkte Stream-URL-Extraktion. Erst nach Prüfung, ob NEBULA die Bedingungen erfüllt, gegebenenfalls offiziellen Player nutzen.
+- **Deutsche Welle:** Feeds/Partnerinhalte nicht als pauschale Erlaubnis zur App-Wiedergabe behandeln. Für die gewünschte Langform-Abdeckung kein hinreichend verifizierter, frei nutzbarer Doku-Katalogzugang. Vorläufig nicht integrieren.
+
+### Rot – derzeit nicht verwenden
+- **ZDF-Mediathek-API ohne Partnerfreischaltung:** Zugriff laut Portalhinweisen auf autorisierte Partner/ZDF-Entwickler beschränkt. Keine undokumentierten privaten Endpunkte verwenden.
+- **Nicht dokumentierte oder nur historisch erwähnte bpb-Feeds:** Alte Feed-URL ist nicht als aktuell erreichbar oder freigegeben verifiziert.
+- **Private/undokumentierte Endpunkte, extrahierte Stream-URLs hinter Login/Geo/DRM/Paywall sowie direkte Medien-URLs ohne geklärte Nutzungsgrundlage:** nicht verwenden.
+
+### Konsequenz für die Implementierung
+- DOKsite als Metadatenquelle beibehalten, mit Pflichtattribution, Originalseiten-Link, Cache und 60-Sekunden-Abfragegrenze; echtes Antwortschema noch live verifizieren.
+- MediathekViewWeb-Suche als Katalog-/Suchindex beibehalten. Vor einer Erweiterung der direkten Media3-Wiedergabe muss die Herkunft jedes Streams und die konkrete Senderfreigabe geprüft werden. Wenn das nicht eindeutig ist, nur Originalseite öffnen.
+- Bestehende direkte Media3-Wiedergabe ist damit **nicht pauschal als rechtlich geprüft** zu betrachten. Keine neuen direkten Streamquellen ergänzen, bis der jeweilige Wiedergabeweg eindeutig zulässig ist.
+- bpb, ZDF-API, DW und WDR-Player bleiben vorerst außerhalb der aktiven Streamintegration. Nur bei klar dokumentiertem offiziellen Player-/Linkweg erneut prüfen.
