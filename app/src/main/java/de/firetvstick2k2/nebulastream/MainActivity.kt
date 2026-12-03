@@ -78,6 +78,7 @@ class MainActivity : ComponentActivity() {
                         initialActiveId = library.second,
                         onImportText = ::importFromUrl,
                         onImportFile = ::importFromFile,
+                        onLoadLiveTv = ::loadNebulaLiveTv,
                         onPlaylistsChanged = ::savePlaylists
                     )
                 }
@@ -142,6 +143,56 @@ class MainActivity : ComponentActivity() {
             .apply()
     }
 
+    private fun loadNebulaLiveTv(onResult: (Result<List<TvChannel>>) -> Unit) {
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val sources = listOf(
+                        "https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/iptv/clean/clean_tv_main.m3u",
+                        "https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/iptv/clean/clean_tv_extra.m3u",
+                        "https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/iptv/clean/clean_tv_local.m3u",
+                        "https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/iptv/clean/clean_tv_regional.m3u"
+                    )
+                    val combined = mutableListOf<TvChannel>()
+                    sources.forEach { address ->
+                        val connection = URL(address).openConnection() as HttpURLConnection
+                        connection.connectTimeout = 12000
+                        connection.readTimeout = 18000
+                        connection.instanceFollowRedirects = true
+                        connection.setRequestProperty("User-Agent", "NebulaStream/1.0 Android")
+                        try {
+                            require(connection.responseCode in 200..299) {
+                                "Senderliste nicht erreichbar (HTTP ${connection.responseCode})."
+                            }
+                            val parsed = parseM3u(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+                            combined += parsed
+                        } finally { connection.disconnect() }
+                    }
+                    val seen = mutableSetOf<String>()
+                    combined.asSequence()
+                        .filter { it.streamUrl.startsWith("https://", true) }
+                        .filter { it.streamUrl.contains(".m3u8", true) }
+                        .filterNot {
+                            val value = "${it.name} ${it.streamUrl}".lowercase()
+                            value.contains("youtube.com") || value.contains("googlevideo.com") ||
+                                value.contains("dazn") || value.contains("drm") ||
+                                value.contains("visit-x") || value.contains("adult")
+                        }
+                        .map { channel ->
+                            channel.copy(group = liveTvCategory(channel.name))
+                        }
+                        .filter { channel ->
+                            val key = channel.tvgId.ifBlank { channel.name.lowercase().replace(Regex("[^a-z0-9]"), "") }
+                            seen.add(key)
+                        }
+                        .toList()
+                        .also { require(it.isNotEmpty()) { "Es wurden keine geeigneten freien Sender gefunden." } }
+                }
+            }
+            onResult(result)
+        }
+    }
+
     private fun importFromFile(uri: Uri, onResult: (Result<List<TvChannel>>) -> Unit) {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -178,6 +229,18 @@ class MainActivity : ComponentActivity() {
             }
             onResult(result)
         }
+    }
+}
+
+private fun liveTvCategory(name: String): String {
+    val value = name.lowercase()
+    return when {
+        listOf("doku", "document", "wissen", "science", "alpha", "welt der wunder", "phoenix", "arte").any { it in value } -> "DE | Dokus & Wissen"
+        listOf("kika", "kinder", "nickelodeon", "ric").any { it in value } -> "DE | Kinder"
+        listOf("news", "nachrichten", "tagesschau", "welt", "euronews", "bild").any { it in value } -> "DE | Nachrichten"
+        listOf("music", "musik", "deluxe", "schlager", "folx").any { it in value } -> "DE | Musik"
+        listOf("regional", "lokal", "nrwision", "tv", "ok ").any { it in value } -> "DE | Regional"
+        else -> "DE | Unterhaltung"
     }
 }
 
@@ -265,6 +328,7 @@ private fun NebulaHome(
     initialActiveId: String?,
     onImportText: (String, (Result<List<TvChannel>>) -> Unit) -> Unit,
     onImportFile: (Uri, (Result<List<TvChannel>>) -> Unit) -> Unit,
+    onLoadLiveTv: ((Result<List<TvChannel>>) -> Unit) -> Unit,
     onPlaylistsChanged: (List<TvPlaylist>, String?) -> Unit
 ) {
     val playlists = remember { mutableStateListOf<TvPlaylist>().apply { addAll(initialPlaylists) } }
@@ -288,9 +352,13 @@ private fun NebulaHome(
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var selectedGroup by remember { mutableStateOf("Alle") }
+    var isNebulaLiveTv by remember { mutableStateOf(false) }
+    var liveChannels by remember { mutableStateOf<List<TvChannel>>(emptyList()) }
+    var liveLoading by remember { mutableStateOf(false) }
+    var liveMessage by remember { mutableStateOf<String?>(null) }
 
     val activePlaylist = playlists.firstOrNull { it.id == activeId } ?: playlists.firstOrNull()
-    val channels = activePlaylist?.channels.orEmpty()
+    val channels = if (isNebulaLiveTv) liveChannels else activePlaylist?.channels.orEmpty()
     fun persist(updated: List<TvPlaylist>, selected: String?) {
         playlists.clear(); playlists.addAll(updated); activeId = selected
         onPlaylistsChanged(updated, selected)
@@ -366,31 +434,55 @@ private fun NebulaHome(
                             )
                             Spacer(Modifier.height(10.dp))
                         }
-                        if (playlists.isNotEmpty()) {
-                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                playlists.forEach { playlist ->
-                                    Text(
-                                        playlist.name,
-                                        color = if (playlist.id == activePlaylist?.id) NebulaBlack else NeonBlueSoft,
-                                        modifier = Modifier.background(
-                                            if (playlist.id == activePlaylist?.id) NeonBlue else NebulaPanel,
-                                            RoundedCornerShape(50)
-                                        ).clickable {
-                                            activeId = playlist.id
-                                            selectedGroup = "Alle"
-                                            onPlaylistsChanged(playlists.toList(), activeId)
-                                        }.padding(horizontal = 13.dp, vertical = 9.dp),
-                                        style = MaterialTheme.typography.labelMedium
-                                    )
-                                }
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            playlists.forEach { playlist ->
+                                Text(
+                                    playlist.name,
+                                    color = if (!isNebulaLiveTv && playlist.id == activePlaylist?.id) NebulaBlack else NeonBlueSoft,
+                                    modifier = Modifier.background(
+                                        if (!isNebulaLiveTv && playlist.id == activePlaylist?.id) NeonBlue else NebulaPanel,
+                                        RoundedCornerShape(50)
+                                    ).clickable {
+                                        isNebulaLiveTv = false
+                                        activeId = playlist.id
+                                        selectedGroup = "Alle"
+                                        onPlaylistsChanged(playlists.toList(), activeId)
+                                    }.padding(horizontal = 13.dp, vertical = 9.dp),
+                                    style = MaterialTheme.typography.labelMedium
+                                )
                             }
-                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                "NEBULA Live TV",
+                                color = if (isNebulaLiveTv) NebulaBlack else NeonBlueSoft,
+                                modifier = Modifier.background(
+                                    if (isNebulaLiveTv) NeonBlue else NebulaPanel,
+                                    RoundedCornerShape(50)
+                                ).clickable {
+                                    isNebulaLiveTv = true
+                                    selectedGroup = "Alle"
+                                    if (liveChannels.isEmpty() && !liveLoading) {
+                                        liveLoading = true
+                                        liveMessage = null
+                                        onLoadLiveTv { result ->
+                                            liveLoading = false
+                                            result.onSuccess {
+                                                liveChannels = it
+                                                liveMessage = "${it.size} Sender geladen."
+                                            }.onFailure {
+                                                liveMessage = it.message ?: "Live-TV-Sender konnten nicht geladen werden."
+                                            }
+                                        }
+                                    }
+                                }.padding(horizontal = 13.dp, vertical = 9.dp),
+                                style = MaterialTheme.typography.labelMedium
+                            )
                         }
+                        Spacer(Modifier.height(10.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically) {
-                            Text("SENDER", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                            Text("${channels.size} gespeichert", color = MutedText,
+                            Text(if (isNebulaLiveTv) "NEBULA LIVE TV" else "SENDER", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                            Text(if (isNebulaLiveTv) "${channels.size} Sender" else "${channels.size} gespeichert", color = MutedText,
                                 style = MaterialTheme.typography.labelMedium)
                         }
                         if (groups.isNotEmpty()) {
@@ -408,6 +500,14 @@ private fun NebulaHome(
                                 }
                             }
                         }
+                        if (liveLoading) {
+                            Row(verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                CircularProgressIndicator(color = NeonBlue, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                Text("NEBULA Live TV wird geladen …", color = NeonBlueSoft)
+                            }
+                        }
+                        liveMessage?.let { Text(it, color = NeonBlueSoft, style = MaterialTheme.typography.labelSmall) }
                         if (loading) {
                             Row(verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -420,7 +520,8 @@ private fun NebulaHome(
                         if (visibleChannels.isEmpty()) {
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                                 Text(
-                                    if (playlists.isEmpty()) "Noch keine Playlist vorhanden.\nImport über das Menü möglich."
+                                    if (isNebulaLiveTv) "NEBULA Live TV konnte keine Sender laden.\nBitte Internetverbindung prüfen."
+                                    else if (playlists.isEmpty()) "Noch keine Playlist vorhanden.\nImport über das Menü möglich."
                                     else "In dieser Kategorie sind keine Sender vorhanden.",
                                     color = MutedText
                                 )
