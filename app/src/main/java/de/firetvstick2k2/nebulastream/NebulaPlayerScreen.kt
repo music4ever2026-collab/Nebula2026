@@ -118,6 +118,16 @@ fun NebulaPlayerScreen(
     var formatMenuExpanded by remember { mutableStateOf(false) }
     var audioSelectionAvailable by remember(channel.streamUrl) { mutableStateOf(false) }
     var subtitlesAvailable by remember(channel.streamUrl) { mutableStateOf(false) }
+    var spectrumBars by remember { mutableStateOf(FloatArray(24)) }
+    var hasRecordAudioPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+        )
+    }
+    val recordAudioPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> hasRecordAudioPermission = granted }
     val player = remember {
         ExoPlayer.Builder(context).build().apply {
             playWhenReady = true
@@ -170,7 +180,68 @@ fun NebulaPlayerScreen(
         onDispose { player.removeListener(listener); player.release() }
     }
 
-     LaunchedEffect(controlsVisible) {
+     LaunchedEffect(showRadioVisualization, hasRecordAudioPermission) {
+        if (showRadioVisualization && !hasRecordAudioPermission) {
+            recordAudioPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    // Android Visualizer analyses the active player audio session (not the microphone).
+    // Capture is active only for audio-only playback and is released on source/screen changes.
+    DisposableEffect(player, showRadioVisualization, hasRecordAudioPermission, isPlaying) {
+        var visualizer: Visualizer? = null
+        if (showRadioVisualization && hasRecordAudioPermission && isPlaying) {
+            runCatching {
+                val effect = Visualizer(player.audioSessionId)
+                val captureSize = Visualizer.getCaptureSizeRange()[1]
+                effect.captureSize = captureSize
+                effect.setScalingMode(Visualizer.SCALING_MODE_NORMALIZED)
+                effect.setDataCaptureListener(
+                    object : Visualizer.OnDataCaptureListener {
+                        override fun onWaveFormDataCapture(
+                            visualizer: Visualizer?, waveform: ByteArray?, samplingRate: Int
+                        ) = Unit
+
+                        override fun onFftDataCapture(
+                            visualizer: Visualizer?, fft: ByteArray, samplingRate: Int
+                        ) {
+                            val next = FloatArray(24)
+                            val nyquistBin = (fft.size / 2).coerceAtLeast(2)
+                            for (bar in next.indices) {
+                                val low = (2.0 * Math.pow(nyquistBin / 2.0, bar / 24.0))
+                                    .toInt().coerceIn(1, nyquistBin - 1)
+                                val high = (2.0 * Math.pow(nyquistBin / 2.0, (bar + 1) / 24.0))
+                                    .toInt().coerceIn(low + 1, nyquistBin)
+                                var magnitude = 0.0
+                                for (bin in low until high) {
+                                    val real = fft[2 * bin].toInt()
+                                    val imaginary = fft[2 * bin + 1].toInt()
+                                    val value = kotlin.math.sqrt(
+                                        (real * real + imaginary * imaginary).toDouble()
+                                    )
+                                    if (value > magnitude) magnitude = value
+                                }
+                                next[bar] = ((magnitude / 180.0) * 255.0)
+                                    .toFloat().coerceIn(0f, 255f)
+                            }
+                            spectrumBars = next
+                        }
+                    },
+                    (Visualizer.getMaxCaptureRate() / 2).coerceAtLeast(8_000),
+                    false,
+                    true
+                )
+                effect.enabled = true
+                visualizer = effect
+            }
+        }
+        onDispose {
+            runCatching { visualizer?.enabled = false }
+            runCatching { visualizer?.release() }
+        }
+    }
+
+    LaunchedEffect(controlsVisible) {
         if (controlsVisible) {
             delay(3_000)
             controlsVisible = false
@@ -236,6 +307,7 @@ fun NebulaPlayerScreen(
         if (showRadioVisualization) {
             NebulaRadioVisualization(
                 channelName = channel.name,
+                spectrum = spectrumBars,
                 modifier = Modifier.fillMaxSize().clickable { controlsVisible = !controlsVisible }
             )
         }
@@ -460,8 +532,23 @@ fun NebulaPlayerScreen(
 @Composable
 private fun NebulaRadioVisualization(
     channelName: String,
+    spectrum: FloatArray,
     modifier: Modifier = Modifier
 ) {
+    var skinMenuExpanded by remember { mutableStateOf(false) }
+    val levels = remember { mutableStateListOf<Float>().apply { repeat(24) { add(0f) } } }
+    val peaks = remember { mutableStateListOf<Float>().apply { repeat(24) { add(0f) } } }
+    LaunchedEffect(spectrum) {
+        for (index in 0 until 24) {
+            val target = spectrum.getOrElse(index) { 0f }
+            val current = levels[index]
+            val coefficient = if (target > current) 0.72f else 0.24f
+            val next = current + (target - current) * coefficient
+            levels[index] = next
+            if (next > peaks[index]) peaks[index] = next
+            else peaks[index] = (peaks[index] - 5.5f).coerceAtLeast(0f)
+        }
+    }
     val transition = rememberInfiniteTransition(label = "nebula-radio")
     val outerPulse by transition.animateFloat(
         initialValue = 0.94f, targetValue = 1.06f,
@@ -519,26 +606,45 @@ private fun NebulaRadioVisualization(
                 style = MaterialTheme.typography.titleLarge,
                 letterSpacing = 4.sp
             )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Canvas(
+                Modifier.fillMaxWidth(0.90f).height(maxHeight * 0.24f)
             ) {
-                repeat(31) { index ->
-                    val height by transition.animateFloat(
-                        initialValue = 8f + (index % 5) * 3f,
-                        targetValue = 22f + ((index * 7) % 30),
-                        animationSpec = infiniteRepeatable(
-                            tween(380 + (index % 6) * 115, delayMillis = index * 19),
-                            repeatMode = RepeatMode.Reverse
-                        ),
-                        label = "spectrum-$index"
-                    )
-                    Box(
-                        Modifier.width(4.dp).height(height.dp)
-                            .background(
-                                PlayerBlue.copy(alpha = 0.52f + (index % 3) * 0.16f),
-                                RoundedCornerShape(4.dp)
-                            )
+                val barCount = 24
+                val barWidth = size.width / (barCount * 1.65f)
+                val gap = barWidth * 0.65f
+                val blockHeight = (size.height / 15f).coerceAtLeast(3.dp.toPx())
+                val blockGap = 2.dp.toPx()
+                val step = blockHeight + blockGap
+                val maxBlocks = (size.height / step).toInt().coerceAtLeast(1)
+                for (index in 0 until barCount) {
+                    val x = index * (barWidth + gap)
+                    val blockCount = ((levels[index] / 255f) * maxBlocks).toInt()
+                    for (block in 0 until blockCount) {
+                        val y = size.height - (block + 1) * step
+                        drawRect(
+                            color = PlayerBlue,
+                            topLeft = androidx.compose.ui.geometry.Offset(x, y),
+                            size = androidx.compose.ui.geometry.Size(barWidth, blockHeight)
+                        )
+                    }
+                    val peakY = size.height - (peaks[index] / 255f) * maxBlocks * step
+                    if (peaks[index] > 8f) {
+                        drawRect(
+                            color = if (peaks[index] > 150f) Color(0xFFFF3B30) else Color(0xFFFFA52E),
+                            topLeft = androidx.compose.ui.geometry.Offset(x, peakY.coerceIn(0f, size.height - 3.dp.toPx())),
+                            size = androidx.compose.ui.geometry.Size(barWidth, 3.dp.toPx())
+                        )
+                    }
+                }
+            }
+            Box {
+                TextButton(onClick = { skinMenuExpanded = true }) {
+                    Text("SKIN · NEON BARS ▾", color = PlayerBlue, style = MaterialTheme.typography.labelSmall)
+                }
+                DropdownMenu(expanded = skinMenuExpanded, onDismissRequest = { skinMenuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text("NEON BARS · Aktiv") },
+                        onClick = { skinMenuExpanded = false }
                     )
                 }
             }
