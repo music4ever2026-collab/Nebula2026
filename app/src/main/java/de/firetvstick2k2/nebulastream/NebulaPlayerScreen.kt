@@ -63,14 +63,17 @@ fun NebulaPlayerScreen(
     val activity = remember(context) { context.findActivity() }
     val hostView = LocalView.current
     var immersive by remember { mutableStateOf(!embedded) }
-    var landscapeMode by remember { mutableStateOf(!embedded) }
+    var landscapeMode by remember { mutableStateOf(false) }
 
+    // Do not force landscape on entry: audio-only streams follow the device
+    // orientation so portrait keeps the regular player layout and landscape
+    // can use the full-screen visualizer.
     DisposableEffect(activity, embedded) {
         val previousOrientation = activity?.requestedOrientation
-            ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        if (!embedded) activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         onDispose {
-            if (!embedded) activity?.requestedOrientation = previousOrientation
+            if (!embedded && previousOrientation != null) {
+                activity?.requestedOrientation = previousOrientation
+            }
         }
     }
     val dialogWindow = (hostView.parent as? DialogWindowProvider)?.window
@@ -317,8 +320,8 @@ fun NebulaPlayerScreen(
                     } else {
                         TextButton(
                             onClick = {
-                                landscapeMode = !landscapeMode
-                                activity?.requestedOrientation = if (landscapeMode) {
+                                landscapeMode = !landscape
+                                activity?.requestedOrientation = if (!landscape) {
                                     ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                                 } else {
                                     ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
@@ -327,7 +330,7 @@ fun NebulaPlayerScreen(
                             },
                             contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
                             modifier = Modifier.height(30.dp)
-                        ) { Text(if (landscapeMode) "Fenster" else "⛶", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                        ) { Text(if (landscape) "Fenster" else "⛶", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
                     }
                     TextButton(onClick = onClose,
                         contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
