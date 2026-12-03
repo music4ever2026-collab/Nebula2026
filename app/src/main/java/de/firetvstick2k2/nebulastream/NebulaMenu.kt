@@ -130,7 +130,6 @@ fun NebulaMenuDialog(
                         Text(stringResource(R.string.menu_future), color = MenuBlue, fontWeight = FontWeight.Bold)
                         MenuEntry(stringResource(R.string.menu_browser), icon = "🌐") { onOpenBrowser() }
                         MenuEntry(stringResource(R.string.menu_library), enabled = false, icon = "🎞️") {}
-                        MenuEntry(stringResource(R.string.menu_vpn), enabled = false, icon = "🔒") {}
                         Text(stringResource(R.string.menu_future_hint), color = MenuMuted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
