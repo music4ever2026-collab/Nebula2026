@@ -18,3 +18,11 @@
 - Changes are on `development` only.
 - GitHub Actions build for the final commit must be checked before calling this CI-verified.
 - Real-device testing is still required on ordinary MP4/WebM, HLS/M3U8, audio, and a dynamic streaming page. A green build does not prove detection works on every site.
+
+
+## Fullscreen parity update (2026-12-03)
+- User confirmed on a real Android device that Private Space video playback and landscape fullscreen now work; screenshot evidence shows the video visible in fullscreen.
+- Normal browser fullscreen was updated to follow the same behavior: attach the WebChromeClient custom view to the Activity decor view, hide the WebView while fullscreen is active, request sensor landscape, hide system bars, and restore orientation/system UI on exit.
+- Normal browser also injects the same best-effort Fullscreen API landscape-orientation listener used in Private Space.
+- Private Space's already-tested implementation was left unchanged.
+- The normal browser change is committed to `development`; GitHub Actions and a real-device test of the normal browser are still required before calling parity verified.
