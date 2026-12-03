@@ -46,7 +46,7 @@ fun NebulaRadioVisualization(
 }
 
 @Composable
-private fun SkinSelector(
+fun RadioVisualizerSkinSelector(
     selected: RadioVisualizerSkin,
     onSelected: (RadioVisualizerSkin) -> Unit,
     modifier: Modifier = Modifier
@@ -143,7 +143,6 @@ private fun NeonBarsSkin(
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1
             )
-            SkinSelector(selected, onSelected, Modifier.align(Alignment.TopEnd).padding(10.dp))
         } else {
             Column(
                 Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 22.dp),
@@ -156,7 +155,6 @@ private fun NeonBarsSkin(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text("NEON BARS", color = VisualizerBlue, style = MaterialTheme.typography.titleLarge, letterSpacing = 3.sp)
-                    SkinSelector(selected, onSelected)
                 }
                 Canvas(Modifier.fillMaxWidth().weight(1f).padding(vertical = 22.dp)) {
                     val count = 24
