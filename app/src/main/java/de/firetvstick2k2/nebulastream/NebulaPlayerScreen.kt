@@ -1,14 +1,22 @@
 package de.firetvstick2k2.nebulastream
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
@@ -96,6 +104,9 @@ fun NebulaPlayerScreen(
     // Buffering is intentionally shown as a black video surface without a spinner.
     var controlsVisible by remember { mutableStateOf(true) }
     var isPlaying by remember { mutableStateOf(false) }
+    var hasAudioTrack by remember(channel.streamUrl) { mutableStateOf(false) }
+    var hasVideoTrack by remember(channel.streamUrl) { mutableStateOf(false) }
+    val isAudioOnlyStream = hasAudioTrack && !hasVideoTrack
     var muted by remember { mutableStateOf(false) }
     var volume by remember { mutableFloatStateOf(1f) }
     var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
@@ -115,6 +126,8 @@ fun NebulaPlayerScreen(
     DisposableEffect(player) {
         val listener = object : Player.Listener {
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+                hasAudioTrack = tracks.groups.any { it.type == C.TRACK_TYPE_AUDIO && it.isSupported }
+                hasVideoTrack = tracks.groups.any { it.type == C.TRACK_TYPE_VIDEO && it.isSupported }
                 audioSelectionAvailable = tracks.groups.any { group ->
                     group.type == C.TRACK_TYPE_AUDIO && group.isSupported && group.length > 1
                 }
@@ -185,6 +198,12 @@ fun NebulaPlayerScreen(
                 it.resizeMode = resizeMode
             }
         )
+        if (isAudioOnlyStream) {
+            NebulaRadioVisualization(
+                channelName = channel.name,
+                modifier = Modifier.fillMaxSize().clickable { controlsVisible = !controlsVisible }
+            )
+        }
          if (controlsVisible) {
             Column(
                 Modifier.fillMaxWidth().align(Alignment.BottomCenter)
@@ -399,5 +418,81 @@ fun NebulaPlayerScreen(
             },
             dismissButton = { TextButton(onClick = onClose) { Text("Zur Senderliste") } }
         )
+    }
+}
+
+
+@Composable
+private fun NebulaRadioVisualization(
+    channelName: String,
+    modifier: Modifier = Modifier
+) {
+    val transition = rememberInfiniteTransition(label = "nebula-radio")
+    val outerPulse by transition.animateFloat(
+        initialValue = 0.88f, targetValue = 1.12f,
+        animationSpec = infiniteRepeatable(tween(1900), repeatMode = RepeatMode.Reverse),
+        label = "outer-pulse"
+    )
+    val middlePulse by transition.animateFloat(
+        initialValue = 1.08f, targetValue = 0.88f,
+        animationSpec = infiniteRepeatable(tween(1500), repeatMode = RepeatMode.Reverse),
+        label = "middle-pulse"
+    )
+    val innerPulse by transition.animateFloat(
+        initialValue = 0.94f, targetValue = 1.06f,
+        animationSpec = infiniteRepeatable(tween(1100), repeatMode = RepeatMode.Reverse),
+        label = "inner-pulse"
+    )
+    Box(
+        modifier = modifier.background(
+            androidx.compose.ui.graphics.Brush.radialGradient(
+                colors = listOf(Color(0xFF071D35), Color(0xFF020711), Color.Black)
+            )
+        ),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(Modifier.size(280.dp).graphicsLayer { scaleX = outerPulse; scaleY = outerPulse }
+            .border(1.dp, PlayerBlue.copy(alpha = 0.30f), CircleShape))
+        Box(Modifier.size(224.dp).graphicsLayer { scaleX = middlePulse; scaleY = middlePulse }
+            .border(2.dp, PlayerBlue.copy(alpha = 0.48f), CircleShape))
+        Box(Modifier.size(166.dp).graphicsLayer { scaleX = innerPulse; scaleY = innerPulse }
+            .border(2.dp, PlayerBlue.copy(alpha = 0.72f), CircleShape)
+            .background(Color(0xFF06172A).copy(alpha = 0.72f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("♫", color = PlayerBlue, style = MaterialTheme.typography.displayLarge)
+        }
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 54.dp)
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                repeat(25) { index ->
+                    val height by transition.animateFloat(
+                        initialValue = 7f + (index % 4) * 3f,
+                        targetValue = 18f + ((index * 7) % 25),
+                        animationSpec = infiniteRepeatable(
+                            tween(420 + (index % 5) * 130, delayMillis = index * 24),
+                            repeatMode = RepeatMode.Reverse
+                        ),
+                        label = "spectrum-$index"
+                    )
+                    Box(
+                        Modifier.width(4.dp).height(height.dp)
+                            .background(PlayerBlue.copy(alpha = 0.55f + (index % 3) * 0.15f), RoundedCornerShape(4.dp))
+                    )
+                }
+            }
+            Text("NEBULA RADIO", color = PlayerBlue, style = MaterialTheme.typography.titleLarge,
+                letterSpacing = 4.sp)
+            Text(channelName, color = Color.White, style = MaterialTheme.typography.titleMedium,
+                maxLines = 1)
+            Text("LIVE AUDIO STREAM", color = Color.LightGray, style = MaterialTheme.typography.labelSmall,
+                letterSpacing = 2.sp)
+        }
     }
 }
