@@ -93,8 +93,7 @@ fun NebulaPlayerScreen(
     val activeSource = streamSources.getOrNull(activeSourceIndex) ?: streamSources.first()
     var sourceMenuExpanded by remember { mutableStateOf(false) }
     var playbackError by remember(channel.streamUrl) { mutableStateOf<String?>(null) }
-    var isBuffering by remember(channel.streamUrl) { mutableStateOf(true) }
-    var showBufferingIndicator by remember(channel.streamUrl) { mutableStateOf(false) }
+    // Buffering is intentionally shown as a black video surface without a spinner.
     var controlsVisible by remember { mutableStateOf(true) }
     var isPlaying by remember { mutableStateOf(false) }
     var muted by remember { mutableStateOf(false) }
@@ -142,31 +141,19 @@ fun NebulaPlayerScreen(
                         "Das Videoformat wird von diesem Gerät nicht unterstützt."
                     else -> "Der Sender konnte nicht abgespielt werden. Bitte später erneut versuchen."
                 }
-                isBuffering = false
-            }
+             }
             override fun onPlaybackStateChanged(playbackState: Int) {
-                isBuffering = playbackState == Player.STATE_BUFFERING && !player.isPlaying
                 isPlaying = player.isPlaying
             }
             override fun onIsPlayingChanged(playing: Boolean) {
                 isPlaying = playing
-                if (playing) isBuffering = false
             }
         }
         player.addListener(listener)
         onDispose { player.removeListener(listener); player.release() }
     }
 
-    LaunchedEffect(isBuffering, activeSource.url) {
-        if (isBuffering) {
-            delay(1_200)
-            showBufferingIndicator = isBuffering && !player.isPlaying
-        } else {
-            showBufferingIndicator = false
-        }
-    }
-
-    LaunchedEffect(controlsVisible) {
+     LaunchedEffect(controlsVisible) {
         if (controlsVisible) {
             delay(3_000)
             controlsVisible = false
@@ -175,9 +162,7 @@ fun NebulaPlayerScreen(
 
     LaunchedEffect(activeSource.url) {
         playbackError = null
-        isBuffering = true
-        showBufferingIndicator = false
-        player.setMediaItem(MediaItem.fromUri(activeSource.url))
+         player.setMediaItem(MediaItem.fromUri(activeSource.url))
         player.prepare()
         player.play()
         controlsVisible = true
@@ -200,10 +185,7 @@ fun NebulaPlayerScreen(
                 it.resizeMode = resizeMode
             }
         )
-        if (showBufferingIndicator && playbackError == null) {
-            CircularProgressIndicator(Modifier.align(Alignment.Center), color = PlayerBlue)
-        }
-        if (controlsVisible) {
+         if (controlsVisible) {
             Column(
                 Modifier.fillMaxWidth().align(Alignment.BottomCenter)
                     .background(PlayerPanel)
