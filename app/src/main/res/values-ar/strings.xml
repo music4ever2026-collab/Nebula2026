@@ -5,7 +5,7 @@
     <string name="menu_back">رجوع</string>
     <string name="menu_settings">الإعدادات</string>
     <string name="menu_media">الوسائط والبث المباشر</string>
-    <string name="menu_program">دليل البرامج</string>
+    <string name="menu_program">TV Aktuell</string>
     <string name="menu_language">لغة التطبيق</string>
     <string name="menu_language_hint">يتم حفظ اختيارك وتطبيقه عند تشغيل التطبيق مرة أخرى.</string>
     <string name="language_german">الألمانية</string>
@@ -17,7 +17,7 @@
     <string name="menu_import_file">استيراد قائمة من ملف</string>
     <string name="menu_import_url">استيراد قائمة عبر رابط</string>
     <string name="menu_groups">فئات القنوات</string>
-    <string name="menu_open_epg">فتح دليل البرامج</string>
+    <string name="menu_open_epg">فتح TV Aktuell</string>
     <string name="menu_future">أقسام أخرى – مخطط لها</string>
     <string name="menu_browser">المتصفح ومواقع البث</string>
     <string name="menu_library">مكتبة الوسائط والملفات المحلية</string>
