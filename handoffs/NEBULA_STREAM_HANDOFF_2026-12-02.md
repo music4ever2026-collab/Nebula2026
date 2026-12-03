@@ -486,3 +486,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
   - `ad39da80ddece4dacacb9cd7eca0ec829715c1d8` – „Make NEBULA Live TV playlist updates manual and persistent“
   - `80421626a0fdc341c09d3dd88170a1485ea0694f` – „Keep saved Live TV list when manual refresh fails“
 - Nach Build prüfen: App-Neustart ohne Netzwerkabruf, gespeicherte Sender erscheinen sofort; Button lädt beide Quellen; bei Fehler bleibt der alte Bestand samt Zeitstempel bestehen.
+
+
+### NEBULA Live TV – Senderbereich ein-/ausklappbar (2026-12-03)
+- Auf Wunsch des Nutzers wurde rechts neben den Playlist-Chips (Mix / NEBULA Live TV) ein kompakter Pfeil zum Ein- und Ausklappen ergänzt.
+- Im eingeklappten Zustand wird der komplette darunterliegende TV-Senderbereich ausgeblendet: Überschrift/Anzahl, manuelles Update samt Zeitstempel, Suchfeld, Sprachkategorien, Statusmeldungen und Senderliste. Dadurch steht mehr vertikaler Platz für die übrige Oberfläche zur Verfügung.
+- Beim Aufklappen bleiben Suchtext, Kategorieauswahl und geladene Liste im Compose-State erhalten.
+- Umsetzung in `MainActivity.kt`, Commit `fd415c34885e42e64a5fa67bc4f6d0efe8fc5915` – „Add collapsible NEBULA Live TV channel panel“.
+- Default ist aufgeklappt. Prüfen: schmaler Bildschirm, viele Playlist-Chips, Pfeil bleibt erreichbar; Ein-/Ausklappen darf weder Suchtext noch Kategorieauswahl zurücksetzen.
