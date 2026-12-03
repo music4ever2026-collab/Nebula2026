@@ -107,7 +107,13 @@ fun NebulaPlayerScreen(
     var isPlaying by remember { mutableStateOf(false) }
     var hasAudioTrack by remember(channel.streamUrl) { mutableStateOf(false) }
     var hasVideoTrack by remember(channel.streamUrl) { mutableStateOf(false) }
-    val isAudioOnlyStream = hasAudioTrack && !hasVideoTrack
+    // 0 = automatic detection, 1 = force radio visualization on, 2 = force it off.
+    var radioDisplayMode by remember(channel.streamUrl) { mutableIntStateOf(0) }
+    val showRadioVisualization = when (radioDisplayMode) {
+        1 -> true
+        2 -> false
+        else -> hasAudioTrack && !hasVideoTrack
+    }
     var muted by remember { mutableStateOf(false) }
     var volume by remember { mutableFloatStateOf(1f) }
     var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
@@ -199,7 +205,7 @@ fun NebulaPlayerScreen(
                 it.resizeMode = resizeMode
             }
         )
-        if (isAudioOnlyStream) {
+        if (showRadioVisualization) {
             NebulaRadioVisualization(
                 channelName = channel.name,
                 modifier = Modifier.fillMaxSize().clickable { controlsVisible = !controlsVisible }
@@ -247,6 +253,21 @@ fun NebulaPlayerScreen(
                                 }
                             }
                         }
+                    }
+                    TextButton(
+                        onClick = { radioDisplayMode = (radioDisplayMode + 1) % 3 },
+                        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                        modifier = Modifier.height(30.dp)
+                    ) {
+                        Text(
+                            when (radioDisplayMode) {
+                                1 -> "Radio An"
+                                2 -> "Radio Aus"
+                                else -> "Radio Auto"
+                            },
+                            color = PlayerBlue,
+                            style = MaterialTheme.typography.labelMedium
+                        )
                     }
                     TextButton(
                         enabled = audioSelectionAvailable,
