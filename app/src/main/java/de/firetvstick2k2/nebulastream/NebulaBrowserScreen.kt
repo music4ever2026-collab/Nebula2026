@@ -1,5 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
 import android.graphics.Bitmap
 import android.net.Uri
 import android.view.View
@@ -33,6 +35,7 @@ private val BrowserMuted = Color(0xFF9AA9B8)
 
 @Composable
 fun NebulaBrowserScreen(onClose: () -> Unit) {
+    val context = LocalContext.current
     var address by remember { mutableStateOf("https://") }
     var progress by remember { mutableIntStateOf(0) }
     var canGoBack by remember { mutableStateOf(false) }
@@ -48,6 +51,11 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     fun navigate(raw: String) {
         val value = raw.trim()
         if (value.isBlank()) return
+        if (value.equals("nebula://private", ignoreCase = true) || value.equals("nebula:private", ignoreCase = true)) {
+            context.startActivity(Intent(context, PrivateSpaceActivity::class.java))
+            onClose()
+            return
+        }
         val candidate = if (value.contains("://")) value else if (value.contains('.') && !value.contains(' ')) "https://$value" else "https://www.google.com/search?q=" + Uri.encode(value)
         val uri = runCatching { Uri.parse(candidate) }.getOrNull() ?: return
         if (uri.scheme != "http" && uri.scheme != "https") {
