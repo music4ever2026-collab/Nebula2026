@@ -307,3 +307,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Closing/backing out of the private session clears WebView history/cache/form/SSL state, cookies, and WebStorage. PIN remains saved.
 - Initial portal has shortcut tiles for user-requested adult websites and an embedded private WebView. Mixed content remains blocked; no DRM/login/paywall/access-control bypasses.
 - Implementation commits: PrivateSpaceActivity.kt, manifest isolated process, browser local-address routing. Build and device verification still required; do not describe as complete until CI and Android device test pass.
+
+
+## Private Space – separate portal tiles (2026-12-03)
+- Private Space home portal shortcuts now comprise four separate tiles: Chaturbate, 1820Club, WhereToPorn, and Astrina.
+- Destinations: `https://chaturbate.com/`, `https://1820club.com/check.php`, `https://wheretoporn.com/`, and `https://astrina.io/catalog/?cat=adult`.
+- Tiles open in the isolated Private Space WebView; the link-directory sites are not embedded into the portal itself.
+- Added the missing `androidx.activity.compose.setContent` import required by PrivateSpaceActivity.
+- Commit: `c8ff503a4fa305920b79f5679266e3c32f00211d`.
+- CI/device verification pending.
