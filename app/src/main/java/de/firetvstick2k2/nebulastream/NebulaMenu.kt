@@ -41,6 +41,8 @@ fun NebulaMenuDialog(
     onOpenEpg: () -> Unit,
     onSelectGroup: (String) -> Unit,
     onOpenBrowser: () -> Unit,
+    onOpenDiscovery: () -> Unit,
+    onOpenPlayer: () -> Unit,
     onDeletePlaylist: (TvPlaylist) -> Unit
 ) {
     var page by remember { mutableStateOf("home") }
@@ -123,14 +125,15 @@ fun NebulaMenuDialog(
                     }
                     "program" -> MenuEntry(stringResource(R.string.menu_open_epg), icon = "🗓️") { onOpenEpg() }
                     else -> {
-                        MenuEntry(stringResource(R.string.menu_media), icon = "📺") { page = "media" }
-                        MenuEntry(stringResource(R.string.menu_program), icon = "🗓️") { page = "program" }
-                        MenuEntry(stringResource(R.string.menu_settings), icon = "⚙️") { page = "settings" }
+                        MenuEntry("Stream-TV", icon = "📺") { page = "media" }
+                        MenuEntry("TV Zeitung", icon = "🗓️") { onOpenEpg() }
+                        MenuEntry("Media Browser", icon = "🌐") { onOpenBrowser() }
+                        MenuEntry("Discovery – Dokus und mehr", icon = "✨") { onOpenDiscovery() }
+                        MenuEntry("Nebula Media Player", icon = "▶️") { onOpenPlayer() }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
-                        Text(stringResource(R.string.menu_future), color = MenuBlue, fontWeight = FontWeight.Bold)
-                        MenuEntry(stringResource(R.string.menu_browser), icon = "🌐") { onOpenBrowser() }
-                        MenuEntry(stringResource(R.string.menu_library), enabled = false, icon = "🎞️") {}
-                        Text(stringResource(R.string.menu_future_hint), color = MenuMuted, style = MaterialTheme.typography.bodySmall)
+                        MenuEntry(stringResource(R.string.menu_settings), icon = "⚙️") { page = "settings" }
+                        MenuEntry("Lizenz", icon = "🔐", enabled = false) {}
+                        MenuEntry("Über", icon = "ℹ️", enabled = false) {}
                     }
                 }
                 Spacer(Modifier.weight(1f))
