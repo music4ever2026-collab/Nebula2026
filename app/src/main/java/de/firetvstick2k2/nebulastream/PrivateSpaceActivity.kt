@@ -144,7 +144,8 @@ class PrivateSpaceActivity : ComponentActivity() {
         }
 
         BackHandler(enabled = true) {
-            if (showMediaDialog) {
+            MaterialTheme(colorScheme = darkColorScheme(primary = PrivateBlue, background = PrivateBlack, surface = PrivateCard)) {
+        if (showMediaDialog) {
                 showMediaDialog = false
             } else if (target != null) {
                 target = null
@@ -172,38 +173,6 @@ class PrivateSpaceActivity : ComponentActivity() {
                 confirmButton = { TextButton(onClick = { showMediaDialog = false }) { Text("Schließen") } }
             )
         }
-
-        MaterialTheme(colorScheme = darkColorScheme(primary = PrivateBlue, background = PrivateBlack, surface = PrivateCard)) {
-                    if (showMediaDialog) {
-                showMediaDialog = false
-            } else if (target != null) {
-                target = null
-                wipeSession()
-            } else finishPrivateSpace()
-        }
-
-        if (showMediaDialog) {
-            AlertDialog(
-                onDismissRequest = { showMediaDialog = false },
-                title = { Text("Medien erkannt") },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("NEBULA hat folgende öffentlich erkennbare Medienquellen gefunden:")
-                        detectedMedia.entries.take(12).forEach { entry ->
-                            Column {
-                                Text(entry.value, color = Color(0xFF35D07F), style = MaterialTheme.typography.labelLarge)
-                                Text(entry.key, style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                            }
-                        }
-                        if (detectedMedia.size > 12) Text("Weitere Quellen: ${detectedMedia.size - 12}")
-                        Text("Nur Erkennung – es wird nichts heruntergeladen.", style = MaterialTheme.typography.bodySmall)
-                    }
-                },
-                confirmButton = { TextButton(onClick = { showMediaDialog = false }) { Text("Schließen") } }
-            )
-        }
-
-        MaterialTheme(colorScheme = darkColorScheme(primary = PrivateBlue, background = PrivateBlack, surface = PrivateCard)) {
             Surface(Modifier.fillMaxSize(), color = PrivateBlack) {
                 when {
                     !unlocked -> Column(
