@@ -355,7 +355,7 @@ private fun NebulaHome(
             when (selectedSection) {
                 "TV" -> {
                     Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
-                        selectedChannel?.let { channel ->
+                        if (!playerFullscreen) selectedChannel?.let { channel ->
                             NebulaPlayerScreen(
                                 channel = channel,
                                 playlistChannels = channels,
