@@ -239,20 +239,24 @@ internal fun NebulaDiscoveryScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var query by remember { mutableStateOf("Dokumentation") }
-    var selectedCategory by remember { mutableStateOf("Alle Dokus") }
+    var selectedCategory by remember { mutableStateOf("Alle Themen") }
     var results by remember { mutableStateOf<List<DocumentaryItem>>(emptyList()) }
     var checks by remember { mutableStateOf<Map<String, StreamCheckResult>>(emptyMap()) }
     var searching by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Suche in der deutschsprachigen MediathekView-Sammlung.") }
 
     val categories = listOf(
-        "Alle Dokus" to "Dokumentation",
-        "Natur" to "Natur Tierwelt",
-        "Geschichte" to "Geschichte Archäologie",
-        "Weltraum" to "Weltraum Astronomie",
-        "Technik" to "Technik Wissenschaft",
-        "Zeitgeschichte" to "Zeitgeschichte",
-        "True Crime" to "True Crime"
+        "Alle Themen" to "Dokumentation",
+        "Wissenschaft" to "Wissenschaft Forschung",
+        "Weltraum" to "Weltraum Universum Astronomie",
+        "UFO & Aliens" to "UFO UAP Aliens außerirdisches Leben",
+        "Mystery" to "Mystery Geister paranormal unerklärlich",
+        "Geheime Orte" to "Area 51 Geheimprojekte Militärbasis",
+        "Geschichte" to "Geschichte Archäologie alte Zivilisationen",
+        "Natur & Ozeane" to "Natur Tierwelt Tiefsee Ozeane",
+        "Technik" to "Technik Forschung Zukunft",
+        "Reportagen" to "Reportage Hintergrund",
+        "True Crime" to "True Crime Kriminalfall"
     )
 
     fun runSearch(term: String) {
@@ -276,7 +280,7 @@ internal fun NebulaDiscoveryScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("NEBULA DISCOVERY", color = DiscoveryBlue, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                    Text("Dokumentationen entdecken", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    Text("Dokus, Reportagen & mehr entdecken", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
                 TextButton(onClick = onClose) { Text("Schließen", color = DiscoveryBlue) }
             }
@@ -285,7 +289,7 @@ internal fun NebulaDiscoveryScreen(
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                label = { Text("Dokumentation suchen") },
+                label = { Text("Dokus, Reportagen & Wissen suchen") },
                 placeholder = { Text("z. B. Universum, Ozean, Ägypten …") },
                 keyboardActions = KeyboardActions(onSearch = { runSearch(query) }),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -300,7 +304,7 @@ internal fun NebulaDiscoveryScreen(
                     enabled = !searching && query.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(containerColor = DiscoveryBlue, contentColor = Color.Black)
                 ) { Text(if (searching) "Suche …" else "Suchen") }
-                TextButton(onClick = { query = "Dokumentation"; selectedCategory = "Alle Dokus"; runSearch("Dokumentation") }) {
+                TextButton(onClick = { query = "Dokumentation"; selectedCategory = "Alle Themen"; runSearch("Dokumentation") }) {
                     Text("Zurücksetzen", color = DiscoveryBlue)
                 }
             }
