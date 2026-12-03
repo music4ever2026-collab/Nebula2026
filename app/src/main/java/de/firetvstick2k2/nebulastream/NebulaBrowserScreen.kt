@@ -117,10 +117,15 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                             Text(entry.value.type, color = MediaGreen, style = MaterialTheme.typography.labelLarge)
                                 Text(entry.value.detailLabel(), style = MaterialTheme.typography.bodySmall)
                             Text(entry.key, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                            if (entry.value.type != "Streaming-Quelle") {
+                                TextButton(onClick = { NebulaMediaDownload.enqueue(context, entry.key) }) { Text("Herunterladen") }
+                            } else {
+                                Text("Download für Streaming-Playlists noch nicht unterstützt", style = MaterialTheme.typography.labelSmall, color = BrowserMuted)
+                            }
                         }
                     }
                     if (detectedMedia.size > 12) Text("Weitere Quellen: ${detectedMedia.size - 12}")
-                    Text("Dies ist nur eine Erkennung. Es wird nichts heruntergeladen.", style = MaterialTheme.typography.bodySmall)
+                    Text("Downloads starten nur nach deinem Tippen und speichern direkt erreichbare Dateien in Downloads/NEBULA. Geschützte Streams werden nicht umgangen.", style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = { TextButton(onClick = { showMediaDialog = false }) { Text("Schließen") } }
