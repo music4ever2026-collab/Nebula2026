@@ -291,3 +291,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
   4. Erst wenn Browser und Seitenbedienung stabil sind: Stream-Extractor für öffentlich zugängliche HLS/M3U8-/MP4-Streams entwickeln.
 - Keine DRM-, Login-, Geo-, Paywall- oder sonstigen Zugriffsschutz-Umgehungen. Browser darf normale, vom Nutzer autorisierte Seitenfunktionen unterstützen, aber keine Schutzmaßnahmen umgehen.
 - Browser, M3U-Player und späterer Stream-Extractor bleiben getrennte Module mit klarer Übergabe an Media3.
+
+
+## Browser-Zielbild präzisiert (2026-12-03)
+- Nutzer möchte ausdrücklich **einen kleinen, zuverlässigen, schlanken integrierten Browser**, keinen Chrome-/Firefox-Ersatz und keine überladene Funktionssammlung.
+- Browserumfang auf das Nötige begrenzen: URL-/Suchfeld, Laden/Zurück/Vorwärts/Neu laden/Home/Schließen, notwendige Cookies/Sitzungsdaten, übliche Weiterleitungen und HTML5-Medien inklusive Vollbild, verständliche Lade-/HTTP-/SSL-Fehler.
+- Keine Tabs, Lesezeichenverwaltung, Verlauf, Downloadmanager, private Modi, umfangreiche Berechtigungskonsole oder Engine-Austausch, solange kein konkreter Bedarf besteht.
+- Ziel ist, normale und öffentlich zugängliche Streaming-Webseiten möglichst zuverlässig darzustellen und bedienen zu können, ohne DRM/Login/Paywall/Geo-/Zugriffsschutz zu umgehen.
+- Bestehende Android-Gerätetests für Browsernavigation und Playlistverwaltung bleiben gültig; neue Browseränderungen müssen erneut auf dem Gerät getestet werden.
