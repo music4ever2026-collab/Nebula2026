@@ -143,6 +143,8 @@ class PrivateSpaceActivity : ComponentActivity() {
                 hideVideoFullscreen()
             } else if (showMediaDialog) {
                 showMediaDialog = false
+            } else if (privateWebView?.canGoBack() == true) {
+                privateWebView?.goBack()
             } else if (target != null) {
                 target = null
                 wipeSession()
