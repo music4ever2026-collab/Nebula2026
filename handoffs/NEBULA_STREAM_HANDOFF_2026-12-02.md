@@ -398,3 +398,10 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Neue Skin-Datei: Commit `c44c167b1bac75fae46efd0dcee72adb120391e8`.
 - Android Build #227 / Run `47182749787` für den Vollbildleisten-Fix stand beim letzten Check auf `pending`; Build noch nicht bestätigt. Frühere Runs #223/#224 schlugen fehl, #226 wurde durch den Folgecommit abgebrochen. Nach Run #227 unbedingt den aktuellen vollständigen Buildstatus prüfen.
 - Nach erfolgreichem Build am Gerät prüfen: Vollbild Video ohne App-Leiste, Vollbild Audio ohne App-Leiste, Zurück/Schließen stellt die normale Navigation wieder her; Skin-Auswahl zeigt nur einen der beiden Skins.
+
+
+### NEON BARS Frequenzverteilung angepasst (2026-12-03)
+- Nutzerfeedback anhand der Screenshots: linke Bass-/Tiefmittenbalken schlagen etwas zu hoch aus; rechte Hochfrequenzbalken bewegen sich zu wenig. Gewünscht ist eine gleichmäßigere Verteilung, links nur geringfügig weniger Ausschlag.
+- FFT-Abbildung in `NebulaPlayerScreen.kt` angepasst: leichte Gesamtabsenkung (0,94), sanfte Dynamikkompression (Exponent 0,88) und progressiver Hochfrequenz-Ausgleich (Gain 0,90 bis 1,85 über die 24 Bänder). Die Anzeige bleibt vollständig aus den echten Media3-Player-FFT-Daten gespeist; keine künstliche/random Aktivität.
+- Commits: `b0fda3046739e496040ea42af428c94928755cc5` (FFT-Balancing) und `ef7fe1ea3098529e0a4708f2701a61ee8e337396` (Kotlin-`pow`-Import).
+- Noch offen: Android-Build abwarten und anschließend am Gerät mit Musik/Trance testen. Bei Bedarf Hochfrequenz-Ausgleich feinjustieren.
