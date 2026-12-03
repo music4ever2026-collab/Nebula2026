@@ -2,6 +2,12 @@ package de.firetvstick2k2.nebulastream
 
 import android.os.Build
 import android.os.Bundle
+import android.graphics.Bitmap
+import android.net.Uri
+import android.webkit.ConsoleMessage
+import android.webkit.SslErrorHandler
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -28,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -100,11 +108,34 @@ class PrivateSpaceActivity : ComponentActivity() {
         var error by remember { mutableStateOf<String?>(null) }
         var target by remember { mutableStateOf<String?>(null) }
         var address by remember { mutableStateOf("") }
+        var progress by remember { mutableIntStateOf(0) }
+        var canGoBack by remember { mutableStateOf(false) }
+        var canGoForward by remember { mutableStateOf(false) }
+        var browserError by remember { mutableStateOf<String?>(null) }
+        var consoleIssue by remember { mutableStateOf<String?>(null) }
         val detectedMedia = remember { mutableStateMapOf<String, String>() }
         var showMediaDialog by remember { mutableStateOf(false) }
 
         fun recordMedia(url: String) {
             NebulaMediaDetection.typeForUrl(url)?.let { detectedMedia[url] = it }
+        }
+
+        fun navigate(raw: String) {
+            val value = raw.trim()
+            if (value.isBlank()) return
+            val candidate = if (value.contains("://")) value
+                else if (value.contains('.') && !value.contains(' ')) "https://$value"
+                else "https://www.google.com/search?q=" + Uri.encode(value)
+            val uri = runCatching { Uri.parse(candidate) }.getOrNull() ?: return
+            if (uri.scheme != "http" && uri.scheme != "https") {
+                browserError = "Nur normale HTTP- und HTTPS-Webseiten werden geöffnet."
+                return
+            }
+            browserError = null
+            consoleIssue = null
+            detectedMedia.clear()
+            address = uri.toString()
+            privateWebView?.loadUrl(address)
         }
 
         BackHandler(enabled = true) {
@@ -199,14 +230,33 @@ class PrivateSpaceActivity : ComponentActivity() {
                             }
                             TextButton(onClick = { finishPrivateSpace() }) { Text("Schließen", color = PrivateBlue) }
                         }
-                        OutlinedTextField(
-                            value = address, onValueChange = { address = it }, singleLine = true,
-                            label = { Text("Webadresse") }, modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
-                        )
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), horizontalArrangement = Arrangement.End) {
-                            Button(onClick = { loadAddress(address) }) { Text("Los") }
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(
+                                value = address, onValueChange = { address = it }, singleLine = true,
+                                label = { Text("Webadresse oder Suche") }, modifier = Modifier.weight(1f),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+                                keyboardActions = KeyboardActions(onGo = { navigate(address) })
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Button(onClick = { navigate(address) }) { Text("Los") }
                         }
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            OutlinedButton(onClick = { privateWebView?.goBack() }, enabled = canGoBack) { Text("‹") }
+                            OutlinedButton(onClick = { privateWebView?.goForward() }, enabled = canGoForward) { Text("›") }
+                            OutlinedButton(onClick = { browserError = null; privateWebView?.reload() }, enabled = privateWebView != null) { Text("↻") }
+                            OutlinedButton(onClick = {
+                                address = ""
+                                browserError = null
+                                consoleIssue = null
+                                detectedMedia.clear()
+                                privateWebView?.loadUrl("about:blank")
+                            }, enabled = privateWebView != null) { Text("⌂") }
+                            Spacer(Modifier.weight(1f))
+                            Text("$progress%", color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
+                        }
+                        if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth(), color = PrivateBlue)
+                        browserError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 10.dp), style = MaterialTheme.typography.bodySmall) }
+                        consoleIssue?.let { Text("Webseiten-Hinweis: $it", color = Color.LightGray, modifier = Modifier.padding(horizontal = 10.dp), style = MaterialTheme.typography.labelSmall, maxLines = 2) }
                         AndroidView(
                             modifier = Modifier.fillMaxSize(),
                             factory = { ctx ->
@@ -217,22 +267,59 @@ class PrivateSpaceActivity : ComponentActivity() {
                                     settings.loadsImagesAutomatically = true
                                     settings.allowFileAccess = false
                                     settings.allowContentAccess = false
+                                    settings.javaScriptCanOpenWindowsAutomatically = true
+                                    settings.setSupportMultipleWindows(false)
                                     settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
                                     settings.mediaPlaybackRequiresUserGesture = true
                                     CookieManager.getInstance().setAcceptCookie(true)
                                     CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                                     webViewClient = object : WebViewClient() {
-                                        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                                        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                                            val scheme = request.url.scheme?.lowercase()
+                                            if (scheme != "http" && scheme != "https") {
+                                                browserError = "Dieser Linktyp wird im Browser nicht geöffnet."
+                                                return true
+                                            }
+                                            return false
+                                        }
+                                        override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                                            url?.let { address = it }
+                                            progress = 5
+                                            browserError = null
                                             detectedMedia.clear()
+                                            canGoBack = view.canGoBack()
+                                            canGoForward = view.canGoForward()
                                         }
                                         override fun onLoadResource(view: WebView, url: String?) {
                                             url?.let(::recordMedia)
                                         }
                                         override fun onPageFinished(view: WebView, url: String?) {
+                                            url?.let { address = it }
+                                            progress = 100
+                                            canGoBack = view.canGoBack()
+                                            canGoForward = view.canGoForward()
                                             NebulaMediaDetection.scanPage(view) { mediaUrl, _ -> recordMedia(mediaUrl) }
+                                        }
+                                        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                                            if (request.isForMainFrame) {
+                                                browserError = "Seite konnte nicht geladen werden: ${error.description} (Code ${error.errorCode})"
+                                                progress = 100
+                                            }
+                                        }
+                                        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: android.webkit.WebResourceResponse) {
+                                            if (request.isForMainFrame) browserError = "Serverantwort: HTTP ${errorResponse.statusCode} ${errorResponse.reasonPhrase}"
+                                        }
+                                        override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: android.net.http.SslError) {
+                                            handler.cancel()
+                                            browserError = "Sichere Verbindung abgelehnt: Das SSL-Zertifikat der Seite ist ungültig."
                                         }
                                     }
                                     webChromeClient = object : WebChromeClient() {
+                                        override fun onProgressChanged(view: WebView, newProgress: Int) { progress = newProgress }
+                                        override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                                            if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) consoleIssue = message.message().take(180)
+                                            return true
+                                        }
                                         override fun onShowCustomView(view: View, callback: CustomViewCallback) {
                                             showVideoFullscreen(view, callback)
                                         }
