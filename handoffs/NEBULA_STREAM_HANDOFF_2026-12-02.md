@@ -375,3 +375,15 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Korrektur: `maxHeight` wird direkt im `BoxWithConstraints`-Scope in `availableHeight` übernommen und innerhalb der nachfolgenden Layout-Modifier verwendet.
 - Fix-Commit auf `development`: `fbed414bc8efecd6d4764e9b18a18d22b73b6bb2` – „Fix visualizer height scope in Compose layout“.
 - Neuer Android-Build wurde durch den Push ausgelöst; Run-ID/Ergebnis nach Abschluss ergänzen.
+
+
+### Zwei getrennte Audio-Visualizer-Skins und Querformat-Neon-Bars (2026-12-03)
+- Nutzerpräzisierung: **NEON BARS und NEBULA MUSIC sind zwei eigenständige Skins**. Niemals beide Grafiken gleichzeitig darstellen. Auswahl ausschließlich über einen Skin-Umschalter; pro Zeitpunkt wird genau ein Skin gerendert.
+- Umsetzung auf `development`: Commit `1d5661dcfa51e94da6262a6a2ae76dea66d0e15b` – „Separate Live TV audio visualizer skins and expand landscape Neon Bars“.
+- `RadioVisualizerSkin` enthält `NEON_BARS` und `NEBULA_MUSIC`; der Umschalter wird in beiden Ansichten angeboten.
+- `NeonBarsSkin`: eigenständige 24-Balken-Ansicht mit individuellen Frequenzwerten, schnellem Anstieg, langsamerem Abfall und eigenen Peak-Markern. Sensitivität der FFT-Abbildung durch logarithmische Skalierung erhöht.
+- Querformat bei NEON BARS: separate Vollbild-Canvas über die volle Breite; Grundlinie am unteren Bildschirmrand, Balken wachsen nach oben bis maximal ca. 66 % der Höhe. Sendername und Skin-Umschalter bleiben dezent am oberen Rand sichtbar.
+- Hochformat bei NEON BARS: eigener Balkenbereich zwischen Überschrift/Skin-Auswahl und Senderanzeige, ohne Ringgrafik.
+- `NebulaMusicSkin`: nur Ring-/Noten-Animation, keine Equalizer-Balken; dieselben Live-FFT-Werte steuern getrennt Bass-, Mitten- und Höhen-Puls.
+- Buildlauf nach Codecommit: Android Build #223 / Run `47181314977`; beim letzten Statusabruf noch in Bearbeitung (Unit-Tests). Den endgültigen Status nachfolgender Läufe prüfen; kein Gerätetest bestätigt.
+- Nächste Prüfung am Gerät: erst NEON BARS im Hochformat, dann Querformat (Balken unten, Ausschläge unterschiedlich hoch), anschließend Umschalten auf NEBULA MUSIC und verifizieren, dass keine Balken sichtbar sind und die Ringe auf Musik reagieren.
