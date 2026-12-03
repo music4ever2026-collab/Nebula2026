@@ -387,3 +387,14 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - `NebulaMusicSkin`: nur Ring-/Noten-Animation, keine Equalizer-Balken; dieselben Live-FFT-Werte steuern getrennt Bass-, Mitten- und Höhen-Puls.
 - Buildlauf nach Codecommit: Android Build #223 / Run `47181314977`; beim letzten Statusabruf noch in Bearbeitung (Unit-Tests). Den endgültigen Status nachfolgender Läufe prüfen; kein Gerätetest bestätigt.
 - Nächste Prüfung am Gerät: erst NEON BARS im Hochformat, dann Querformat (Balken unten, Ausschläge unterschiedlich hoch), anschließend Umschalten auf NEBULA MUSIC und verifizieren, dass keine Balken sichtbar sind und die Ringe auf Musik reagieren.
+
+
+### Vollbild-Navigationsleiste und Skin-Dateistruktur (2026-12-03)
+- Nutzer meldete Screenshot-Bug: Im Vollbild-TV-Player blieb die untere App-Navigationsleiste (TV/Aktuell/Browser/Discovery/Player) sichtbar und verdeckte Video-/Audiofläche.
+- Ursache in `MainActivity.kt`: `NavigationBar` wurde unabhängig von `playerFullscreen` gerendert.
+- Fix-Commit `66dadb1694a6262577960a78de794d855688e99d`: NavigationBar wird nur bei `!playerFullscreen` aufgebaut. Gilt zentral für Video und Audio.
+- Skin-Refactor Dateistruktur: Neue Datei `RadioVisualizerSkins.kt` enthält den öffentlichen Skin-Dispatcher und die zwei separaten Ansichten. Der alte kombinierte private `NebulaRadioVisualization`-Block in `NebulaPlayerScreen.kt` wurde entfernt, damit keine doppelte Definition/alte kombinierte Grafik bestehen bleibt.
+- Entfernen des Legacy-Blocks: Commit `85cc6cb70fc40f2826a42a0408f71be16c3535f9`.
+- Neue Skin-Datei: Commit `c44c167b1bac75fae46efd0dcee72adb120391e8`.
+- Android Build #227 / Run `47182749787` für den Vollbildleisten-Fix stand beim letzten Check auf `pending`; Build noch nicht bestätigt. Frühere Runs #223/#224 schlugen fehl, #226 wurde durch den Folgecommit abgebrochen. Nach Run #227 unbedingt den aktuellen vollständigen Buildstatus prüfen.
+- Nach erfolgreichem Build am Gerät prüfen: Vollbild Video ohne App-Leiste, Vollbild Audio ohne App-Leiste, Zurück/Schließen stellt die normale Navigation wieder her; Skin-Auswahl zeigt nur einen der beiden Skins.
