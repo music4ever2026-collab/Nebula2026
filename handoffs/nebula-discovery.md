@@ -1,14 +1,14 @@
 # Nebula Discovery – Dokumentationen zuerst
 
 ## Produktziel
-Nebula Discovery baut zuerst eine große, deutschsprachige Dokumentationsbibliothek auf. Live-TV, Filme und Serien bleiben nachrangige Erweiterungen. Discovery ist eine Such- und Katalogschicht; Inhalte werden nicht gehostet und DRM-/Bezahlschranken werden nicht umgangen.
+NEBULA Discovery wird eine große, deutschsprachige Mediathek-Such- und Katalogschicht für lange Dokumentationen, Reportagen, Wissenschaft, Mystery, UFO/UAP, Geister, Area 51, Geschichte, Natur, Technik sowie perspektivisch Filme und Serien. Die Mindestdauer von 20 Minuten bleibt ausdrücklich bestehen; kurze Clips sind nicht das Ziel. Kategorien und freie Suche stehen im Vordergrund, keine Sortierung nach Sendern. Inhalte werden nicht gehostet; Discovery vermittelt nur legale Fundstellen und Streams. DRM-/Login-/Geo-/Bezahlschranken werden nicht umgangen.
 
 ## Bereits integriert (erste Ausbaustufe)
 - Eigener Compose-Bildschirm NebulaDiscoveryScreen.
 - Einstieg aus dem Nebula-Startbildschirm.
 - MediathekViewWeb-Suche über POST https://mediathekviewweb.de/api/query.
 - Suche in Titel, Thema, Beschreibung und Sender; Sortierung nach neuesten Treffern.
-- Mindestdauer 20 Minuten als grober Dokumentationsfilter.
+- Mindestdauer 20 Minuten (bewusste Produktentscheidung des Nutzers; kurze Clips ausschließen).
 - Titel, Thema, Beschreibung, Sender und Videostream-Link werden angezeigt.
 - Pro Treffer ein schneller HTTP-/HLS-Erreichbarkeitstest.
 - Direkte Wiedergabe im bestehenden Media3-Player.
@@ -21,15 +21,29 @@ Nebula Discovery baut zuerst eine große, deutschsprachige Dokumentationsbibliot
 - Keine DRM-Umgehung, keine Umgehung von Login-/Geo-/Bezahlschranken. Geo-Blockaden oder abgelaufene URLs als nicht verfügbar kennzeichnen.
 - Stream-Schnelltest ist nur eine Vorprüfung. Ein HTTP-Erfolg oder lesbare HLS-Masterplaylist beweist nicht, dass die komplette Sendung abspielbar ist. Später Media3-Kurztest mit begrenzter Testdauer ergänzen.
 
+## Aktueller Stand (3. Dezember 2026)
+- DOKsite-Suche wurde in `DiscoveryScreen.kt` ergänzt: Metadaten + Originalseite, keine direkte Wiedergabe ohne Stream-URL. In-Memory-Cache und 60-Sekunden-Abfragegrenze sind eingebaut. Das konkrete Live-JSON-Mapping muss noch gegen echte Antworten verifiziert werden.
+- Kategorien wurden erweitert: Alle Themen, Wissenschaft, Weltraum, UFO & Aliens, Mystery, Geheime Orte, Geschichte, Natur & Ozeane, Technik, Reportagen und True Crime.
+- Letzter Commit `50b15724d8aeb4f80daa82e059e4fc9c4170dc06` (Discovery-Themen erweitert); Android Build erfolgreich.
+
+## Weitere Quellen – Recherche, noch nicht integriert
+- MediathekViewWeb bleibt der primäre, breit aggregierende Suchindex. Er deckt laut öffentlich zugänglicher Datenbankbeschreibung ARD, ZDF, ARTE, 3sat, PHOENIX, KiKA, SWR, BR, MDR, NDR, WDR, HR, RBB, SR, ORF und SRF ab. Deutschsprachige Treffer priorisieren; ORF/SRF nur wenn deutsche Tonspur/Untertitel vorhanden.
+- DOKsite ist bereits als Katalogquelle angebunden. Die offizielle API dokumentiert außerdem Provider-Auswahl (u. a. ARD, ZDF, arte, 3sat sowie YouTube/NDR Doku), 100 Treffer je Seite, Mediainfo-Endpunkt, Quellenpflicht und höchstens eine Abfrage pro Minute mit Cache. Vor weiterer Integration das tatsächliche Antwortschema live verifizieren.
+- ZDF Developer Portal dokumentiert eine ZDF-Mediathek-API. Vor Nutzung klären: Registrierung/Zugang, Nutzungsbedingungen, stabile Endpunkte und ob direkter Streamzugriff überhaupt erlaubt ist. Keine undokumentierten privaten Endpunkte als dauerhafte Basis.
+- ARD Developer Portal beschreibt Core API v2, während die öffentlich auffindbaren Portalhinweise Core API v1 als intern kennzeichnen. Nicht als öffentliche Schnittstelle einbauen, solange keine klare Freigabe und Nutzungsbedingungen vorliegen.
+- Ergänzende legale Fundstellen zum Prüfen: Deutsche Welle/DW Doku, Bundeszentrale für politische Bildung, Bundesarchiv, Haus des Dokumentarfilms und öffentlich-rechtliche YouTube-Kanäle (z. B. NDR Doku), jeweils nur bei klarer Originalquelle und erlaubter Einbettung/Verlinkung.
+
 ## Nächste Schritte
-1. DOKsite Mediathekenumschau anbinden und Quelle/Originalseite sichtbar machen.
-2. Sprach- und Genreerkennung verbessern; deutschsprachige Inhalte priorisieren und Unsicherheiten kenntlich machen.
-3. Metadaten/Ergebnisse lokal mit Room speichern; Dubletten anhand normalisierter Titel + Quelle/URL erkennen.
-4. Kategorien und Filter (Natur, Geschichte, Zeitgeschichte, Weltraum, Technik, Medizin, Gesellschaft, Ozeane, True Crime).
-5. Paging und Suchhistorie; keine aggressiven oder dauernden Quellabfragen.
-6. Media3-Probe für HLS/MP4 mit Codec-/Audio-/Untertitel-Erkennung.
-7. Defekte Links mit Zeitstempel und Fehlergrund markieren; nicht automatisch endgültig löschen.
-8. Export ausgewählter Fundstücke als separate M3U-Playlist.
+1. DOKsite Live-Antwortschema anhand offizieller API-Dokumentation und einer echten Antwort verifizieren; Parser nicht auf Vermutungen stützen.
+2. Deutsch-Erkennung und Genre-/Format-Erkennung verbessern; Dokumentation, Reportage, Film, Serie und Mystery als getrennte Inhaltstypen führen.
+3. Quellenabdeckung erweitern: zuerst ZDF-API-Zugangsbedingungen und DW/bpb/NDR-Doku-Quellen prüfen; nur stabile, legale Schnittstellen integrieren.
+4. Mindestdauer 20 Minuten konsequent bei allen Quellen anwenden, sofern die Laufzeit bekannt ist; unbekannte Laufzeit als solche markieren statt ungeprüft zu verwerfen.
+5. Metadaten/Ergebnisse lokal mit Room speichern; Dubletten anhand normalisierter Titel + Quelle/URL erkennen.
+6. Kategorien/Filter weiter verfeinern, ohne Sender-Sortierung.
+7. Paging und Suchhistorie; keine aggressiven oder dauernden Quellabfragen.
+8. Media3-Probe für HLS/MP4 mit Codec-/Audio-/Untertitel-Erkennung.
+9. Defekte Links mit Zeitstempel und Fehlergrund markieren; nicht automatisch endgültig löschen.
+10. Export ausgewählter Fundstücke als separate M3U-Playlist.
 
 ## Testhinweise
 - Build und Unit-Tests über .github/workflows/android.yml prüfen.
