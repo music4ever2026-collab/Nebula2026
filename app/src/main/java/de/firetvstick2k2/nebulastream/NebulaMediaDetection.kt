@@ -8,7 +8,6 @@ import android.widget.Toast
 import android.webkit.CookieManager
 import android.webkit.WebView
 import org.json.JSONArray
-import org.json.JSONObject
 import org.json.JSONTokener
 
 internal data class NebulaMediaInfo(
@@ -99,7 +98,7 @@ internal object NebulaMediaDownload {
             return false
         }
         return runCatching {
-            val name = uri.lastPathSegment?.takeIf { it.isNotBlank() } ?: "nebula_media"
+            val name = (uri.lastPathSegment?.takeIf { it.isNotBlank() } ?: "nebula_media").replace(Regex("[^A-Za-z0-9._-]"), "_")
             val request = DownloadManager.Request(uri)
                 .setTitle(name)
                 .setDescription("NEBULA – Mediendatei")
