@@ -33,6 +33,12 @@ NEBULA Discovery wird eine große, deutschsprachige Mediathek-Such- und Katalogs
 - ARD Developer Portal beschreibt Core API v2, während die öffentlich auffindbaren Portalhinweise Core API v1 als intern kennzeichnen. Nicht als öffentliche Schnittstelle einbauen, solange keine klare Freigabe und Nutzungsbedingungen vorliegen.
 - Ergänzende legale Fundstellen zum Prüfen: Deutsche Welle/DW Doku, Bundeszentrale für politische Bildung, Bundesarchiv, Haus des Dokumentarfilms und öffentlich-rechtliche YouTube-Kanäle (z. B. NDR Doku), jeweils nur bei klarer Originalquelle und erlaubter Einbettung/Verlinkung.
 
+## Quellenprüfung – Ergebnis der nächsten Runde (3. Dezember 2026)
+- ZDF Developer Portal: Zugriff auf die Mediathek-API ist aktuell ausdrücklich auf autorisierte Partner und ZDF-Entwickler beschränkt. Keine Integration ohne offizielle Freischaltung.
+- Deutsche Welle: Es existieren deutschsprachige RSS-/Syndication-Ausgaben. Die gefundenen Feeds liefern überwiegend Nachrichten/Teaser und teils kurze News-Videos; das ist keine belastbare eigenständige Quelle für die gewünschte 20-Minuten-Doku-Bibliothek. Außerdem sind DW-Contentfeeds/Player für Partner an Nutzungsbedingungen gebunden. Vor einer App-Integration Rechte/Einbettungsbedingungen klären; nicht einfach MP4-URLs aus Newsletter-Vorschauen übernehmen.
+- bpb-Mediathek: Die offizielle Mediathek enthält tatsächlich lange Dokumentarfilme (u. a. Einträge mit 70, 90, 115 und 120 Minuten) und wäre thematisch passend. Die sichtbare Webseite ist aber kein dokumentierter öffentlicher Such-API-Vertrag. Eine alte bpb-Anleitung erwähnt einen RSS-Export `mediathek2.bpb.de/export/rss2.jsp`, ist historisch und reicht nicht als Beleg, dass der Feed heute stabil und zur automatisierten App-Nutzung freigegeben ist. Daher vor Integration Feed-Erreichbarkeit, aktuelle Nutzungsbedingungen und Link-/Player-Regeln prüfen.
+- Konsequenz: bpb ist derzeit der aussichtsreichste zusätzliche Katalogkandidat; ZDF-API bleibt gesperrt; DW bleibt zunächst nur Recherche-/Linkquelle, bis eine geeignete Partnerfreigabe bzw. erlaubte Schnittstelle feststeht.
+
 ## Nächste Schritte
 1. DOKsite Live-Antwortschema anhand offizieller API-Dokumentation und einer echten Antwort verifizieren; Parser nicht auf Vermutungen stützen.
 2. Deutsch-Erkennung und Genre-/Format-Erkennung verbessern; Dokumentation, Reportage, Film, Serie und Mystery als getrennte Inhaltstypen führen.
