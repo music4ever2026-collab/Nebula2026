@@ -275,6 +275,8 @@ private fun NebulaHome(
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showEpg by remember { mutableStateOf(false) }
+    var showBrowser by remember { mutableStateOf(false) }
+    var deletePlaylistId by remember { mutableStateOf<String?>(null) }
     var selectedChannel by remember { mutableStateOf<TvChannel?>(null) }
     var playlistUrl by remember { mutableStateOf("") }
     var playlistName by remember { mutableStateOf("") }
@@ -334,7 +336,9 @@ private fun NebulaHome(
                 },
                 onImportUrl = { showMainMenu = false; showUrlDialog = true },
                 onOpenEpg = { showMainMenu = false; showEpg = true },
-                onSelectGroup = { selectedGroup = it; showMainMenu = false }
+                onSelectGroup = { selectedGroup = it; showMainMenu = false },
+                onOpenBrowser = { showMainMenu = false; showBrowser = true },
+                onDeletePlaylist = { playlist -> deletePlaylistId = playlist.id; showDeleteDialog = true }
             )
         }
         if (landscape) {
@@ -384,7 +388,7 @@ private fun NebulaHome(
                                     }
                                     TextButton(onClick = { renameValue = playlist.name; activeId = playlist.id; showRenameDialog = true },
                                         contentPadding = PaddingValues(horizontal = 4.dp)) { Text("✎", color = NeonBlueSoft) }
-                                    TextButton(onClick = { activeId = playlist.id; showDeleteDialog = true },
+                                    TextButton(onClick = { deletePlaylistId = playlist.id; showDeleteDialog = true },
                                         contentPadding = PaddingValues(horizontal = 4.dp)) { Text("×", color = Color(0xFFFF8A80)) }
                                 }
                             }
@@ -543,6 +547,10 @@ private fun NebulaHome(
             }
         }
     }
+    if (showBrowser) Dialog(onDismissRequest = { showBrowser = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = NebulaBlack) { NebulaBrowserScreen(onClose = { showBrowser = false }) }
+    }
+
     if (showEpg) Dialog(onDismissRequest = { showEpg = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = NebulaBlack) { EpgScreen(channels = channels, onClose = { showEpg = false }) }
     }
@@ -601,13 +609,14 @@ private fun NebulaHome(
     if (showDeleteDialog) AlertDialog(
         onDismissRequest = { showDeleteDialog = false }, containerColor = NebulaPanel,
         title = { Text("Playlist löschen?", color = Color(0xFFFF8A80)) },
-        text = { Text("„${playlists.firstOrNull { it.id == activeId }?.name ?: "Playlist"}“ und ihre gespeicherten Sender werden gelöscht. Andere Playlists bleiben erhalten.") },
+        text = { Text("„${playlists.firstOrNull { it.id == deletePlaylistId }?.name ?: "Playlist"}“ und ihre gespeicherten Sender werden gelöscht. Andere Playlists bleiben erhalten.") },
         confirmButton = { TextButton(onClick = {
-            val remaining = playlists.filterNot { it.id == activeId }
+            val targetId = deletePlaylistId
+            val remaining = playlists.filterNot { it.id == targetId }
             val nextId = remaining.firstOrNull()?.id
-            persist(remaining, nextId); selectedGroup = "Alle"; showDeleteDialog = false
+            persist(remaining, nextId); selectedGroup = "Alle"; showDeleteDialog = false; deletePlaylistId = null
             message = if (remaining.isEmpty()) "Alle Playlists wurden gelöscht." else "Playlist gelöscht."
         }) { Text("Endgültig löschen", color = Color(0xFFFF8A80)) } },
-        dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Abbrechen", color = MutedText) } }
+        dismissButton = { TextButton(onClick = { showDeleteDialog = false; deletePlaylistId = null }) { Text("Abbrechen", color = MutedText) } }
     )
 }

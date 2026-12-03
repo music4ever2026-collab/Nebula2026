@@ -39,7 +39,9 @@ fun NebulaMenuDialog(
     onImportFile: () -> Unit,
     onImportUrl: () -> Unit,
     onOpenEpg: () -> Unit,
-    onSelectGroup: (String) -> Unit
+    onSelectGroup: (String) -> Unit,
+    onOpenBrowser: () -> Unit,
+    onDeletePlaylist: (TvPlaylist) -> Unit
 ) {
     var page by remember { mutableStateOf("home") }
     val context = LocalContext.current
@@ -70,6 +72,21 @@ fun NebulaMenuDialog(
                 HorizontalDivider(color = MenuBlue.copy(alpha = 0.45f))
                 when (page) {
                     "settings" -> {
+                        Text("Playlists", color = MenuBlue, fontWeight = FontWeight.Bold)
+                        Text("Gespeicherte M3U-Playlists verwalten und bei Bedarf entfernen.", color = MenuMuted)
+                        if (playlists.isEmpty()) Text("Noch keine Playlist vorhanden.", color = MenuMuted)
+                        else LazyColumn(Modifier.fillMaxWidth().heightIn(max = 260.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            items(playlists, key = { it.id }) { playlist ->
+                                Row(Modifier.fillMaxWidth().background(MenuPanel, RoundedCornerShape(12.dp)).padding(start = 14.dp, end = 6.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f).clickable { onSelectPlaylist(playlist) }.padding(vertical = 7.dp)) {
+                                        Text(playlist.name, color = if (activePlaylistId == playlist.id) MenuBlue else Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                        Text("${playlist.channels.size} Sender${if (activePlaylistId == playlist.id) " · aktiv" else ""}", color = MenuMuted, style = MaterialTheme.typography.labelSmall)
+                                    }
+                                    TextButton(onClick = { onDeletePlaylist(playlist) }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text("Löschen", color = Color(0xFFFF8A80)) }
+                                }
+                            }
+                        }
+                        HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
                         Text(stringResource(R.string.menu_language), color = MenuBlue, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.menu_language_hint), color = MenuMuted)
                         listOf(
@@ -111,7 +128,7 @@ fun NebulaMenuDialog(
                         MenuEntry(stringResource(R.string.menu_settings), icon = "⚙️") { page = "settings" }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
                         Text(stringResource(R.string.menu_future), color = MenuBlue, fontWeight = FontWeight.Bold)
-                        MenuEntry(stringResource(R.string.menu_browser), enabled = false, icon = "🌐") {}
+                        MenuEntry(stringResource(R.string.menu_browser), icon = "🌐") { onOpenBrowser() }
                         MenuEntry(stringResource(R.string.menu_library), enabled = false, icon = "🎞️") {}
                         MenuEntry(stringResource(R.string.menu_vpn), enabled = false, icon = "🔒") {}
                         Text(stringResource(R.string.menu_future_hint), color = MenuMuted, style = MaterialTheme.typography.bodySmall)

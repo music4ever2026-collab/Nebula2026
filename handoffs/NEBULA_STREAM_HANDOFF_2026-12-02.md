@@ -258,3 +258,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Amharisch verwendet LTR; keine RTL-Sonderbehandlung erforderlich.
 - Commits auf development: `7b28cff3f511809fd3ac537fda2c4edcab2b7504`, `d41e39afd2e887a7006c4b2c7bce0c9e3a5776e6`, `af3b3d9c70caa59382c8fba1870f5cb9fa61c2b8`, `8c3695d0395d32b0d0a4178b396329ce0840791d`.
 - CI-Verifikation steht noch aus.
+
+
+## Browser + M3U-Playlistverwaltung – Implementierungsstand (2026-12-03)
+- Beauftragt: integrierter NEBULA-Browser und zusätzliche Playlist-Löschfunktion direkt in Einstellungen.
+- Playlistverwaltung in Einstellungen zeigt gespeicherte M3U/M3U8-Playlists mit Senderanzahl und Aktiv-Markierung. Antippen des Playlistnamens aktiviert sie; „Löschen“ öffnet die zentrale Sicherheitsabfrage. Das rote X im Querformat bleibt erhalten und verwendet dieselbe Ziel-Playlist-ID.
+- Beim Bestätigen wird die gewählte Playlist entfernt; bei Löschung der aktiven Playlist wird die erste verbleibende Playlist aktiviert. Ohne verbleibende Playlists ist keine aktiv.
+- Browser-Menüeintrag ist aktiviert. Neuer WebView-Bildschirm bietet HTTP(S)-Adress-/Suchfeld, Los, Zurück, Vorwärts, Neu laden, Home/Leeren und Schließen. JavaScript ist für moderne Webseiten aktiviert; es wird kein JavaScript-Bridge-Interface bereitgestellt, lokaler Datei-/Content-Zugriff ist deaktiviert und Mixed Content bleibt gesperrt. Es gibt keinen DRM-/Login-/Zugriffsschutz-Bypass.
+- Stream-Extractor ist weiterhin ausdrücklich Folgeausbau, nicht Teil dieser Browser-Grundintegration.
+- Änderungen ausschließlich für den Branch development vorbereitet; CI muss nach Commit separat geprüft werden.
