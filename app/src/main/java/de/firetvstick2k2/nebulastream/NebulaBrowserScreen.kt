@@ -187,7 +187,16 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             }
             if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth(), color = BrowserBlue)
             browserError?.let { message -> Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            consoleIssue?.let { message -> Text("Webseiten-Hinweis: $message", color = BrowserMuted, style = MaterialTheme.typography.labelSmall, maxLines = 2) }
+            consoleIssue?.let { message ->
+                Text("Webseiten-Hinweis: $message", color = BrowserMuted, style = MaterialTheme.typography.labelSmall, maxLines = 2)
+                if (message.contains("Mixed Content", ignoreCase = true) || message.contains("mixed content", ignoreCase = true)) {
+                    TextButton(onClick = {
+                        webView?.settings?.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                        webView?.reload()
+                        consoleIssue = "HTTP-Inhalte für diese Browser-Sitzung ausdrücklich freigegeben."
+                    }) { Text("HTTP-Streams für diese Sitzung erlauben", color = Color(0xFFFFC266)) }
+                }
+            }
         }
         if (startPage && !fullScreen) {
             Column(Modifier.weight(1f).fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -284,12 +293,16 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                                 fullScreenView = view
                                 customViewCallback = callback
                                 webView?.visibility = View.GONE
-                                (activity?.window?.decorView as? ViewGroup)?.addView(
+                                // The normal browser is hosted inside a Compose Dialog.
+                                // Attach fullscreen media to that Dialog's actual root window,
+                                // not the Activity window behind it.
+                                val dialogDecor = browserContainer?.rootView as? ViewGroup
+                                dialogDecor?.addView(
                                     view,
                                     ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                                 )
-                                activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-                                activity?.window?.decorView?.systemUiVisibility =
+                                dialogDecor?.bringChildToFront(view)
+                                dialogDecor?.systemUiVisibility =
                                     (View.SYSTEM_UI_FLAG_FULLSCREEN
                                         or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                                         or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
