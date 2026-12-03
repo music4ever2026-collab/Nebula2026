@@ -334,6 +334,8 @@ fun NebulaPlayerScreen(
                 spectrum = spectrumBars,
                 skin = visualizerSkin,
                 landscape = landscape,
+                frameRatio = frameRatio,
+                resizeMode = resizeMode,
                 modifier = Modifier.fillMaxSize()
             )
         }
