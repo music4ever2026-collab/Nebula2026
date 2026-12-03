@@ -405,3 +405,27 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - FFT-Abbildung in `NebulaPlayerScreen.kt` angepasst: leichte Gesamtabsenkung (0,94), sanfte Dynamikkompression (Exponent 0,88) und progressiver Hochfrequenz-Ausgleich (Gain 0,90 bis 1,85 über die 24 Bänder). Die Anzeige bleibt vollständig aus den echten Media3-Player-FFT-Daten gespeist; keine künstliche/random Aktivität.
 - Commits: `b0fda3046739e496040ea42af428c94928755cc5` (FFT-Balancing) und `ef7fe1ea3098529e0a4708f2701a61ee8e337396` (Kotlin-`pow`-Import).
 - Noch offen: Android-Build abwarten und anschließend am Gerät mit Musik/Trance testen. Bei Bedarf Hochfrequenz-Ausgleich feinjustieren.
+
+
+
+### Stabiler NEON-BARS-Stand bestätigt – Build #234 (2026-12-03)
+- Nutzer hat Build #234 ausdrücklich als „mega“ bestätigt und als festen stabilen Ausgangsstand freigegeben.
+- Stabiler Commit: `5642cffd66d53549952cca84268308014a799b2c` – „Document Neon Bars frequency balance adjustment“.
+- Android Actions Run #234: `47190486335` – **completed / success**, Job „Build and test“ erfolgreich.
+- Enthält die getrennten Skins NEON BARS und NEBULA MUSIC mit Umschalter; pro Auswahl wird ausschließlich die gewählte Visualisierung angezeigt.
+- NEON-BARS-FFT-Frequenzabgleich aus Commit `b0fda3046739e496040ea42af428c94928755cc5` plus Kotlin-Importfix `ef7fe1ea3098529e0a4708f2701a61ee8e337396`: leichte Gesamtabsenkung, sanfte Dynamikkompression und progressiver Hochfrequenz-Ausgleich über 24 FFT-Bänder.
+- **Verbindliche Stabilitätsregel:** Build #234 ist die bekannte stabile Basis. Bei der folgenden DJane-Entwicklung keine unnötigen Änderungen an FFT-Balancing, NEON BARS, NEBULA MUSIC, Umschalter oder Player-Grundverhalten. Änderungen möglichst isoliert in der neuen DJane-Skin und ihren eigenen Ressourcen/Render-Komponenten halten. Nach jeder Integration CI prüfen und bei Regression auf diesen stabilen Commit zurückgehen.
+- CI grün bedeutet nicht automatisch Gerätetest; der Nutzer hat den Build selbst als stabil und sehr gut bestätigt.
+
+
+### Nächste Visualizer-Skin: NEBULA DJane – Spezifikation (2026-12-03)
+- Nutzer möchte als zusätzliche Skin eine **fotorealistische DJane** in einem futuristischen Musikstudio/Club, ausdrücklich keine Comic-, Anime- oder stilisierte Zeichentrickfigur.
+- Referenz/Inspiration: YouTube-Link `https://youtube.com/watch?v=RHq-Irm-kJA`; Nutzer möchte weitere Videos/Bilder nach und nach als Inspiration liefern. Inhalte nur als analysiert bezeichnen, wenn tatsächlich angesehen/zugänglich.
+- Bildsprache: realistische erwachsene DJane an einem professionellen DJ-Mischpult; dunkles Studio/Club-Ambiente; NEBULA-Neonblau `#087BFF`, hochwertige Lichtstimmung und realistische Materialien.
+- Gewünschte Bewegung: natürliche, subtile Kopf-/Körperbewegungen; Hände bedienen Fader, Drehregler und Jogwheels; Mixer-LEDs und Studio-Licht reagieren dynamisch auf die Musik. Keine unnatürlichen/ruckartigen Bewegungen.
+- **Echte Audioreaktivität ist zentral:** DJane-Skin soll dieselben Live-FFT-Daten des laufenden Media3-Players nutzen wie NEON BARS und NEBULA MUSIC. Bass/Mitten/Höhen sollen geeignete Elemente unterschiedlich beeinflussen (z. B. Bassimpulse/Beleuchtung, Mitten-/Höhenakzente an Mixer-LEDs und Lichteffekten). Keine zufällige Animation, die nur so tut, als würde sie auf Musik reagieren.
+- NEON BARS und NEBULA MUSIC bleiben unverändert als getrennte auswählbare Skins. DJane wird ein weiterer eigener Eintrag im bestehenden Skin-Umschalter; immer nur eine Skin zur selben Zeit darstellen.
+- Querformat: DJane-Skin soll die verfügbare Fläche als immersive Vollbild-Visualisierung nutzen; Hochformat kehrt entsprechend dem bestehenden Verhalten zur normalen Playeransicht zurück. Keine Uhr, kein Radiowecker, kein Sleep-Timer oder Alarm in diesem Live-TV-Player.
+- Technische Umsetzung noch offen: vor einer aufwendigen 3D-Lösung zunächst Android-taugliche Machbarkeit, Bild-/Animationsqualität, GPU-/Akkuverbrauch und Synchronität mit FFT prüfen. Ziel ist eine glaubwürdige animierte Darstellung (z. B. Echtzeit-3D/animiertes Modell oder sinnvoll kombinierte Animation mit FFT-gesteuerten Licht-/Mixer-Effekten), nicht bloß ein statisches Bild oder eine unverbundene Videoschleife.
+- Vorgehen: DJane als isolierte neue Skin prototypisieren, vorhandene Audio-FFT-Schnittstelle wiederverwenden, bestehende Skins nicht umbauen. Nutzer wird weitere Referenzen liefern; diese jeweils konkret nach Aussehen, Bewegung, Audioreaktivität und Android-Umsetzbarkeit bewerten.
+- Nächster Arbeitsschritt: vorhandene Skin-Dispatcher-/Skin-Dateistruktur prüfen und eine saubere, additive NEBULA-DJ-Skin-Architektur planen, bevor Codeänderungen erfolgen.
