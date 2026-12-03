@@ -118,11 +118,11 @@ class PrivateSpaceActivity : ComponentActivity() {
         var canGoForward by remember { mutableStateOf(false) }
         var browserError by remember { mutableStateOf<String?>(null) }
         var consoleIssue by remember { mutableStateOf<String?>(null) }
-        val detectedMedia = remember { mutableStateMapOf<String, String>() }
+        val detectedMedia = remember { mutableStateMapOf<String, NebulaMediaInfo>() }
         var showMediaDialog by remember { mutableStateOf(false) }
 
         fun recordMedia(url: String) {
-            NebulaMediaDetection.typeForUrl(url)?.let { detectedMedia[url] = it }
+            NebulaMediaDetection.typeForUrl(url)?.let { detectedMedia.putIfAbsent(url, NebulaMediaInfo(it)) }
         }
 
         fun navigate(raw: String) {
@@ -166,12 +166,18 @@ class PrivateSpaceActivity : ComponentActivity() {
                             Text("NEBULA hat folgende öffentlich erkennbare Medienquellen gefunden:")
                             detectedMedia.entries.take(12).forEach { entry ->
                                 Column {
-                                    Text(entry.value, color = Color(0xFF35D07F), style = MaterialTheme.typography.labelLarge)
+                                    Text(entry.value.type, color = Color(0xFF35D07F), style = MaterialTheme.typography.labelLarge)
+                                    Text(entry.value.detailLabel(), style = MaterialTheme.typography.bodySmall)
                                     Text(entry.key, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                                    if (entry.value.type != "Streaming-Quelle") {
+                                        TextButton(onClick = { NebulaMediaDownload.enqueue(this@PrivateSpaceActivity, entry.key) }) { Text("Herunterladen") }
+                                    } else {
+                                        Text("Download für Streaming-Playlists noch nicht unterstützt", style = MaterialTheme.typography.labelSmall, color = Color.LightGray)
+                                    }
                                 }
                             }
                             if (detectedMedia.size > 12) Text("Weitere Quellen: ${detectedMedia.size - 12}")
-                            Text("Nur Erkennung – es wird nichts heruntergeladen.", style = MaterialTheme.typography.bodySmall)
+                            Text("Downloads starten nur nach deinem Tippen und speichern direkt erreichbare Dateien in Downloads/NEBULA. Geschützte Streams werden nicht umgangen.", style = MaterialTheme.typography.bodySmall)
                         }
                     },
                     confirmButton = { TextButton(onClick = { showMediaDialog = false }) { Text("Schließen") } }
@@ -305,7 +311,7 @@ class PrivateSpaceActivity : ComponentActivity() {
                                             progress = 100
                                             canGoBack = view.canGoBack()
                                             canGoForward = view.canGoForward()
-                                            NebulaMediaDetection.scanPage(view) { mediaUrl, _ -> recordMedia(mediaUrl) }
+                                            NebulaMediaDetection.scanPage(view) { mediaUrl, info -> detectedMedia[mediaUrl] = info }
                                             // Let sites using the browser Fullscreen API request landscape orientation too.
                                             view.evaluateJavascript(
                                                 "(function(){if(window.__nebulaFsOrientation)return;window.__nebulaFsOrientation=true;document.addEventListener('fullscreenchange',function(){if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(function(){});}else if(screen.orientation&&screen.orientation.unlock){screen.orientation.unlock();}});})();",
