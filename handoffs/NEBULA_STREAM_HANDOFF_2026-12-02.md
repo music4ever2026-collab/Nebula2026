@@ -267,3 +267,14 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Browser-Menüeintrag ist aktiviert. Neuer WebView-Bildschirm bietet HTTP(S)-Adress-/Suchfeld, Los, Zurück, Vorwärts, Neu laden, Home/Leeren und Schließen. JavaScript ist für moderne Webseiten aktiviert; es wird kein JavaScript-Bridge-Interface bereitgestellt, lokaler Datei-/Content-Zugriff ist deaktiviert und Mixed Content bleibt gesperrt. Es gibt keinen DRM-/Login-/Zugriffsschutz-Bypass.
 - Stream-Extractor ist weiterhin ausdrücklich Folgeausbau, nicht Teil dieser Browser-Grundintegration.
 - Änderungen ausschließlich für den Branch development vorbereitet; CI muss nach Commit separat geprüft werden.
+
+
+## Gerätetest Build #121 – Browser und Playlistverwaltung bestätigt (2026-12-03)
+- Nutzer hat Build #121 auf einem realen Android-Gerät installiert und getestet.
+- Browser: `https://example.com` wird korrekt dargestellt; Zurück, Vorwärts, Neu laden und Schließen funktionieren.
+- Aufruf von `https://geil.to/` zeigte zunächst eine graue Fläche. Da example.com danach korrekt geladen wurde, ist die WebView-Grundfunktion bestätigt; die Ursache ist seiten-/redirect-/kompatibilitätsspezifisch und noch nicht diagnostiziert. Browser-Fehleranzeige bleibt als Verbesserung vorgemerkt.
+- Playlist-Löschung in den Einstellungen erfolgreich getestet, einschließlich Sicherheitsabfrage.
+- Aktive Playlist löschen: NEBULA aktiviert automatisch die nächste noch vorhandene Playlist.
+- Alle Playlists löschen: Nutzer bestätigt, dass die App sauber mit leerer Playlistliste bleibt.
+- **Abnahme:** Browser-Grundnavigation und Playlist-Löschverwaltung sind auf dem Gerät erfolgreich bestätigt. Eine grüne CI allein war zuvor kein Ersatz für diesen Gerätetest.
+- **Nächster Entwicklungsschritt:** Stream-Extractor-Grundlage. Öffentlich erreichbare HLS/M3U8- und MP4-Quellen erkennen, gefundene Streams auswählbar machen und ausgewählte Einträge in eine separate M3U8-Playlist übernehmen. Direkte Stream-URLs sollen an den vorhandenen Media3-Player übergeben werden. Keine DRM-/Login-/Geo-/Bezahlschranken-Umgehung. Browser und M3U-Player bleiben getrennte Bereiche.
