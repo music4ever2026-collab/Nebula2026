@@ -239,7 +239,9 @@ class PrivateSpaceActivity : ComponentActivity() {
                             Text("PRIVATE SPACE", color = PrivateBlue, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f))
                             if (detectedMedia.isNotEmpty()) {
-                                TextButton(onClick = { showMediaDialog = true }) { Text("● MEDIEN ${detectedMedia.size}", color = Color(0xFF35D07F)) }
+                                TextButton(onClick = { showMediaDialog = true }) {
+                                    Text("⬇", color = Color(0xFF35D07F), style = MaterialTheme.typography.headlineLarge)
+                                }
                             }
                             TextButton(onClick = { finishPrivateSpace() }) { Text("Schließen", color = PrivateBlue) }
                         }
