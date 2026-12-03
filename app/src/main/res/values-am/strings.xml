@@ -5,7 +5,7 @@
     <string name="menu_back">ተመለስ</string>
     <string name="menu_settings">ቅንብሮች</string>
     <string name="menu_media">ሚዲያ እና ቀጥታ ቲቪ</string>
-    <string name="menu_program">የፕሮግራም መመሪያ</string>
+    <string name="menu_program">TV Aktuell</string>
     <string name="menu_language">የመተግበሪያ ቋንቋ</string>
     <string name="menu_language_hint">ምርጫዎ ይቀመጣል እና በሚቀጥለው ጊዜ ሲከፈት ይተገበራል።</string>
     <string name="language_german">ጀርመንኛ</string>
@@ -19,7 +19,7 @@
     <string name="menu_import_file">የዝርዝር ማጫወቻን ከፋይል አስገባ</string>
     <string name="menu_import_url">የዝርዝር ማጫወቻን በURL አስገባ</string>
     <string name="menu_groups">የቻናል ምድቦች</string>
-    <string name="menu_open_epg">የፕሮግራም መመሪያን ክፈት</string>
+    <string name="menu_open_epg">TV Aktuellን ክፈት</string>
     <string name="menu_future">ሌሎች ክፍሎች – በዕቅድ ላይ</string>
     <string name="menu_browser">አሳሽ እና የስትሪሚንግ ድረ-ገጾች</string>
     <string name="menu_library">የሚዲያ ቤተ-መጽሐፍት እና የአካባቢ ሚዲያ</string>
