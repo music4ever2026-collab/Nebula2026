@@ -5,7 +5,7 @@
     <string name="menu_back">Zurück</string>
     <string name="menu_settings">Einstellungen</string>
     <string name="menu_media">Medien &amp; Live-TV</string>
-    <string name="menu_program">Programmübersicht</string>
+    <string name="menu_program">TV Aktuell</string>
     <string name="menu_language">App-Sprache</string>
     <string name="menu_language_hint">Die Auswahl wird gespeichert und beim nächsten Start übernommen.</string>
     <string name="language_german">Deutsch</string>
@@ -19,7 +19,7 @@
     <string name="menu_import_file">Playlist aus Datei importieren</string>
     <string name="menu_import_url">Playlist per URL importieren</string>
     <string name="menu_groups">Senderkategorien</string>
-    <string name="menu_open_epg">EPG öffnen</string>
+    <string name="menu_open_epg">TV Aktuell öffnen</string>
     <string name="menu_future">Weitere Bereiche – vorbereitet</string>
     <string name="menu_browser">Browser &amp; Streaming-Webseiten</string>
     <string name="menu_library">Mediathek &amp; lokale Medien</string>
