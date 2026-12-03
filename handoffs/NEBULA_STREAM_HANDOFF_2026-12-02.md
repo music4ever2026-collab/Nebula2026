@@ -451,3 +451,13 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Android-Build nach Commit muss noch geprüft werden; anschließend auf Gerät testen (Querformat, FFT-Reaktion, Temperatur/Performance, Umschalten zwischen allen drei Skins).
 - Neue spätere Idee des Nutzers: Für die Damenwelt soll zusätzlich ein eigener schöner, eleganter männlicher DJ als separates Gegenstück entstehen. Nicht mit der DJane vermischen; erst nach dem DJane-Ausbau angehen.
 - Stabilitätsregel bleibt bestehen: Build #234 ist die bestätigte Basis. Keine Änderungen an NEON-BARS-FFT-Balancing, NEBULA MUSIC oder deren Darstellung.
+
+
+### NEBULA DJANE – fotorealistisches Bildmotiv integriert (2026-12-03)
+- Nutzer hat das finale Bildmotiv unter `app/src/main/res/drawable-nodpi/nebula_djane.png` auf `development` hochgeladen (PNG, ca. 2,12 MB). Motiv: fotorealistische erwachsene DJane mit langen schwarzen Haaren, direktem Blickkontakt, DJ-Pult und blauer NEBULA-Clubkulisse; Titel „NEBULA DJANE“ ist bereits im Bild enthalten.
+- Code-Commit `c7a9d57e3914046251aaf2134f658b379ead9635` – „Use photorealistic artwork for NEBULA DJANE skin“.
+- `NebulaDjaneSkin` verwendet nun `R.drawable.nebula_djane` als bildfüllendes Artwork statt der zuvor gezeichneten Canvas-Figur. Der doppelte Compose-Titel wurde entfernt, da der Schriftzug im Asset enthalten ist.
+- Echte Live-FFT bleibt angebunden: Bass steuert eine sehr dezente Bildskalierung und unteren Lichtsaum, Mitten eine subtile blaue Lichtlage, Höhen einen weichen Lichtimpuls; im Querformat kommen dezente FFT-Meter am unteren Rand hinzu. Der Sendername bleibt als kleine dunkle Beschriftung am unteren Rand.
+- NEON BARS und NEBULA MUSIC wurden nicht geändert.
+- **Abgrenzung:** Das Bild ist jetzt in der DJANE-Skin eingebunden, aber Gesicht, Haare und Hände sind noch nicht unabhängig animiert. Die FFT-Overlays sind live-reaktiv; echte Charakter-/Handbewegungen bleiben ein eigener Animationsschritt.
+- Nach dem Commit GitHub Actions prüfen. Nach erfolgreichem Build am Gerät insbesondere Bildausschnitt im Querformat, Skinwechsel und FFT-Lichtreaktion testen.
