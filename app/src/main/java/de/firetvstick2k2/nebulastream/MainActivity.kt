@@ -198,7 +198,13 @@ class MainActivity : ComponentActivity() {
                     val first = matches.first()
                     val variants = matches.flatMap { entry ->
                         entry.sources.ifEmpty { listOf(TvStreamSource(entry.streamUrl, "Unbekannte Quelle")) }
-                    }.distinctBy { it.url.trim().lowercase() }
+                    }.groupBy { it.url.trim().lowercase() }
+                        .map { (_, sameUrl) ->
+                            TvStreamSource(
+                                sameUrl.first().url,
+                                sameUrl.map { it.provider }.distinct().joinToString(" + ")
+                            )
+                        }
                     first.copy(
                         group = liveTvLanguage(first),
                         sources = variants
