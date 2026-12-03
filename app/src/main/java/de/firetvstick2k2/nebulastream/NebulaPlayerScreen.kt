@@ -195,8 +195,9 @@ fun NebulaPlayerScreen(
 
         // Track discovery can arrive late for some IPTV streams. Retry only while
         // the stream is still unclassified; do not poll continuously.
-        repeat(2) { attempt ->
-            delay(if (attempt == 0) 2_000L else 3_000L)
+        for (retryDelay in listOf(2_000L, 3_000L)) {
+            if (hasAudioTrack || hasVideoTrack) break
+            delay(retryDelay)
             val groups = player.currentTracks.groups
             val audioFound = groups.any {
                 it.type == C.TRACK_TYPE_AUDIO && it.isSupported
@@ -213,7 +214,7 @@ fun NebulaPlayerScreen(
                 subtitlesAvailable = groups.any {
                     it.type == C.TRACK_TYPE_TEXT && it.isSupported && it.length > 0
                 }
-                return@repeat
+                break
             }
         }
     }
