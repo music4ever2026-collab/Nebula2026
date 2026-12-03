@@ -20,6 +20,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -46,7 +47,6 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     val context = LocalContext.current
     var address by remember { mutableStateOf("about:blank") }
     var startPage by remember { mutableStateOf(true) }
-    var favoriteDialog by remember { mutableStateOf(false) }
     val favorites = remember { mutableStateListOf<BrowserFavorite>().apply {
         val raw = context.getSharedPreferences("nebula_browser_favorites", android.content.Context.MODE_PRIVATE).getString("items", "[]")
         runCatching { JSONArray(raw).let { array -> for (i in 0 until array.length()) { val item = array.getJSONObject(i); add(BrowserFavorite(item.optString("title"), item.optString("url"))) } } }
@@ -116,7 +116,6 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     BackHandler(enabled = true) {
         when {
             showMediaDialog -> showMediaDialog = false
-            favoriteDialog -> favoriteDialog = false
             fullScreen -> exitFullScreen()
             webView?.canGoBack() == true -> webView?.goBack()
             !startPage -> { startPage = true; address = "about:blank"; detectedMedia.clear(); webView?.loadUrl("about:blank") }
@@ -149,10 +148,6 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             },
             confirmButton = { TextButton(onClick = { showMediaDialog = false }) { Text("Schließen") } }
         )
-    }
-
-    if (favoriteDialog) {
-        AlertDialog(onDismissRequest = { favoriteDialog = false }, title = { Text("Favorit entfernen?") }, text = { Text("Möchtest du diesen Favoriten wirklich löschen?") }, confirmButton = { TextButton(onClick = { /* selected removal handled below */ favoriteDialog = false }) { Text("Schließen") } })
     }
 
     Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
