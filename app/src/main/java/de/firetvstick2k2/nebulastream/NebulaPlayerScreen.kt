@@ -585,7 +585,8 @@ private fun NebulaRadioVisualization(
         ),
         contentAlignment = Alignment.Center
     ) {
-        val diameter = minOf(maxWidth, maxHeight) * 0.72f
+        val availableHeight = maxHeight
+        val diameter = minOf(maxWidth, availableHeight) * 0.72f
         val ringSize = diameter * 0.92f
         // Keep the visualizer artwork clear in the center; sender text is anchored
         // in a compact footer instead of crossing the rings and music symbol.
@@ -608,7 +609,7 @@ private fun NebulaRadioVisualization(
 
         Column(
             modifier = Modifier.align(Alignment.TopCenter)
-                .padding(top = maxHeight * 0.12f),
+                .padding(top = availableHeight * 0.12f),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -619,7 +620,7 @@ private fun NebulaRadioVisualization(
                 letterSpacing = 4.sp
             )
             Canvas(
-                Modifier.fillMaxWidth(0.90f).height(maxHeight * 0.24f)
+                Modifier.fillMaxWidth(0.90f).height(availableHeight * 0.24f)
             ) {
                 val barCount = 24
                 val barWidth = size.width / (barCount * 1.65f)
