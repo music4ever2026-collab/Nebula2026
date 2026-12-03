@@ -112,7 +112,8 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             modifier = if (fullScreen) Modifier.fillMaxSize() else Modifier.weight(1f).fillMaxWidth(),
             factory = { ctx ->
                 FrameLayout(ctx).apply {
-                    browserContainer = this
+                    val container = this
+                    browserContainer = container
                     val browser = WebView(ctx).apply {
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
@@ -188,8 +189,8 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                                 }
                                 fullScreenView = view
                                 customViewCallback = callback
-                                visibility = View.GONE
-                                (this@apply as FrameLayout).addView(
+                                this@apply.visibility = View.GONE
+                                container.addView(
                                     view,
                                     FrameLayout.LayoutParams(
                                         ViewGroup.LayoutParams.MATCH_PARENT,
