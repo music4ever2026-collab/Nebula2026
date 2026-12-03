@@ -5,7 +5,7 @@
     <string name="menu_back">Back</string>
     <string name="menu_settings">Settings</string>
     <string name="menu_media">Media &amp; Live TV</string>
-    <string name="menu_program">Program guide</string>
+    <string name="menu_program">TV Aktuell</string>
     <string name="menu_language">App language</string>
     <string name="menu_language_hint">Your choice is saved and restored on the next launch.</string>
     <string name="language_german">German</string>
@@ -17,7 +17,7 @@
     <string name="menu_import_file">Import playlist from file</string>
     <string name="menu_import_url">Import playlist from URL</string>
     <string name="menu_groups">Channel categories</string>
-    <string name="menu_open_epg">Open EPG</string>
+    <string name="menu_open_epg">Open TV Aktuell</string>
     <string name="menu_future">More sections – planned</string>
     <string name="menu_browser">Browser &amp; streaming websites</string>
     <string name="menu_library">Media library &amp; local media</string>
