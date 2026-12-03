@@ -715,27 +715,29 @@ private fun NebulaHome(
                 }
             }
 
-            NavigationBar(containerColor = NebulaPanel, contentColor = NeonBlue) {
-                listOf(
-                    "TV" to "📺",
-                    "Aktuell" to "📰",
-                    "Browser" to "🌐",
-                    "Discovery" to "✨",
-                    "Player" to "▶"
-                ).forEach { (label, glyph) ->
-                    NavigationBarItem(
-                        selected = selectedSection == label,
-                        onClick = { selectedSection = label },
-                        icon = { Text(glyph, fontSize = 18.sp) },
-                        label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelSmall) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = NeonBlue,
-                            selectedTextColor = NeonBlue,
-                            indicatorColor = Color(0xFF071A28),
-                            unselectedIconColor = MutedText,
-                            unselectedTextColor = MutedText
+            if (!playerFullscreen) {
+                NavigationBar(containerColor = NebulaPanel, contentColor = NeonBlue) {
+                    listOf(
+                        "TV" to "📺",
+                        "Aktuell" to "📰",
+                        "Browser" to "🌐",
+                        "Discovery" to "✨",
+                        "Player" to "▶"
+                    ).forEach { (label, glyph) ->
+                        NavigationBarItem(
+                            selected = selectedSection == label,
+                            onClick = { selectedSection = label },
+                            icon = { Text(glyph, fontSize = 18.sp) },
+                            label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelSmall) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = NeonBlue,
+                                selectedTextColor = NeonBlue,
+                                indicatorColor = Color(0xFF071A28),
+                                unselectedIconColor = MutedText,
+                                unselectedTextColor = MutedText
+                            )
                         )
-                    )
+                    }
                 }
             }
         }
