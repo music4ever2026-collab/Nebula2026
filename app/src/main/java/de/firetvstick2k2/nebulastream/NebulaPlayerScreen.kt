@@ -45,38 +45,40 @@ fun NebulaPlayerScreen(
     channel: TvChannel,
     playlistChannels: List<TvChannel>,
     onChannelSelected: (TvChannel) -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    embedded: Boolean = false,
+    onFullscreen: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
     val hostView = LocalView.current
-    var immersive by remember { mutableStateOf(true) }
-    var landscapeMode by remember { mutableStateOf(true) }
+    var immersive by remember { mutableStateOf(!embedded) }
+    var landscapeMode by remember { mutableStateOf(!embedded) }
 
-    DisposableEffect(activity) {
+    DisposableEffect(activity, embedded) {
         val previousOrientation = activity?.requestedOrientation
             ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        if (!embedded) activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         onDispose {
-            activity?.requestedOrientation = previousOrientation
+            if (!embedded) activity?.requestedOrientation = previousOrientation
         }
     }
     val dialogWindow = (hostView.parent as? DialogWindowProvider)?.window
-    DisposableEffect(dialogWindow) {
-        dialogWindow?.let { window ->
+    DisposableEffect(dialogWindow, embedded) {
+        if (!embedded) dialogWindow?.let { window ->
             window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             WindowCompat.setDecorFitsSystemWindows(window, false)
         }
         onDispose {
-            dialogWindow?.let { window ->
+            if (!embedded) dialogWindow?.let { window ->
                 WindowCompat.getInsetsController(window, window.decorView)
                     .show(WindowInsetsCompat.Type.systemBars())
                 WindowCompat.setDecorFitsSystemWindows(window, true)
             }
         }
     }
-    LaunchedEffect(dialogWindow, immersive) {
-        dialogWindow?.let { window ->
+    LaunchedEffect(dialogWindow, immersive, embedded) {
+        if (!embedded) dialogWindow?.let { window ->
             val controller = WindowCompat.getInsetsController(window, window.decorView)
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             if (immersive) controller.hide(WindowInsetsCompat.Type.systemBars())
@@ -137,7 +139,7 @@ fun NebulaPlayerScreen(
         controlsVisible = true
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+    BoxWithConstraints((if (embedded) Modifier.fillMaxWidth().aspectRatio(16f / 9f) else Modifier.fillMaxSize()).background(Color.Black)) {
         val landscape = maxWidth > maxHeight
         AndroidView(
             modifier = Modifier.fillMaxSize().clickable { controlsVisible = !controlsVisible },
@@ -186,19 +188,26 @@ fun NebulaPlayerScreen(
                         contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
                         modifier = Modifier.height(30.dp)
                     ) { Text("UT", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
-                    TextButton(
-                        onClick = {
-                            landscapeMode = !landscapeMode
-                            activity?.requestedOrientation = if (landscapeMode) {
-                                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-                            } else {
-                                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                            }
-                            immersive = true
-                        },
-                        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
-                        modifier = Modifier.height(30.dp)
-                    ) { Text(if (landscapeMode) "Fenster" else "⛶", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                    if (embedded) {
+                        TextButton(onClick = onFullscreen,
+                            contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                            modifier = Modifier.height(30.dp)
+                        ) { Text("⛶ Vollbild", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                    } else {
+                        TextButton(
+                            onClick = {
+                                landscapeMode = !landscapeMode
+                                activity?.requestedOrientation = if (landscapeMode) {
+                                    ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                                } else {
+                                    ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                                }
+                                immersive = true
+                            },
+                            contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                            modifier = Modifier.height(30.dp)
+                        ) { Text(if (landscapeMode) "Fenster" else "⛶", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                    }
                     TextButton(onClick = onClose,
                         contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
                         modifier = Modifier.height(30.dp)
