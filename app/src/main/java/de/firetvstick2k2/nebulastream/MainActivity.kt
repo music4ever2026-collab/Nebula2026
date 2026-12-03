@@ -179,7 +179,7 @@ class MainActivity : ComponentActivity() {
                                 value.contains("visit-x") || value.contains("adult")
                         }
                         .map { channel ->
-                            channel.copy(group = liveTvCategory(channel.name))
+                            channel.copy(group = liveTvLanguage(channel))
                         }
                         .filter { channel ->
                             val key = channel.tvgId.ifBlank { channel.name.lowercase().replace(Regex("[^a-z0-9]"), "") }
@@ -232,15 +232,35 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun liveTvCategory(name: String): String {
-    val value = name.lowercase()
+private fun liveTvLanguage(channel: TvChannel): String {
+    val value = "${channel.name} ${channel.group} ${channel.tvgId}".lowercase()
+    val compact = value.replace(Regex("[^a-z0-9]+"), " ").trim()
     return when {
-        listOf("doku", "document", "wissen", "science", "alpha", "welt der wunder", "phoenix", "arte").any { it in value } -> "DE | Dokus & Wissen"
-        listOf("kika", "kinder", "nickelodeon", "ric").any { it in value } -> "DE | Kinder"
-        listOf("news", "nachrichten", "tagesschau", "welt", "euronews", "bild").any { it in value } -> "DE | Nachrichten"
-        listOf("music", "musik", "deluxe", "schlager", "folx").any { it in value } -> "DE | Musik"
-        listOf("regional", "lokal", "nrwision", "tv", "ok ").any { it in value } -> "DE | Regional"
-        else -> "DE | Unterhaltung"
+        Regex("""(^|\\s)(de|deu|ger|german|deutsch|germany|deutschland)(\\s|$)""").containsMatchIn(compact) ||
+            channel.tvgId.endsWith(".de", true) ||
+            listOf("ard", "das erste", "zdf", "3sat", "arte", "phoenix", "kika", "ndr", "wdr", "swr", "br fernsehen", "hr fernsehen", "mdr", "rbb", "tagesschau", "welt", "ntv", "rtl", "prosieben", "sat 1", "kabel eins", "vox", "super rtl", "sixx", "servus tv").any { it in value } -> "Deutsch"
+        Regex("""(^|\\s)(en|eng|engb|english|uk|gb|us|usa|united kingdom|united states)(\\s|$)""").containsMatchIn(compact) ||
+            channel.tvgId.endsWith(".uk", true) || channel.tvgId.endsWith(".us", true) ||
+            listOf("bbc", "itv", "channel 4", "sky news", "cnn", "fox news", "abc news", "cbs", "nbc", "bloomberg", "cnbc", "discovery channel").any { it in value } -> "Englisch"
+        Regex("""(^|\\s)(fr|fra|fre|french|france)(\\s|$)""").containsMatchIn(compact) ||
+            channel.tvgId.endsWith(".fr", true) || listOf("france 2", "france 3", "tf1", "bfm tv", "cnews").any { it in value } -> "Französisch"
+        Regex("""(^|\\s)(es|spa|spanish|spain|espana)(\\s|$)""").containsMatchIn(compact) ||
+            channel.tvgId.endsWith(".es", true) || listOf("rtve", "antena 3", "la sexta", "telecinco").any { it in value } -> "Spanisch"
+        Regex("""(^|\\s)(it|ita|italian|italy|italia)(\\s|$)""").containsMatchIn(compact) ||
+            channel.tvgId.endsWith(".it", true) || listOf("rai 1", "rai 2", "canale 5", "italia 1").any { it in value } -> "Italienisch"
+        Regex("""(^|\\s)(nl|nld|dut|dutch|netherlands|nederland)(\\s|$)""").containsMatchIn(compact) ||
+            channel.tvgId.endsWith(".nl", true) || listOf("npo 1", "npo 2", "rtl nederland").any { it in value } -> "Niederländisch"
+        Regex("""(^|\\s)(pl|pol|polish|poland|polska)(\\s|$)""").containsMatchIn(compact) ||
+            channel.tvgId.endsWith(".pl", true) -> "Polnisch"
+        Regex("""(^|\\s)(tr|tur|turkish|turkey|turkiye)(\\s|$)""").containsMatchIn(compact) ||
+            channel.tvgId.endsWith(".tr", true) -> "Türkisch"
+        Regex("""(^|\\s)(ru|rus|russian|russia)(\\s|$)""").containsMatchIn(compact) ||
+            channel.tvgId.endsWith(".ru", true) -> "Russisch"
+        Regex("""(^|\\s)(pt|por|portuguese|portugal|br|brazil)(\\s|$)""").containsMatchIn(compact) ||
+            channel.tvgId.endsWith(".pt", true) || channel.tvgId.endsWith(".br", true) -> "Portugiesisch"
+        Regex("""(^|\\s)(ar|ara|arabic|arab)(\\s|$)""").containsMatchIn(compact) ||
+            channel.tvgId.endsWith(".ar", true) -> "Arabisch"
+        else -> "Weitere Sprachen"
     }
 }
 
