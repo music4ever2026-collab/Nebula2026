@@ -1,6 +1,11 @@
 package de.firetvstick2k2.nebulastream
 
 import android.net.Uri
+import android.content.Context
+import android.app.DownloadManager
+import android.os.Environment
+import android.widget.Toast
+import android.webkit.CookieManager
 import android.webkit.WebView
 import org.json.JSONArray
 import org.json.JSONObject
@@ -79,6 +84,39 @@ internal object NebulaMediaDetection {
                     ))
                 }
             }
+        }
+    }
+}
+
+
+internal object NebulaMediaDownload {
+    fun enqueue(context: Context, url: String): Boolean {
+        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return false
+        if (uri.scheme != "https" && uri.scheme != "http") return false
+        val mediaType = NebulaMediaDetection.typeForUrl(url) ?: return false
+        if (mediaType == "Streaming-Quelle") {
+            Toast.makeText(context, "HLS/DASH-Streams können derzeit nicht als einzelne Datei gespeichert werden.", Toast.LENGTH_LONG).show()
+            return false
+        }
+        return runCatching {
+            val name = uri.lastPathSegment?.takeIf { it.isNotBlank() } ?: "nebula_media"
+            val request = DownloadManager.Request(uri)
+                .setTitle(name)
+                .setDescription("NEBULA – Mediendatei")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setAllowedOverMetered(true)
+                .setAllowedOverRoaming(false)
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "NEBULA/$name")
+            val userAgent = System.getProperty("http.agent")
+            if (!userAgent.isNullOrBlank()) request.addRequestHeader("User-Agent", userAgent)
+            CookieManager.getInstance().getCookie(url)?.let { request.addRequestHeader("Cookie", it) }
+            val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            manager.enqueue(request)
+            Toast.makeText(context, "Download gestartet – Ziel: Downloads/NEBULA", Toast.LENGTH_LONG).show()
+            true
+        }.getOrElse {
+            Toast.makeText(context, "Download konnte nicht gestartet werden: ${it.message ?: "unbekannter Fehler"}", Toast.LENGTH_LONG).show()
+            false
         }
     }
 }
