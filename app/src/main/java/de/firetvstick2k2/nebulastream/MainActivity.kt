@@ -612,7 +612,7 @@ private fun NebulaHome(
                             }
                         }
                         message?.let { Text(it, color = NeonBlueSoft, style = MaterialTheme.typography.labelSmall) }
-                        if (visibleChannels.isEmpty()) {
+                        if (visibleChannels.isEmpty() && !liveLoading) {
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                                 Text(
                                     if (isNebulaLiveTv) "NEBULA Live TV konnte keine Sender laden.\nBitte Internetverbindung prüfen."
@@ -621,7 +621,7 @@ private fun NebulaHome(
                                     color = MutedText
                                 )
                             }
-                        } else {
+                        } else if (visibleChannels.isNotEmpty()) {
                             LazyColumn(Modifier.weight(1f).fillMaxWidth(),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(visibleChannels) { channel ->
