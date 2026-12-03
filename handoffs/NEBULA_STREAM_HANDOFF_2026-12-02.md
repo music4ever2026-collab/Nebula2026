@@ -470,3 +470,19 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Commit `393c890a550a1974dc55301140665becf5359cfb` – „Add subtle idle breathing and sway animation to DJane“.
 - Zu prüfen: Compile/CI, sichtbare Seitenverhältnisänderung bei 4:3/16:9, FIT/FILL/ZOOM und Vollbild; Motion darf nicht störend wirken oder Gesicht/Hände abschneiden.
 - Ehrliche Grenze: Die Figur bewegt sich als Ganzes sehr leicht; Blinzeln, Blickrichtung, Kopf-/Haar- und Handanimation erfordern ein separates animiertes Asset bzw. Video-/3D-Charakterpipeline.
+
+
+### NEBULA Live TV – manuelle Aktualisierung und dauerhafter lokaler Bestand (2026-12-03)
+- Nutzer wünscht ausdrücklich keine automatische Aktualisierung beim Öffnen der NEBULA-Live-TV-Kategorie und keine wiederkehrenden Abrufe bei App-Neustarts.
+- Implementiert auf `development`:
+  - Gespeicherte Live-TV-Senderliste wird beim App-Start aus SharedPreferences (`live_tv_cache`) geladen und sofort angezeigt.
+  - Provider werden ausschließlich nach manuellem Druck auf „Senderliste aktualisieren“ abgefragt.
+  - UI zeigt den letzten Aktualisierungszeitpunkt und „Automatische Updates: Aus“.
+  - Erfolgreiches Update ersetzt den lokalen Cache und aktualisiert den Zeitstempel.
+  - Fehlgeschlagenes Update lässt den vorhandenen Senderbestand unverändert; Fehler wird angezeigt.
+  - Die normale Kategorie-/Tab-Auswahl löst keinen Netzwerkabruf mehr aus.
+- Provider-Requests reduzieren sich damit auf explizite manuelle Aktualisierungen durch den Nutzer.
+- Code-Commits:
+  - `ad39da80ddece4dacacb9cd7eca0ec829715c1d8` – „Make NEBULA Live TV playlist updates manual and persistent“
+  - `80421626a0fdc341c09d3dd88170a1485ea0694f` – „Keep saved Live TV list when manual refresh fails“
+- Nach Build prüfen: App-Neustart ohne Netzwerkabruf, gespeicherte Sender erscheinen sofort; Button lädt beide Quellen; bei Fehler bleibt der alte Bestand samt Zeitstempel bestehen.
