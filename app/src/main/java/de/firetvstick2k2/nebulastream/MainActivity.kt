@@ -450,6 +450,8 @@ private fun NebulaHome(
     var isNebulaLiveTv by remember { mutableStateOf(false) }
     var liveChannels by remember { mutableStateOf<List<TvChannel>>(emptyList()) }
     var liveLoading by remember { mutableStateOf(false) }
+    // Synchronize Live TV once per app session, not on every category revisit.
+    var liveSyncAttempted by remember { mutableStateOf(false) }
     var liveMessage by remember { mutableStateOf<String?>(null) }
     var liveSearchQuery by remember { mutableStateOf("") }
 
@@ -568,7 +570,8 @@ private fun NebulaHome(
                                 ).clickable {
                                     isNebulaLiveTv = true
                                     selectedGroup = "Alle"
-                                    if (!liveLoading) {
+                                    if (!liveSyncAttempted && !liveLoading) {
+                                        liveSyncAttempted = true
                                         liveLoading = true
                                         liveMessage = if (liveChannels.isEmpty()) "Senderquellen werden synchronisiert …" else "Senderliste wird aktualisiert …"
                                         onLoadLiveTv { result ->
