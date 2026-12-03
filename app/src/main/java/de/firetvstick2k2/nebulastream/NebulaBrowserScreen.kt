@@ -52,12 +52,12 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     var customViewCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
     var browserContainer by remember { mutableStateOf<FrameLayout?>(null) }
     var orientationBeforeFullscreen by remember { mutableIntStateOf(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) }
-    val detectedMedia = remember { mutableStateMapOf<String, String>() }
+    val detectedMedia = remember { mutableStateMapOf<String, NebulaMediaInfo>() }
     var showMediaDialog by remember { mutableStateOf(false) }
 
     fun recordMedia(url: String) {
         val type = NebulaMediaDetection.typeForUrl(url) ?: return
-        detectedMedia[url] = type
+        detectedMedia.putIfAbsent(url, NebulaMediaInfo(type))
     }
 
     fun navigate(raw: String) {
@@ -114,7 +114,8 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                     Text("NEBULA hat folgende öffentlich erkennbare Medienquellen auf dieser Seite gefunden:")
                     detectedMedia.entries.take(12).forEach { entry ->
                         Column {
-                            Text(entry.value, color = MediaGreen, style = MaterialTheme.typography.labelLarge)
+                            Text(entry.value.type, color = MediaGreen, style = MaterialTheme.typography.labelLarge)
+                                Text(entry.value.detailLabel(), style = MaterialTheme.typography.bodySmall)
                             Text(entry.key, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                         }
                     }
@@ -197,7 +198,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                                 progress = 100
                                 canGoBack = view.canGoBack()
                                 canGoForward = view.canGoForward()
-                                NebulaMediaDetection.scanPage(view) { mediaUrl, _ -> recordMedia(mediaUrl) }
+                                NebulaMediaDetection.scanPage(view) { mediaUrl, info -> detectedMedia[mediaUrl] = info }
                                 view.evaluateJavascript(
                                     "(function(){if(window.__nebulaFsOrientation)return;window.__nebulaFsOrientation=true;document.addEventListener('fullscreenchange',function(){if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(function(){});}else if(screen.orientation&&screen.orientation.unlock){screen.orientation.unlock();}});})();",
                                     null
