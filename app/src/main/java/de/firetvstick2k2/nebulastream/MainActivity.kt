@@ -458,6 +458,7 @@ private fun NebulaHome(
     var liveUpdatedAt by remember { mutableLongStateOf(initialLiveTvUpdatedAt) }
     var liveMessage by remember { mutableStateOf<String?>(null) }
     var liveSearchQuery by remember { mutableStateOf("") }
+    var liveTvPanelExpanded by remember { mutableStateOf(true) }
 
     val activePlaylist = playlists.firstOrNull { it.id == activeId } ?: playlists.firstOrNull()
     val channels = if (isNebulaLiveTv) liveChannels else activePlaylist?.channels.orEmpty()
@@ -547,42 +548,61 @@ private fun NebulaHome(
                             )
                             Spacer(Modifier.height(10.dp))
                         }
-                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            playlists.forEach { playlist ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                playlists.forEach { playlist ->
+                                    Text(
+                                        playlist.name,
+                                        color = if (!isNebulaLiveTv && playlist.id == activePlaylist?.id) NebulaBlack else NeonBlueSoft,
+                                        modifier = Modifier.background(
+                                            if (!isNebulaLiveTv && playlist.id == activePlaylist?.id) NeonBlue else NebulaPanel,
+                                            RoundedCornerShape(50)
+                                        ).clickable {
+                                            isNebulaLiveTv = false
+                                            activeId = playlist.id
+                                            selectedGroup = "Alle"
+                                            onPlaylistsChanged(playlists.toList(), activeId)
+                                        }.padding(horizontal = 13.dp, vertical = 9.dp),
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                }
                                 Text(
-                                    playlist.name,
-                                    color = if (!isNebulaLiveTv && playlist.id == activePlaylist?.id) NebulaBlack else NeonBlueSoft,
+                                    "NEBULA Live TV",
+                                    color = if (isNebulaLiveTv) NebulaBlack else NeonBlueSoft,
                                     modifier = Modifier.background(
-                                        if (!isNebulaLiveTv && playlist.id == activePlaylist?.id) NeonBlue else NebulaPanel,
-                                        RoundedCornerShape(50)
+                                        if (isNebulaLiveTv) NeonBlue else NebulaPanel,
+                                        RoundedCornerShape(50.dp)
                                     ).clickable {
-                                        isNebulaLiveTv = false
-                                        activeId = playlist.id
+                                        isNebulaLiveTv = true
                                         selectedGroup = "Alle"
-                                        onPlaylistsChanged(playlists.toList(), activeId)
+                                        liveMessage = if (liveChannels.isEmpty()) {
+                                            "Noch keine gespeicherte Senderliste. Bitte manuell aktualisieren."
+                                        } else {
+                                            "${liveChannels.size} gespeicherte Sender · automatisches Update deaktiviert"
+                                        }
                                     }.padding(horizontal = 13.dp, vertical = 9.dp),
                                     style = MaterialTheme.typography.labelMedium
                                 )
                             }
                             Text(
-                                "NEBULA Live TV",
-                                color = if (isNebulaLiveTv) NebulaBlack else NeonBlueSoft,
-                                modifier = Modifier.background(
-                                    if (isNebulaLiveTv) NeonBlue else NebulaPanel,
-                                    RoundedCornerShape(50)
-                                ).clickable {
-                                    isNebulaLiveTv = true
-                                    selectedGroup = "Alle"
-                                    liveMessage = if (liveChannels.isEmpty()) {
-                                        "Noch keine gespeicherte Senderliste. Bitte manuell aktualisieren."
-                                    } else {
-                                        "${liveChannels.size} gespeicherte Sender · automatisches Update deaktiviert"
-                                    }
-                                }.padding(horizontal = 13.dp, vertical = 9.dp),
-                                style = MaterialTheme.typography.labelMedium
+                                if (liveTvPanelExpanded) "⌃" else "⌄",
+                                color = NeonBlue,
+                                fontSize = 25.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .background(NebulaPanel, RoundedCornerShape(50))
+                                    .clickable { liveTvPanelExpanded = !liveTvPanelExpanded }
+                                    .padding(horizontal = 15.dp, vertical = 5.dp)
                             )
                         }
+                        if (liveTvPanelExpanded) {
                         Spacer(Modifier.height(10.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically) {
@@ -724,6 +744,7 @@ private fun NebulaHome(
                                     }
                                 }
                             }
+                        }
                         }
                     }
                 }
