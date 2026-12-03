@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import android.os.Build
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.graphics.Bitmap
 import android.net.Uri
@@ -53,12 +54,15 @@ class PrivateSpaceActivity : ComponentActivity() {
     private var privateWebView: WebView? = null
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
+    private var orientationBeforeFullscreen: Int = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
 
     private fun showVideoFullscreen(view: View, callback: WebChromeClient.CustomViewCallback) {
         if (fullscreenView != null) {
             callback.onCustomViewHidden()
             return
         }
+        orientationBeforeFullscreen = requestedOrientation
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         fullscreenView = view
         fullscreenCallback = callback
         privateWebView?.visibility = View.GONE
@@ -82,6 +86,7 @@ class PrivateSpaceActivity : ComponentActivity() {
         fullscreenView = null
         fullscreenCallback?.onCustomViewHidden()
         fullscreenCallback = null
+        requestedOrientation = orientationBeforeFullscreen
         privateWebView?.visibility = View.VISIBLE
         window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
@@ -301,6 +306,11 @@ class PrivateSpaceActivity : ComponentActivity() {
                                             canGoBack = view.canGoBack()
                                             canGoForward = view.canGoForward()
                                             NebulaMediaDetection.scanPage(view) { mediaUrl, _ -> recordMedia(mediaUrl) }
+                                            // Let sites using the browser Fullscreen API request landscape orientation too.
+                                            view.evaluateJavascript(
+                                                "(function(){if(window.__nebulaFsOrientation)return;window.__nebulaFsOrientation=true;document.addEventListener('fullscreenchange',function(){if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(function(){});}else if(screen.orientation&&screen.orientation.unlock){screen.orientation.unlock();}});})();",
+                                                null
+                                            )
                                         }
                                         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                                             if (request.isForMainFrame) {
