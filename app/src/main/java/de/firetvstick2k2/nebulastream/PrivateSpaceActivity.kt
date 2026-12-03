@@ -71,81 +71,7 @@ class PrivateSpaceActivity : ComponentActivity() {
         }
 
         BackHandler(enabled = true) {
-    ackage de.firetvstick2k2.nebulastream
-
-import android.os.Build
-import android.os.Bundle
-import android.view.ViewGroup
-import android.webkit.CookieManager
-import android.webkit.WebChromeClient
-import android.webkit.WebStorage
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import java.io.File
-import java.security.MessageDigest
-import java.security.SecureRandom
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
-
-private val PrivateBlack = Color(0xFF05070B)
-private val PrivateBlue = Color(0xFF087BFF)
-private val PrivateCard = Color(0xFF101722)
-
-class PrivateSpaceActivity : ComponentActivity() {
-    private var privateWebView: WebView? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        // This activity runs in its own Android process, so WebView gets an isolated
-        // profile that can be wiped without touching the normal browser's cookies.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            WebView.setDataDirectorySuffix("nebula_private")
-        }
-        super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(5, 7, 11)
-        window.navigationBarColor = android.graphics.Color.rgb(5, 7, 11)
-        setContent { PrivateSpaceContent() }
-    }
-
-    @Composable
-    private fun PrivateSpaceContent() {
-        var unlocked by remember { mutableStateOf(false) }
-        var setupMode by remember { mutableStateOf(!pinFile().exists()) }
-        var pin by remember { mutableStateOf("") }
-        var confirmPin by remember { mutableStateOf("") }
-        var error by remember { mutableStateOf<String?>(null) }
-        var target by remember { mutableStateOf<String?>(null) }
-        var address by remember { mutableStateOf("") }
-        val detectedMedia = remember { mutableStateMapOf<String, String>() }
-        var showMediaDialog by remember { mutableStateOf(false) }
-
-        fun recordMedia(url: String) {
-            NebulaMediaDetection.typeForUrl(url)?.let { detectedMedia[url] = it }
-        }
-
-        BackHandler(enabled = true) {
-            MaterialTheme(colorScheme = darkColorScheme(primary = PrivateBlue, background = PrivateBlack, surface = PrivateCard)) {
-        if (showMediaDialog) {
+            if (showMediaDialog) {
                 showMediaDialog = false
             } else if (target != null) {
                 target = null
@@ -153,26 +79,27 @@ class PrivateSpaceActivity : ComponentActivity() {
             } else finishPrivateSpace()
         }
 
-        if (showMediaDialog) {
-            AlertDialog(
-                onDismissRequest = { showMediaDialog = false },
-                title = { Text("Medien erkannt") },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("NEBULA hat folgende öffentlich erkennbare Medienquellen gefunden:")
-                        detectedMedia.entries.take(12).forEach { entry ->
-                            Column {
-                                Text(entry.value, color = Color(0xFF35D07F), style = MaterialTheme.typography.labelLarge)
-                                Text(entry.key, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+        MaterialTheme(colorScheme = darkColorScheme(primary = PrivateBlue, background = PrivateBlack, surface = PrivateCard)) {
+            if (showMediaDialog) {
+                AlertDialog(
+                    onDismissRequest = { showMediaDialog = false },
+                    title = { Text("Medien erkannt") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("NEBULA hat folgende öffentlich erkennbare Medienquellen gefunden:")
+                            detectedMedia.entries.take(12).forEach { entry ->
+                                Column {
+                                    Text(entry.value, color = Color(0xFF35D07F), style = MaterialTheme.typography.labelLarge)
+                                    Text(entry.key, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                                }
                             }
+                            if (detectedMedia.size > 12) Text("Weitere Quellen: ${detectedMedia.size - 12}")
+                            Text("Nur Erkennung – es wird nichts heruntergeladen.", style = MaterialTheme.typography.bodySmall)
                         }
-                        if (detectedMedia.size > 12) Text("Weitere Quellen: ${detectedMedia.size - 12}")
-                        Text("Nur Erkennung – es wird nichts heruntergeladen.", style = MaterialTheme.typography.bodySmall)
-                    }
-                },
-                confirmButton = { TextButton(onClick = { showMediaDialog = false }) { Text("Schließen") } }
-            )
-        }
+                    },
+                    confirmButton = { TextButton(onClick = { showMediaDialog = false }) { Text("Schließen") } }
+                )
+            }
             Surface(Modifier.fillMaxSize(), color = PrivateBlack) {
                 when {
                     !unlocked -> Column(
