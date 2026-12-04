@@ -308,10 +308,13 @@ private fun NebulaMusicSkin(
  * A fine white core line sits over a restrained neon-blue glow.
  */
 @Composable
-private fun NebulaPulseSkin(
+@Composable
+fun NebulaPulseSkin(
     spectrum: FloatArray,
     landscape: Boolean,
-    modifier: Modifier
+    modifier: Modifier,
+    showTitle: Boolean = true,
+    transparentBackground: Boolean = false
 ) {
     val bassTarget = (spectrum.take(6).average().toFloat() / 255f).coerceIn(0f, 1f)
     val bass by animateFloatAsState(
@@ -330,7 +333,7 @@ private fun NebulaPulseSkin(
         label = "nebula-pulse-phase"
     )
 
-    Box(modifier.background(Color(0xFF01040A))) {
+    Box(modifier.background(if (transparentBackground) Color.Transparent else Color(0xFF01040A))) {
         Canvas(Modifier.fillMaxSize()) {
             val centerX = size.width * 0.5f
             val centerY = size.height * if (landscape) 0.53f else 0.50f
@@ -391,13 +394,15 @@ private fun NebulaPulseSkin(
                 }
             }
         }
-        Text(
-            "NEBULA PULSE",
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 12.dp else 42.dp),
-            color = Color(0xFF69C9FF).copy(alpha = 0.78f),
-            style = MaterialTheme.typography.labelLarge,
-            letterSpacing = 4.sp
-        )
+        if (showTitle) {
+            Text(
+                "NEBULA PULSE",
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 12.dp else 42.dp),
+                color = Color(0xFF69C9FF).copy(alpha = 0.78f),
+                style = MaterialTheme.typography.labelLarge,
+                letterSpacing = 4.sp
+            )
+        }
     }
 }
 
