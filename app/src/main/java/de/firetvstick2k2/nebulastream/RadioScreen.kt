@@ -603,12 +603,12 @@ private fun NebulaRadioLandscapeCockpit(
             when (selectedPage) {
                 RadioCockpitPage.DAB_SPACE -> {
                     Row(
-                        Modifier.fillMaxWidth().weight(0.70f).offset(y = -cockpitHeight * 0.02f),
+                        Modifier.fillMaxWidth().weight(0.70f),
                         horizontalArrangement = Arrangement.spacedBy(cockpitWidth * 0.025f),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
-                            Modifier.fillMaxHeight().weight(0.27f).aspectRatio(1f)
+                            Modifier.fillMaxHeight().weight(0.27f).aspectRatio(1f).offset(y = -cockpitHeight * 0.02f)
                                 .border(2.dp, RadioBlue, RoundedCornerShape(18.dp))
                                 .background(Color(0xB5080B12), RoundedCornerShape(18.dp)),
                             contentAlignment = Alignment.Center
