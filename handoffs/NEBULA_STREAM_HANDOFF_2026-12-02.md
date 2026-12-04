@@ -929,3 +929,17 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Scope-Darstellung und FFT-Reaktion werden gemeinsam genutzt, sodass Verbesserungen an der Scope-Animation beiden Ansichten zugutekommen.
 - DAB-SPACE-Integration Commit: `fdabdf0ee5f0935477f138e70997bdc18d0061fe`; gemeinsame Renderer-Freigabe/Annotation-Fix: `2cc594c5d20695eae8c57d28c3a41540eed8899d`.
 - CI-Build und Gerätetest stehen noch aus; prüfen: Scope liegt im DAB-Bild im unteren Bereich, überdeckt weder Logo/Text noch Uhr und reagiert synchron auf Bass. Separat NEBULA PULSE aus SKINS auswählen und Funktion vergleichen.
+
+
+## NEBULA PULSE – echte dynamische Neon-Wellenform statt Balken (2026-12-04)
+- Nutzer hat anhand eines YouTube-Referenzvideos die Zieloptik präzisiert: Die Linie selbst ist eine zusammenhängende, scharf gezackte EKG-/Audio-Wellenform; keine senkrechten Balken und keine separat animierten Striche.
+- Gemeinsamer Renderer `NebulaPulseSkin` ersetzt die bisherigen Impulsstriche durch eine durchgehende, symmetrisch aufgebaute Zickzack-Wellenlinie mit weißem Kern und kräftigem NEBULA-Blau-Glow.
+- Automatisches Verhalten:
+  - Bei allgemeiner Musik reagiert die Wellenform über die gesamte Breite.
+  - Bei bassdominanter Musik wird die Ausschlagsenergie zunehmend zu beiden Außenbereichen verlagert; die Mitte bleibt als leicht bewegte, leuchtende Verbindung sichtbar.
+  - Bassimpulse erhalten schnellen Attack und kurze Reaktionszeit; ruhigere Passagen bleiben deutlich zurückhaltender.
+- Audioanalyse: Die 24 FFT-Bänder werden nun logarithmisch von ca. 30 Hz bis maximal 12 kHz gruppiert. Dadurch ist die Region um ca. 80 Hz gezielter erkennbar. Frequenzhöhe allein bestimmt nicht die Amplitude; maßgeblich bleibt die gemessene Energie, mit besonderer Gewichtung der Bassregion ab ungefähr 80 Hz. Tiefbass unterhalb davon bleibt ebenfalls berücksichtigt.
+- Beide Ansichten verwenden unverändert denselben Renderer: DAB SPACE (transparent über vorhandenem Hintergrund) und eigenständige NEBULA PULSE-Skin.
+- Bestehende Skins, Player, Audio-Capture-Lifecycle, DAB-Uhr, Senderlogo/-text, Cockpit-Steuerleiste und Hintergrundassets bleiben unangetastet.
+- Code-Commits auf `development`: `9dabdfff047ea7b8faa833383ed94f646b0c8a04` (Wellenform-Renderer), `0724eb623e28f1c7d503b91c5df5864f4d61ab34` (logarithmische FFT-Bänder), `442d660c1707de5102a8a749049c220336085db4` (Kotlin-kompatible Frequenzberechnung).
+- CI und Gerätetest sind für diese neue Wellenform noch ausstehend. Beim Gerätetest gezielt normale Musik, basslastige Techno-/Hardcore-/Schranz-Passagen, harte Drops, leise Stellen, Pause und Stop prüfen. Besonders auf kräftige symmetrische Außenausschläge bei bassdominanten Passagen und durchgehende Zickzack-Linie über die gesamte Breite bei allgemeiner Musik achten.
