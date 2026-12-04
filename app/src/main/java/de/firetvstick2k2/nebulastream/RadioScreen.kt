@@ -603,12 +603,12 @@ private fun NebulaRadioLandscapeCockpit(
             when (selectedPage) {
                 RadioCockpitPage.DAB_SPACE -> {
                     Row(
-                        Modifier.fillMaxWidth().weight(0.70f),
+                        Modifier.fillMaxWidth().weight(0.70f).offset(y = -cockpitHeight * 0.02f),
                         horizontalArrangement = Arrangement.spacedBy(cockpitWidth * 0.025f),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
-                            Modifier.fillMaxHeight().weight(0.23f).aspectRatio(1f)
+                            Modifier.fillMaxHeight().weight(0.27f).aspectRatio(1f)
                                 .border(2.dp, RadioBlue, RoundedCornerShape(18.dp))
                                 .background(Color(0xB5080B12), RoundedCornerShape(18.dp)),
                             contentAlignment = Alignment.Center
@@ -634,7 +634,7 @@ private fun NebulaRadioLandscapeCockpit(
                             }
                         }
                         Column(
-                            Modifier.weight(0.77f),
+                            Modifier.weight(0.73f),
                             verticalArrangement = Arrangement.spacedBy(cockpitHeight * 0.012f)
                         ) {
                             Text(if (playing) "● JETZT LÄUFT" else "NEBULA RADIO",
