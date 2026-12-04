@@ -304,8 +304,9 @@ private fun NebulaMusicSkin(
 
 
 /**
- * NEBULA PULSE: mirrored bass impulses radiate from the center toward both edges.
- * A fine white core line sits over a restrained neon-blue glow.
+ * NEBULA PULSE: one continuous ECG-like waveform.
+ * The waveform reacts across the full width for general music and shifts its
+ * strongest impulses toward both outer edges when bass energy dominates.
  */
 @Composable
 fun NebulaPulseSkin(
@@ -315,18 +316,39 @@ fun NebulaPulseSkin(
     showTitle: Boolean = true,
     transparentBackground: Boolean = false
 ) {
-    val bassTarget = (spectrum.take(6).average().toFloat() / 255f).coerceIn(0f, 1f)
+    // The incoming spectrum is logarithmically grouped from low bass upward.
+    // Buckets around and above ~80 Hz receive the strongest weighting.
+    val subBass = (spectrum.take(2).average().toFloat() / 255f).coerceIn(0f, 1f)
+    val punchBass = (spectrum.drop(2).take(6).average().toFloat() / 255f).coerceIn(0f, 1f)
+    val mids = (spectrum.drop(8).take(8).average().toFloat() / 255f).coerceIn(0f, 1f)
+    val highs = (spectrum.drop(16).take(8).average().toFloat() / 255f).coerceIn(0f, 1f)
+    val bassEnergy = (punchBass * 0.82f + subBass * 0.18f).coerceIn(0f, 1f)
+    val totalEnergy = (spectrum.average().toFloat() / 255f).coerceIn(0f, 1f)
+    val bassShare = (bassEnergy / (totalEnergy * 1.35f + 0.06f)).coerceIn(0f, 1f)
+    val bassModeTarget = ((bassShare - 0.42f) / 0.38f).coerceIn(0f, 1f) *
+        (bassEnergy * 1.25f).coerceIn(0f, 1f)
+
     val bass by animateFloatAsState(
-        targetValue = bassTarget,
-        animationSpec = tween(durationMillis = 95),
+        targetValue = bassEnergy,
+        animationSpec = tween(durationMillis = 70),
         label = "nebula-pulse-bass"
+    )
+    val general by animateFloatAsState(
+        targetValue = (totalEnergy * 0.72f + mids * 0.20f + highs * 0.08f).coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 115),
+        label = "nebula-pulse-general"
+    )
+    val bassMode by animateFloatAsState(
+        targetValue = bassModeTarget,
+        animationSpec = tween(durationMillis = 260),
+        label = "nebula-pulse-bass-mode"
     )
     val motion = rememberInfiniteTransition(label = "nebula-pulse-motion")
     val phase by motion.animateFloat(
         initialValue = 0f,
         targetValue = (Math.PI * 2.0).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1050),
+            animation = tween(durationMillis = 720),
             repeatMode = RepeatMode.Restart
         ),
         label = "nebula-pulse-phase"
@@ -334,64 +356,74 @@ fun NebulaPulseSkin(
 
     Box(modifier.background(if (transparentBackground) Color.Transparent else Color(0xFF01040A))) {
         Canvas(Modifier.fillMaxSize()) {
-            val centerX = size.width * 0.5f
-            val centerY = size.height * if (landscape) 0.53f else 0.50f
-            val halfWidth = size.width * 0.46f
-            val count = 42
-            val step = halfWidth / count
-            val maxPeak = size.height * if (landscape) 0.34f else 0.27f
-            val energy = bass.coerceIn(0f, 1f)
-            val baselineStart = androidx.compose.ui.geometry.Offset(size.width * 0.035f, centerY)
-            val baselineEnd = androidx.compose.ui.geometry.Offset(size.width * 0.965f, centerY)
+            val centerY = size.height * if (landscape) 0.50f else 0.52f
+            val halfWidth = size.width * 0.475f
+            val maxAmplitude = size.height * if (landscape) 0.43f else 0.34f
+            val points = 144
+            val waveform = androidx.compose.ui.graphics.Path()
+            val glowWaveform = androidx.compose.ui.graphics.Path()
+            val safeBass = bass.coerceIn(0f, 1f)
+            val generalLevel = general.coerceIn(0f, 1f)
+            val edgeMode = bassMode.coerceIn(0f, 1f)
 
-            drawLine(
-                color = Color(0xFF087BFF).copy(alpha = 0.16f + energy * 0.30f),
-                start = baselineStart, end = baselineEnd,
-                strokeWidth = 13.dp.toPx(),
-                cap = androidx.compose.ui.graphics.StrokeCap.Round
-            )
-            drawLine(
-                color = Color(0xFF087BFF).copy(alpha = 0.32f + energy * 0.42f),
-                start = baselineStart, end = baselineEnd,
-                strokeWidth = 5.dp.toPx(),
-                cap = androidx.compose.ui.graphics.StrokeCap.Round
-            )
-            drawLine(
-                color = Color.White.copy(alpha = 0.78f + energy * 0.22f),
-                start = baselineStart, end = baselineEnd,
-                strokeWidth = 1.8.dp.toPx(),
-                cap = androidx.compose.ui.graphics.StrokeCap.Round
-            )
+            for (point in 0..points) {
+                val position = point / points.toFloat()
+                val centeredDistance = kotlin.math.abs(position - 0.5f) * 2f
+                val mirroredDistance = centeredDistance.coerceIn(0f, 1f)
+                val bucket = (position * (spectrum.size - 1)).toInt().coerceIn(0, spectrum.lastIndex)
+                val localBand = (spectrum.getOrElse(bucket) { 0f } / 255f).coerceIn(0f, 1f)
+                val normalEnvelope = (0.12f + localBand * 0.88f) * (0.28f + generalLevel * 0.92f)
+                val outerEnvelope = 0.10f + mirroredDistance * mirroredDistance * 1.28f
+                val bassEnvelope = safeBass * outerEnvelope
+                val envelope = normalEnvelope * (1f - edgeMode) + bassEnvelope * edgeMode
 
-            for (index in 0 until count) {
-                val distance = (index + 0.5f) / count.toFloat()
-                val band = spectrum.getOrElse((index / 7).coerceIn(0, 5)) { 0f }
-                    .coerceIn(0f, 255f) / 255f
-                val bassShape = (energy * 0.72f + band * 0.28f).coerceIn(0f, 1f)
-                val travelingWave = (0.62f + 0.38f * kotlin.math.sin(phase - distance * 5.8f))
-                    .coerceIn(0.18f, 1f)
-                val centerEmphasis = 1f - distance * 0.16f
-                val amplitude = maxPeak * (0.012f + bassShape * travelingWave * centerEmphasis)
-                val xLeft = centerX - (index + 0.5f) * step
-                val xRight = centerX + (index + 0.5f) * step
-
-                listOf(xLeft, xRight).forEach { x ->
-                    val peak = androidx.compose.ui.geometry.Offset(x, centerY - amplitude)
-                    val origin = androidx.compose.ui.geometry.Offset(x, centerY)
-                    drawLine(
-                        color = Color(0xFF087BFF).copy(alpha = 0.16f + bassShape * 0.26f),
-                        start = origin, end = peak,
-                        strokeWidth = 7.dp.toPx() * (0.35f + bassShape * 0.65f),
-                        cap = androidx.compose.ui.graphics.StrokeCap.Round
-                    )
-                    drawLine(
-                        color = Color(0xFFBDEBFF).copy(alpha = 0.28f + bassShape * 0.62f),
-                        start = origin, end = peak,
-                        strokeWidth = 1.5.dp.toPx(),
-                        cap = androidx.compose.ui.graphics.StrokeCap.Round
-                    )
+                // A moving triangle wave creates the sharp, connected zig-zag
+                // characteristic; a smaller harmonic keeps the line from looking mechanical.
+                val angle = phase * 2.0f + position * 34f
+                val triangle = (2f / Math.PI.toFloat()) * kotlin.math.asin(kotlin.math.sin(angle))
+                val harmonic = kotlin.math.sin(angle * 2.35f + phase * 0.32f) * 0.18f
+                val quietMotion = kotlin.math.sin(position * 18f + phase * 0.7f) * 0.025f
+                val signedWave = triangle * 0.82f + harmonic + quietMotion
+                val amplitude = maxAmplitude * envelope * (0.10f + safeBass * 1.05f + generalLevel * 0.28f)
+                val y = (centerY - signedWave * amplitude).coerceIn(1f, size.height - 1f)
+                val x = size.width * 0.025f + position * size.width * 0.95f
+                if (point == 0) {
+                    waveform.moveTo(x, y)
+                    glowWaveform.moveTo(x, y)
+                } else {
+                    waveform.lineTo(x, y)
+                    glowWaveform.lineTo(x, y)
                 }
             }
+
+            val glowAlpha = (0.18f + safeBass * 0.38f + generalLevel * 0.12f).coerceIn(0f, 0.72f)
+            drawPath(
+                path = glowWaveform,
+                color = Color(0xFF087BFF).copy(alpha = glowAlpha),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = 15.dp.toPx() + safeBass * 8.dp.toPx(),
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                    join = androidx.compose.ui.graphics.StrokeJoin.Round
+                )
+            )
+            drawPath(
+                path = waveform,
+                color = Color(0xFF087BFF).copy(alpha = 0.82f),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = 5.dp.toPx(),
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                    join = androidx.compose.ui.graphics.StrokeJoin.Round
+                )
+            )
+            drawPath(
+                path = waveform,
+                color = Color(0xFFF4FBFF).copy(alpha = 0.88f + safeBass * 0.12f),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = 1.8.dp.toPx(),
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                    join = androidx.compose.ui.graphics.StrokeJoin.Round
+                )
+            )
         }
         if (showTitle) {
             Text(
