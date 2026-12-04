@@ -655,7 +655,7 @@ private fun NebulaRadioLandscapeCockpit(
                         RadioCockpitPage.NEBULA_MUSIC -> RadioVisualizerSkin.NEBULA_MUSIC
                         else -> RadioVisualizerSkin.DJANE
                     }
-                    Box(Modifier.fillMaxWidth().weight(0.52f)) {
+                    Box(Modifier.fillMaxWidth().weight(0.70f)) {
                         NebulaRadioVisualization(
                             channelName = stationName.ifBlank { "NEBULA RADIO" },
                             spectrum = spectrum,
@@ -669,7 +669,7 @@ private fun NebulaRadioLandscapeCockpit(
                 RadioCockpitPage.TIMER,
                 RadioCockpitPage.ALARM -> {
                     Box(
-                        Modifier.fillMaxWidth().weight(0.52f)
+                        Modifier.fillMaxWidth().weight(0.70f)
                             .border(1.dp, RadioBlue.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
                             .background(Color(0xB5080B12), RoundedCornerShape(18.dp)),
                         contentAlignment = Alignment.Center
