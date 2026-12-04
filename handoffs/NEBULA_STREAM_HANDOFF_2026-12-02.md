@@ -494,3 +494,45 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Beim Aufklappen bleiben Suchtext, Kategorieauswahl und geladene Liste im Compose-State erhalten.
 - Umsetzung in `MainActivity.kt`, Commit `fd415c34885e42e64a5fa67bc4f6d0efe8fc5915` – „Add collapsible NEBULA Live TV channel panel“.
 - Default ist aufgeklappt. Prüfen: schmaler Bildschirm, viele Playlist-Chips, Pfeil bleibt erreichbar; Ein-/Ausklappen darf weder Suchtext noch Kategorieauswahl zurücksetzen.
+
+
+## Nutzerbestätigung: NEBULA Live TV – manuelles Update stabil (2026-12-04)
+- Der Nutzer hat die manuelle Aktualisierung und den persistenten lokalen Senderbestand auf seinem Gerät getestet und ausdrücklich bestätigt: „Funktioniert alles wunderbar“.
+- Damit sind Laden des gespeicherten Bestands, manuelles Aktualisieren per Button und das Beibehalten der vorhandenen Liste bei fehlgeschlagenem Update praktisch bestätigt.
+- Dieses Verhalten gilt als stabiler, vom Nutzer getesteter Funktionsstand. Keine automatische Aktualisierung beim App-Start oder beim Öffnen der Kategorie ergänzen, solange der Nutzer das nicht ausdrücklich neu entscheidet.
+
+## NEBULA DJANE – verbleibende Animationsarbeiten für die Fortsetzung (Stand 2026-12-04)
+- Der Nutzer hat entschieden, die Animationsentwicklung heute Abend in Ruhe fortzusetzen. Bis dahin bleibt der aktuelle Stand erhalten; keine ungefragten Änderungen an der Skin vornehmen.
+- Aktueller Ausgangspunkt: fotorealistisches Artwork `app/src/main/res/drawable-nodpi/nebula_djane.png`, Seitenverhältnis-/Resize-Steuerung und eine dezente Idle-Animation (leichte Gesamtbewegung/Atmung) sind integriert. Die FFT-gesteuerten Lichtakzente bleiben aktiv.
+- **Noch offen / nächste Ausbaustufen:**
+  1. Gesicht lebendiger machen: natürliches Blinzeln und subtile Blickrichtungswechsel.
+  2. Kopf- und Oberkörperbewegung voneinander lösen; natürliche, kleine Bewegungen statt der bisherigen Bewegung der gesamten Bildebene.
+  3. Lange, offene schwarze Haare mit leichter, glaubwürdiger Bewegung animieren.
+  4. Hände und DJ-Bedienung animieren: Fader, Drehregler und Jogwheels sollen passend und plausibel bewegt werden.
+  5. Mixer-LEDs, Deck-Akzente und Clubbeleuchtung weiter an dieselben echten Live-FFT-Daten koppeln (Bass/Mitten/Höhen differenziert); keine Zufallsanimation und keine bloß dekorative, nicht musikabhängige Bewegung.
+  6. Prüfen, welche Technik für unabhängige Charakterbewegungen auf Android geeignet ist (z. B. animiertes/rigged Charakter-Asset oder Echtzeit-3D bzw. geeignete kombinierte Animationspipeline). Vor einer aufwendigen Umsetzung Qualität, Synchronität, GPU-/CPU-/Akkuverbrauch und Wärmeentwicklung auf dem Zielgerät bewerten.
+  7. Seitenverhältnisse und Modi 16:9, 4:3, Original/Auto sowie Fit/Fill/Zoom erneut prüfen; Bildausschnitt darf Gesicht, Hände oder Mischpult nicht ungewollt abschneiden.
+  8. Alle drei Skins auf Regression prüfen: NEON BARS, NEBULA MUSIC und NEBULA DJANE. NEON BARS / NEBULA MUSIC sowie deren FFT-Balance und Skin-Umschalter nicht unnötig verändern.
+- Unveränderte Charaktervorgaben: erwachsene fotorealistische DJane, lange offene schwarze Haare, keinerlei Kopfhörer, glamouröser und selbstbewusster hochwertiger Club-Look, figurbetont und etwas freizügiger mit sichtbarer Schulter-/Dekolletépartie, aber geschmackvoll und nicht explizit.
+- Die DJane bleibt eine zusätzliche Skin im **Live-TV-Audio-Visualizer**. Querformat nutzt die immersive Vollbildansicht; Hochformat kehrt zur normalen Playeransicht zurück. Keine Uhr, kein Radiowecker, kein Sleep-Timer und kein Alarm in diesem Live-TV-Player.
+- Späteres separates Gegenstück für die Damenwelt: ein schöner, eleganter männlicher DJ. Nicht Teil des jetzigen DJane-Arbeitspakets.
+
+## Separates NEBULA Internetradio – bestätigter Einstieg und Abgrenzung (2026-12-04)
+- Der Nutzer hat nach dem Pausieren der DJane-Animation den nächsten Arbeitsbereich festgelegt: **das eigenständige Internetradio**.
+- Menüposition verbindlich: **nach „TV-Zeitung“ und vor „Video-Player“**.
+- Das Internetradio erhält ein eigenes Untermenü. Timer und Wecker werden darin als getrennte Bereiche/Funktionen behandelt.
+- Bestätigte Kernanforderungen:
+  - Hintergrundwiedergabe.
+  - Sleep-Timer: Wiedergabe nach einer gewählten Zeit beenden, z. B. nach 15 Minuten.
+  - Radiowecker.
+  - Radio-Clock/Uhr-Ansicht und Display-Dimmen gehören ausschließlich zum separaten Internetradio.
+- Bereits besprochene Funktionsideen, die bei der Planung berücksichtigt werden sollen (Status noch nicht als vollständig implementiert oder abschließend spezifiziert behandeln):
+  - Senderwiedergabe über geeignete Internetstream-URLs und M3U/M3U8.
+  - Falls verfügbar mehrere Audioqualitäten/Streamvarianten.
+  - Favoriten und „zuletzt gehört“.
+  - Senderlogos und Metadaten.
+  - Wecker mit Uhrzeit, Sender und Wochentagen; sanfter Lautstärkeanstieg und Schlummerfunktion.
+  - Sleep-Timer mit auswählbarer Abschaltzeit.
+- **Strikte Trennung zu NEBULA Live TV:** Radio-Senderverwaltung und Radiofunktionen nicht mit der NEBULA-Live-TV-Senderliste vermischen. Der manuelle Live-TV-Update-Button und der persistente TV-Cache bleiben unverändert.
+- **Strikte Trennung zum Live-TV-Audio-Visualizer:** Radio-Clock, Dimmen, Radiowecker und Sleep-Timer werden nicht in den Live-TV-Player eingebaut. Dort bleiben ausschließlich die auswählbaren Audio-Visualizer-Skins.
+- Nächster sinnvoller Arbeitsschritt für Radio: vorhandene Menü-/Navigationsstruktur und Player-/Audio-Wiedergabe-Architektur prüfen, anschließend ein eigenständiges Radio-Untermenü und die Daten-/Wiedergabegrundlage planen. Bestehende TV-Playlist- und Player-Funktionen nicht regressieren.
