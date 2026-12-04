@@ -871,3 +871,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Umsetzung in `RadioScreen.kt`: gemeinsame vertikale Verschiebung der gesamten DAB-Zeile entfernt; stattdessen nur die Logo-Box mit `offset(y = -cockpitHeight * 0.02f)` nach oben verschoben. Logo-Spaltengewicht bleibt exakt bei 0,27 (ursprüngliche Größe); Textspalte bleibt 0,73 und wird nicht versetzt.
 - Uhr und kompakte Steuerleiste unverändert.
 - Code-Commit: `50156023c044e11711beb815363f088c83fd6e7a`. CI und Gerätetest ausstehend.
+
+
+## DAB SPACE – Feinausrichtung nach neuestem Gerätetest (2026-12-04)
+- Nutzerfeedback/Screenshot: Uhrzeit sitzt inzwischen korrekt, aber die zusätzliche programmatische Umrandung erzeugt zusammen mit dem statischen Hintergrundrahmen einen doppelten Rahmen. Der zusätzliche Uhr-Surface-Rahmen wurde entfernt; Uhrtext bleibt an der bisherigen Position, der Hintergrund liefert den einzigen sichtbaren Rahmen.
+- Senderlogo behält unverändert seine Größe (Logo-Spaltengewicht 0,27); nur die Logo-Box wird zusätzlich leicht nach links (1,2 % Cockpitbreite) und weiter nach oben (4,5 % Cockpithöhe) versetzt, damit sie in den linken blauen Hintergrundrahmen passt.
+- Sendertext wird unabhängig davon um 2 % der Cockpithöhe nach oben versetzt.
+- Kompakte Steuerleiste, Uhrposition/Schriftgröße und Skin-Bereich unverändert.
+- Code-Commit: `16da56a41fb30835cc68b73f1bbe164b8ab57f1a`. CI und Gerätetest ausstehend.
