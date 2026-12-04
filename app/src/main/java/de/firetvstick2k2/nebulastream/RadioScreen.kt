@@ -429,6 +429,8 @@ private fun NebulaRadioLandscapeCockpit(
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+        val cockpitWidth = maxWidth
+        val cockpitHeight = maxHeight
         Image(
             painter = painterResource(id = R.drawable.nebula_radio_landscape_background),
             contentDescription = "NEBULA RADIO Weltraum-Hintergrund",
@@ -436,8 +438,8 @@ private fun NebulaRadioLandscapeCockpit(
             contentScale = ContentScale.Crop
         )
         Column(
-            Modifier.fillMaxSize().padding(horizontal = maxWidth * 0.025f, vertical = maxHeight * 0.025f),
-            verticalArrangement = Arrangement.spacedBy(maxHeight * 0.018f)
+            Modifier.fillMaxSize().padding(horizontal = cockpitWidth * 0.025f, vertical = cockpitHeight * 0.025f),
+            verticalArrangement = Arrangement.spacedBy(cockpitHeight * 0.018f)
         ) {
             Row(
                 Modifier.fillMaxWidth().weight(0.13f),
@@ -445,19 +447,19 @@ private fun NebulaRadioLandscapeCockpit(
             ) {
                 Spacer(Modifier.weight(1f))
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(clockText, color = Color.White, fontSize = (maxHeight.value * 0.075f).sp,
+                    Text(clockText, color = Color.White, fontSize = (cockpitHeight.value * 0.075f).sp,
                         fontWeight = FontWeight.Bold)
-                    Text(dateText, color = RadioBlueSoft, fontSize = (maxHeight.value * 0.029f).sp)
+                    Text(dateText, color = RadioBlueSoft, fontSize = (cockpitHeight.value * 0.029f).sp)
                 }
-                Spacer(Modifier.width(maxWidth * 0.025f))
+                Spacer(Modifier.width(cockpitWidth * 0.025f))
                 TextButton(onClick = onClose) {
-                    Text("✕", color = RadioBlueSoft, fontSize = (maxHeight.value * 0.05f).sp)
+                    Text("✕", color = RadioBlueSoft, fontSize = (cockpitHeight.value * 0.05f).sp)
                 }
             }
 
             Row(
                 Modifier.fillMaxWidth().weight(0.52f),
-                horizontalArrangement = Arrangement.spacedBy(maxWidth * 0.025f),
+                horizontalArrangement = Arrangement.spacedBy(cockpitWidth * 0.025f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
@@ -467,18 +469,18 @@ private fun NebulaRadioLandscapeCockpit(
                     contentAlignment = Alignment.Center
                 ) {
                     Text("SENDER\nLOGO", color = RadioBlueSoft, textAlign = TextAlign.Center,
-                        fontSize = (maxHeight.value * 0.045f).sp, fontWeight = FontWeight.Bold)
+                        fontSize = (cockpitHeight.value * 0.045f).sp, fontWeight = FontWeight.Bold)
                 }
-                Column(Modifier.weight(0.73f), verticalArrangement = Arrangement.spacedBy(maxHeight * 0.012f)) {
+                Column(Modifier.weight(0.73f), verticalArrangement = Arrangement.spacedBy(cockpitHeight * 0.012f)) {
                     Text(if (playing) "● JETZT LÄUFT" else "NEBULA RADIO",
-                        color = RadioBlue, fontSize = (maxHeight.value * 0.032f).sp, fontWeight = FontWeight.Bold)
+                        color = RadioBlue, fontSize = (cockpitHeight.value * 0.032f).sp, fontWeight = FontWeight.Bold)
                     Text(stationName.ifBlank { "Noch kein Sender ausgewählt" },
-                        color = Color.White, fontSize = (maxHeight.value * 0.065f).sp,
+                        color = Color.White, fontSize = (cockpitHeight.value * 0.065f).sp,
                         fontWeight = FontWeight.Black, maxLines = 1)
                     if (subtitle.isNotBlank()) Text(subtitle, color = RadioBlueSoft,
-                        fontSize = (maxHeight.value * 0.038f).sp, maxLines = 1)
+                        fontSize = (cockpitHeight.value * 0.038f).sp, maxLines = 1)
                     if (bitrate > 0) Text("$bitrate kbit/s", color = Color.White,
-                        fontSize = (maxHeight.value * 0.034f).sp)
+                        fontSize = (cockpitHeight.value * 0.034f).sp)
                 }
             }
 
@@ -491,8 +493,8 @@ private fun NebulaRadioLandscapeCockpit(
                     Text("■", color = RadioBlue, fontSize = 24.sp)
                 }
                 Button(onClick = onPlayPause, colors = ButtonDefaults.buttonColors(containerColor = RadioBlue),
-                    modifier = Modifier.height(maxHeight * 0.13f)) {
-                    Text(if (playing) "Ⅱ" else "▶", color = Color.White, fontSize = (maxHeight.value * 0.06f).sp)
+                    modifier = Modifier.height(cockpitHeight * 0.13f)) {
+                    Text(if (playing) "Ⅱ" else "▶", color = Color.White, fontSize = (cockpitHeight.value * 0.06f).sp)
                 }
             }
 
@@ -515,7 +517,7 @@ private fun NebulaRadioLandscapeCockpit(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(tab, color = if (active) Color.White else RadioBlueSoft,
-                                fontSize = (maxHeight.value * 0.032f).sp,
+                                fontSize = (cockpitHeight.value * 0.032f).sp,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                                 textAlign = TextAlign.Center, maxLines = 1)
                         }
