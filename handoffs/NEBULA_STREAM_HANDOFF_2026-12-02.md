@@ -775,3 +775,16 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Damit ist der Build für den Code-Commit `576f8a2667cca150e1d9a8799de30c515ba91869` laut Nutzer erfolgreich.
 - Der CI-Build bestätigt die Kompilierung; der Gerätetest steht weiterhin aus.
 - Nächster Test auf dem Android-Gerät: DAB-SPACE öffnen und drei Fälle prüfen: Sender mit Favicon (Senderlogo muss erscheinen), Sender ohne Favicon (NEBULA-Radio-Platzhalter muss erscheinen), ungültige/nicht ladbare Favicon-URL (NEBULA-Radio-Platzhalter muss erscheinen).
+
+
+## Radio-Cockpit – Korrekturen nach erstem Gerätetest (2026-12-04)
+- Nutzer hat drei Geräte-Screenshots geliefert. Festgestellte Probleme: Dialog war nicht immersiv (Android-Systemleisten sichtbar), DAB-SPACE-Seitenlabel überlagerte das Branding im Hintergrund, Uhr/Datum saßen nicht vollständig in einem eigenen Kasten, JETZT-LÄUFT-/Metadaten-Kontrast war zu gering, NEON BARS blieb leer und DJANE zeigte seitliche Letterbox-Flächen.
+- Umsetzung auf `development`:
+  - `RadioScreen.kt`: Dialogfenster blendet Status- und Navigationsleisten über WindowInsetsController im sichtbaren Cockpit aus und zeigt sie per Swipe temporär; Keep-Screen-On bleibt auf Cockpit begrenzt.
+  - DAB SPACE zeigt kein zusätzliches „DAB SPACE“-Label im Kopfbereich; das Branding des Hintergrundbildes bleibt sichtbar.
+  - Uhr und Datum erhalten einen eigenen dunklen, blau umrandeten Container und angepasste Schriftgrößen.
+  - „JETZT LÄUFT“ und Sender-Metadaten erhalten deutlich hellere, kontrastreichere Farben.
+  - NEON BARS / NEBULA MUSIC / DJANE erhalten FFT-Daten aus Androids `Visualizer`, gekoppelt an die Media3-Audio-Session des Radio-Players; bei Pause/Stop wird der Spektrumzustand zurückgesetzt. `RECORD_AUDIO` ist im Manifest bereits deklariert.
+  - `RadioVisualizerSkins.kt`: DJANE-Artwork nutzt im Landscape-Cockpit die volle verfügbare Fläche mit Crop statt Letterboxing.
+- Commits: `bf266bc98e7431db40d2cfa8062867ff143275c9` (immersives Cockpit, Clock/Contrast, Audio FFT) und `0915647c8addb3a32884c92ab5d2152e52d93c72` (DJANE full-bleed Landscape).
+- Status: Codeänderungen committed; GitHub Actions und Gerätetest dieses Korrekturdurchgangs stehen noch aus. Besonders zu prüfen: Android-Systemleisten bleiben im Cockpit verborgen; FFT-Capture liefert auf dem Gerät tatsächlich Werte; alle vier Radio-Ansichten füllen die Cockpitfläche sinnvoll aus. Falls Android Visualizer auf einem Gerät/Stream keine Capture-Daten liefert, ist eine alternative Media3-AudioProcessor-Datenquelle zu prüfen.
