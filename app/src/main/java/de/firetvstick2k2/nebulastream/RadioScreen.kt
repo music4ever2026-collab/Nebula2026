@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -20,6 +21,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -198,7 +201,7 @@ fun NebulaRadioScreen() {
     }
 
     Column(
-        Modifier.fillMaxSize().background(Color.Black).padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxSize().background(Color.Black).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -302,8 +305,8 @@ fun NebulaRadioScreen() {
                     Modifier.padding(16.dp), color = RadioMuted)
             }
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
-                items(favorites, key = { it.id }) { station ->
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+                favorites.forEach { station ->
                     RadioStationRow(
                         station = station, isFavorite = true,
                         onPlay = { playStation(station) },
@@ -317,13 +320,13 @@ fun NebulaRadioScreen() {
 
     BackHandler(enabled = showLandscapeCockpit) {
         showLandscapeCockpit = false
-        hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
     }
 
     if (showLandscapeCockpit) Dialog(
         onDismissRequest = {
             showLandscapeCockpit = false
-            hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         },
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -342,7 +345,7 @@ fun NebulaRadioScreen() {
             onStop = { player.stop(); playing = false },
             onClose = {
                 showLandscapeCockpit = false
-                hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             }
         )
     }
@@ -571,18 +574,18 @@ private fun NebulaRadioLandscapeCockpit(
                     border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFF087BFF))
                 ) {
                     Column(
-                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 5.dp),
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 3.dp).heightIn(min = cockpitHeight * 0.12f),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(clockText, color = Color.White, fontSize = (cockpitHeight.value * 0.067f).sp,
                             fontWeight = FontWeight.Bold, maxLines = 1)
-                        Text(dateText, color = Color(0xFFD8F1FF), fontSize = (cockpitHeight.value * 0.024f).sp,
+                        Text(dateText, color = Color(0xFFD8F1FF), fontSize = (cockpitHeight.value * 0.019f).sp,
                             maxLines = 1)
                     }
                 }
                 Spacer(Modifier.width(cockpitWidth * 0.025f))
-                TextButton(onClick = onClose) {
-                    Text("✕", color = RadioBlueSoft, fontSize = (cockpitHeight.value * 0.05f).sp)
+                IconButton(onClick = onClose, modifier = Modifier.size(38.dp)) {
+                    Text("×", color = RadioBlueSoft.copy(alpha = 0.58f), fontSize = (cockpitHeight.value * 0.034f).sp)
                 }
             }
 
