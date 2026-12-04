@@ -662,3 +662,16 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Keine eigene Messung und keine zusätzliche Prüfung durchführen: den bereits gelieferten Wert aus dem Radio-Browser-Sendereintrag in die aktuelle Sender-Metadaten übernehmen und im oberen Mini-Player anzeigen.
 - Wenn kein Bitratenwert vorhanden ist, die Bitratenanzeige vollständig weglassen (kein Platzhalter). Das gilt ebenso für eigene Streams ohne Angabe.
 - Umsetzung in `RadioScreen.kt`: Mini-Player zeigt `current.bitrate` nur bei `bitrate > 0` als kbit/s an. Suchtreffer und Favoriten verwenden bereits denselben Sender-Metadatenwert.
+## NEBULA Radio – Landscape DAB-style display and visualizer skins (2026-12-04)
+- Nutzer möchte im Radio-Bereich einen separaten Vollbildmodus im Querformat, der sich wie ein modernes DAB+-Radio anfühlt.
+- Einstieg über einen gut sichtbaren Radio-/Equalizer-Button. Nur in diesem bewusst aktivierten Landscape-Modus Display wach halten (FLAG_KEEP_SCREEN_ON bzw. Compose/Window-äquivalente Lösung); beim Verlassen/Zurückwechseln zuverlässig zurücksetzen. Kein künstliches Ping und keine Hintergrund-Wakelock-Schleife: Androids Keep-Screen-On-Mechanismus ist für genau diesen sichtbaren Modus vorgesehen. Normales Hochformat und andere App-Bereiche bleiben unverändert.
+- Uhr dauerhaft sichtbar; Sendername, optionale Bitrate (nur vorhandener Radio-Browser-Wert), Senderlogo/Artwork, Wiedergabe- und Stop-Steuerung.
+- Neue zusätzliche Skin-Variation „DAB Radio“/„Digital Radio“ mit eigenem Layout: prominentes Senderlogo, Sendername, Untertitel/Genre und Bitrate. Bestehende Visualizer-Skins (NEON BARS, NEBULA MUSIC, DJANE) sollen weiterhin auswählbar bleiben und als alternative Ansichten im Radio-Vollbildmodus nutzbar werden.
+- Logo-Auflösung:
+  1. Radio-Browser-`favicon` zuerst nutzen; API beschreibt es ausdrücklich als URL zu einem Icon/Bild, das den Stream repräsentiert.
+  2. Wenn kein Favicon vorhanden/ladbar ist, später kontrolliert die offizielle `homepage` des Senders als Quelle nutzen (kein beliebiges unsicheres Name-only-Matching).
+  3. Fallback auf NEBULA-Platzhalter; perspektivisch Option, bei eigenen Streams ein Logo manuell zuzuweisen.
+  4. Logos lokal cachen, damit die Vollbildansicht schnell lädt und bei temporärem Netzfehler nicht leer bleibt.
+- Radio-Browser API-Referenz: https://docs.radio-browser.info/ (Station-Felder `homepage`, `favicon`, `bitrate`; favicon wird als repräsentatives Icon/Bild beschrieben).
+- Nach dem Vollbild-/Skin-Grundgerüst folgen Radio-Timer und Wecker als eigener Radio-Funktionsbereich. Keine Sleep-/Alarm-Funktionen in den separaten TV-Player einbauen.
+- Noch zu implementieren und auf echtem Gerät zu testen; Designidee und Anforderungen sind verbindlich, Umsetzung noch nicht begonnen.
