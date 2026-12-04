@@ -612,3 +612,30 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
   - Nach bestätigtem Hörtest Herz-Aktion „Zu Favoriten“; keine automatische Speicherung bloß aufgrund eines technischen Verbindungsstatus.
   - Bei Favoriten Metadaten/Quelle mit ablegen (Radio-Browser UUID bzw. eigene URL), Favoriten bleiben lokal persistent.
 - Dies ist eine verbindliche Radio-UX-Anforderung; keine Änderung an NEBULA Live TV oder dessen getrennten Quellen-/Cache-Funktionen.
+
+
+## NEBULA Radio – erster funktionaler Implementierungsschritt (2026-12-04)
+- Radio-Navigationsziel ist jetzt mit neuer Compose-Oberfläche `NebulaRadioScreen` verbunden; Platzhalter entfernt.
+- Neue Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/RadioScreen.kt`.
+- Enthält:
+  - kompakten Mini-Player mit Senderanzeige, Play/Pause und Stop;
+  - Online-Sendersuche gegen Radio-Browser API (aktuell Namenssuche, max. 60 Treffer, broken streams ausgeblendet, nach Clickcount sortiert);
+  - separate Vollbild-Ergebnisansicht mit Sendername, Land, Sprache, Tags, Bitrate, Play-/Probe-Hören und Herz;
+  - Favoritenliste unter der Suche;
+  - dauerhafte Favoritenspeicherung in SharedPreferences (`nebula_radio/favorites`);
+  - „Eigener Stream“-Dialog mit Sendername und HTTP(S)-URL, Probe-Hören und Speichern per Herz erst nachdem Media3 `STATE_READY` meldet. Der Nutzer bestätigt durch bewusstes Herz-Tippen, dass er den Stream tatsächlich gehört hat.
+  - Ergebnis-Favoriten-Herz bleibt bis zu erfolgreichem Probe-Start deaktiviert.
+- Geänderte Dateien:
+  - `RadioScreen.kt` neu.
+  - `MainActivity.kt`: Radio-Navigation öffnet jetzt `NebulaRadioScreen()`.
+- Commits:
+  - `fe6f28ca683921cf170c1686a12df3441c0d3213` – initial radio screen.
+  - `1ca4caf0eb22054c391bf304aafa1f132abff279` – gate favorites behind successful audition.
+  - `083e8b5ad55358b289a36b67eb5d54722376f1e8` – connect screen to navigation.
+- Wichtige Abgrenzung/offene nächste Schritte:
+  - Dieser erste Schritt ist ein eingebetteter Player, kein Foreground-Service; Wiedergabe beim Verlassen des Radio-Bereichs bzw. im Hintergrund ist noch nicht umgesetzt.
+  - Radio-Browser-Suche ist vorerst Namenssuche; separate Land-/Sprach-/Genre-Filter und Pagination folgen.
+  - Eigene Streams werden als Favorit gespeichert; Import von M3U/PLS und Bearbeiten/Löschen eigener Favoriten folgt.
+  - Noch keine echte Laufzeitprüfung der Hörbarkeit; `STATE_READY` zeigt nur, dass Media3 bereit ist. Bewusstes Herz-Tippen ist die Nutzerbestätigung. Fehlerdialog bei Playback-Fehler vorhanden.
+  - Noch nicht auf echtem Gerät getestet; Build #261 Run `47278205633` läuft zum Zeitpunkt dieses Eintrags.
+  - Bestehende NEBULA Live TV- und Playlist-Funktionen bleiben unverändert.
