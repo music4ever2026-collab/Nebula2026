@@ -536,3 +536,35 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - **Strikte Trennung zu NEBULA Live TV:** Radio-Senderverwaltung und Radiofunktionen nicht mit der NEBULA-Live-TV-Senderliste vermischen. Der manuelle Live-TV-Update-Button und der persistente TV-Cache bleiben unverändert.
 - **Strikte Trennung zum Live-TV-Audio-Visualizer:** Radio-Clock, Dimmen, Radiowecker und Sleep-Timer werden nicht in den Live-TV-Player eingebaut. Dort bleiben ausschließlich die auswählbaren Audio-Visualizer-Skins.
 - Nächster sinnvoller Arbeitsschritt für Radio: vorhandene Menü-/Navigationsstruktur und Player-/Audio-Wiedergabe-Architektur prüfen, anschließend ein eigenständiges Radio-Untermenü und die Daten-/Wiedergabegrundlage planen. Bestehende TV-Playlist- und Player-Funktionen nicht regressieren.
+
+
+## NEBULA Internetradio – Referenz-App „Radiowecker +“ und konkretisierte Radio-Bibliothek (2026-12-04)
+- Der Nutzer verwendet aktuell die Android-App „Radiowecker + (Internetradio)“ als Funktionsreferenz. Die hochgeladenen Screenshots dienen als Inspiration für Funktionsumfang und Bedienabläufe, **nicht** als Vorgabe, das alte Design 1:1 zu kopieren.
+- Grundrichtung ausdrücklich umgedreht: NEBULA wird zuerst ein vollwertiges Internetradio; Wecker und Timer sind ergänzende, sauber integrierte Radiofunktionen – nicht eine Wecker-App, an die nachträglich Radio angehängt wird.
+- Aus den Screenshots abgeleitete Radio-Bibliothek:
+  - Durchsuchbare Senderdatenbank mit großem Katalog; die Referenz zeigt rund 47.074 gefundene Sender. Das ist eine Größenordnung/Referenz, keine zugesicherte NEBULA-Senderzahl.
+  - Freitextsuche und Filter; mehrere Suchwörter können durch Leerzeichen getrennt werden.
+  - Senderzeilen mit Name, verfügbarer Bitrate, Frequenz/Genre bzw. zusätzlichen Senderinformationen, Play-Schaltfläche und Favoriten-Herz.
+  - Sender abspielen und mit einem Tipp zu Favoriten hinzufügen/entfernen.
+  - Eigene Sender hinzufügen: frei vergebener Sendername plus direkte Stream-URL.
+  - Zusätzlich Playlist-/Senderimport berücksichtigen (M3U/M3U8; die Referenz erwähnt auch PLS/ASX, deren Unterstützung separat technisch zu prüfen ist).
+  - Senderkatalog und eigene Sender/Favoriten sollen lokal gespeichert und nach App-Neustart verfügbar sein; Datenbank-Aktualisierung soll bewusst und ressourcenschonend erfolgen, nicht bei jedem Öffnen unnötig neu laden.
+- Aus den Wecker-Screenshots abgeleitete Anforderungen:
+  - Eigenständiger Bereich „Radiowecker“ mit mehreren Weckern (Plus-Schaltfläche zum Anlegen).
+  - Pro Wecker mindestens Uhrzeit, aktiv/inaktiv, gewünschter Radiosender bzw. Favorit und Wiederholungstage.
+  - Wecklautstärke separat konfigurierbar; sanfter Lautstärkeanstieg und Schlummerfunktion als gewünschte Ausbaustufen.
+  - Anruf-/Audio-Fokus-Verhalten berücksichtigen: bei Unterbrechungen Radio/Wecker angemessen pausieren oder stummschalten und danach den Zustand sinnvoll wiederherstellen.
+  - Android-Alarm-/Benachrichtigungs-/Exaktalarm-Berechtigungen und Gerätehersteller-Energiesparregeln frühzeitig technisch prüfen. Eine App kann erforderliche Laufzeit-/Spezialberechtigungen nicht selbst stillschweigend vom Betriebssystem genehmigen; Nutzerfreigaben müssen über die vorgesehenen Android-Dialoge/Einstellungen erfolgen.
+  - Zuverlässigkeit ist wichtiger als ein hübscher Weckerbildschirm: Fehlerfälle bei Netzwerk, Stream-Ausfall, Neustart des Geräts, DND/Anruf, Bluetooth und Energiesparmodus testen. Für Weckzeit einen sinnvollen Fallback/Fehlerhinweis vorsehen, wenn der gewählte Stream nicht erreichbar ist.
+- Sleep-Timer als eigener Bereich/Funktion im Radio: frei wählbare Dauer (z. B. 15 Minuten), Countdown/Restzeit sichtbar, danach Wiedergabe zuverlässig stoppen; optional sanftes Ausblenden der Lautstärke.
+- Radio-Uhr/Clock-Ansicht und Display-Dimmen sind Radio-exklusive Ansichten/Funktionen. Display darf auf Wunsch stark gedimmt werden, ohne den Hintergrund-Wiedergabedienst zu beenden.
+- Die Screenshots zeigen die visuelle Referenz mit dunklem blauem Sternenhintergrund, transparenten blauen Panels, klarer heller Schrift und großen Play-/Herz-Symbolen. Für NEBULA an das etablierte Schwarz/Neonblau `#087BFF` und die vorhandene Space-Optik anpassen; Lesbarkeit und große Touch-Flächen priorisieren.
+- Konzeptionell getrennte Bereiche im Radio-Untermenü:
+  1. **Radio / Sender entdecken** – Suche, Filter, Senderkatalog, Wiedergabe.
+  2. **Favoriten** – persönliche Senderliste.
+  3. **Eigene Sender / Import** – Name + Stream-URL, M3U/M3U8-Import; weitere Playlist-Formate erst nach Prüfung.
+  4. **Radiowecker** – mehrere Wecker, Senderzuordnung, Tage, Lautstärke, Schlummern.
+  5. **Sleep-Timer** – Dauer, Restzeit, optional Fade-out.
+  6. **Radio-Uhr** – große Uhr, Dimmen, Rückkehr zur Wiedergabe.
+- Offene technische Entscheidungen vor größerer Umsetzung: Quelle/Provider für den Senderkatalog und deren API-/Nutzungsbedingungen, Datenbank-Synchronisierung und Offline-Cache, Metadaten-/Logoqualität, robuste Streamvalidierung sowie Alarmarchitektur unter aktuellen Android-Versionen.
+- Umsetzung weiterhin nur auf Branch `development`; Radio bleibt vollständig getrennt von NEBULA Live TV, dessen manuelle Senderlistenaktualisierung und Cache nicht verändert werden dürfen.
