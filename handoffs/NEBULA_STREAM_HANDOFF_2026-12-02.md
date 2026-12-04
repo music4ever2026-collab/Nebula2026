@@ -799,3 +799,9 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Diese Präzisierung ist verbindliche Spezifikation für NEBULA Pulse; bestehende NEON BARS/NEBULA MUSIC/DJANE-Skins bleiben eigenständig.
 
 - Ergänzung zur Bassdarstellung: Bei einem kräftigen Bassimpuls sollen beide Seiten der Linie deutlich und weit ausschlagen – links und rechts gut sichtbar und kräftig. Die Intensität soll klar vom Basspegel abhängen; schwache/ruhige Passagen bleiben entsprechend zurückhaltend.
+
+
+## DAB-SPACE-Uhr – Korrektur nach Gerätetest (2026-12-04)
+- Nutzer stellt klar: Ein Datum wird nicht benötigt und soll nicht angezeigt werden. Ausschließlich die Uhrzeit im 24-Stunden-Format ist gewünscht.
+- Der konkrete Fehler betrifft nur DAB SPACE: Die Uhrzeit sitzt noch nicht sauber innerhalb des Uhrkastens/der Umrandung und muss korrekt zentriert und vollständig innerhalb des Kastens positioniert werden.
+- Keine Datumszeile ergänzen oder Platz für ein Datum vorsehen.
