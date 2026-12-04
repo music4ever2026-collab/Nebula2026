@@ -1022,3 +1022,13 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Peak-Höhe (0,20), Frequenzzonen, Bass-Transienten, Attack/Release, Farbe und Standalone NEBULA PULSE bleiben unverändert.
 - Code-Commit auf `development`: `41034e1623f90dfb94f39aecc65b7348864a6c60`.
 - CI-Build und Gerätetest ausstehend.
+
+
+## DAB SPACE – Scope-Peaks über der unteren Bedienleiste (2026-12-04)
+- Nutzerwunsch: Die äußeren Bass-Peaks sollen nicht nur bis an die untere Bedienleiste reichen, sondern sichtbar über deren Leiste hinweg in den Vordergrund schlagen.
+- Umsetzung: DAB-SPACE-Scope aus dem Inhalts-Row herausgenommen und als transparente Fullscreen-Vordergrundebene nach der Cockpit-Column gezeichnet. Dadurch liegt der Scope über Logo, Metadaten und Bedienleiste.
+- Die Bedienleiste bleibt darunter bestehen; der Scope-Overlay-Container hat keine Click-/Pointer-Belegung, sodass Play/Pause, Stop, SKINS, Timer und Wecker bedienbar bleiben.
+- Baseline der äußeren Overlay-Fläche auf 0,76 und maximale Amplitude auf 0,22 gesetzt, damit die Linie ungefähr an ihrer bisherigen absoluten Position bleibt und die Peaks weiter nach unten über die Controls reichen.
+- Nur DAB SPACE betroffen; NEBULA PULSE Standalone sowie andere Skins bleiben unverändert.
+- Code-Commit auf `development`: `84a6520ee8573ca1b717f781085ebb0fa51ae68a`.
+- CI-Build und Gerätetest ausstehend. Prüfen: Peaks sichtbar über der Leiste, Mittellinie nicht stark verschoben, alle fünf Bedienelemente weiterhin zuverlässig antippbar.
