@@ -985,3 +985,13 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Standalone NEBULA PULSE behält seine Standard-Baseline und -Amplitude; nur DAB SPACE nutzt die neuen Layout-Parameter.
 - Code-Commits auf `development`: `fd02c4ba` (Bassgewichtung/Layoutparameter), `9fed5dfb` (DAB Vordergrundebene), `c8dea402` (Pow-Funktion kompatibel korrigiert).
 - Build und Gerätetest für diese Anpassung ausstehend.
+
+
+## NEBULA PULSE – Bass-Transienten, Mittellinie und Peak-Begrenzung (2026-12-04)
+- Nutzerfeedback zum aktuellen DAB-Test: Außenpeaks bleiben bei anhaltendem Bass zu lange oben. Erwartet werden kurze, kräftige Ausschläge mit schnellem Rücklauf; bei schnellerem Bass sollen sie entsprechend häufiger reagieren.
+- Renderer nutzt jetzt pro FFT-Band eine Transienten-Hüllkurve: schneller Anstieg bei neuem Pegelimpuls, exponentieller Rücklauf (Faktor 0,70 je Aktualisierung), nur 10 % Restpegel für gehaltene Töne. Dadurch sollen Bass-Peaks nicht mehr dauerhaft oben stehen.
+- DAB-Scope-Mittellinie von 68 % auf 55 % der Fläche verschoben, damit oberer und unterer Ausschlag im schwarzen Visualizerbereich ausgewogener Platz haben.
+- Maximale DAB-Auslenkung von 32 % auf 20 % reduziert, damit extreme Peaks das Senderlogo nur noch begrenzt überlagern. Symmetrischer Ausschlag nach oben/unten bleibt.
+- Standalone NEBULA PULSE verwendet weiterhin Standardwerte; Anpassungen der Mittellinie/Peakhöhe gelten nur für DAB SPACE.
+- Code-Commits auf `development`: `7040e73e` (Transienten-Hüllkurven), `c9dc7ded` (DAB-Baseline/Peakhöhe).
+- Build und Gerätetest ausstehend.
