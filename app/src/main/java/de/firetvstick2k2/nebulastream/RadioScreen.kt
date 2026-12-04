@@ -145,6 +145,9 @@ fun NebulaRadioScreen() {
     var showResults by remember { mutableStateOf(false) }
     var showLandscapeCockpit by remember { mutableStateOf(false) }
     val hostActivity = context as? Activity
+    var previousRadioOrientation by remember {
+        mutableStateOf(hostActivity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)
+    }
     var showOwnStream by remember { mutableStateOf(false) }
     var ownName by remember { mutableStateOf("") }
     var ownUrl by remember { mutableStateOf("") }
@@ -212,6 +215,7 @@ fun NebulaRadioScreen() {
             Text("NEBULA RADIO", modifier = Modifier.weight(1f), color = RadioBlue, fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
             OutlinedButton(
                 onClick = {
+                    previousRadioOrientation = hostActivity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                     hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                     showLandscapeCockpit = true
                 },
@@ -249,6 +253,7 @@ fun NebulaRadioScreen() {
                 IconButton(
                     onClick = {
                         if (current != null) {
+                            previousRadioOrientation = hostActivity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                             hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                             showLandscapeCockpit = true
                         }
@@ -324,13 +329,13 @@ fun NebulaRadioScreen() {
 
     BackHandler(enabled = showLandscapeCockpit) {
         showLandscapeCockpit = false
-        hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        hostActivity?.requestedOrientation = previousRadioOrientation
     }
 
     if (showLandscapeCockpit) Dialog(
         onDismissRequest = {
             showLandscapeCockpit = false
-            hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            hostActivity?.requestedOrientation = previousRadioOrientation
         },
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -349,7 +354,7 @@ fun NebulaRadioScreen() {
             onStop = { player.stop(); playing = false },
             onClose = {
                 showLandscapeCockpit = false
-                hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                hostActivity?.requestedOrientation = previousRadioOrientation
             }
         )
     }
