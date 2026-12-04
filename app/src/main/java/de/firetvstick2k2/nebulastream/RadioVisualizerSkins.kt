@@ -374,7 +374,7 @@ fun NebulaPulseSkin(
                     bandValue = (safeSpectrum.getOrElse(bandIndex) { 0f } / 255f).coerceIn(0f, 1f)
                     val peakDistance = kotlin.math.abs(withinBand - 0.5f) * 2f
                     val sharpness = 3.2f + (bandIndex - 8) * 0.30f
-                    spikeShape = kotlin.math.pow((1f - peakDistance).coerceIn(0f, 1f), sharpness)
+                    spikeShape = Math.pow((1f - peakDistance).coerceIn(0f, 1f).toDouble(), sharpness.toDouble()).toFloat()
                     amplitude = maxAmplitude * bandValue * (0.18f + toneLevel * 1.12f) * spikeShape
                     // A tiny live tremble keeps the center connected between tone peaks.
                     val baseline = kotlin.math.sin(position * 29f + travel * 0.8f) * size.height * 0.006f
@@ -388,7 +388,7 @@ fun NebulaPulseSkin(
                     val withinBand = bandPosition - bandIndex
                     bandValue = (safeSpectrum.getOrElse(bandIndex) { 0f } / 255f).coerceIn(0f, 1f)
                     val peakDistance = kotlin.math.abs(withinBand - 0.5f) * 2f
-                    spikeShape = kotlin.math.pow((1f - peakDistance).coerceIn(0f, 1f), 4.2f)
+                    spikeShape = Math.pow((1f - peakDistance).coerceIn(0f, 1f).toDouble(), 4.2).toFloat()
                     val travelDistance = kotlin.math.abs(local - travel)
                     val travelingFront = (1f - travelDistance / 0.22f).coerceIn(0f, 1f)
                     val pulse = 0.20f + travelingFront * 0.80f
