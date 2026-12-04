@@ -568,3 +568,20 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
   6. **Radio-Uhr** – große Uhr, Dimmen, Rückkehr zur Wiedergabe.
 - Offene technische Entscheidungen vor größerer Umsetzung: Quelle/Provider für den Senderkatalog und deren API-/Nutzungsbedingungen, Datenbank-Synchronisierung und Offline-Cache, Metadaten-/Logoqualität, robuste Streamvalidierung sowie Alarmarchitektur unter aktuellen Android-Versionen.
 - Umsetzung weiterhin nur auf Branch `development`; Radio bleibt vollständig getrennt von NEBULA Live TV, dessen manuelle Senderlistenaktualisierung und Cache nicht verändert werden dürfen.
+
+
+## Recherche abgeschlossen: Senderdatenbank von „Radiowecker +“ identifiziert (2026-12-04)
+- Der Entwickler Benjamin Laws nennt in seiner offiziellen Datenschutzerklärung ausdrücklich `radio-browser.info` als Dienst, den „Radiowecker +“ zur Suche nach Radiosendern und zum Abruf von Senderinformationen nutzt.
+- Offizielle Quelle: https://android-co.de/legal/app-data-privacy-info.htm (deutscher Abschnitt; nennt Radiowecker + ausdrücklich).
+- Damit ist die Datenbank-/Verzeichnisquelle mit hoher Sicherheit identifiziert: **Radio-Browser.info** (Community-gepflegtes Internetradio-Verzeichnis mit öffentlicher API).
+- Offizielle API-Dokumentation: https://docs.radio-browser.info/
+  - Suche u. a. nach Name, Land, Sprache, Tags/Genre und Codec.
+  - Liefert Sender-UUID, Name, Stream-URL und aufgelöste Stream-URL, Homepage, Favicon/Logo, Tags, Land, Sprache, Codec, Bitrate, HLS-Kennzeichnung und Status-/Prüfzeitpunkte.
+  - Unterstützt JSON/XML/CSV sowie M3U/PLS/XSPF-Ausgaben.
+  - Dokumentiert paginierte Abfragen über `offset` und `limit`, sodass der Katalog nicht komplett auf einmal geladen werden muss.
+  - API-Dokumentation empfiehlt, dynamisch verfügbare Server über `all.api.radio-browser.info` zu ermitteln statt einen einzelnen API-Host fest einzubauen; außerdem einen aussagekräftigen User-Agent zu senden.
+  - Für Senderauswahl soll der dokumentierte Station-Click-Counter genutzt werden, damit die Community-Statistik aktualisiert wird.
+- Der Google-Play-Eintrag nennt aktuell „40.000+ Radio-Sender aus aller Welt“; der vom Nutzer gezeigte App-Screenshot zeigte 47.074 Treffer. Das sind zeit-/filterabhängige angezeigte Zahlen, keine feste Datenbankgröße.
+- Datenschutz-Hinweis des Entwicklers: Radio-Browser erhält bei der Suche IP-Adresse und anfragebezogene technische Daten; Sender-Klick-Anfragen werden zur Senderstatistik gesendet. Die eigentlichen Streams kommen von den jeweiligen Drittanbietern.
+- Architekturentscheidung für NEBULA: Radio-Browser.info als primäre Senderverzeichnisquelle evaluieren und als Grundlage für Suche/Filter/Metadaten verwenden. Favoriten, eigene Sender, zuletzt gehört, Wecker-Zuordnungen und Cache bleiben lokal in NEBULA. Streamwiedergabe erfolgt direkt über die vom Verzeichnis gelieferten Stream-URLs; Verfügbarkeit muss zur Laufzeit geprüft werden.
+- Vor Integration noch Lizenz-/Nutzungsbedingungen, API-Betrieb ohne Verfügbarkeitsgarantie, Rate-Limits/faire Nutzung, User-Agent und Datenschutztext prüfen. Keine 47k-Sender als statische App-Ressource einbetten; Suche serverseitig paginieren und lokale Metadaten sparsam cachen.
