@@ -521,6 +521,7 @@ private fun NebulaRadioLandscapeCockpit(
         )
     }
     var clockText by remember { mutableStateOf("") }
+    var showSkinMenu by remember { mutableStateOf(false) }
 
     LaunchedEffect(selectedPage) {
         preferences.edit().putString("cockpit_page", selectedPage.name).apply()
@@ -555,7 +556,7 @@ private fun NebulaRadioLandscapeCockpit(
             verticalArrangement = Arrangement.spacedBy(cockpitHeight * 0.018f)
         ) {
             Row(
-                Modifier.fillMaxWidth().weight(0.13f),
+                Modifier.fillMaxWidth().weight(0.11f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (selectedPage != RadioCockpitPage.DAB_SPACE) {
@@ -599,7 +600,7 @@ private fun NebulaRadioLandscapeCockpit(
             when (selectedPage) {
                 RadioCockpitPage.DAB_SPACE -> {
                     Row(
-                        Modifier.fillMaxWidth().weight(0.52f),
+                        Modifier.fillMaxWidth().weight(0.70f),
                         horizontalArrangement = Arrangement.spacedBy(cockpitWidth * 0.025f),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -687,45 +688,73 @@ private fun NebulaRadioLandscapeCockpit(
             }
 
             Row(
-                Modifier.fillMaxWidth().weight(0.15f),
+                Modifier.fillMaxWidth().weight(0.09f),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.Center
             ) {
-                OutlinedButton(onClick = onStop,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue)) {
-                    Text("■", color = RadioBlue, fontSize = 24.sp)
+                // Compact transport controls: keep the artwork/visualizer as the focus.
+                IconButton(onClick = onPlayPause, modifier = Modifier.size(38.dp)) {
+                    Text(if (playing) "Ⅱ" else "▶", color = RadioBlue, fontSize = 25.sp)
                 }
-                Button(onClick = onPlayPause,
-                    colors = ButtonDefaults.buttonColors(containerColor = RadioBlue),
-                    modifier = Modifier.height(cockpitHeight * 0.13f)) {
-                    Text(if (playing) "Ⅱ" else "▶", color = Color.White,
-                        fontSize = (cockpitHeight.value * 0.06f).sp)
+                IconButton(onClick = onStop, modifier = Modifier.size(38.dp)) {
+                    Text("■", color = RadioBlueSoft, fontSize = 19.sp)
                 }
-            }
-
-            Row(
-                Modifier.fillMaxWidth().weight(0.16f),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RadioCockpitPage.values().forEach { page ->
-                    val active = selectedPage == page
-                    Surface(
-                        modifier = Modifier.weight(1f).fillMaxHeight().clickable { selectedPage = page },
-                        color = if (active) Color(0xCC063B70) else Color(0xB5080B12),
-                        shape = RoundedCornerShape(10.dp),
-                        border = androidx.compose.foundation.BorderStroke(
-                            if (active) 2.dp else 1.dp,
-                            if (active) RadioBlue else Color(0xFF174968)
-                        )
+                Box {
+                    OutlinedButton(
+                        onClick = { showSkinMenu = true },
+                        modifier = Modifier.height(36.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = RadioBlueSoft)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(page.label, color = if (active) Color.White else RadioBlueSoft,
-                                fontSize = (cockpitHeight.value * 0.028f).sp,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                textAlign = TextAlign.Center, maxLines = 1)
+                        Text("SKINS  ▾", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    DropdownMenu(
+                        expanded = showSkinMenu,
+                        onDismissRequest = { showSkinMenu = false },
+                        modifier = Modifier.background(Color(0xFF07111E))
+                    ) {
+                        listOf(
+                            RadioCockpitPage.DAB_SPACE,
+                            RadioCockpitPage.NEON_BARS,
+                            RadioCockpitPage.NEBULA_MUSIC,
+                            RadioCockpitPage.DJANE
+                        ).forEach { page ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        (if (selectedPage == page) "✓  " else "") + page.label,
+                                        color = if (selectedPage == page) Color.White else RadioBlueSoft,
+                                        fontWeight = if (selectedPage == page) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                },
+                                onClick = {
+                                    selectedPage = page
+                                    showSkinMenu = false
+                                }
+                            )
                         }
                     }
+                }
+                Spacer(Modifier.width(6.dp))
+                OutlinedButton(
+                    onClick = { selectedPage = RadioCockpitPage.TIMER },
+                    modifier = Modifier.height(36.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, if (selectedPage == RadioCockpitPage.TIMER) RadioBlue else Color(0xFF174968)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = if (selectedPage == RadioCockpitPage.TIMER) Color.White else RadioBlueSoft)
+                ) {
+                    Text("Timer", fontSize = 12.sp)
+                }
+                Spacer(Modifier.width(6.dp))
+                OutlinedButton(
+                    onClick = { selectedPage = RadioCockpitPage.ALARM },
+                    modifier = Modifier.height(36.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, if (selectedPage == RadioCockpitPage.ALARM) RadioBlue else Color(0xFF174968)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = if (selectedPage == RadioCockpitPage.ALARM) Color.White else RadioBlueSoft)
+                ) {
+                    Text("Wecker", fontSize = 12.sp)
                 }
             }
         }
