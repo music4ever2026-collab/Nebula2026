@@ -968,3 +968,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Die weiße Kernlinie und der bestätigte NEBULA-Blau-Glow bleiben erhalten. DAB SPACE und eigenständige NEBULA PULSE nutzen weiterhin denselben Renderer.
 - Code-Commit auf `development`: `899c89c5ed7d4d26f5ec9a4da5b5fdbd45aefc04`.
 - Build und Gerätetest für diese Fassung ausstehend. Testziel: Positionen dürfen nicht wandern; nur lokale Frequenzbänder erzeugen einzelne scharfe Peaks, Ruhe ergibt eine gerade Linie.
+
+
+## NEBULA PULSE – symmetrische Peaks pro Frequenzband (2026-12-04)
+- Nutzerpräzisierung: Ein einzelnes Frequenzband (Beispiel 80 Hz) schlägt gleichzeitig und gleich stark nach oben und unten aus. Beide Seiten sind synchron und bilden einen symmetrischen Peak um die Mittellinie.
+- Die bisherige alternierende Polarität (ein Band nur nach oben, das nächste nur nach unten) wurde entfernt.
+- Renderer zeichnet nun zwei parallele Konturen (oberhalb/unterhalb der Basislinie), deren Ausschlagshöhe aus exakt demselben FFT-Band und demselben Frame stammt. Bass außen, Mitten/Höhen in der Mitte; Frequenzpositionen bleiben statisch.
+- Code-Commit auf `development`: `2708303226c659cf703c60b7ea37fbfc4889031e`.
+- Build und Gerätetest für die symmetrische Version ausstehend.
