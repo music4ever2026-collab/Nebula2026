@@ -743,3 +743,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Der vorherige Workflow #282 (Run-ID `47299905177`) endete als `cancelled`, weil der nachfolgende Push den Lauf ablöste. Der erfolgreiche Folge-Workflow #283 ist der maßgebliche grüne Nachweis für den aktuellen Stand.
 - Workflow-Link: https://github.com/firetvstick2k2-afk/NEBULA/actions/runs/47300582018
 - Nächster Schritt: Favicon im DAB-SPACE-Logo-Feld anzeigen; danach echte Audiodaten für die Visualizer/NEBULA Pulse anbinden.
+
+
+## DAB-SPACE – dynamische Senderlogo-Anzeige implementiert (2026-12-04)
+- Der bisherige statische Platzhalter „RADIO LOGO“ wurde im DAB-SPACE-Cockpit durch das dynamische Radio-Browser-Favicon ersetzt.
+- `NebulaRadioLandscapeCockpit` nutzt jetzt Coil Compose `AsyncImage`, um die übergebene Favicon-URL zu laden und innerhalb der bestehenden Logo-Kachel proportional (`ContentScale.Fit`) darzustellen. Das NEBULA-Rahmenlayout bleibt bestehen.
+- Bei leerer Favicon-URL oder Ladefehler wird weiterhin ein klarer „RADIO LOGO“-Fallback angezeigt; die Cockpit-Ansicht bleibt dadurch auch bei Sendern ohne Logo nutzbar.
+- Geänderte Dateien: `app/src/main/java/de/firetvstick2k2/nebulastream/RadioScreen.kt` (Favicon-Rendering und Fehler-Fallback) sowie `app/build.gradle.kts` (Dependency `io.coil-kt:coil-compose:2.7.0`).
+- Commits: `670ab32364cca996f0bd2ef81077879afd75498d` (Logo-Rendering) und `5eeb75a95c0f8e170ea4434388b60d32f38ec34c` (Coil-Dependency).
+- Status: implementiert und an GitHub Actions übergeben; CI-Build und echter Gerätetest stehen für diesen Schritt noch aus. Zu prüfen: DAB SPACE mit Sender mit Favicon, Sender ohne Favicon sowie Favicon-URL, die nicht erreichbar ist. Danach folgt echte Audio-Datenanbindung für Visualizer/NEBULA Pulse.
