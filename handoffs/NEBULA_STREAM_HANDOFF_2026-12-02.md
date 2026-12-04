@@ -864,3 +864,10 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Korrektur: DAB-Inhaltszeile als Ganzes leicht nach oben verschoben (`-2 %` der Cockpithöhe); Logo-Spaltengewicht auf den vorherigen Wert 0,27 und Textspaltengewicht auf 0,73 zurückgesetzt. So bleibt die frühere Logo-Größe erhalten und beide Elemente bewegen sich gemeinsam nach oben.
 - Uhrposition und kompakte Steuerleiste bleiben unverändert.
 - Code-Commit: `e578938647e65a33fa9977002602302d84641969`. CI und Gerätetest ausstehend.
+
+
+## DAB SPACE – Logo separat nach oben, Sendertext zurück auf Ausgangsposition (2026-12-04)
+- Präzisierung des Nutzerfeedbacks: Die Senderlogo-Größe war bereits korrekt und darf nicht verändert werden. Ausschließlich das Logo soll innerhalb des linken blauen Rahmens nach oben rücken. Der Sendertext soll unabhängig davon wieder seine ursprüngliche vertikale Position erhalten.
+- Umsetzung in `RadioScreen.kt`: gemeinsame vertikale Verschiebung der gesamten DAB-Zeile entfernt; stattdessen nur die Logo-Box mit `offset(y = -cockpitHeight * 0.02f)` nach oben verschoben. Logo-Spaltengewicht bleibt exakt bei 0,27 (ursprüngliche Größe); Textspalte bleibt 0,73 und wird nicht versetzt.
+- Uhr und kompakte Steuerleiste unverändert.
+- Code-Commit: `50156023c044e11711beb815363f088c83fd6e7a`. CI und Gerätetest ausstehend.
