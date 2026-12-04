@@ -373,6 +373,17 @@ private fun NebulaDjaneSkin(
             else -> ContentScale.Fit
         }
         Box(frameModifier.background(Color.Black)) {
+        if (landscape) {
+            // Fill the complete cockpit with a soft atmospheric version of the artwork,
+            // while keeping the complete DJ portrait visible in the foreground.
+            Image(
+                painter = painterResource(id = R.drawable.nebula_djane),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize().blur(18.dp),
+                contentScale = ContentScale.Crop
+            )
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.28f)))
+        }
         Image(
             painter = painterResource(id = R.drawable.nebula_djane),
             contentDescription = "NEBULA DJANE",
@@ -384,7 +395,7 @@ private fun NebulaDjaneSkin(
                     rotationZ = idleSway
                     translationY = idleSway * 1.8f
                 },
-            contentScale = artworkScale
+            contentScale = if (landscape) ContentScale.Fit else artworkScale
         )
 
         // Restrained light overlays preserve the portrait while responding to real FFT.
