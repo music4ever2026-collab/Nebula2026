@@ -805,3 +805,13 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Nutzer stellt klar: Ein Datum wird nicht benötigt und soll nicht angezeigt werden. Ausschließlich die Uhrzeit im 24-Stunden-Format ist gewünscht.
 - Der konkrete Fehler betrifft nur DAB SPACE: Die Uhrzeit sitzt noch nicht sauber innerhalb des Uhrkastens/der Umrandung und muss korrekt zentriert und vollständig innerhalb des Kastens positioniert werden.
 - Keine Datumszeile ergänzen oder Platz für ein Datum vorsehen.
+
+
+## Radio-Cockpit – Folgekorrekturen nach Gerätetest (2026-12-04)
+- Nutzerpräzisierung: Im DAB-SPACE-Uhrkasten ausschließlich die Uhrzeit anzeigen; kein Datum. Fehler war die Positionierung/Größe der Uhrzeit im Rahmen.
+- Umsetzung auf `development`:
+  - `RadioScreen.kt`: Datums-State und Datumsformatierung entfernt. Uhrkasten erhält eine definierte Mindestbreite/-höhe und zentriert die Uhrzeit allein vertikal/horizontal. Schließen-X ist kleiner und dezenter.
+  - `RadioVisualizerSkins.kt`: DJANE-Artwork wird im Landscape-Cockpit ohne Idle-Zoom, Rotation oder vertikale Verschiebung gerendert, damit der obere Bildbereich/Kopf nicht durch die Animation angeschnitten wird. Portrait-Verhalten bleibt unverändert.
+- Commits: `d2212bd45e1687a9a247e857769cad6138de7c13` (DAB-Uhr / dezentes X), `c3c0ddc3b7a613d7faa75f5525e48a2edf7add45` (DJANE-Landscape ohne künstliches Cropping durch Bewegung).
+- Noch offen aus dem Gerätetest: Die normale Radio-Hauptseite benötigt ein eigenes responsives Landscape-Layout, damit sie nach Schließen des Cockpits im Querformat nicht wie eine gestreckte Hochformatseite wirkt. Das ist ein separater nächster Implementierungsschritt und wurde in diesen beiden Commits noch nicht umgesetzt.
+- Status: Code committed; CI-Build und Gerätetest für diese Änderungen stehen noch aus. Gerätetest: DAB-Uhrzeit sitzt komplett im Kasten, X wirkt dezenter, DJANE-Kopf vollständig sichtbar.
