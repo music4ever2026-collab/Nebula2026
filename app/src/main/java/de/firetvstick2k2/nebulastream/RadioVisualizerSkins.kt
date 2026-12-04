@@ -319,16 +319,30 @@ fun NebulaPulseSkin(
     amplitudeFraction: Float? = null
 ) {
     val safeSpectrum = if (spectrum.isNotEmpty()) spectrum else FloatArray(24)
-    val bassEnergy = (safeSpectrum.take(8).average().toFloat() / 255f).coerceIn(0f, 1f)
-    val toneEnergy = (safeSpectrum.drop(8).average().toFloat() / 255f).coerceIn(0f, 1f)
+    // Per-band transient envelope: fast attack on a new beat, fast natural
+    // release afterwards. Sustained FFT energy cannot pin the peaks at full height.
+    val previousBands = remember { FloatArray(24) }
+    val transientPeaks = remember { FloatArray(24) }
+    val bandLevels = FloatArray(24) { index ->
+        val current = (safeSpectrum.getOrElse(index) { 0f } / 255f).coerceIn(0f, 1f)
+        val previous = previousBands[index]
+        val rise = (current - previous).coerceAtLeast(0f)
+        val trigger = (rise * 3.8f).coerceIn(0f, 1f)
+        transientPeaks[index] = maxOf(trigger, transientPeaks[index] * 0.70f)
+        previousBands[index] = current
+        // A little residual response keeps sustained notes visible without holding peaks.
+        maxOf(transientPeaks[index], current * 0.10f)
+    }
+    val bassEnergy = (bandLevels.take(8).average().toFloat()).coerceIn(0f, 1f)
+    val toneEnergy = (bandLevels.drop(8).average().toFloat()).coerceIn(0f, 1f)
     val bass by animateFloatAsState(
         targetValue = bassEnergy,
-        animationSpec = tween(durationMillis = 55),
+        animationSpec = tween(durationMillis = 28),
         label = "nebula-pulse-bass"
     )
     val tones by animateFloatAsState(
         targetValue = toneEnergy,
-        animationSpec = tween(durationMillis = 65),
+        animationSpec = tween(durationMillis = 34),
         label = "nebula-pulse-tones"
     )
 
@@ -355,7 +369,7 @@ fun NebulaPulseSkin(
                 val bandIndexInZone = bandPosition.toInt().coerceIn(0, bandCount - 1)
                 val withinBand = bandPosition - bandIndexInZone
                 val bandIndex = if (isOuterBass) bandIndexInZone else 8 + bandIndexInZone
-                val energy = (safeSpectrum.getOrElse(bandIndex) { 0f } / 255f).coerceIn(0f, 1f)
+                val energy = bandLevels.getOrElse(bandIndex) { 0f }
 
                 // Fixed, narrow peak per band. No movement, sweep or phase.
                 val distanceFromPeak = kotlin.math.abs(withinBand - 0.5f) * 2f
