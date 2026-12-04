@@ -752,3 +752,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Geänderte Dateien: `app/src/main/java/de/firetvstick2k2/nebulastream/RadioScreen.kt` (Favicon-Rendering und Fehler-Fallback) sowie `app/build.gradle.kts` (Dependency `io.coil-kt:coil-compose:2.7.0`).
 - Commits: `670ab32364cca996f0bd2ef81077879afd75498d` (Logo-Rendering) und `5eeb75a95c0f8e170ea4434388b60d32f38ec34c` (Coil-Dependency).
 - Status: implementiert und an GitHub Actions übergeben; CI-Build und echter Gerätetest stehen für diesen Schritt noch aus. Zu prüfen: DAB SPACE mit Sender mit Favicon, Sender ohne Favicon sowie Favicon-URL, die nicht erreichbar ist. Danach folgt echte Audio-Datenanbindung für Visualizer/NEBULA Pulse.
+
+
+## DAB-SPACE – verbindlicher NEBULA-Radio-Fallback (2026-12-04)
+- Nutzer hat das zuletzt generierte quadratische Radio-Motiv ohne Schriftzug ausdrücklich als endgültiges Platzhalterbild bestätigt („genau dieses Bild eins zu eins“).
+- Das Motiv zeigt ausschließlich ein mittig platziertes, hochwertiges Radio mit Antenne, Lautsprecher, Equalizer-Display und Bedienelementen; dunkler Weltraum-/Nebel-Hintergrund und leuchtender Neonblau-Rahmen. Kein zusätzlicher NEBULA-Text im Bild.
+- Verbindliche Anzeige-Regel: Wenn ein Sender-Favicon vorhanden und ladbar ist, wird das Senderlogo angezeigt. Wenn das Favicon fehlt oder nicht geladen werden kann, wird exakt dieses NEBULA-Radio-Bild als Fallback in derselben DAB-SPACE-Logo-Kachel verwendet.
+- Geltungsbereich: ausschließlich die Senderlogo-Kachel im Internet-Radio-DAB-SPACE-Cockpit. Keine Änderung an anderen Playern, Visualizer-Skins oder Layout-Hintergründen.
+- Status: Gestaltung vom Nutzer final bestätigt; Einbindung der Grafikdatei und Ersetzen des bisherigen Text-Fallbacks stehen noch aus. Anschließend CI-Build und Gerätetest (Sender mit Favicon, ohne Favicon und mit fehlerhafter Favicon-URL).
