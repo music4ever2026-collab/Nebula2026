@@ -437,6 +437,7 @@ private enum class RadioCockpitPage(val label: String) {
     NEON_BARS("NEON BARS"),
     NEBULA_MUSIC("NEBULA MUSIC"),
     DJANE("DJANE"),
+    NEBULA_PULSE("NEBULA PULSE"),
     TIMER("Timer"),
     ALARM("Wecker")
 }
@@ -650,11 +651,13 @@ private fun NebulaRadioLandscapeCockpit(
                 }
                 RadioCockpitPage.NEON_BARS,
                 RadioCockpitPage.NEBULA_MUSIC,
-                RadioCockpitPage.DJANE -> {
+                RadioCockpitPage.DJANE,
+                RadioCockpitPage.NEBULA_PULSE -> {
                     val visualizerSkin = when (selectedPage) {
                         RadioCockpitPage.NEON_BARS -> RadioVisualizerSkin.NEON_BARS
                         RadioCockpitPage.NEBULA_MUSIC -> RadioVisualizerSkin.NEBULA_MUSIC
-                        else -> RadioVisualizerSkin.DJANE
+                        RadioCockpitPage.DJANE -> RadioVisualizerSkin.DJANE
+                        else -> RadioVisualizerSkin.NEBULA_PULSE
                     }
                     Box(Modifier.fillMaxWidth().weight(0.70f)) {
                         NebulaRadioVisualization(
@@ -719,7 +722,8 @@ private fun NebulaRadioLandscapeCockpit(
                             RadioCockpitPage.DAB_SPACE,
                             RadioCockpitPage.NEON_BARS,
                             RadioCockpitPage.NEBULA_MUSIC,
-                            RadioCockpitPage.DJANE
+                            RadioCockpitPage.DJANE,
+                            RadioCockpitPage.NEBULA_PULSE
                         ).forEach { page ->
                             DropdownMenuItem(
                                 text = {
