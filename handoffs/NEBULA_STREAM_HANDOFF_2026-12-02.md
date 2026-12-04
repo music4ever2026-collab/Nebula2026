@@ -712,3 +712,25 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Die vollständige Konfiguration mehrerer Wecker und Timer erfolgt zentral unter **Einstellungen > Radio**: Uhrzeit, Wiederholungstage, Favoritensender, Wecklautstärke, speichern/bearbeiten/aktivieren/deaktivieren/löschen sowie Sleep-Timer-Optionen.
 - Die app-weite Hintergrundwiedergabe bleibt ausdrücklich zurückgestellt und wird erst in einem späteren eigenen Arbeitsabschnitt angegangen. Bis dahin keine ungefragten Änderungen an den Wiedergabe-Lifecycle-/Service-Architekturen vornehmen.
 - Diese Entscheidung ergänzt die bestehende Anforderung zur Hintergrundwiedergabe, ändert aber nicht deren spätere Zielsetzung. Radio bleibt weiterhin getrennt von Live-TV- und Video-Player-Funktionen.
+
+
+## NEBULA Radio – DAB-SPACE-Cockpit: aktueller Implementierungsstand und Handoff-Regel (2026-12-04)
+- Der Radio-Vollbildmodus wurde als eigenes Landscape-Cockpit begonnen. Einstieg über den Vollbild-Button im Radio-Mini-Player; beim Öffnen wird Querformat angefordert. Der bestehende Media3-Player bleibt derselbe Player, damit der Stream beim Öffnen nicht neu gestartet werden muss.
+- Radio-exklusive Cockpit-Seiten: DAB SPACE (Standard), NEON BARS, NEBULA MUSIC, DJANE, Timer und Wecker. DAB SPACE bleibt ausschließlich im Radio-Cockpit und darf nicht in den allgemeinen/shared Visualizer-Skin-Selector anderer Player aufgenommen werden. Der gemeinsame RadioVisualizerSkin-Enum und dessen Selector bleiben auf NEON BARS, NEBULA MUSIC und DJANE begrenzt.
+- Hintergrundasset: app/src/main/res/drawable-nodpi/nebula_radio_landscape_background.png; es dient als statischer Hintergrund. Uhr/Datum, Senderlogo, Sendername, Metadaten, Bedienelemente und Navigation werden als dynamische Compose-Elemente darübergelegt.
+- Cockpit-Auswahl wird in SharedPreferences nebula_radio unter cockpit_page gespeichert. Uhr/Datum aktualisieren sich sekündlich. Keep-Screen-On ist auf den sichtbaren Cockpit-Modus begrenzt.
+- Der RadioStation-Datensatz enthält favicon; dieses wird bereits an NebulaRadioLandscapeCockpit übergeben, aber im Logo-Feld noch nicht tatsächlich gerendert. Aktuell steht dort noch ein Platzhalter. Logo-Anzeige und lokales Caching sind offen.
+- Die drei bestehenden Visualizer-Ansichten sind eingebunden, erhalten im Cockpit aktuell jedoch nur ein statisches FloatArray(24) mit Nullen. Echte Audio-Reaktivität/NEBULA Pulse ist noch offen.
+- Timer-/Wecker-Seiten sind derzeit nur Hinweis-/Platzhalteransichten. Die vollständige Konfiguration gehört zentral nach Einstellungen > Radio; Implementierung und Alarm-/Timer-Planung sind offen.
+- Sechs untere Cockpit-Bereiche sind vorhanden und schalten die Radio-Cockpit-Seiten um. Die vollständige Funktionalität und Geräteprüfung aller Bereiche steht noch aus.
+- Relevante Commits auf development: f0436fff6819009a79d059a396e257759263ade2 (Radio-only Cockpit-Grundgerüst), db82b3b3ad77088161fcce03d246b3aade7beee0 (Fullscreen-Button), 1d4a2f19b96a5ca0ce608dce57c9486c70ee8ff9 (doppelten Fullscreen-Button entfernt), dce7fe5b68d077923da891797a6ed2c71513053b (Build-Fehler durch versehentliches @Composable vor Enum korrigiert).
+- GitHub Actions Run #281 war wegen des ungültigen @Composable-Annotationsziels fehlgeschlagen. Für den Fix-Commit dce7fe5b68d077923da891797a6ed2c71513053b läuft Workflow #282 (Run-ID 47299905177) zum Zeitpunkt dieses Handoff-Eintrags noch; Ergebnis muss vor weiterer Gerätefreigabe geprüft werden: https://github.com/firetvstick2k2-afk/NEBULA/actions/runs/47299905177
+- Nächste Schritte in Reihenfolge: (1) Run #282 abschließend prüfen und ggf. Fehler aus Logs beheben, (2) Favicon/Logo im DAB-SPACE-Feld tatsächlich rendern, (3) echte Audio-Datenquelle für Visualizer/NEBULA Pulse integrieren, (4) Timer und Wecker unter Einstellungen > Radio implementieren und Cockpit-Schnellzugriffe verbinden, (5) Navigation/Streamfortsetzung/Querformat auf echtem Gerät testen, (6) alle Regressionen prüfen.
+
+## Verbindliche Handoff-Pflege und Ideen-Protokoll (Nutzerentscheidung 2026-12-04)
+- Das bestehende zentrale Projekthandoff ist handoffs/NEBULA_STREAM_HANDOFF_2026-12-02.md auf Branch development (nicht DEVELOPMENT_HANDOFF.md im Repository-Root).
+- Jede tatsächliche Codeänderung wird zeitnah im Handoff dokumentiert, einschließlich betroffener Dateien, Verhalten, Commit-SHA und zugehörigem GitHub-Actions-Workflow/Status.
+- Jede neue Nutzeridee oder Anforderung wird sofort im Handoff festgehalten, auch wenn sie zunächst nur vorgemerkt ist. Dabei klar als Idee, verbindliche Entscheidung, geplant, in Arbeit, umgesetzt oder gerätegetestet kennzeichnen.
+- Tests und Nutzer-Rückmeldungen werden mit Ergebnis dokumentiert. CI-Erfolg und erfolgreicher Gerätetest sind getrennte Nachweise und dürfen nicht verwechselt werden.
+- Bei jedem Chatwechsel ist dieses Handoff die maßgebliche Übergabe; vor Fortsetzung zuerst den aktuellen Stand aus diesem Dokument und den aktuellen GitHub-Status prüfen.
+- Entwicklung ausschließlich auf development; main bleibt unangetastet.
