@@ -413,7 +413,6 @@ fun NebulaRadioScreen() {
 }
 
 
-@Composable
 private enum class RadioCockpitPage(val label: String) {
     DAB_SPACE("DAB SPACE"),
     NEON_BARS("NEON BARS"),
