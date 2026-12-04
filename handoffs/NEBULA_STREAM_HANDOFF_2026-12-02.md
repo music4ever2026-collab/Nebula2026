@@ -905,3 +905,18 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Umsetzung in `RadioScreen.kt`: Logo-Box bleibt in Größe und horizontaler Position unverändert; vertikaler Offset wird von 5,8 % auf 7,3 % der Cockpithöhe erhöht. Textspalte bleibt in Größe und horizontaler Position unverändert; vertikaler Offset wird von 3,5 % auf 5,0 % der Cockpithöhe erhöht. Damit werden beide Elemente jeweils um weitere 1,5 % der Cockpithöhe angehoben.
 - Uhr, Hintergrundrahmen, kompakte Steuerleiste, Skins und X-Orientierungslogik bleiben unverändert.
 - Code-Commit: 597c5d9d862f33e62616be949732c08e2254940a. CI-Build und anschließender Gerätetest stehen noch aus.
+
+
+## DAB SPACE – letzte Mikro-Feinausrichtung und Start von NEBULA Pulse (2026-12-04)
+- Nutzerfeedback zum aktuellen Screenshot: Senderlogo und kompletter Sendertext sollen nur noch einen winzigen Schritt gemeinsam höher rücken; Uhr ist korrekt und bleibt unverändert.
+- Umsetzung in `RadioScreen.kt`: Logo vertikaler Offset von 7,3 % auf 7,7 % der Cockpithöhe; Textspalte von 5,0 % auf 5,4 %. Größe und horizontale Position bleiben unverändert. Uhr, X-Orientierungsverhalten, Steuerleiste und bestehende Skins bleiben unberührt.
+- Code-Commit für die Mikro-Feinausrichtung und Vorbereitung der neuen Skin-Auswahl: `3fffaa6484b59071f90b708fc7895fd83f047849`; Skin-/Visualisierungs-Implementierung: `e43d2efe282598b5361b8efd357eaee4ccdd6b01); Einbindung in Cockpit-Auswahl: `77c761997fe33c935711e2f645dbbe5f774835b5`.
+
+## NEBULA PULSE – erste Implementierungsphase (2026-12-04)
+- Nutzer gibt grünes Licht, direkt mit dem neuen Scope zu beginnen.
+- Neuer eigenständiger Radio-Skin `NEBULA PULSE`, zusätzlich zu DAB SPACE, NEON BARS, NEBULA MUSIC und DJANE; bestehende Skins bleiben erhalten und unverändert.
+- Visualisierung: horizontale weiße Kernlinie mit blauem Neon-Glow; symmetrische Impulse beginnen in der Mitte und laufen sichtbar nach links und rechts außen. Die Ausschläge reagieren auf die tiefen FFT-Bänder/Bassenergie; kräftiger Bass erzeugt deutlich stärkere Ausschläge, ruhige Passagen bleiben dezent. Dezente laufende Phasenbewegung unterstützt den Eindruck der Ausbreitung.
+- Der Skin ist in `RadioVisualizerSkin`, im Renderer `NebulaRadioVisualization`, im Radio-Cockpit-Seitenrouting und im SKINS-Popup ergänzt. Kein Eingriff in die bestehenden Visualizer-Skins.
+- Technische Basis: dieselbe bestehende `spectrum`-FFT-Datenquelle des Radio-Players, kein zweiter Audio-Capture-Worker und keine Änderung am Player.
+- Noch offen: CI-Build/Kotlin-Compile sowie echter Gerätetest mit Musik unterschiedlicher Bassintensität, leisen Passagen, Pause und Stop. Danach Feintuning der Amplitude, Ausbreitungsgeschwindigkeit und Linienposition nach Nutzerfeedback.
+- Umgesetzte Commits: `e43d2efe282598b5361b8efd357eaee4ccdd6b01` und `77c761997fe33c935711e2f645dbbe5f774835b5`; DAB-Positionsfeinschliff: `3fffaa6484b59071f90b708fc7895fd83f047849`.
