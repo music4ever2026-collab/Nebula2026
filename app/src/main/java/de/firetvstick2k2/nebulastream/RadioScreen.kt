@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import coil.compose.AsyncImage
 import androidx.compose.ui.text.style.TextAlign
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -521,13 +522,25 @@ private fun NebulaRadioLandscapeCockpit(
                                 .background(Color(0xB5080B12), RoundedCornerShape(18.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                "RADIO\nLOGO",
-                                color = RadioBlueSoft,
-                                textAlign = TextAlign.Center,
-                                fontSize = (cockpitHeight.value * 0.045f).sp,
-                                fontWeight = FontWeight.Bold
-                            )
+                            var logoLoadFailed by remember(favicon) { mutableStateOf(favicon.isBlank()) }
+                            if (!logoLoadFailed) {
+                                AsyncImage(
+                                    model = favicon,
+                                    contentDescription = "Senderlogo von $stationName",
+                                    modifier = Modifier.fillMaxSize().padding(10.dp)
+                                        .clip(RoundedCornerShape(12.dp)),
+                                    contentScale = ContentScale.Fit,
+                                    onError = { logoLoadFailed = true }
+                                )
+                            } else {
+                                Text(
+                                    "RADIO\\nLOGO",
+                                    color = RadioBlueSoft,
+                                    textAlign = TextAlign.Center,
+                                    fontSize = (cockpitHeight.value * 0.045f).sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                         Column(
                             Modifier.weight(0.73f),
