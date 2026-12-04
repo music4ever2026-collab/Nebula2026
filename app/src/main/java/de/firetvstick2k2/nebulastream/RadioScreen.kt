@@ -618,14 +618,6 @@ private fun NebulaRadioLandscapeCockpit(
             when (selectedPage) {
                 RadioCockpitPage.DAB_SPACE -> {
                     Box(Modifier.fillMaxWidth().weight(0.70f)) {
-                        NebulaPulseSkin(
-                            spectrum = spectrum,
-                            landscape = true,
-                            modifier = Modifier.fillMaxWidth().fillMaxHeight(0.32f)
-                                .align(Alignment.BottomCenter),
-                            showTitle = false,
-                            transparentBackground = true
-                        )
                     Row(
                         Modifier.fillMaxSize(),
                         horizontalArrangement = Arrangement.spacedBy(cockpitWidth * 0.025f),
@@ -673,6 +665,16 @@ private fun NebulaRadioLandscapeCockpit(
                                 fontSize = (cockpitHeight.value * 0.034f).sp)
                         }
                     }
+                        // Draw last so the live scope stays above the station logo and text.
+                        NebulaPulseSkin(
+                            spectrum = spectrum,
+                            landscape = true,
+                            modifier = Modifier.fillMaxSize(),
+                            showTitle = false,
+                            transparentBackground = true,
+                            baselineFraction = 0.68f,
+                            amplitudeFraction = 0.32f
+                        )
                     }
                 }
                 RadioCockpitPage.NEON_BARS,
