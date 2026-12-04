@@ -1014,3 +1014,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Standalone NEBULA PULSE bleibt unverändert.
 - Code-Commit auf `development`: `804ca8c9803b63f71fcd39f60973ea22f9b1119a`.
 - CI-Build und Gerätetest ausstehend; beim Test nur die neue Linienposition bewerten.
+
+
+## DAB SPACE – Scope-Mittellinie auf 90 % gesetzt (2026-12-04)
+- Nutzerfeedback zum Build mit 76 %: die Verschiebung war sichtbar, aber noch zu gering. Gewünschte Position ist nun 90 % der Scope-Fläche.
+- DAB-spezifischer Parameter `baselineFraction` in `RadioScreen.kt` von 0,76 auf 0,90 gesetzt. Damit liegt die horizontale Linie deutlich weiter unten; die Peaks schlagen weiterhin symmetrisch ober- und unterhalb aus.
+- Peak-Höhe (0,20), Frequenzzonen, Bass-Transienten, Attack/Release, Farbe und Standalone NEBULA PULSE bleiben unverändert.
+- Code-Commit auf `development`: `41034e1623f90dfb94f39aecc65b7348864a6c60`.
+- CI-Build und Gerätetest ausstehend.
