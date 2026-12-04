@@ -490,17 +490,33 @@ private fun NebulaRadioLandscapeCockpit(
                             if (fft == null || fft.size < 8) return
                             val bins = FloatArray(24)
                             val usable = (fft.size / 2).coerceAtLeast(1)
+                            // Android Visualizer reports the capture rate in milli-Hz.
+                            // Build logarithmic frequency buckets so the Pulse renderer can
+                            // distinguish the region around/above the user's ~80 Hz bass threshold.
+                            val sampleRateHz = (samplingRate / 1000f).coerceAtLeast(8_000f)
+                            val binWidthHz = sampleRateHz / fft.size.toFloat()
+                            val minFrequency = 30f
+                            val maxFrequency = minOf(12_000f, sampleRateHz * 0.48f)
                             for (i in bins.indices) {
-                                val start = 1 + (i * (usable - 1) / bins.size)
-                                val end = (1 + ((i + 1) * (usable - 1) / bins.size)).coerceAtLeast(start + 1)
+                                val lowHz = minFrequency * kotlin.math.pow(
+                                    maxFrequency / minFrequency,
+                                    i / bins.size.toFloat()
+                                )
+                                val highHz = minFrequency * kotlin.math.pow(
+                                    maxFrequency / minFrequency,
+                                    (i + 1) / bins.size.toFloat()
+                                )
+                                val startBin = (lowHz / binWidthHz).toInt().coerceIn(1, usable - 1)
+                                val endBin = (highHz / binWidthHz).toInt().coerceAtLeast(startBin + 1)
+                                    .coerceAtMost(usable)
                                 var peak = 0.0
-                                for (bin in start until end.coerceAtMost(usable)) {
+                                for (bin in startBin until endBin) {
                                     val real = fft[2 * bin].toInt()
                                     val imaginary = fft[2 * bin + 1].toInt()
                                     val magnitude = kotlin.math.sqrt((real * real + imaginary * imaginary).toDouble())
                                     if (magnitude > peak) peak = magnitude
                                 }
-                                bins[i] = (kotlin.math.log10(1.0 + peak) * 78.0).toFloat().coerceIn(0f, 255f)
+                                bins[i] = (kotlin.math.log10(1.0 + peak) * 92.0).toFloat().coerceIn(0f, 255f)
                             }
                             spectrum = bins
                         }
