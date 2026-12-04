@@ -4,6 +4,16 @@ import android.app.Activity
 import android.content.Context
 import android.content.pm.ActivityInfo
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.activity.compose.BackHandler
@@ -387,6 +397,137 @@ fun NebulaRadioScreen() {
     playbackError?.let { error ->
         AlertDialog(onDismissRequest = { playbackError = null }, title = { Text("Radio-Stream") },
             text = { Text(error) }, confirmButton = { TextButton(onClick = { playbackError = null }) { Text("OK") } })
+    }
+}
+
+
+@Composable
+private fun NebulaRadioLandscapeCockpit(
+    stationName: String,
+    subtitle: String,
+    bitrate: Int,
+    playing: Boolean,
+    onPlayPause: () -> Unit,
+    onStop: () -> Unit,
+    onClose: () -> Unit
+) {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
+    }
+    var selectedTab by remember { mutableStateOf("Radio") }
+    var clockText by remember { mutableStateOf("") }
+    var dateText by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val now = Date()
+            clockText = SimpleDateFormat("HH:mm", Locale.GERMANY).format(now)
+            dateText = SimpleDateFormat("EEE, dd. MMM yyyy", Locale.GERMANY).format(now)
+            kotlinx.coroutines.delay(1000)
+        }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+        Image(
+            painter = painterResource(id = R.drawable.nebula_radio_landscape_background),
+            contentDescription = "NEBULA RADIO Weltraum-Hintergrund",
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = maxWidth * 0.025f, vertical = maxHeight * 0.025f),
+            verticalArrangement = Arrangement.spacedBy(maxHeight * 0.018f)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().weight(0.13f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("NEBULA RADIO", color = Color.White, fontSize = (maxHeight.value * 0.075f).sp,
+                        fontWeight = FontWeight.Black, letterSpacing = 2.sp, maxLines = 1)
+                    Text("Internet Radio · LIVE", color = RadioBlueSoft,
+                        fontSize = (maxHeight.value * 0.034f).sp, maxLines = 1)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(clockText, color = Color.White, fontSize = (maxHeight.value * 0.075f).sp,
+                        fontWeight = FontWeight.Bold)
+                    Text(dateText, color = RadioBlueSoft, fontSize = (maxHeight.value * 0.029f).sp)
+                }
+                Spacer(Modifier.width(maxWidth * 0.025f))
+                TextButton(onClick = onClose) {
+                    Text("✕", color = RadioBlueSoft, fontSize = (maxHeight.value * 0.05f).sp)
+                }
+            }
+
+            Row(
+                Modifier.fillMaxWidth().weight(0.52f),
+                horizontalArrangement = Arrangement.spacedBy(maxWidth * 0.025f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    Modifier.fillMaxHeight().weight(0.27f).aspectRatio(1f)
+                        .border(2.dp, RadioBlue, RoundedCornerShape(18.dp))
+                        .background(Color(0xB5080B12), RoundedCornerShape(18.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("SENDER\nLOGO", color = RadioBlueSoft, textAlign = TextAlign.Center,
+                        fontSize = (maxHeight.value * 0.045f).sp, fontWeight = FontWeight.Bold)
+                }
+                Column(Modifier.weight(0.73f), verticalArrangement = Arrangement.spacedBy(maxHeight * 0.012f)) {
+                    Text(if (playing) "● JETZT LÄUFT" else "NEBULA RADIO",
+                        color = RadioBlue, fontSize = (maxHeight.value * 0.032f).sp, fontWeight = FontWeight.Bold)
+                    Text(stationName.ifBlank { "Noch kein Sender ausgewählt" },
+                        color = Color.White, fontSize = (maxHeight.value * 0.065f).sp,
+                        fontWeight = FontWeight.Black, maxLines = 1)
+                    if (subtitle.isNotBlank()) Text(subtitle, color = RadioBlueSoft,
+                        fontSize = (maxHeight.value * 0.038f).sp, maxLines = 1)
+                    if (bitrate > 0) Text("$bitrate kbit/s", color = Color.White,
+                        fontSize = (maxHeight.value * 0.034f).sp)
+                }
+            }
+
+            Row(
+                Modifier.fillMaxWidth().weight(0.15f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                OutlinedButton(onClick = onStop, border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue)) {
+                    Text("■", color = RadioBlue, fontSize = 24.sp)
+                }
+                Button(onClick = onPlayPause, colors = ButtonDefaults.buttonColors(containerColor = RadioBlue),
+                    modifier = Modifier.height(maxHeight * 0.13f)) {
+                    Text(if (playing) "Ⅱ" else "▶", color = Color.White, fontSize = (maxHeight.value * 0.06f).sp)
+                }
+            }
+
+            Row(
+                Modifier.fillMaxWidth().weight(0.16f),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val tabs = listOf("Radio", "Equalizer", "Nebula Music", "DJANE", "Timer", "Wecker")
+                tabs.forEach { tab ->
+                    val active = selectedTab == tab
+                    Surface(
+                        modifier = Modifier.weight(1f).fillMaxHeight().clickable { selectedTab = tab },
+                        color = if (active) Color(0xCC063B70) else Color(0xB5080B12),
+                        shape = RoundedCornerShape(10.dp),
+                        border = androidx.compose.foundation.BorderStroke(
+                            if (active) 2.dp else 1.dp,
+                            if (active) RadioBlue else Color(0xFF174968)
+                        )
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(tab, color = if (active) Color.White else RadioBlueSoft,
+                                fontSize = (maxHeight.value * 0.032f).sp,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                textAlign = TextAlign.Center, maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
