@@ -889,3 +889,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
   - Sendertext-Spalte wird unabhängig von 2,0 % auf 3,5 % der Cockpithöhe nach oben verschoben, damit der gesamte Textblock optisch mittiger zum Senderlogo sitzt.
   - Kompakte Steuerleiste und Scope-Bereich unverändert.
 - Code-Commit: `b48bdb40db3d0be66fe13c1f076a1369073027e4`. CI und Gerätetest ausstehend.
+
+
+## Radio-Cockpit – Hochformat nach X-Schließen wiederherstellen (2026-12-04)
+- Nutzer hat den tatsächlichen Fehler präzisiert: Radio läuft im DAB-SPACE-Vollbild-Querformat; Tippen auf das dezente X schließt das Cockpit und führt zurück zum normalen Radio-Menü (Sender, Suche etc.), aber dieses Menü bleibt im Querformat und kann nicht zurück ins Hochformat wechseln.
+- Ursache im Code bestätigt: Die Exit-Pfade (X, Dialog-Dismiss und BackHandler) setzten `requestedOrientation` erneut fest auf `SCREEN_ORIENTATION_LANDSCAPE`.
+- Korrektur in `RadioScreen.kt`: Vor dem Öffnen des Cockpits wird die bisherige Activity-Orientierung gespeichert. Beim Verlassen über X, Back oder Dialog-Dismiss wird genau diese vorherige Orientierung wiederhergestellt, statt Landscape festzuhalten. Beide Einstiege ins Cockpit verwenden dieselbe Sicherung.
+- Änderung betrifft nur den Wechsel zwischen normalem Radio-Menü und Vollbild-Cockpit; Skin-Auswahl, Player und Layout bleiben unverändert.
+- Code-Commit: `7ad09e613cdf122852e7cded25bcd7e8c4bd6253`. CI und Gerätetest ausstehend.
