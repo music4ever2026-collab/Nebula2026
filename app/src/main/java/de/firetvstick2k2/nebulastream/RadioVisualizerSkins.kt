@@ -308,7 +308,6 @@ private fun NebulaMusicSkin(
  * A fine white core line sits over a restrained neon-blue glow.
  */
 @Composable
-@Composable
 fun NebulaPulseSkin(
     spectrum: FloatArray,
     landscape: Boolean,
