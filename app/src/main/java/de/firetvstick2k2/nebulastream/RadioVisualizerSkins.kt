@@ -368,9 +368,9 @@ fun NebulaPulseSkin(
                 val shapedEnergy = if (isOuterBass) {
                     // Bass transients get a steep, high-impact response; quieter
                     // mid/high frequencies remain visible but deliberately restrained.
-                    kotlin.math.pow(energy, 0.72f)
+                    Math.pow(energy.toDouble(), 0.72).toFloat()
                 } else {
-                    kotlin.math.pow(energy, 1.35f)
+                    Math.pow(energy.toDouble(), 1.35).toFloat()
                 }
                 val amplitude = (maxAmplitude * shapedEnergy * bandGain * peakShape)
                     .coerceAtMost(maxAmplitude * if (isOuterBass) 1.0f else 0.55f)
