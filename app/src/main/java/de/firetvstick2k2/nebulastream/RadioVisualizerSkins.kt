@@ -324,8 +324,11 @@ fun NebulaPulseSkin(
     val highs = (spectrum.drop(16).take(8).average().toFloat() / 255f).coerceIn(0f, 1f)
     val bassEnergy = (punchBass * 0.82f + subBass * 0.18f).coerceIn(0f, 1f)
     val totalEnergy = (spectrum.average().toFloat() / 255f).coerceIn(0f, 1f)
-    val bassShare = (bassEnergy / (totalEnergy * 1.35f + 0.06f)).coerceIn(0f, 1f)
-    val bassModeTarget = ((bassShare - 0.42f) / 0.38f).coerceIn(0f, 1f) *
+    // Compare bass against the remaining spectrum, not against total volume:
+    // broadband music should stay full-width, while bass-dominant drops move energy outward.
+    val bassShare = (bassEnergy / (bassEnergy + mids * 0.82f + highs * 0.58f + 0.05f))
+        .coerceIn(0f, 1f)
+    val bassModeTarget = ((bassShare - 0.48f) / 0.34f).coerceIn(0f, 1f) *
         (bassEnergy * 1.25f).coerceIn(0f, 1f)
 
     val bass by animateFloatAsState(
