@@ -314,7 +314,9 @@ fun NebulaPulseSkin(
     landscape: Boolean,
     modifier: Modifier,
     showTitle: Boolean = true,
-    transparentBackground: Boolean = false
+    transparentBackground: Boolean = false,
+    baselineFraction: Float? = null,
+    amplitudeFraction: Float? = null
 ) {
     val safeSpectrum = if (spectrum.isNotEmpty()) spectrum else FloatArray(24)
     val bassEnergy = (safeSpectrum.take(8).average().toFloat() / 255f).coerceIn(0f, 1f)
@@ -332,8 +334,8 @@ fun NebulaPulseSkin(
 
     Box(modifier.background(if (transparentBackground) Color.Transparent else Color(0xFF01040A))) {
         Canvas(Modifier.fillMaxSize()) {
-            val centerY = size.height * if (landscape) 0.53f else 0.52f
-            val maxAmplitude = size.height * if (landscape) 0.47f else 0.43f
+            val centerY = size.height * (baselineFraction ?: if (landscape) 0.53f else 0.52f)
+            val maxAmplitude = size.height * (amplitudeFraction ?: if (landscape) 0.47f else 0.43f)
             val points = 384
             val centerZone = 0.40f
             val upperPath = androidx.compose.ui.graphics.Path()
@@ -362,8 +364,16 @@ fun NebulaPulseSkin(
                     (1f - distanceFromPeak).coerceIn(0f, 1f).toDouble(),
                     sharpness
                 ).toFloat()
-                val bandGain = if (isOuterBass) 1.65f else 1.30f
-                val amplitude = maxAmplitude * energy * bandGain * peakShape
+                val bandGain = if (isOuterBass) 3.25f else 0.62f
+                val shapedEnergy = if (isOuterBass) {
+                    // Bass transients get a steep, high-impact response; quieter
+                    // mid/high frequencies remain visible but deliberately restrained.
+                    kotlin.math.pow(energy, 0.72f)
+                } else {
+                    kotlin.math.pow(energy, 1.35f)
+                }
+                val amplitude = (maxAmplitude * shapedEnergy * bandGain * peakShape)
+                    .coerceAtMost(maxAmplitude * if (isOuterBass) 1.0f else 0.55f)
                 val x = size.width * 0.025f + position * size.width * 0.95f
 
                 // Same band, same instant, identical amplitude in both directions.
