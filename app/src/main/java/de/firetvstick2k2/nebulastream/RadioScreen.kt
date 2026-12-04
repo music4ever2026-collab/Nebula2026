@@ -192,6 +192,9 @@ fun NebulaRadioScreen() {
                     Text("JETZT LÄUFT", color = RadioBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                     Text(current?.name ?: "Noch kein Sender ausgewählt", color = Color.White,
                         fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    current?.takeIf { it.bitrate > 0 }?.let { station ->
+                        Text("${station.bitrate} kbit/s", color = RadioBlueSoft, fontSize = 10.sp, maxLines = 1)
+                    }
                     Text(if (playing) "Wiedergabe aktiv" else if (current != null) "Wiedergabe pausiert" else "Wähle einen Sender zum Probehören",
                         color = RadioMuted, fontSize = 11.sp, maxLines = 1)
                 }
