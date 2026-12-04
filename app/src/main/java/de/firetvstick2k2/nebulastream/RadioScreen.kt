@@ -498,14 +498,14 @@ private fun NebulaRadioLandscapeCockpit(
                             val minFrequency = 30f
                             val maxFrequency = minOf(12_000f, sampleRateHz * 0.48f)
                             for (i in bins.indices) {
-                                val lowHz = minFrequency * kotlin.math.pow(
-                                    maxFrequency / minFrequency,
-                                    i / bins.size.toFloat()
-                                )
-                                val highHz = minFrequency * kotlin.math.pow(
-                                    maxFrequency / minFrequency,
-                                    (i + 1) / bins.size.toFloat()
-                                )
+                                val lowHz = minFrequency * Math.pow(
+                                    (maxFrequency / minFrequency).toDouble(),
+                                    i / bins.size.toDouble()
+                                ).toFloat()
+                                val highHz = minFrequency * Math.pow(
+                                    (maxFrequency / minFrequency).toDouble(),
+                                    (i + 1) / bins.size.toDouble()
+                                ).toFloat()
                                 val startBin = (lowHz / binWidthHz).toInt().coerceIn(1, usable - 1)
                                 val endBin = (highHz / binWidthHz).toInt().coerceAtLeast(startBin + 1)
                                     .coerceAtMost(usable)
