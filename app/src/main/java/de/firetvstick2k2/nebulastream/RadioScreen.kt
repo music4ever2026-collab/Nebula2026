@@ -601,8 +601,17 @@ private fun NebulaRadioLandscapeCockpit(
 
             when (selectedPage) {
                 RadioCockpitPage.DAB_SPACE -> {
+                    Box(Modifier.fillMaxWidth().weight(0.70f)) {
+                        NebulaPulseSkin(
+                            spectrum = spectrum,
+                            landscape = true,
+                            modifier = Modifier.fillMaxWidth().fillMaxHeight(0.32f)
+                                .align(Alignment.BottomCenter),
+                            showTitle = false,
+                            transparentBackground = true
+                        )
                     Row(
-                        Modifier.fillMaxWidth().weight(0.70f),
+                        Modifier.fillMaxSize(),
                         horizontalArrangement = Arrangement.spacedBy(cockpitWidth * 0.025f),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -647,6 +656,7 @@ private fun NebulaRadioLandscapeCockpit(
                             if (bitrate > 0) Text("$bitrate kbit/s", color = Color.White,
                                 fontSize = (cockpitHeight.value * 0.034f).sp)
                         }
+                    }
                     }
                 }
                 RadioCockpitPage.NEON_BARS,
