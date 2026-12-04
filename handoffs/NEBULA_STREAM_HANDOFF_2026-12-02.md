@@ -639,3 +639,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
   - Noch keine echte Laufzeitprüfung der Hörbarkeit; `STATE_READY` zeigt nur, dass Media3 bereit ist. Bewusstes Herz-Tippen ist die Nutzerbestätigung. Fehlerdialog bei Playback-Fehler vorhanden.
   - Noch nicht auf echtem Gerät getestet; Build #261 Run `47278205633` läuft zum Zeitpunkt dieses Eintrags.
   - Bestehende NEBULA Live TV- und Playlist-Funktionen bleiben unverändert.
+
+
+### Radio-Link-Kompatibilität: HTTP und HTTPS
+- Nutzerwunsch: Eigene Radio-Streams sollen unabhängig davon eingebunden werden können, ob die URL mit `http://` oder `https://` beginnt.
+- `app/src/main/res/xml/network_security_config.xml` wurde angepasst: Android Cleartext-HTTP ist jetzt global für die App erlaubt, damit auch legitime HTTP-Radiostreams abgespielt werden können. HTTPS bleibt bevorzugt, wenn ein Anbieter es anbietet.
+- Eigene Stream-Eingabe akzeptiert bereits ausschließlich gültige HTTP-/HTTPS-URLs; Radio-Browser-Suchergebnisse übernehmen die vom Anbieter gelieferte URL unverändert.
+- Commit: `968f14d2022091fbe800872466bc32316f7069d7` – `Allow HTTP and HTTPS internet radio streams`.
+- Hinweis: HTTP ist unverschlüsselt. Außerdem hängt die tatsächliche Abspielbarkeit weiterhin vom Streamformat/Codec und der Serverkonfiguration ab; HTTP/HTTPS allein garantiert nicht, dass jeder beliebige Stream läuft. Build und Gerätetest dieses Updates stehen noch aus.
