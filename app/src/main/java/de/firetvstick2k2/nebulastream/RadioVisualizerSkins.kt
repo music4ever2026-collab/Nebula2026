@@ -304,8 +304,9 @@ private fun NebulaMusicSkin(
 
 
 /**
- * NEBULA PULSE: fixed frequency map. Every horizontal position is permanently
- * assigned to one FFT band; only that band's amplitude moves the line.
+ * NEBULA PULSE: fixed frequency map with symmetric bipolar peaks.
+ * Each x-position is permanently assigned to one FFT band. That band's
+ * energy creates equal, simultaneous excursions above and below baseline.
  */
 @Composable
 fun NebulaPulseSkin(
@@ -335,7 +336,8 @@ fun NebulaPulseSkin(
             val maxAmplitude = size.height * if (landscape) 0.47f else 0.43f
             val points = 384
             val centerZone = 0.40f
-            val waveform = androidx.compose.ui.graphics.Path()
+            val upperPath = androidx.compose.ui.graphics.Path()
+            val lowerPath = androidx.compose.ui.graphics.Path()
 
             for (point in 0..points) {
                 val position = point / points.toFloat()
@@ -353,8 +355,7 @@ fun NebulaPulseSkin(
                 val bandIndex = if (isOuterBass) bandIndexInZone else 8 + bandIndexInZone
                 val energy = (safeSpectrum.getOrElse(bandIndex) { 0f } / 255f).coerceIn(0f, 1f)
 
-                // Each band owns a fixed, narrow peak. No phase, sweep, travel,
-                // or shared sine wave: only the measured band energy changes height.
+                // Fixed, narrow peak per band. No movement, sweep or phase.
                 val distanceFromPeak = kotlin.math.abs(withinBand - 0.5f) * 2f
                 val sharpness = if (isOuterBass) 8.5 else 10.5 + bandIndexInZone * 0.55
                 val peakShape = Math.pow(
@@ -363,42 +364,42 @@ fun NebulaPulseSkin(
                 ).toFloat()
                 val bandGain = if (isOuterBass) 1.65f else 1.30f
                 val amplitude = maxAmplitude * energy * bandGain * peakShape
-                // Alternating polarity gives the angular ECG-like profile from
-                // the user's sketch while preserving the fixed frequency positions.
-                val direction = if (bandIndex % 2 == 0) -1f else 1f
-                val y = (centerY + direction * amplitude).coerceIn(1f, size.height - 1f)
                 val x = size.width * 0.025f + position * size.width * 0.95f
-                if (point == 0) waveform.moveTo(x, y) else waveform.lineTo(x, y)
+
+                // Same band, same instant, identical amplitude in both directions.
+                val upperY = (centerY - amplitude).coerceIn(1f, size.height - 1f)
+                val lowerY = (centerY + amplitude).coerceIn(1f, size.height - 1f)
+                if (point == 0) {
+                    upperPath.moveTo(x, upperY)
+                    lowerPath.moveTo(x, lowerY)
+                } else {
+                    upperPath.lineTo(x, upperY)
+                    lowerPath.lineTo(x, lowerY)
+                }
             }
 
             val glowAlpha = (0.18f + bass * 0.38f + tones * 0.20f).coerceIn(0f, 0.76f)
-            drawPath(
-                path = waveform,
-                color = Color(0xFF087BFF).copy(alpha = glowAlpha),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(
-                    width = 17.dp.toPx() + bass * 9.dp.toPx(),
-                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
-                    join = androidx.compose.ui.graphics.StrokeJoin.Round
-                )
+            val glowStyle = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = 17.dp.toPx() + bass * 9.dp.toPx(),
+                cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                join = androidx.compose.ui.graphics.StrokeJoin.Round
             )
-            drawPath(
-                path = waveform,
-                color = Color(0xFF087BFF).copy(alpha = 0.94f),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(
-                    width = 5.dp.toPx(),
-                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
-                    join = androidx.compose.ui.graphics.StrokeJoin.Round
-                )
+            val coreStyle = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = 5.dp.toPx(),
+                cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                join = androidx.compose.ui.graphics.StrokeJoin.Round
             )
-            drawPath(
-                path = waveform,
-                color = Color(0xFFF4FBFF).copy(alpha = 0.94f),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(
-                    width = 1.9.dp.toPx(),
-                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
-                    join = androidx.compose.ui.graphics.StrokeJoin.Round
-                )
+            val whiteStyle = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = 1.9.dp.toPx(),
+                cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                join = androidx.compose.ui.graphics.StrokeJoin.Round
             )
+
+            for (path in listOf(upperPath, lowerPath)) {
+                drawPath(path, Color(0xFF087BFF).copy(alpha = glowAlpha), style = glowStyle)
+                drawPath(path, Color(0xFF087BFF).copy(alpha = 0.94f), style = coreStyle)
+                drawPath(path, Color(0xFFF4FBFF).copy(alpha = 0.94f), style = whiteStyle)
+            }
         }
         if (showTitle) {
             Text(
