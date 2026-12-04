@@ -768,3 +768,10 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Geltungsbereich bleibt ausschließlich die Senderlogo-Kachel im Internet-Radio-DAB-SPACE-Cockpit. Andere Player, Visualizer und Hintergründe bleiben unverändert.
 - Code-Commit: `576f8a2667cca150e1d9a8799de30c515ba91869` – „Use approved NEBULA radio artwork as missing-station-logo fallback“.
 - Status: Bilddatei vorhanden und Code-Integration abgeschlossen. GitHub Actions CI-Build und echter Gerätetest stehen noch aus. Gerätetest: Sender mit Favicon, ohne Favicon sowie mit fehlerhafter Favicon-URL.
+
+
+## Verifikation – NEBULA-Radio-Platzhalterbild (2026-12-04)
+- Nutzer bestätigt, dass GitHub Actions Run #291 grün ist.
+- Damit ist der Build für den Code-Commit `576f8a2667cca150e1d9a8799de30c515ba91869` laut Nutzer erfolgreich.
+- Der CI-Build bestätigt die Kompilierung; der Gerätetest steht weiterhin aus.
+- Nächster Test auf dem Android-Gerät: DAB-SPACE öffnen und drei Fälle prüfen: Sender mit Favicon (Senderlogo muss erscheinen), Sender ohne Favicon (NEBULA-Radio-Platzhalter muss erscheinen), ungültige/nicht ladbare Favicon-URL (NEBULA-Radio-Platzhalter muss erscheinen).
