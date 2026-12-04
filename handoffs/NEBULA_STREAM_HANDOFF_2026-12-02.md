@@ -920,3 +920,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Technische Basis: dieselbe bestehende `spectrum`-FFT-Datenquelle des Radio-Players, kein zweiter Audio-Capture-Worker und keine Änderung am Player.
 - Noch offen: CI-Build/Kotlin-Compile sowie echter Gerätetest mit Musik unterschiedlicher Bassintensität, leisen Passagen, Pause und Stop. Danach Feintuning der Amplitude, Ausbreitungsgeschwindigkeit und Linienposition nach Nutzerfeedback.
 - Umgesetzte Commits: `e43d2efe282598b5361b8efd357eaee4ccdd6b01` und `77c761997fe33c935711e2f645dbbe5f774835b5`; DAB-Positionsfeinschliff: `3fffaa6484b59071f90b708fc7895fd83f047849`.
+
+
+## NEBULA PULSE zusätzlich direkt in DAB SPACE integriert (2026-12-04)
+- Nutzer bestätigt ausdrücklich: NEBULA PULSE bleibt als eigenständiger Skin bestehen, derselbe Scope muss zusätzlich auch in DAB SPACE sichtbar sein.
+- Umsetzung: gemeinsamer Renderer `NebulaPulseSkin` ist jetzt als wiederverwendbare Composable-Funktion verfügbar. Im DAB-SPACE-Bildschirm wird er transparent über dem vorhandenen Weltraum-Hintergrund im unteren freien Bereich eingeblendet; Senderlogo, Sendertext, Uhr, X, Hintergrund und kompakte Steuerleiste bleiben erhalten.
+- Der eigenständige NEBULA-PULSE-Skin bleibt separat über SKINS auswählbar und behält seinen dunklen Hintergrund sowie seine Beschriftung.
+- Scope-Darstellung und FFT-Reaktion werden gemeinsam genutzt, sodass Verbesserungen an der Scope-Animation beiden Ansichten zugutekommen.
+- DAB-SPACE-Integration Commit: `fdabdf0ee5f0935477f138e70997bdc18d0061fe`; gemeinsame Renderer-Freigabe/Annotation-Fix: `2cc594c5d20695eae8c57d28c3a41540eed8899d`.
+- CI-Build und Gerätetest stehen noch aus; prüfen: Scope liegt im DAB-Bild im unteren Bereich, überdeckt weder Logo/Text noch Uhr und reagiert synchron auf Bass. Separat NEBULA PULSE aus SKINS auswählen und Funktion vergleichen.
