@@ -360,12 +360,14 @@ private fun NebulaDjaneSkin(
         // creates intentional side/top letterboxing instead of silently cropping the DJ.
         val viewportRatio = maxWidth.value / maxHeight.value.coerceAtLeast(1f)
         val safeRatio = frameRatio.takeIf { it.isFinite() && it > 0f } ?: (16f / 9f)
-        val frameModifier = if (safeRatio >= viewportRatio) {
+        val frameModifier = if (landscape) {
+            Modifier.fillMaxSize()
+        } else if (safeRatio >= viewportRatio) {
             Modifier.fillMaxWidth().aspectRatio(safeRatio).align(Alignment.Center)
         } else {
             Modifier.fillMaxHeight().aspectRatio(safeRatio).align(Alignment.Center)
         }
-        val artworkScale = when (resizeMode) {
+        val artworkScale = if (landscape) ContentScale.Crop else when (resizeMode) {
             AspectRatioFrameLayout.RESIZE_MODE_FILL -> ContentScale.FillBounds
             AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> ContentScale.Crop
             else -> ContentScale.Fit
