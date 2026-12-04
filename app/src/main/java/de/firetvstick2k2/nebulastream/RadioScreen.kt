@@ -1,0 +1,371 @@
+package de.firetvstick2k2.nebulastream
+
+import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URLEncoder
+import java.net.URL
+import java.util.UUID
+
+private val RadioBlue = Color(0xFF00A8FF)
+private val RadioBlueSoft = Color(0xFF69C9FF)
+private val RadioPanel = Color(0xFF080B12)
+private val RadioMuted = Color(0xFF9AA9B8)
+
+private data class RadioStation(
+    val id: String,
+    val name: String,
+    val url: String,
+    val country: String = "",
+    val language: String = "",
+    val tags: String = "",
+    val bitrate: Int = 0,
+    val favicon: String = "",
+    val source: String = "Radio-Browser"
+)
+
+private fun RadioStation.toJson() = JSONObject().apply {
+    put("id", id); put("name", name); put("url", url); put("country", country)
+    put("language", language); put("tags", tags); put("bitrate", bitrate)
+    put("favicon", favicon); put("source", source)
+}
+
+private fun stationFromJson(value: JSONObject) = RadioStation(
+    id = value.optString("id", UUID.randomUUID().toString()),
+    name = value.optString("name", "Unbekannter Sender"),
+    url = value.optString("url"),
+    country = value.optString("country"),
+    language = value.optString("language"),
+    tags = value.optString("tags"),
+    bitrate = value.optInt("bitrate"),
+    favicon = value.optString("favicon"),
+    source = value.optString("source", "Eigener Stream")
+)
+
+private fun loadRadioFavorites(context: Context): List<RadioStation> = runCatching {
+    val raw = context.getSharedPreferences("nebula_radio", Context.MODE_PRIVATE)
+        .getString("favorites", "[]") ?: "[]"
+    val array = JSONArray(raw)
+    (0 until array.length()).map { stationFromJson(array.getJSONObject(it)) }
+}.getOrDefault(emptyList())
+
+private fun saveRadioFavorites(context: Context, stations: List<RadioStation>) {
+    val array = JSONArray()
+    stations.forEach { array.put(it.toJson()) }
+    context.getSharedPreferences("nebula_radio", Context.MODE_PRIVATE)
+        .edit().putString("favorites", array.toString()).apply()
+}
+
+private suspend fun searchRadioStations(term: String): List<RadioStation> = withContext(Dispatchers.IO) {
+    val encoded = URLEncoder.encode(term, "UTF-8")
+    val endpoint = "https://de1.api.radio-browser.info/json/stations/search?name=$encoded&limit=60&hidebroken=true&order=clickcount&reverse=true"
+    val connection = URL(endpoint).openConnection() as HttpURLConnection
+    connection.connectTimeout = 10000
+    connection.readTimeout = 15000
+    connection.setRequestProperty("User-Agent", "NEBULA-Stream/1.0 (Android)")
+    try {
+        require(connection.responseCode in 200..299) { "Radio-Browser antwortet mit HTTP ${connection.responseCode}." }
+        val payload = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        val array = JSONArray(payload)
+        (0 until array.length()).mapNotNull { index ->
+            val item = array.getJSONObject(index)
+            val stream = item.optString("url_resolved").ifBlank { item.optString("url") }
+            if (stream.isBlank()) null else RadioStation(
+                id = item.optString("stationuuid", UUID.randomUUID().toString()),
+                name = item.optString("name", "Unbekannter Sender"),
+                url = stream,
+                country = item.optString("country"),
+                language = item.optString("language"),
+                tags = item.optString("tags"),
+                bitrate = item.optInt("bitrate"),
+                favicon = item.optString("favicon")
+            )
+        }
+    } finally { connection.disconnect() }
+}
+
+@Composable
+fun NebulaRadioScreen() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val favorites = remember { mutableStateListOf<RadioStation>().apply { addAll(loadRadioFavorites(context)) } }
+    var current by remember { mutableStateOf<RadioStation?>(null) }
+    var playing by remember { mutableStateOf(false) }
+    var searchTerm by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<RadioStation>>(emptyList()) }
+    var searching by remember { mutableStateOf(false) }
+    var searchError by remember { mutableStateOf<String?>(null) }
+    var showResults by remember { mutableStateOf(false) }
+    var showOwnStream by remember { mutableStateOf(false) }
+    var ownName by remember { mutableStateOf("") }
+    var ownUrl by remember { mutableStateOf("") }
+    var probeReady by remember { mutableStateOf(false) }
+    var probeMessage by remember { mutableStateOf<String?>(null) }
+    var playbackError by remember { mutableStateOf<String?>(null) }
+    val player = remember {
+        ExoPlayer.Builder(context).build().apply { playWhenReady = false }
+    }
+
+    DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onPlaybackStateChanged(state: Int) {
+                if (state == Player.STATE_READY && current != null) {
+                    playing = player.isPlaying
+                    if (showOwnStream) {
+                        probeReady = true
+                        probeMessage = "Stream bereit – bitte kurz reinhören. Mit dem Herz speicherst du ihn."
+                    }
+                }
+                if (state == Player.STATE_ENDED) playing = false
+            }
+            override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying }
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                playing = false
+                probeReady = false
+                playbackError = "Stream konnte nicht abgespielt werden. Bitte URL prüfen oder anderen Stream versuchen."
+                probeMessage = playbackError
+            }
+        }
+        player.addListener(listener)
+        onDispose { player.removeListener(listener); player.release() }
+    }
+
+    fun persistFavorites() = saveRadioFavorites(context, favorites.toList())
+    fun playStation(station: RadioStation, isProbe: Boolean = false) {
+        playbackError = null
+        current = station
+        probeReady = false
+        if (isProbe) {
+            probeMessage = "Verbinde mit dem Stream …"
+        }
+        player.setMediaItem(MediaItem.fromUri(station.url))
+        player.prepare()
+        player.play()
+        playing = true
+    }
+    fun toggleFavorite(station: RadioStation) {
+        val existing = favorites.indexOfFirst { it.id == station.id || it.url == station.url }
+        if (existing >= 0) favorites.removeAt(existing) else favorites.add(0, station)
+        persistFavorites()
+    }
+
+    Column(
+        Modifier.fillMaxSize().background(Color.Black).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("NEBULA RADIO", color = RadioBlue, fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+        // Compact persistent-in-screen player
+        Surface(
+            color = RadioPanel, shape = RoundedCornerShape(16.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF123D59))
+        ) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("JETZT LÄUFT", color = RadioBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    Text(current?.name ?: "Noch kein Sender ausgewählt", color = Color.White,
+                        fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(if (playing) "Wiedergabe aktiv" else if (current != null) "Wiedergabe pausiert" else "Wähle einen Sender zum Probehören",
+                        color = RadioMuted, fontSize = 11.sp, maxLines = 1)
+                }
+                IconButton(onClick = {
+                    if (current != null) {
+                        if (player.isPlaying) player.pause() else player.play()
+                    }
+                }, enabled = current != null) {
+                    Icon(if (playing) androidx.compose.material.icons.Icons.Default.Pause else androidx.compose.material.icons.Icons.Default.PlayArrow,
+                        contentDescription = "Play/Pause", tint = RadioBlue, modifier = Modifier.size(30.dp))
+                }
+                IconButton(onClick = { player.stop(); playing = false; probeReady = false }) {
+                    Icon(androidx.compose.material.icons.Icons.Default.Stop, contentDescription = "Stop", tint = RadioMuted)
+                }
+            }
+        }
+
+        Text("SENDER SUCHEN", color = RadioBlue, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        OutlinedTextField(
+            value = searchTerm, onValueChange = { searchTerm = it },
+            modifier = Modifier.fillMaxWidth(), singleLine = true,
+            placeholder = { Text("Sendername, Land, Sprache oder Genre …") },
+            leadingIcon = { Icon(androidx.compose.material.icons.Icons.Default.Search, contentDescription = null) },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = RadioBlue, unfocusedBorderColor = Color(0xFF173B52),
+                focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                cursorColor = RadioBlue
+            )
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(
+                onClick = {
+                    searching = true; searchError = null
+                    scope.launch {
+                        runCatching { searchRadioStations(searchTerm.trim()) }
+                            .onSuccess { results = it; showResults = true }
+                            .onFailure { searchError = it.message ?: "Suche fehlgeschlagen." }
+                        searching = false
+                    }
+                },
+                enabled = searchTerm.isNotBlank() && !searching,
+                colors = ButtonDefaults.buttonColors(containerColor = RadioBlue)
+            ) {
+                if (searching) CircularProgressIndicator(Modifier.size(17.dp), color = Color.White, strokeWidth = 2.dp)
+                else Icon(androidx.compose.material.icons.Icons.Default.Search, contentDescription = null)
+                Spacer(Modifier.width(6.dp)); Text("Suchen")
+            }
+            OutlinedButton(onClick = { showOwnStream = true; ownName = ""; ownUrl = ""; probeReady = false; probeMessage = null },
+                border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue), colors = ButtonDefaults.outlinedButtonColors(contentColor = RadioBlue)) {
+                Icon(androidx.compose.material.icons.Icons.Default.AddLink, contentDescription = null)
+                Spacer(Modifier.width(6.dp)); Text("Eigener Stream")
+            }
+        }
+        searchError?.let { Text(it, color = Color(0xFFFF8A80), fontSize = 12.sp) }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("MEINE FAVORITEN", color = RadioBlue, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Spacer(Modifier.weight(1f))
+            Text("${favorites.size} gespeichert", color = RadioMuted, fontSize = 12.sp)
+        }
+        if (favorites.isEmpty()) {
+            Surface(color = RadioPanel, shape = RoundedCornerShape(14.dp)) {
+                Text("Noch keine Favoriten. Suche einen Sender, höre ihn probe und speichere ihn mit dem Herz.",
+                    Modifier.padding(16.dp), color = RadioMuted)
+            }
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+                items(favorites, key = { it.id }) { station ->
+                    RadioStationRow(
+                        station = station, isFavorite = true,
+                        onPlay = { playStation(station) },
+                        onFavorite = { toggleFavorite(station) }
+                    )
+                }
+            }
+        }
+    }
+
+    if (showResults) Dialog(onDismissRequest = { showResults = false },
+        properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize().padding(12.dp), color = Color(0xFF050A14), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("SUCHERGEBNISSE", color = RadioBlue, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                        Text("${results.size} Sender gefunden", color = RadioMuted, fontSize = 12.sp)
+                    }
+                    TextButton(onClick = { showResults = false }) { Text("Schließen", color = RadioBlue) }
+                }
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(results, key = { it.id }) { station ->
+                        RadioStationRow(
+                            station = station,
+                            isFavorite = favorites.any { it.id == station.id || it.url == station.url },
+                            onPlay = { playStation(station, isProbe = true) },
+                            onFavorite = { toggleFavorite(station) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showOwnStream) AlertDialog(
+        onDismissRequest = { showOwnStream = false; player.stop(); playing = false },
+        containerColor = RadioPanel,
+        title = { Text("Eigenen Stream hinzufügen", color = RadioBlue) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(value = ownName, onValueChange = { ownName = it },
+                    label = { Text("Sendername") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = ownUrl, onValueChange = { ownUrl = it },
+                    label = { Text("https://… oder http://…") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                probeMessage?.let { Text(it, color = if (probeReady) RadioBlueSoft else Color(0xFFFFB4AB), fontSize = 12.sp) }
+                Button(
+                    onClick = {
+                        val uri = android.net.Uri.parse(ownUrl.trim())
+                        if ((uri.scheme == "https" || uri.scheme == "http") && !uri.host.isNullOrBlank()) {
+                            playStation(RadioStation(UUID.randomUUID().toString(),
+                                ownName.trim().ifBlank { uri.host ?: "Eigener Sender" }, ownUrl.trim(), source = "Eigener Stream"), true)
+                        } else probeMessage = "Bitte eine gültige HTTP- oder HTTPS-Stream-URL eingeben."
+                    },
+                    enabled = ownUrl.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = RadioBlue)
+                ) { Text("Probehören") }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = probeReady && current?.url == ownUrl.trim(),
+                onClick = {
+                    current?.let { station ->
+                        val saved = station.copy(name = ownName.trim().ifBlank { station.name }, source = "Eigener Stream")
+                        val existing = favorites.indexOfFirst { it.url == saved.url }
+                        if (existing >= 0) favorites[existing] = saved else favorites.add(0, saved)
+                        persistFavorites()
+                    }
+                    showOwnStream = false
+                }
+            ) { Text("♡ Zu Favoriten", color = RadioBlue) }
+        },
+        dismissButton = { TextButton(onClick = { showOwnStream = false; player.stop(); playing = false }) { Text("Abbrechen", color = RadioMuted) } }
+    )
+
+    playbackError?.let { error ->
+        AlertDialog(onDismissRequest = { playbackError = null }, title = { Text("Radio-Stream") },
+            text = { Text(error) }, confirmButton = { TextButton(onClick = { playbackError = null }) { Text("OK") } })
+    }
+}
+
+@Composable
+private fun RadioStationRow(
+    station: RadioStation,
+    isFavorite: Boolean,
+    onPlay: () -> Unit,
+    onFavorite: () -> Unit
+) {
+    Surface(
+        color = RadioPanel, shape = RoundedCornerShape(12.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF123D59))
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(station.name, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                val details = listOf(station.country, station.language, station.tags.take(70),
+                    if (station.bitrate > 0) "${station.bitrate} kbit/s" else "").filter { it.isNotBlank() }
+                Text(details.joinToString(" · ").ifBlank { station.source }, color = RadioBlueSoft,
+                    fontSize = 11.sp, maxLines = 2)
+            }
+            IconButton(onClick = onPlay) {
+                Icon(androidx.compose.material.icons.Icons.Default.PlayCircleFilled, contentDescription = "Probehören", tint = RadioBlue, modifier = Modifier.size(30.dp))
+            }
+            IconButton(onClick = onFavorite) {
+                Icon(if (isFavorite) androidx.compose.material.icons.Icons.Default.Favorite else androidx.compose.material.icons.Icons.Default.FavoriteBorder,
+                    contentDescription = "Favorit", tint = if (isFavorite) Color(0xFFFF5C8A) else Color.White, modifier = Modifier.size(27.dp))
+            }
+        }
+    }
+}
