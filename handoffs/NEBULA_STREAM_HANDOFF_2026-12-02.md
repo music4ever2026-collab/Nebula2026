@@ -831,3 +831,18 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Commit: `3ffd5d39a27088a9487485c53ea0040055d7422e`.
 - DJANE-Hinweis des Nutzers: Das im älteren Screenshot sichtbare abgeschnittene DJANE-Foto ist bereits behoben. Keine weitere Änderung am DJANE-Artwork oder dessen Zuschnitt vornehmen.
 - Status: GitHub Actions Android Build #306 läuft (Run-ID `47320104519`). Gerätetest erst nach erfolgreichem Build. Zu prüfen: normale Radio-Hauptseite im Querformat nach Cockpit-Schließen; oberer Vollbild-Button sowie Pause/Stopp/Vollbild vollständig sichtbar und rechts bündig. Falls weiterhin abgeschnitten, Insets-/Window-Layout des Activity-Fensters und die äußere Content-Breite weiter untersuchen.
+
+
+## Radio-Cockpit – kompakte Steuerleiste und Skin-Auswahlmenü (2026-12-04)
+- Nutzerentscheidung: Die bisher sechs großen unteren Cockpit-Kacheln werden durch eine einzelne, schmale Steuerleiste ersetzt. Ziel ist deutlich mehr sichtbare Fläche für das jeweilige Skin-Artwork bzw. den Visualizer.
+- Neue Reihenfolge in einer Zeile: **Pause/Play**, **Stop**, **SKINS** (Popup-Auswahl), **Timer**, **Wecker**.
+- Der SKINS-Popup enthält ausschließlich die vier Radio-Skins DAB SPACE, NEON BARS, NEBULA MUSIC und DJANE. Timer und Wecker bleiben separate Direktzugriffe neben dem Skin-Menü. Dadurch können später weitere Skins ergänzt werden, ohne die Cockpit-Leiste zu verbreitern.
+- Umsetzung in `app/src/main/java/de/firetvstick2k2/nebulastream/RadioScreen.kt`:
+  - Die sechs breiten Skin-/Funktionskacheln wurden entfernt.
+  - Kompakte Pause-/Stop-Icons und flache Buttons (36 dp) in einer einzigen horizontalen Zeile ergänzt.
+  - SKINS öffnet ein Material-3-Popup; die aktuelle Skin-Auswahl ist mit einem Häkchen markiert und wird wie zuvor über `cockpit_page` gespeichert.
+  - Der Content-/Skin-Bereich wurde von 52 % auf 70 % des gewichteten Cockpit-Layouts vergrößert; Kopfbereich und Steuerleiste sind auf 11 % bzw. 9 % reduziert.
+  - Timer und Wecker schalten weiterhin auf ihre vorhandenen Cockpit-Seiten; ihre vollständige Funktionalität bleibt wie bisher separat geplant.
+- Code-Commits auf `development`: `a5bf394aace3fbb43a5070cb8f5e6990135e5a00` (Popup und kompakte Steuerleiste), `bc82fec6425ca301bedde234526eee93a8803a7c` (Skin-/Content-Fläche für alle Cockpit-Seiten vergrößert).
+- CI: GitHub Actions wurde durch die Code-Pushes neu gestartet. Maßgeblicher Build ist nach dem letzten Code-Commit zu prüfen; der vorherige Run #306 endete `cancelled` und ist kein Fehlernachweis. Ein grüner CI-Build und der anschließende Gerätetest sind getrennt zu dokumentieren.
+- Gerätetest nach erfolgreichem Build: prüfen, dass die Steuerleiste vollständig in einer Zeile bleibt, das SKINS-Popup alle vier Skins korrekt auswählt, Timer/Wecker direkt erreichbar sind und insbesondere DAB SPACE sowie DJANE deutlich mehr sichtbare Skin-Fläche erhalten.
