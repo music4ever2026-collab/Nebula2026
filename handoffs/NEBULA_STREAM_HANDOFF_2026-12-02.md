@@ -943,3 +943,5 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Bestehende Skins, Player, Audio-Capture-Lifecycle, DAB-Uhr, Senderlogo/-text, Cockpit-Steuerleiste und Hintergrundassets bleiben unangetastet.
 - Code-Commits auf `development`: `9dabdfff047ea7b8faa833383ed94f646b0c8a04` (Wellenform-Renderer), `0724eb623e28f1c7d503b91c5df5864f4d61ab34` (logarithmische FFT-Bänder), `442d660c1707de5102a8a749049c220336085db4` (Kotlin-kompatible Frequenzberechnung).
 - CI und Gerätetest sind für diese neue Wellenform noch ausstehend. Beim Gerätetest gezielt normale Musik, basslastige Techno-/Hardcore-/Schranz-Passagen, harte Drops, leise Stellen, Pause und Stop prüfen. Besonders auf kräftige symmetrische Außenausschläge bei bassdominanten Passagen und durchgehende Zickzack-Linie über die gesamte Breite bei allgemeiner Musik achten.
+
+- Feintuning nach Code-Review: Bassdominanz wird gegen Mitten/Höhen statt gegen die Gesamtlautstärke bewertet. Dadurch soll breitbandige normale Musik nicht fälschlich dauerhaft in den basslastigen Außenmodus wechseln. Commit: `03f15be6bbc659b80142f955ac46b0bc39389da4`.
