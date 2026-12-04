@@ -1005,3 +1005,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - DAB SPACE: Mittellinie ausdrücklich NACH UNTEN auf 68 % der Scope-Höhe verschoben; maximale Auslenkung bleibt bei 20 %. Die Änderung betrifft die DAB-Integration, nicht die Standalone-Standardposition.
 - Code-Commits auf `development`: `e5bd40ff` (Transienten/Peakdichte), `fcf2d69a` (DAB-Linie nach unten).
 - Build und Gerätetest ausstehend; reale zeitliche Synchronität hängt von FFT-Aktualisierungsrate und Audioquelle ab und muss am Gerät geprüft werden.
+
+
+## DAB SPACE – Scope-Mittellinie weiter nach unten (2026-12-04)
+- Nutzer bestätigt die aktuelle Peak-Höhe und Bass-Ausschläge ausdrücklich als genau richtig; diese bleiben unverändert.
+- Einziger Änderungswunsch: Die horizontale Scope-Basislinie soll nochmals deutlich weiter nach unten, optisch ungefähr mittig im schwarzen Darstellungsbereich liegen.
+- Umsetzung in `RadioScreen.kt`: DAB-spezifische `baselineFraction` von 0,68 auf 0,76 erhöht. Dadurch wandert die Mittellinie innerhalb derselben Scope-Fläche nach unten; symmetrische obere/untere Peaks, Peak-Maximum (0,20), Frequenzverteilung, Farben, Attack/Release und mittlere Zone bleiben unverändert.
+- Standalone NEBULA PULSE bleibt unverändert.
+- Code-Commit auf `development`: `804ca8c9803b63f71fcd39f60973ea22f9b1119a`.
+- CI-Build und Gerätetest ausstehend; beim Test nur die neue Linienposition bewerten.
