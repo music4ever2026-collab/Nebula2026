@@ -824,3 +824,10 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Korrektur: fehlenden Import `androidx.compose.ui.draw.blur` in `RadioVisualizerSkins.kt` ergänzt.
 - Fix-Commit: `0126eb8575497baa41874a0f6e265cf867448e42`.
 - Status: neuer CI-Lauf für den Fix-Commit wird geprüft; kein APK-Test vor grünem Build.
+
+## Radio-Hauptseite – Landscape-Sicherheitsabstand (2026-12-04)
+- Nutzer meldet, dass nach dem Schließen des Radio-Cockpits die normale Radio-Hauptseite im Querformat rechts abgeschnitten ist: der Vollbild-Button im oberen Bereich sowie Pause-, Stopp- und Vollbild-Steuerelemente am Player liegen teilweise außerhalb des sichtbaren Bereichs.
+- Umsetzung auf `development`: Der äußere, scrollbare Hauptseiten-Container berücksichtigt jetzt zusätzlich `WindowInsets.navigationBars`. Damit wird der vom Android-Navigationsbereich belegte Rand bei der Layoutbreite/-fläche berücksichtigt, statt Inhalte darunter laufen zu lassen.
+- Commit: `3ffd5d39a27088a9487485c53ea0040055d7422e`.
+- DJANE-Hinweis des Nutzers: Das im älteren Screenshot sichtbare abgeschnittene DJANE-Foto ist bereits behoben. Keine weitere Änderung am DJANE-Artwork oder dessen Zuschnitt vornehmen.
+- Status: GitHub Actions Android Build #306 läuft (Run-ID `47320104519`). Gerätetest erst nach erfolgreichem Build. Zu prüfen: normale Radio-Hauptseite im Querformat nach Cockpit-Schließen; oberer Vollbild-Button sowie Pause/Stopp/Vollbild vollständig sichtbar und rechts bündig. Falls weiterhin abgeschnitten, Insets-/Window-Layout des Activity-Fensters und die äußere Content-Breite weiter untersuchen.
