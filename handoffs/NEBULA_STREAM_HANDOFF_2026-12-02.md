@@ -585,3 +585,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Datenschutz-Hinweis des Entwicklers: Radio-Browser erhält bei der Suche IP-Adresse und anfragebezogene technische Daten; Sender-Klick-Anfragen werden zur Senderstatistik gesendet. Die eigentlichen Streams kommen von den jeweiligen Drittanbietern.
 - Architekturentscheidung für NEBULA: Radio-Browser.info als primäre Senderverzeichnisquelle evaluieren und als Grundlage für Suche/Filter/Metadaten verwenden. Favoriten, eigene Sender, zuletzt gehört, Wecker-Zuordnungen und Cache bleiben lokal in NEBULA. Streamwiedergabe erfolgt direkt über die vom Verzeichnis gelieferten Stream-URLs; Verfügbarkeit muss zur Laufzeit geprüft werden.
 - Vor Integration noch Lizenz-/Nutzungsbedingungen, API-Betrieb ohne Verfügbarkeitsgarantie, Rate-Limits/faire Nutzung, User-Agent und Datenschutztext prüfen. Keine 47k-Sender als statische App-Ressource einbetten; Suche serverseitig paginieren und lokale Metadaten sparsam cachen.
+
+
+## NEBULA Radio – eigener Eintrag in der unteren Navigation (2026-12-04)
+- Nutzer wünscht einen dedizierten Radio-Knopf in der unteren Hauptnavigation der TV-Startoberfläche.
+- Eingefügt als sechster Navigationseintrag direkt nach „Aktuell“ (TV-Zeitung) und vor „Browser“; damit liegt er ebenfalls vor dem späteren „Player“-Eintrag.
+- Alle sechs Navigationseinträge nutzen kompaktere Icons/Beschriftungen, damit sie auf schmalen Android-Displays nebeneinander Platz finden.
+- Radio-Einstieg zeigt zunächst einen klaren NEBULA-RADIO-Platzhalter mit Hinweis auf Senderbibliothek, Favoriten, Radiowecker und Sleep-Timer. Das ist nur das Navigationsgerüst; Radio-Datenbank und echte Funktionen werden separat aufgebaut.
+- Commit f79b1adbce1c13c1fec583ba15f9c7bfe8d3eb44 – Add Radio destination to compact bottom navigation.
+- CI zum Zeitpunkt der Dokumentation: Workflow #256, Run 47275752174, pending. Nach Abschluss prüfen und anschließend auf dem Gerät die Lesbarkeit/Touch-Flächen der sechs Navigationspunkte testen.
