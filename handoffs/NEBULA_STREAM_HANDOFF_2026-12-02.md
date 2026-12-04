@@ -897,3 +897,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Korrektur in `RadioScreen.kt`: Vor dem Öffnen des Cockpits wird die bisherige Activity-Orientierung gespeichert. Beim Verlassen über X, Back oder Dialog-Dismiss wird genau diese vorherige Orientierung wiederhergestellt, statt Landscape festzuhalten. Beide Einstiege ins Cockpit verwenden dieselbe Sicherung.
 - Änderung betrifft nur den Wechsel zwischen normalem Radio-Menü und Vollbild-Cockpit; Skin-Auswahl, Player und Layout bleiben unverändert.
 - Code-Commit: `7ad09e613cdf122852e7cded25bcd7e8c4bd6253`. CI und Gerätetest ausstehend.
+
+
+## DAB SPACE – Logo und Sendertext gemeinsam weiter anheben (2026-12-04)
+- Nutzer bestätigt im aktuellen Gerätetest: Uhrposition ist jetzt korrekt und bleibt unverändert; das Schließen über X stellt die vorherige Ausrichtung korrekt wieder her (X-Orientierungsfehler vom Nutzer als behoben bestätigt).
+- Neues Screenshot-Feedback: Senderlogo links und kompletter Sendertext rechts daneben sollen gemeinsam nochmals um denselben kleinen Schritt nach oben rücken.
+- Umsetzung in `RadioScreen.kt`: Logo-Box bleibt in Größe und horizontaler Position unverändert; vertikaler Offset wird von 5,8 % auf 7,3 % der Cockpithöhe erhöht. Textspalte bleibt in Größe und horizontaler Position unverändert; vertikaler Offset wird von 3,5 % auf 5,0 % der Cockpithöhe erhöht. Damit werden beide Elemente jeweils um weitere 1,5 % der Cockpithöhe angehoben.
+- Uhr, Hintergrundrahmen, kompakte Steuerleiste, Skins und X-Orientierungslogik bleiben unverändert.
+- Code-Commit: 597c5d9d862f33e62616be949732c08e2254940a. CI-Build und anschließender Gerätetest stehen noch aus.
