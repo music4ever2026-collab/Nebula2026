@@ -797,3 +797,5 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Optik: helle weiße Kernlinie mit schimmerndem neonblauem Rand/Glow auf dunklem Hintergrund. Bei Bassimpulsen lebendige Ausschläge, in ruhigen Passagen beruhigt sich die Linie, bei Pause fällt sie zurück, bei Stop wird sie deaktiviert.
 - Position: horizontal unter den Sender-Metadaten an der vom Nutzer gelb markierten Stelle, ohne Senderinformationen zu überdecken.
 - Diese Präzisierung ist verbindliche Spezifikation für NEBULA Pulse; bestehende NEON BARS/NEBULA MUSIC/DJANE-Skins bleiben eigenständig.
+
+- Ergänzung zur Bassdarstellung: Bei einem kräftigen Bassimpuls sollen beide Seiten der Linie deutlich und weit ausschlagen – links und rechts gut sichtbar und kräftig. Die Intensität soll klar vom Basspegel abhängen; schwache/ruhige Passagen bleiben entsprechend zurückhaltend.
