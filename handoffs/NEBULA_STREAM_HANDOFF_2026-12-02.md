@@ -958,3 +958,13 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Beide Ansichten bleiben an denselben Renderer gebunden: DAB SPACE transparent und eigenständige NEBULA PULSE-Skin.
 - Commits auf `development`: `d85fe90b69d97b9f53d24032ab5e41609fd66f2e` (neue räumliche Frequenztrennung und Auswärtsbewegung), `4d6aee9666389747d4264b0f7054ffb884dee0ae` (robuste Peak-Shaping-Berechnung).
 - Nächster Gerätetest: Musik mit klaren Vocals/Melodien (mittlere Zone), danach Hardcore/Schranz mit Kick-Bass (Außenflügel). Prüfen, ob die Impulse sichtbar aus der Mitte nach außen laufen und die Mitte hohe, spitze Ton-Peaks zeigt.
+
+
+## NEBULA PULSE – feste Frequenzlinie mit unabhängigen Peaks (2026-12-04)
+- Nutzer hat eine Zeichnung zur endgültigen Funktionsweise geliefert: Die Linie bewegt sich nicht. Jede horizontale Position gehört dauerhaft zu einem eigenen Frequenzband; nur die Amplitude an dieser Position schlägt entsprechend der dort gemessenen Energie aus.
+- Entfernt wurden die animierte Auswärts-Impulsfront, Phasen-/Sinusbewegung und jede wandernde Wellenbewegung.
+- Neue Darstellung: statische Frequenzpositionen mit schmalen, hohen, spitz zulaufenden Zacken; die gemessene Bandenergie verändert ausschließlich die jeweilige Peakhöhe.
+- Frequenzverteilung bleibt räumlich getrennt: äußerer Bereich links/rechts = Bassbänder 0–7; mittlerer Bereich = Mitten-/Höhenbänder 8–23. Bass-Peaks außen erhalten höhere Verstärkung. Peak-Form ist stark zugespitzt; abwechselnde Ausschlagsrichtung bildet die Zeichnung des Nutzers nach.
+- Die weiße Kernlinie und der bestätigte NEBULA-Blau-Glow bleiben erhalten. DAB SPACE und eigenständige NEBULA PULSE nutzen weiterhin denselben Renderer.
+- Code-Commit auf `development`: `899c89c5ed7d4d26f5ec9a4da5b5fdbd45aefc04`.
+- Build und Gerätetest für diese Fassung ausstehend. Testziel: Positionen dürfen nicht wandern; nur lokale Frequenzbänder erzeugen einzelne scharfe Peaks, Ruhe ergibt eine gerade Linie.
