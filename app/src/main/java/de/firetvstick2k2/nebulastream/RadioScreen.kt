@@ -3,6 +3,7 @@ package de.firetvstick2k2.nebulastream
 import android.app.Activity
 import android.content.Context
 import android.content.pm.ActivityInfo
+import android.media.audiofx.Visualizer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,6 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -328,6 +333,7 @@ fun NebulaRadioScreen() {
             bitrate = current?.bitrate ?: 0,
             playing = playing,
             favicon = current?.favicon.orEmpty(),
+            audioSessionId = player.audioSessionId,
             onPlayPause = {
                 if (current != null) {
                     if (player.isPlaying) player.pause() else player.play()
@@ -430,15 +436,72 @@ private fun NebulaRadioLandscapeCockpit(
     bitrate: Int,
     playing: Boolean,
     favicon: String,
+    audioSessionId: Int,
     onPlayPause: () -> Unit,
     onStop: () -> Unit,
     onClose: () -> Unit
 ) {
     val view = LocalView.current
     val context = LocalContext.current
+    var spectrum by remember { mutableStateOf(FloatArray(24)) }
     DisposableEffect(view) {
         view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false }
+        val window = (view.parent as? DialogWindowProvider)?.window
+        val controller = window?.let { WindowInsetsControllerCompat(it, view) }
+        if (window != null && controller != null) {
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose {
+            view.keepScreenOn = false
+            controller?.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    DisposableEffect(audioSessionId, playing) {
+        var visualizer: Visualizer? = null
+        if (playing && audioSessionId > 0) {
+            runCatching {
+                visualizer = Visualizer(audioSessionId).apply {
+                    captureSize = Visualizer.getCaptureSizeRange()[1]
+                    setDataCaptureListener(object : Visualizer.OnDataCaptureListener {
+                        override fun onWaveFormDataCapture(
+                            visualizer: Visualizer?, waveform: ByteArray?, samplingRate: Int
+                        ) = Unit
+
+                        override fun onFftDataCapture(
+                            visualizer: Visualizer?, fft: ByteArray?, samplingRate: Int
+                        ) {
+                            if (fft == null || fft.size < 8) return
+                            val bins = FloatArray(24)
+                            val usable = (fft.size / 2).coerceAtLeast(1)
+                            for (i in bins.indices) {
+                                val start = 1 + (i * (usable - 1) / bins.size)
+                                val end = (1 + ((i + 1) * (usable - 1) / bins.size)).coerceAtLeast(start + 1)
+                                var peak = 0.0
+                                for (bin in start until end.coerceAtMost(usable)) {
+                                    val real = fft[2 * bin].toInt()
+                                    val imaginary = fft[2 * bin + 1].toInt()
+                                    val magnitude = kotlin.math.sqrt((real * real + imaginary * imaginary).toDouble())
+                                    if (magnitude > peak) peak = magnitude
+                                }
+                                bins[i] = (kotlin.math.log10(1.0 + peak) * 78.0).toFloat().coerceIn(0f, 255f)
+                            }
+                            spectrum = bins
+                        }
+                    }, Visualizer.getMaxCaptureRate() / 2, false, true)
+                    enabled = true
+                }
+            }.onFailure { spectrum = FloatArray(24) }
+        } else {
+            spectrum = FloatArray(24)
+        }
+        onDispose {
+            runCatching { visualizer?.enabled = false }
+            runCatching { visualizer?.release() }
+        }
     }
     val preferences = remember(context) {
         context.getSharedPreferences("nebula_radio", Context.MODE_PRIVATE)
@@ -490,18 +553,32 @@ private fun NebulaRadioLandscapeCockpit(
                 Modifier.fillMaxWidth().weight(0.13f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    selectedPage.label,
-                    color = RadioBlue,
-                    fontSize = (cockpitHeight.value * 0.035f).sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 2.sp
-                )
+                if (selectedPage != RadioCockpitPage.DAB_SPACE) {
+                    Text(
+                        selectedPage.label,
+                        color = RadioBlue,
+                        fontSize = (cockpitHeight.value * 0.035f).sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 2.sp
+                    )
+                } else {
+                    Spacer(Modifier.width(1.dp))
+                }
                 Spacer(Modifier.weight(1f))
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(clockText, color = Color.White, fontSize = (cockpitHeight.value * 0.075f).sp,
-                        fontWeight = FontWeight.Bold)
-                    Text(dateText, color = RadioBlueSoft, fontSize = (cockpitHeight.value * 0.029f).sp)
+                Surface(
+                    color = Color(0xD9000712),
+                    shape = RoundedCornerShape(14.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFF087BFF))
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 5.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(clockText, color = Color.White, fontSize = (cockpitHeight.value * 0.067f).sp,
+                            fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(dateText, color = Color(0xFFD8F1FF), fontSize = (cockpitHeight.value * 0.024f).sp,
+                            maxLines = 1)
+                    }
                 }
                 Spacer(Modifier.width(cockpitWidth * 0.025f))
                 TextButton(onClick = onClose) {
@@ -547,12 +624,12 @@ private fun NebulaRadioLandscapeCockpit(
                             verticalArrangement = Arrangement.spacedBy(cockpitHeight * 0.012f)
                         ) {
                             Text(if (playing) "● JETZT LÄUFT" else "NEBULA RADIO",
-                                color = RadioBlue, fontSize = (cockpitHeight.value * 0.032f).sp,
+                                color = Color(0xFF8FE5FF), fontSize = (cockpitHeight.value * 0.032f).sp,
                                 fontWeight = FontWeight.Bold)
                             Text(stationName.ifBlank { "Noch kein Sender ausgewählt" },
                                 color = Color.White, fontSize = (cockpitHeight.value * 0.065f).sp,
                                 fontWeight = FontWeight.Black, maxLines = 1)
-                            if (subtitle.isNotBlank()) Text(subtitle, color = RadioBlueSoft,
+                            if (subtitle.isNotBlank()) Text(subtitle, color = Color(0xFFEAF7FF),
                                 fontSize = (cockpitHeight.value * 0.038f).sp, maxLines = 1)
                             if (bitrate > 0) Text("$bitrate kbit/s", color = Color.White,
                                 fontSize = (cockpitHeight.value * 0.034f).sp)
@@ -570,9 +647,10 @@ private fun NebulaRadioLandscapeCockpit(
                     Box(Modifier.fillMaxWidth().weight(0.52f)) {
                         NebulaRadioVisualization(
                             channelName = stationName.ifBlank { "NEBULA RADIO" },
-                            spectrum = FloatArray(24),
+                            spectrum = spectrum,
                             skin = visualizerSkin,
                             landscape = true,
+                            resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
