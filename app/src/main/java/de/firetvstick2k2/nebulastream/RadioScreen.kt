@@ -517,7 +517,6 @@ private fun NebulaRadioLandscapeCockpit(
         )
     }
     var clockText by remember { mutableStateOf("") }
-    var dateText by remember { mutableStateOf("") }
 
     LaunchedEffect(selectedPage) {
         preferences.edit().putString("cockpit_page", selectedPage.name).apply()
@@ -526,7 +525,6 @@ private fun NebulaRadioLandscapeCockpit(
         while (true) {
             val now = Date()
             clockText = SimpleDateFormat("HH:mm", Locale.GERMANY).format(now)
-            dateText = SimpleDateFormat("EEE, dd. MMM yyyy", Locale.GERMANY).format(now)
             kotlinx.coroutines.delay(1000)
         }
     }
@@ -569,23 +567,28 @@ private fun NebulaRadioLandscapeCockpit(
                 }
                 Spacer(Modifier.weight(1f))
                 Surface(
+                    modifier = Modifier.widthIn(min = cockpitWidth * 0.13f).heightIn(min = cockpitHeight * 0.12f),
                     color = Color(0xD9000712),
                     shape = RoundedCornerShape(14.dp),
                     border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFF087BFF))
                 ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 3.dp).heightIn(min = cockpitHeight * 0.12f),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                    Box(
+                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 7.dp).heightIn(min = cockpitHeight * 0.09f),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(clockText, color = Color.White, fontSize = (cockpitHeight.value * 0.067f).sp,
-                            fontWeight = FontWeight.Bold, maxLines = 1)
-                        Text(dateText, color = Color(0xFFD8F1FF), fontSize = (cockpitHeight.value * 0.019f).sp,
-                            maxLines = 1)
+                        Text(
+                            clockText,
+                            color = Color.White,
+                            fontSize = (cockpitHeight.value * 0.067f).sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
-                Spacer(Modifier.width(cockpitWidth * 0.025f))
-                IconButton(onClick = onClose, modifier = Modifier.size(38.dp)) {
-                    Text("×", color = RadioBlueSoft.copy(alpha = 0.58f), fontSize = (cockpitHeight.value * 0.034f).sp)
+                Spacer(Modifier.width(cockpitWidth * 0.018f))
+                IconButton(onClick = onClose, modifier = Modifier.size(30.dp)) {
+                    Text("×", color = RadioBlueSoft.copy(alpha = 0.42f), fontSize = (cockpitHeight.value * 0.027f).sp)
                 }
             }
 
