@@ -127,6 +127,7 @@ fun NebulaRadioScreen() {
     var probeReady by remember { mutableStateOf(false) }
     var probeMessage by remember { mutableStateOf<String?>(null) }
     var playbackError by remember { mutableStateOf<String?>(null) }
+    val auditionedUrls = remember { mutableStateListOf<String>() }
     val player = remember {
         ExoPlayer.Builder(context).build().apply { playWhenReady = false }
     }
@@ -136,6 +137,7 @@ fun NebulaRadioScreen() {
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_READY && current != null) {
                     playing = player.isPlaying
+                    current?.url?.let { url -> if (url !in auditionedUrls) auditionedUrls.add(url) }
                     if (showOwnStream) {
                         probeReady = true
                         probeMessage = "Stream bereit – bitte kurz reinhören. Mit dem Herz speicherst du ihn."
@@ -198,11 +200,10 @@ fun NebulaRadioScreen() {
                         if (player.isPlaying) player.pause() else player.play()
                     }
                 }, enabled = current != null) {
-                    Icon(if (playing) androidx.compose.material.icons.Icons.Default.Pause else androidx.compose.material.icons.Icons.Default.PlayArrow,
-                        contentDescription = "Play/Pause", tint = RadioBlue, modifier = Modifier.size(30.dp))
+                    Text(if (playing) "Ⅱ" else "▶", color = RadioBlue, fontSize = 25.sp)
                 }
                 IconButton(onClick = { player.stop(); playing = false; probeReady = false }) {
-                    Icon(androidx.compose.material.icons.Icons.Default.Stop, contentDescription = "Stop", tint = RadioMuted)
+                    Text("■", color = RadioMuted, fontSize = 20.sp)
                 }
             }
         }
@@ -212,7 +213,7 @@ fun NebulaRadioScreen() {
             value = searchTerm, onValueChange = { searchTerm = it },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
             placeholder = { Text("Sendername, Land, Sprache oder Genre …") },
-            leadingIcon = { Icon(androidx.compose.material.icons.Icons.Default.Search, contentDescription = null) },
+            leadingIcon = { Text("⌕", color = RadioBlue, fontSize = 22.sp) },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = RadioBlue, unfocusedBorderColor = Color(0xFF173B52),
                 focusedTextColor = Color.White, unfocusedTextColor = Color.White,
@@ -234,12 +235,12 @@ fun NebulaRadioScreen() {
                 colors = ButtonDefaults.buttonColors(containerColor = RadioBlue)
             ) {
                 if (searching) CircularProgressIndicator(Modifier.size(17.dp), color = Color.White, strokeWidth = 2.dp)
-                else Icon(androidx.compose.material.icons.Icons.Default.Search, contentDescription = null)
+                else Text("⌕", fontSize = 18.sp)
                 Spacer(Modifier.width(6.dp)); Text("Suchen")
             }
             OutlinedButton(onClick = { showOwnStream = true; ownName = ""; ownUrl = ""; probeReady = false; probeMessage = null },
                 border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue), colors = ButtonDefaults.outlinedButtonColors(contentColor = RadioBlue)) {
-                Icon(androidx.compose.material.icons.Icons.Default.AddLink, contentDescription = null)
+                Text("＋", fontSize = 18.sp)
                 Spacer(Modifier.width(6.dp)); Text("Eigener Stream")
             }
         }
@@ -261,7 +262,8 @@ fun NebulaRadioScreen() {
                     RadioStationRow(
                         station = station, isFavorite = true,
                         onPlay = { playStation(station) },
-                        onFavorite = { toggleFavorite(station) }
+                        onFavorite = { toggleFavorite(station) },
+                        favoriteEnabled = true
                     )
                 }
             }
@@ -285,7 +287,8 @@ fun NebulaRadioScreen() {
                             station = station,
                             isFavorite = favorites.any { it.id == station.id || it.url == station.url },
                             onPlay = { playStation(station, isProbe = true) },
-                            onFavorite = { toggleFavorite(station) }
+                            onFavorite = { if (station.url in auditionedUrls) toggleFavorite(station) },
+                            favoriteEnabled = station.url in auditionedUrls
                         )
                     }
                 }
@@ -344,7 +347,8 @@ private fun RadioStationRow(
     station: RadioStation,
     isFavorite: Boolean,
     onPlay: () -> Unit,
-    onFavorite: () -> Unit
+    onFavorite: () -> Unit,
+    favoriteEnabled: Boolean = true
 ) {
     Surface(
         color = RadioPanel, shape = RoundedCornerShape(12.dp),
@@ -360,11 +364,12 @@ private fun RadioStationRow(
                     fontSize = 11.sp, maxLines = 2)
             }
             IconButton(onClick = onPlay) {
-                Icon(androidx.compose.material.icons.Icons.Default.PlayCircleFilled, contentDescription = "Probehören", tint = RadioBlue, modifier = Modifier.size(30.dp))
+                Text("▶", color = RadioBlue, fontSize = 25.sp)
             }
-            IconButton(onClick = onFavorite) {
-                Icon(if (isFavorite) androidx.compose.material.icons.Icons.Default.Favorite else androidx.compose.material.icons.Icons.Default.FavoriteBorder,
-                    contentDescription = "Favorit", tint = if (isFavorite) Color(0xFFFF5C8A) else Color.White, modifier = Modifier.size(27.dp))
+            IconButton(onClick = onFavorite, enabled = favoriteEnabled) {
+                Text(if (isFavorite) "♥" else "♡",
+                    color = if (!favoriteEnabled) RadioMuted else if (isFavorite) Color(0xFFFF5C8A) else Color.White,
+                    fontSize = 27.sp)
             }
         }
     }
