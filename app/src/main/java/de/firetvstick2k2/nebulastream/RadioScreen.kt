@@ -533,12 +533,12 @@ private fun NebulaRadioLandscapeCockpit(
                                     onError = { logoLoadFailed = true }
                                 )
                             } else {
-                                Text(
-                                    "RADIO\\nLOGO",
-                                    color = RadioBlueSoft,
-                                    textAlign = TextAlign.Center,
-                                    fontSize = (cockpitHeight.value * 0.045f).sp,
-                                    fontWeight = FontWeight.Bold
+                                Image(
+                                    painter = painterResource(id = R.drawable.nebula_radio_placeholder),
+                                    contentDescription = "NEBULA Radio-Platzhalterlogo",
+                                    modifier = Modifier.fillMaxSize().padding(4.dp)
+                                        .clip(RoundedCornerShape(14.dp)),
+                                    contentScale = ContentScale.Fit
                                 )
                             }
                         }
