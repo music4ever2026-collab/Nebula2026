@@ -665,16 +665,6 @@ private fun NebulaRadioLandscapeCockpit(
                                 fontSize = (cockpitHeight.value * 0.034f).sp)
                         }
                     }
-                        // Draw last so the live scope stays above the station logo and text.
-                        NebulaPulseSkin(
-                            spectrum = spectrum,
-                            landscape = true,
-                            modifier = Modifier.fillMaxSize(),
-                            showTitle = false,
-                            transparentBackground = true,
-                            baselineFraction = 0.90f,
-                            amplitudeFraction = 0.20f
-                        )
                     }
                 }
                 RadioCockpitPage.NEON_BARS,
@@ -790,6 +780,20 @@ private fun NebulaRadioLandscapeCockpit(
                     Text("Wecker", fontSize = 12.sp)
                 }
             }
+        }
+
+        // Foreground scope overlay: peaks can cross the bottom control strip,
+        // while the transparent canvas leaves every control visible and clickable.
+        if (selectedPage == RadioCockpitPage.DAB_SPACE) {
+            NebulaPulseSkin(
+                spectrum = spectrum,
+                landscape = true,
+                modifier = Modifier.fillMaxSize(),
+                showTitle = false,
+                transparentBackground = true,
+                baselineFraction = 0.76f,
+                amplitudeFraction = 0.22f
+            )
         }
     }
 }
