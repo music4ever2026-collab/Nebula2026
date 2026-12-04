@@ -815,3 +815,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Commits: `d2212bd45e1687a9a247e857769cad6138de7c13` (DAB-Uhr / dezentes X), `c3c0ddc3b7a613d7faa75f5525e48a2edf7add45` (DJANE-Landscape ohne künstliches Cropping durch Bewegung).
 - Noch offen aus dem Gerätetest: Die normale Radio-Hauptseite benötigt ein eigenes responsives Landscape-Layout, damit sie nach Schließen des Cockpits im Querformat nicht wie eine gestreckte Hochformatseite wirkt. Das ist ein separater nächster Implementierungsschritt und wurde in diesen beiden Commits noch nicht umgesetzt.
 - Status: Code committed; CI-Build und Gerätetest für diese Änderungen stehen noch aus. Gerätetest: DAB-Uhrzeit sitzt komplett im Kasten, X wirkt dezenter, DJANE-Kopf vollständig sichtbar.
+
+
+## CI-Fehleranalyse und Korrektur – Build #303 (2026-12-04)
+- Builds #301 und #302 wurden während des schnellen Pushens vor dem Testschritt abgebrochen/cancelled; sie waren keine Compilerfehler.
+- Build #303 (Run-ID `47314319325`) schlug im Schritt `Run unit tests` beim Kotlin-Compile fehl.
+- Exakte Ursache laut Log: `RadioVisualizerSkins.kt:382:51 Unresolved reference 'blur' on receiver of type 'Modifier'`.
+- Korrektur: fehlenden Import `androidx.compose.ui.draw.blur` in `RadioVisualizerSkins.kt` ergänzt.
+- Fix-Commit: `0126eb8575497baa41874a0f6e265cf867448e42`.
+- Status: neuer CI-Lauf für den Fix-Commit wird geprüft; kein APK-Test vor grünem Build.
