@@ -760,3 +760,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Verbindliche Anzeige-Regel: Wenn ein Sender-Favicon vorhanden und ladbar ist, wird das Senderlogo angezeigt. Wenn das Favicon fehlt oder nicht geladen werden kann, wird exakt dieses NEBULA-Radio-Bild als Fallback in derselben DAB-SPACE-Logo-Kachel verwendet.
 - Geltungsbereich: ausschließlich die Senderlogo-Kachel im Internet-Radio-DAB-SPACE-Cockpit. Keine Änderung an anderen Playern, Visualizer-Skins oder Layout-Hintergründen.
 - Status: Gestaltung vom Nutzer final bestätigt; Einbindung der Grafikdatei und Ersetzen des bisherigen Text-Fallbacks stehen noch aus. Anschließend CI-Build und Gerätetest (Sender mit Favicon, ohne Favicon und mit fehlerhafter Favicon-URL).
+
+
+## DAB-SPACE – bestätigtes Radio-Platzhalterbild eingebunden (2026-12-04)
+- Das vom Nutzer hochgeladene Originalmotiv liegt bereits im Branch `development`: `app/src/main/res/drawable-nodpi/nebula_radio_placeholder.png` (Upload-Commit `1e965283e91c2786366dfe56b0c0b4695af3326a`). Die Datei wurde unverändert übernommen; Android-Drawable-Ressourcen unterstützen das vorhandene Bildformat.
+- In `RadioScreen.kt` wurde der bisherige Text-Fallback „RADIO LOGO“ durch das bestätigte Bild ersetzt. Das dynamische Sender-Favicon bleibt vorrangig; bei leerer URL oder Ladefehler wird `R.drawable.nebula_radio_placeholder` angezeigt.
+- Geltungsbereich bleibt ausschließlich die Senderlogo-Kachel im Internet-Radio-DAB-SPACE-Cockpit. Andere Player, Visualizer und Hintergründe bleiben unverändert.
+- Code-Commit: `576f8a2667cca150e1d9a8799de30c515ba91869` – „Use approved NEBULA radio artwork as missing-station-logo fallback“.
+- Status: Bilddatei vorhanden und Code-Integration abgeschlossen. GitHub Actions CI-Build und echter Gerätetest stehen noch aus. Gerätetest: Sender mit Favicon, ohne Favicon sowie mit fehlerhafter Favicon-URL.
