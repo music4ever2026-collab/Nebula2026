@@ -734,3 +734,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Tests und Nutzer-Rückmeldungen werden mit Ergebnis dokumentiert. CI-Erfolg und erfolgreicher Gerätetest sind getrennte Nachweise und dürfen nicht verwechselt werden.
 - Bei jedem Chatwechsel ist dieses Handoff die maßgebliche Übergabe; vor Fortsetzung zuerst den aktuellen Stand aus diesem Dokument und den aktuellen GitHub-Status prüfen.
 - Entwicklung ausschließlich auf development; main bleibt unangetastet.
+
+
+## DAB-SPACE-Cockpit – CI-Verifikation nach Handoff-Aktualisierung (2026-12-04)
+- Nutzer bestätigt: „Er ist durchgelaufen. Alles grün.“
+- GitHub Actions für den nachfolgenden Commit `1c92855873b2f0e2d64ac4a06abf41942ae151f9` (Handoff-Pflege) wurde geprüft: Android Build Workflow #283, Run-ID `47300582018`, **completed / success**.
+- Damit ist der aktuelle Branch-Stand einschließlich des DAB-SPACE-Grundgerüsts und der Handoff-Ergänzungen durch den CI-Build bestätigt. Dies ist ein CI-Nachweis; ein Gerätetest des Cockpits steht weiterhin aus.
+- Der vorherige Workflow #282 (Run-ID `47299905177`) endete als `cancelled`, weil der nachfolgende Push den Lauf ablöste. Der erfolgreiche Folge-Workflow #283 ist der maßgebliche grüne Nachweis für den aktuellen Stand.
+- Workflow-Link: https://github.com/firetvstick2k2-afk/NEBULA/actions/runs/47300582018
+- Nächster Schritt: Favicon im DAB-SPACE-Logo-Feld anzeigen; danach echte Audiodaten für die Visualizer/NEBULA Pulse anbinden.
