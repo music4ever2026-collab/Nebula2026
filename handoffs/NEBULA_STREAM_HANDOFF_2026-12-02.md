@@ -857,3 +857,10 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
   - Kompakte Steuerleiste, SKINS-Menü, Timer/Wecker und Visualizer-Skins nicht verändert.
 - Code-Commit: `130f54ca821a0e51fba16d32b19a2871f5213f77`.
 - Status: GitHub Actions CI und anschließender Gerätetest stehen noch aus. Beim Gerätetest prüfen: Uhr mittig und vollständig im Hintergrundrahmen; Senderlogo mittig innerhalb des linken Rahmens, ohne Überstand; Favicon und Platzhalter-Fallback weiterhin funktionsfähig.
+
+
+## DAB SPACE – Logo und Sendertext wieder höher ausrichten (2026-12-04)
+- Nutzerfeedback zum Gerätetest: Senderlogo war nach der vorherigen Größenanpassung zu niedrig im linken blauen Rahmen; der Sendertext („JETZT LÄUFT“, Sendername, Metadaten) soll ebenfalls wieder auf die frühere höhere Position.
+- Korrektur: DAB-Inhaltszeile als Ganzes leicht nach oben verschoben (`-2 %` der Cockpithöhe); Logo-Spaltengewicht auf den vorherigen Wert 0,27 und Textspaltengewicht auf 0,73 zurückgesetzt. So bleibt die frühere Logo-Größe erhalten und beide Elemente bewegen sich gemeinsam nach oben.
+- Uhrposition und kompakte Steuerleiste bleiben unverändert.
+- Code-Commit: `e578938647e65a33fa9977002602302d84641969`. CI und Gerätetest ausstehend.
