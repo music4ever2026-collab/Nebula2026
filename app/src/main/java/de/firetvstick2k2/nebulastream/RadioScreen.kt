@@ -672,8 +672,8 @@ private fun NebulaRadioLandscapeCockpit(
                             modifier = Modifier.fillMaxSize(),
                             showTitle = false,
                             transparentBackground = true,
-                            baselineFraction = 0.68f,
-                            amplitudeFraction = 0.32f
+                            baselineFraction = 0.55f,
+                            amplitudeFraction = 0.20f
                         )
                     }
                 }
