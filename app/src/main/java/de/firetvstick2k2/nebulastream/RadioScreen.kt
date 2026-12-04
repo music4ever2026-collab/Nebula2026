@@ -244,17 +244,6 @@ fun NebulaRadioScreen() {
                 ) {
                     Text("⛶", color = if (current != null) RadioBlue else RadioMuted, fontSize = 25.sp)
                 }
-                IconButton(
-                    onClick = {
-                        if (current != null) {
-                            hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-                            showLandscapeCockpit = true
-                        }
-                    },
-                    enabled = current != null
-                ) {
-                    Text("⛶", color = if (current != null) RadioBlue else RadioMuted, fontSize = 25.sp)
-                }
             }
         }
 
