@@ -326,6 +326,7 @@ fun NebulaRadioScreen() {
             subtitle = current?.let { listOf(it.tags, it.country).filter(String::isNotBlank).joinToString(" · ") }.orEmpty(),
             bitrate = current?.bitrate ?: 0,
             playing = playing,
+            favicon = current?.favicon.orEmpty(),
             onPlayPause = {
                 if (current != null) {
                     if (player.isPlaying) player.pause() else player.play()
@@ -413,23 +414,48 @@ fun NebulaRadioScreen() {
 
 
 @Composable
+private enum class RadioCockpitPage(val label: String) {
+    DAB_SPACE("DAB SPACE"),
+    NEON_BARS("NEON BARS"),
+    NEBULA_MUSIC("NEBULA MUSIC"),
+    DJANE("DJANE"),
+    TIMER("Timer"),
+    ALARM("Wecker")
+}
+
+@Composable
 private fun NebulaRadioLandscapeCockpit(
     stationName: String,
     subtitle: String,
     bitrate: Int,
     playing: Boolean,
+    favicon: String,
     onPlayPause: () -> Unit,
     onStop: () -> Unit,
     onClose: () -> Unit
 ) {
     val view = LocalView.current
+    val context = LocalContext.current
     DisposableEffect(view) {
         view.keepScreenOn = true
         onDispose { view.keepScreenOn = false }
     }
-    var selectedTab by remember { mutableStateOf("Radio") }
+    val preferences = remember(context) {
+        context.getSharedPreferences("nebula_radio", Context.MODE_PRIVATE)
+    }
+    var selectedPage by remember {
+        mutableStateOf(
+            runCatching {
+                RadioCockpitPage.valueOf(preferences.getString("cockpit_page", "DAB_SPACE") ?: "DAB_SPACE")
+            }.getOrDefault(RadioCockpitPage.DAB_SPACE)
+        )
+    }
     var clockText by remember { mutableStateOf("") }
     var dateText by remember { mutableStateOf("") }
+
+    LaunchedEffect(selectedPage) {
+        preferences.edit().putString("cockpit_page", selectedPage.name).apply()
+    }
     LaunchedEffect(Unit) {
         while (true) {
             val now = Date()
@@ -442,20 +468,35 @@ private fun NebulaRadioLandscapeCockpit(
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
         val cockpitWidth = maxWidth
         val cockpitHeight = maxHeight
-        Image(
-            painter = painterResource(id = R.drawable.nebula_radio_landscape_background),
-            contentDescription = "NEBULA RADIO Weltraum-Hintergrund",
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
+        if (selectedPage == RadioCockpitPage.DAB_SPACE) {
+            Image(
+                painter = painterResource(id = R.drawable.nebula_radio_landscape_background),
+                contentDescription = "DAB SPACE Weltraum-Hintergrund",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            Box(Modifier.fillMaxSize().background(Color(0xFF020711)))
+        }
+
         Column(
-            Modifier.fillMaxSize().padding(horizontal = cockpitWidth * 0.025f, vertical = cockpitHeight * 0.025f),
+            Modifier.fillMaxSize().padding(
+                horizontal = cockpitWidth * 0.025f,
+                vertical = cockpitHeight * 0.025f
+            ),
             verticalArrangement = Arrangement.spacedBy(cockpitHeight * 0.018f)
         ) {
             Row(
                 Modifier.fillMaxWidth().weight(0.13f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Text(
+                    selectedPage.label,
+                    color = RadioBlue,
+                    fontSize = (cockpitHeight.value * 0.035f).sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 2.sp
+                )
                 Spacer(Modifier.weight(1f))
                 Column(horizontalAlignment = Alignment.End) {
                     Text(clockText, color = Color.White, fontSize = (cockpitHeight.value * 0.075f).sp,
@@ -468,30 +509,80 @@ private fun NebulaRadioLandscapeCockpit(
                 }
             }
 
-            Row(
-                Modifier.fillMaxWidth().weight(0.52f),
-                horizontalArrangement = Arrangement.spacedBy(cockpitWidth * 0.025f),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    Modifier.fillMaxHeight().weight(0.27f).aspectRatio(1f)
-                        .border(2.dp, RadioBlue, RoundedCornerShape(18.dp))
-                        .background(Color(0xB5080B12), RoundedCornerShape(18.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("SENDER\nLOGO", color = RadioBlueSoft, textAlign = TextAlign.Center,
-                        fontSize = (cockpitHeight.value * 0.045f).sp, fontWeight = FontWeight.Bold)
+            when (selectedPage) {
+                RadioCockpitPage.DAB_SPACE -> {
+                    Row(
+                        Modifier.fillMaxWidth().weight(0.52f),
+                        horizontalArrangement = Arrangement.spacedBy(cockpitWidth * 0.025f),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier.fillMaxHeight().weight(0.27f).aspectRatio(1f)
+                                .border(2.dp, RadioBlue, RoundedCornerShape(18.dp))
+                                .background(Color(0xB5080B12), RoundedCornerShape(18.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "RADIO\nLOGO",
+                                color = RadioBlueSoft,
+                                textAlign = TextAlign.Center,
+                                fontSize = (cockpitHeight.value * 0.045f).sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Column(
+                            Modifier.weight(0.73f),
+                            verticalArrangement = Arrangement.spacedBy(cockpitHeight * 0.012f)
+                        ) {
+                            Text(if (playing) "● JETZT LÄUFT" else "NEBULA RADIO",
+                                color = RadioBlue, fontSize = (cockpitHeight.value * 0.032f).sp,
+                                fontWeight = FontWeight.Bold)
+                            Text(stationName.ifBlank { "Noch kein Sender ausgewählt" },
+                                color = Color.White, fontSize = (cockpitHeight.value * 0.065f).sp,
+                                fontWeight = FontWeight.Black, maxLines = 1)
+                            if (subtitle.isNotBlank()) Text(subtitle, color = RadioBlueSoft,
+                                fontSize = (cockpitHeight.value * 0.038f).sp, maxLines = 1)
+                            if (bitrate > 0) Text("$bitrate kbit/s", color = Color.White,
+                                fontSize = (cockpitHeight.value * 0.034f).sp)
+                        }
+                    }
                 }
-                Column(Modifier.weight(0.73f), verticalArrangement = Arrangement.spacedBy(cockpitHeight * 0.012f)) {
-                    Text(if (playing) "● JETZT LÄUFT" else "NEBULA RADIO",
-                        color = RadioBlue, fontSize = (cockpitHeight.value * 0.032f).sp, fontWeight = FontWeight.Bold)
-                    Text(stationName.ifBlank { "Noch kein Sender ausgewählt" },
-                        color = Color.White, fontSize = (cockpitHeight.value * 0.065f).sp,
-                        fontWeight = FontWeight.Black, maxLines = 1)
-                    if (subtitle.isNotBlank()) Text(subtitle, color = RadioBlueSoft,
-                        fontSize = (cockpitHeight.value * 0.038f).sp, maxLines = 1)
-                    if (bitrate > 0) Text("$bitrate kbit/s", color = Color.White,
-                        fontSize = (cockpitHeight.value * 0.034f).sp)
+                RadioCockpitPage.NEON_BARS,
+                RadioCockpitPage.NEBULA_MUSIC,
+                RadioCockpitPage.DJANE -> {
+                    val visualizerSkin = when (selectedPage) {
+                        RadioCockpitPage.NEON_BARS -> RadioVisualizerSkin.NEON_BARS
+                        RadioCockpitPage.NEBULA_MUSIC -> RadioVisualizerSkin.NEBULA_MUSIC
+                        else -> RadioVisualizerSkin.DJANE
+                    }
+                    Box(Modifier.fillMaxWidth().weight(0.52f)) {
+                        NebulaRadioVisualization(
+                            channelName = stationName.ifBlank { "NEBULA RADIO" },
+                            spectrum = FloatArray(24),
+                            skin = visualizerSkin,
+                            landscape = true,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
+                RadioCockpitPage.TIMER,
+                RadioCockpitPage.ALARM -> {
+                    Box(
+                        Modifier.fillMaxWidth().weight(0.52f)
+                            .border(1.dp, RadioBlue.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
+                            .background(Color(0xB5080B12), RoundedCornerShape(18.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(if (selectedPage == RadioCockpitPage.TIMER) "RADIO-TIMER" else "RADIO-WECKER",
+                                color = RadioBlue, fontSize = (cockpitHeight.value * 0.055f).sp,
+                                fontWeight = FontWeight.Black)
+                            Text("Einstellungen findest du unter Einstellungen → Radio.",
+                                color = Color.White, fontSize = (cockpitHeight.value * 0.032f).sp,
+                                textAlign = TextAlign.Center)
+                        }
+                    }
                 }
             }
 
@@ -500,12 +591,15 @@ private fun NebulaRadioLandscapeCockpit(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                OutlinedButton(onClick = onStop, border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue)) {
+                OutlinedButton(onClick = onStop,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue)) {
                     Text("■", color = RadioBlue, fontSize = 24.sp)
                 }
-                Button(onClick = onPlayPause, colors = ButtonDefaults.buttonColors(containerColor = RadioBlue),
+                Button(onClick = onPlayPause,
+                    colors = ButtonDefaults.buttonColors(containerColor = RadioBlue),
                     modifier = Modifier.height(cockpitHeight * 0.13f)) {
-                    Text(if (playing) "Ⅱ" else "▶", color = Color.White, fontSize = (cockpitHeight.value * 0.06f).sp)
+                    Text(if (playing) "Ⅱ" else "▶", color = Color.White,
+                        fontSize = (cockpitHeight.value * 0.06f).sp)
                 }
             }
 
@@ -514,11 +608,10 @@ private fun NebulaRadioLandscapeCockpit(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val tabs = listOf("Radio", "Equalizer", "Nebula Music", "DJANE", "Timer", "Wecker")
-                tabs.forEach { tab ->
-                    val active = selectedTab == tab
+                RadioCockpitPage.values().forEach { page ->
+                    val active = selectedPage == page
                     Surface(
-                        modifier = Modifier.weight(1f).fillMaxHeight().clickable { selectedTab = tab },
+                        modifier = Modifier.weight(1f).fillMaxHeight().clickable { selectedPage = page },
                         color = if (active) Color(0xCC063B70) else Color(0xB5080B12),
                         shape = RoundedCornerShape(10.dp),
                         border = androidx.compose.foundation.BorderStroke(
@@ -527,8 +620,8 @@ private fun NebulaRadioLandscapeCockpit(
                         )
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text(tab, color = if (active) Color.White else RadioBlueSoft,
-                                fontSize = (cockpitHeight.value * 0.032f).sp,
+                            Text(page.label, color = if (active) Color.White else RadioBlueSoft,
+                                fontSize = (cockpitHeight.value * 0.028f).sp,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                                 textAlign = TextAlign.Center, maxLines = 1)
                         }
