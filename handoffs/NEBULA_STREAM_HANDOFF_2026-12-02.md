@@ -945,3 +945,16 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - CI und Gerätetest sind für diese neue Wellenform noch ausstehend. Beim Gerätetest gezielt normale Musik, basslastige Techno-/Hardcore-/Schranz-Passagen, harte Drops, leise Stellen, Pause und Stop prüfen. Besonders auf kräftige symmetrische Außenausschläge bei bassdominanten Passagen und durchgehende Zickzack-Linie über die gesamte Breite bei allgemeiner Musik achten.
 
 - Feintuning nach Code-Review: Bassdominanz wird gegen Mitten/Höhen statt gegen die Gesamtlautstärke bewertet. Dadurch soll breitbandige normale Musik nicht fälschlich dauerhaft in den basslastigen Außenmodus wechseln. Commit: `03f15be6bbc659b80142f955ac46b0bc39389da4`.
+
+
+## NEBULA PULSE – räumliche Frequenztrennung und Impulse von der Mitte nach außen (2026-12-04)
+- Nutzer-Gerätetest des ersten ECG-Waveform-Builds: Farbe/Glow und Reaktion auf Bass sowie Ruhe gefallen; Fehlerbild: gleichförmige, sinusartige Welle, die scheinbar von rechts nach links läuft.
+- Neue Zielvorgabe:
+  - Bewegung muss in der Mitte starten und synchron nach links und rechts zu den Außenrändern laufen.
+  - Mittlerer Bereich: Mitten/Höhen (musikalische Töne) erzeugen einzelne, nach oben gerichtete, scharf zulaufende Peaks. Je höher das Frequenzband, desto spitzer wird die Spitze.
+  - Äußere Bereiche: ausschließlich Bass-/Kick-Energie; hohe, kräftige Peaks, keine gleichförmige Wellenform.
+  - Keine global durchlaufende Sinus-/Dreieckwelle mehr.
+- Renderer neu aufgebaut: zentrale Ton-Peaks werden aus FFT-Bändern 8–23 gespeist; äußere Bassflügel aus FFT-Bändern 0–7. Ein synchroner, animierter Impulsfront-Verlauf läuft von der Mitte nach außen auf beiden Seiten. Die Wellenlinie bleibt zusammenhängend, mit dem bereits bestätigten weißen Kern und NEBULA-Blau-Glow.
+- Beide Ansichten bleiben an denselben Renderer gebunden: DAB SPACE transparent und eigenständige NEBULA PULSE-Skin.
+- Commits auf `development`: `d85fe90b69d97b9f53d24032ab5e41609fd66f2e` (neue räumliche Frequenztrennung und Auswärtsbewegung), `4d6aee9666389747d4264b0f7054ffb884dee0ae` (robuste Peak-Shaping-Berechnung).
+- Nächster Gerätetest: Musik mit klaren Vocals/Melodien (mittlere Zone), danach Hardcore/Schranz mit Kick-Bass (Außenflügel). Prüfen, ob die Impulse sichtbar aus der Mitte nach außen laufen und die Mitte hohe, spitze Ton-Peaks zeigt.
