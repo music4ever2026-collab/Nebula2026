@@ -32,7 +32,8 @@ import androidx.compose.ui.unit.sp
 enum class RadioVisualizerSkin(val label: String) {
     NEON_BARS("NEON BARS"),
     NEBULA_MUSIC("NEBULA MUSIC"),
-    DJANE("NEBULA DJANE")
+    DJANE("NEBULA DJANE"),
+    NEBULA_PULSE("NEBULA PULSE")
 }
 
 private val VisualizerBlue = Color(0xFF00A8FF)
@@ -57,6 +58,11 @@ fun NebulaRadioVisualization(
         )
         RadioVisualizerSkin.DJANE -> NebulaDjaneSkin(
             channelName, spectrum, landscape, frameRatio, resizeMode, modifier
+        )
+        RadioVisualizerSkin.NEBULA_PULSE -> NebulaPulseSkin(
+            spectrum = spectrum,
+            landscape = landscape,
+            modifier = modifier
         )
     }
 }
@@ -295,6 +301,105 @@ private fun NebulaMusicSkin(
     }
 }
 
+
+
+/**
+ * NEBULA PULSE: mirrored bass impulses radiate from the center toward both edges.
+ * A fine white core line sits over a restrained neon-blue glow.
+ */
+@Composable
+private fun NebulaPulseSkin(
+    spectrum: FloatArray,
+    landscape: Boolean,
+    modifier: Modifier
+) {
+    val bassTarget = (spectrum.take(6).average().toFloat() / 255f).coerceIn(0f, 1f)
+    val bass by animateFloatAsState(
+        targetValue = bassTarget,
+        animationSpec = tween(durationMillis = 95),
+        label = "nebula-pulse-bass"
+    )
+    val motion = rememberInfiniteTransition(label = "nebula-pulse-motion")
+    val phase by motion.animateFloat(
+        initialValue = 0f,
+        targetValue = (Math.PI * 2.0).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1050),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "nebula-pulse-phase"
+    )
+
+    Box(modifier.background(Color(0xFF01040A))) {
+        Canvas(Modifier.fillMaxSize()) {
+            val centerX = size.width * 0.5f
+            val centerY = size.height * if (landscape) 0.53f else 0.50f
+            val halfWidth = size.width * 0.46f
+            val count = 42
+            val step = halfWidth / count
+            val maxPeak = size.height * if (landscape) 0.34f else 0.27f
+            val energy = bass.coerceIn(0f, 1f)
+            val baselineStart = androidx.compose.ui.geometry.Offset(size.width * 0.035f, centerY)
+            val baselineEnd = androidx.compose.ui.geometry.Offset(size.width * 0.965f, centerY)
+
+            drawLine(
+                color = Color(0xFF087BFF).copy(alpha = 0.16f + energy * 0.30f),
+                start = baselineStart, end = baselineEnd,
+                strokeWidth = 13.dp.toPx(),
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+            drawLine(
+                color = Color(0xFF087BFF).copy(alpha = 0.32f + energy * 0.42f),
+                start = baselineStart, end = baselineEnd,
+                strokeWidth = 5.dp.toPx(),
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+            drawLine(
+                color = Color.White.copy(alpha = 0.78f + energy * 0.22f),
+                start = baselineStart, end = baselineEnd,
+                strokeWidth = 1.8.dp.toPx(),
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+
+            for (index in 0 until count) {
+                val distance = (index + 0.5f) / count.toFloat()
+                val band = spectrum.getOrElse((index / 7).coerceIn(0, 5)) { 0f }
+                    .coerceIn(0f, 255f) / 255f
+                val bassShape = (energy * 0.72f + band * 0.28f).coerceIn(0f, 1f)
+                val travelingWave = (0.62f + 0.38f * kotlin.math.sin(phase - distance * 5.8f))
+                    .coerceIn(0.18f, 1f)
+                val centerEmphasis = 1f - distance * 0.16f
+                val amplitude = maxPeak * (0.012f + bassShape * travelingWave * centerEmphasis)
+                val xLeft = centerX - (index + 0.5f) * step
+                val xRight = centerX + (index + 0.5f) * step
+
+                listOf(xLeft, xRight).forEach { x ->
+                    val peak = androidx.compose.ui.geometry.Offset(x, centerY - amplitude)
+                    val origin = androidx.compose.ui.geometry.Offset(x, centerY)
+                    drawLine(
+                        color = Color(0xFF087BFF).copy(alpha = 0.16f + bassShape * 0.26f),
+                        start = origin, end = peak,
+                        strokeWidth = 7.dp.toPx() * (0.35f + bassShape * 0.65f),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                    drawLine(
+                        color = Color(0xFFBDEBFF).copy(alpha = 0.28f + bassShape * 0.62f),
+                        start = origin, end = peak,
+                        strokeWidth = 1.5.dp.toPx(),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                }
+            }
+        }
+        Text(
+            "NEBULA PULSE",
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 12.dp else 42.dp),
+            color = Color(0xFF69C9FF).copy(alpha = 0.78f),
+            style = MaterialTheme.typography.labelLarge,
+            letterSpacing = 4.sp
+        )
+    }
+}
 
 /**
  * Photorealistic NEBULA DJANE artwork with subtle live-FFT reactive lighting.
