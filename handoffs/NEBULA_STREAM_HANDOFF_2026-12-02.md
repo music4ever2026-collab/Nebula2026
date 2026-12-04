@@ -692,3 +692,23 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Gewünschtes Verhalten: App in den Hintergrund wechseln/minimieren darf nicht wie Stop oder Verlassen des Players wirken. Nur explizites Stop, Ende des Mediums, ein tatsächlicher Wiedergabefehler oder eine vom Nutzer gewählte Abschaltaktion beendet die Wiedergabe. Unterbrechungen durch Anrufe/Audio-Fokus und Bluetooth sollen sinnvoll behandelt werden.
 - Testmatrix für späteren app-weiten Durchgang: je Wiedergabemodul starten, Home/Task-Wechsel zu WhatsApp und zurück, Bildschirm sperren, Display aus, Benachrichtigung öffnen, Audio-Fokus/Anruf-Unterbrechung, Bluetooth-Ausgabe, längere Hintergrunddauer, App-Prozess-/Geräte-Neustart (bei Alarm zusätzlich), Stop und Rückkehrstatus. Auf echten Geräten testen; CI-grün allein belegt Hintergrundverhalten nicht.
 - Nächster Architekturabschnitt nach dem Radio-Vollbild-Grundgerüst: vollständige Bestandsaufnahme aller Wiedergabe-Einstiegspunkte und Lebenszyklen; danach gezielte Umstellung auf zuverlässige Hintergrundwiedergabe und Regressionstests. Bestehende Live-TV-Cache-/manuelle Update-Logik unverändert lassen.
+
+
+## NEBULA – zentrale Einstellungen mit App-Unterkategorien und schlanke Radio-Hauptseite (2026-12-04)
+- Nutzerentscheidung zur Informationsarchitektur: Die globalen **Einstellungen** sollen künftig alle internen NEBULA-Apps/Module als eigene Einträge bzw. Unterkategorien auflisten. Beim Öffnen eines Moduls erscheinen dort ausschließlich dessen spezifische Einstellungen.
+- Geplante Struktur als Orientierung:
+  - Einstellungen
+    - Radio
+    - Live TV / Streams
+    - Video-Player
+    - Audio / Musik / MP3
+    - Browser
+    - Mediathek / lokale Medien
+    - weitere interne Module nach tatsächlichem Funktionsumfang
+  - Die Liste wird mit dem Ausbau der App ergänzt. Keine leeren oder irreführenden Funktionsversprechen; noch nicht vorhandene Moduleinstellungen als geplant kennzeichnen oder erst bei Umsetzung anzeigen.
+- Ziel: Hauptoberflächen der einzelnen Module schlank und übersichtlich halten; detaillierte Konfigurationen gehören in den zentralen Einstellungen-Unterbereich des jeweiligen Moduls.
+- **Radio-Hauptseite bleibt in ihrem aktuellen übersichtlichen Zustand:** Mini-Player, Sendersuche und Favoritenliste. Keine zusätzlichen Wecker-/Timer-Formulare oder umfangreichen Konfigurationsblöcke zwischen Suche und Favoriten quetschen.
+- Im Radio-Vollbild dürfen die bereits bestätigten direkten Schnellzugriffe **Timer** und **Wecker** als eigene untere Funktionsbereiche/Schaltflächen bestehen bleiben. Diese dienen als schnelle Aktionen/Ansichten, nicht als Ersatz für die vollständige Verwaltung.
+- Die vollständige Konfiguration mehrerer Wecker und Timer erfolgt zentral unter **Einstellungen > Radio**: Uhrzeit, Wiederholungstage, Favoritensender, Wecklautstärke, speichern/bearbeiten/aktivieren/deaktivieren/löschen sowie Sleep-Timer-Optionen.
+- Die app-weite Hintergrundwiedergabe bleibt ausdrücklich zurückgestellt und wird erst in einem späteren eigenen Arbeitsabschnitt angegangen. Bis dahin keine ungefragten Änderungen an den Wiedergabe-Lifecycle-/Service-Architekturen vornehmen.
+- Diese Entscheidung ergänzt die bestehende Anforderung zur Hintergrundwiedergabe, ändert aber nicht deren spätere Zielsetzung. Radio bleibt weiterhin getrennt von Live-TV- und Video-Player-Funktionen.
