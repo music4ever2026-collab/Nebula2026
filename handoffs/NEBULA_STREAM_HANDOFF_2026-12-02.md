@@ -788,3 +788,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
   - `RadioVisualizerSkins.kt`: DJANE-Artwork nutzt im Landscape-Cockpit die volle verfügbare Fläche mit Crop statt Letterboxing.
 - Commits: `bf266bc98e7431db40d2cfa8062867ff143275c9` (immersives Cockpit, Clock/Contrast, Audio FFT) und `0915647c8addb3a32884c92ab5d2152e52d93c72` (DJANE full-bleed Landscape).
 - Status: Codeänderungen committed; GitHub Actions und Gerätetest dieses Korrekturdurchgangs stehen noch aus. Besonders zu prüfen: Android-Systemleisten bleiben im Cockpit verborgen; FFT-Capture liefert auf dem Gerät tatsächlich Werte; alle vier Radio-Ansichten füllen die Cockpitfläche sinnvoll aus. Falls Android Visualizer auf einem Gerät/Stream keine Capture-Daten liefert, ist eine alternative Media3-AudioProcessor-Datenquelle zu prüfen.
+
+
+## NEBULA Pulse – Bewegungsrichtung präzisiert (2026-12-04)
+- Nutzer bestätigt die gewünschte horizontale Audio-Wellenform an der gelb markierten Position im DAB-SPACE-Cockpit.
+- Bewegungsrichtung: Die Impulse/Wellen starten an der Mitte und laufen von innen nach außen zu beiden Seiten.
+- Die Ausschläge bauen sich nach außen auf; an den äußeren Bereichen schlagen sie deutlich nach oben aus. Die Bewegung soll bassbetont und links/rechts symmetrisch wirken.
+- Optik: helle weiße Kernlinie mit schimmerndem neonblauem Rand/Glow auf dunklem Hintergrund. Bei Bassimpulsen lebendige Ausschläge, in ruhigen Passagen beruhigt sich die Linie, bei Pause fällt sie zurück, bei Stop wird sie deaktiviert.
+- Position: horizontal unter den Sender-Metadaten an der vom Nutzer gelb markierten Stelle, ohne Senderinformationen zu überdecken.
+- Diese Präzisierung ist verbindliche Spezifikation für NEBULA Pulse; bestehende NEON BARS/NEBULA MUSIC/DJANE-Skins bleiben eigenständig.
