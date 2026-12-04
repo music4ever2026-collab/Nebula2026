@@ -656,3 +656,9 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Umsetzung in `app/src/main/java/de/firetvstick2k2/nebulastream/RadioScreen.kt`.
 - Commit: `efc8cd87ff3ad52e70c8d7c68a59081dae4bab7e` – „Show reported bitrate in radio mini player“.
 - Noch zu prüfen: GitHub Actions Build für diesen Commit; anschließend auf dem Gerät mit einem Sender mit Bitrate sowie einem Sender ohne Bitrate testen. Die Senderzeile in der Favoritenliste zeigt die Bitrate weiterhin nur an, wenn ein Wert vorliegt.
+
+### NEBULA Radio – Bitrate im Mini-Player (2026-12-04)
+- Nutzer bestätigt die einfache Übernahme des beim Suchtreffer vorhandenen Bitratenwerts (z. B. 192 kbit/s).
+- Keine eigene Messung und keine zusätzliche Prüfung durchführen: den bereits gelieferten Wert aus dem Radio-Browser-Sendereintrag in die aktuelle Sender-Metadaten übernehmen und im oberen Mini-Player anzeigen.
+- Wenn kein Bitratenwert vorhanden ist, die Bitratenanzeige vollständig weglassen (kein Platzhalter). Das gilt ebenso für eigene Streams ohne Angabe.
+- Umsetzung in `RadioScreen.kt`: Mini-Player zeigt `current.bitrate` nur bei `bitrate > 0` als kbit/s an. Suchtreffer und Favoriten verwenden bereits denselben Sender-Metadatenwert.
