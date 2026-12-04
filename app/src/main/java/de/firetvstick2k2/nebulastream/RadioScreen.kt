@@ -443,12 +443,7 @@ private fun NebulaRadioLandscapeCockpit(
                 Modifier.fillMaxWidth().weight(0.13f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text("NEBULA RADIO", color = Color.White, fontSize = (maxHeight.value * 0.075f).sp,
-                        fontWeight = FontWeight.Black, letterSpacing = 2.sp, maxLines = 1)
-                    Text("Internet Radio · LIVE", color = RadioBlueSoft,
-                        fontSize = (maxHeight.value * 0.034f).sp, maxLines = 1)
-                }
+                Spacer(Modifier.weight(1f))
                 Column(horizontalAlignment = Alignment.End) {
                     Text(clockText, color = Color.White, fontSize = (maxHeight.value * 0.075f).sp,
                         fontWeight = FontWeight.Bold)
