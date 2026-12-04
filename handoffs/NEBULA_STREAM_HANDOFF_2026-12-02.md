@@ -594,3 +594,21 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Radio-Einstieg zeigt zunächst einen klaren NEBULA-RADIO-Platzhalter mit Hinweis auf Senderbibliothek, Favoriten, Radiowecker und Sleep-Timer. Das ist nur das Navigationsgerüst; Radio-Datenbank und echte Funktionen werden separat aufgebaut.
 - Commit f79b1adbce1c13c1fec583ba15f9c7bfe8d3eb44 – Add Radio destination to compact bottom navigation.
 - CI zum Zeitpunkt der Dokumentation: Workflow #256, Run 47275752174, pending. Nach Abschluss prüfen und anschließend auf dem Gerät die Lesbarkeit/Touch-Flächen der sechs Navigationspunkte testen.
+
+
+## NEBULA Radio – erweiterte Suche, eigene Stream-Links und Probe-Hören (2026-12-04)
+- Nutzer bestätigt das dreiteilige Radio-Layout (schlanker Mini-Player oben, Online-Suche darunter, Favoritenliste unterhalb der Suche) und ergänzt folgende Anforderungen:
+  - Die Sendersuche soll erweiterbar sein: neben Radio-Browser-Suche auch eine Möglichkeit „Eigene Stream-URL hinzufügen“ / „Eigene Quelle“.
+  - Nutzer kann einen eigenen Stream-Link einfügen und optional einen Sendernamen vergeben.
+  - Vor dem Speichern gibt es ausdrücklich eine **Probe-Hören**-Funktion: Stream testweise im Radio-Player starten, damit der Nutzer prüfen kann, ob tatsächlich Ton kommt.
+  - Erst nach erfolgreichem Probehören bzw. eigener Bestätigung, dass der Stream hörbar funktioniert, wird das Herz/Favoriten-Speichern angeboten bzw. aktiviert. Ein technischer Media3-Status wie STATE_READY allein beweist nicht, dass der Nutzer Ton hört; deshalb UI-Bestätigung/Herz bewusst durch Nutzer.
+  - Nach Herz-Tap wird der eigene Sender dauerhaft in der lokalen Favoritenliste gespeichert und erscheint unterhalb des Suchbereichs, genau wie ein Favorit aus den Radio-Browser-Suchergebnissen.
+  - Für Radio-Browser-Treffer gilt derselbe Ablauf: Play/Probe-Hören direkt in Ergebnisansicht; wenn der Sender funktioniert und der Nutzer Ton hört, Herz antippen und zur Favoritenliste hinzufügen.
+- Suchergebnisse bleiben in einem separaten Dialog/Fenster (oder bei kleinen Displays Vollbild); Mini-Player bleibt oben sichtbar. Die Suche selbst und die Favoritenliste bleiben auf der Radio-Hauptseite.
+- Empfohlene UX-Details:
+  - Bereich „Sender suchen“ mit Quelle Radio-Browser und Aktion „Eigene Stream-URL“.
+  - Formular für Sendername + URL, Aktion „Probehören“.
+  - Während Probe-Hören Lade-/Verbindungsstatus und verständliche Fehlermeldung bei ungültiger/unerreichbarer URL.
+  - Nach bestätigtem Hörtest Herz-Aktion „Zu Favoriten“; keine automatische Speicherung bloß aufgrund eines technischen Verbindungsstatus.
+  - Bei Favoriten Metadaten/Quelle mit ablegen (Radio-Browser UUID bzw. eigene URL), Favoriten bleiben lokal persistent.
+- Dies ist eine verbindliche Radio-UX-Anforderung; keine Änderung an NEBULA Live TV oder dessen getrennten Quellen-/Cache-Funktionen.
