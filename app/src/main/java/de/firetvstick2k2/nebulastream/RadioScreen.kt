@@ -573,7 +573,7 @@ private fun NebulaRadioLandscapeCockpit(
                 Spacer(Modifier.weight(1f))
                 Box(
                     modifier = Modifier
-                        .offset(x = -cockpitWidth * 0.075f)
+                        .offset(x = -cockpitWidth * 0.085f)
                         .widthIn(min = cockpitWidth * 0.13f)
                         .heightIn(min = cockpitHeight * 0.12f),
                     contentAlignment = Alignment.Center
@@ -601,7 +601,7 @@ private fun NebulaRadioLandscapeCockpit(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
-                            Modifier.fillMaxHeight().weight(0.27f).aspectRatio(1f).offset(x = -cockpitWidth * 0.012f, y = -cockpitHeight * 0.045f)
+                            Modifier.fillMaxHeight().weight(0.27f).aspectRatio(1f).offset(x = -cockpitWidth * 0.012f, y = -cockpitHeight * 0.058f)
                                 .border(2.dp, RadioBlue, RoundedCornerShape(18.dp))
                                 .background(Color(0xB5080B12), RoundedCornerShape(18.dp)),
                             contentAlignment = Alignment.Center
@@ -627,7 +627,7 @@ private fun NebulaRadioLandscapeCockpit(
                             }
                         }
                         Column(
-                            Modifier.weight(0.73f).offset(y = -cockpitHeight * 0.02f),
+                            Modifier.weight(0.73f).offset(y = -cockpitHeight * 0.035f),
                             verticalArrangement = Arrangement.spacedBy(cockpitHeight * 0.012f)
                         ) {
                             Text(if (playing) "● JETZT LÄUFT" else "NEBULA RADIO",
