@@ -304,9 +304,8 @@ private fun NebulaMusicSkin(
 
 
 /**
- * NEBULA PULSE: one continuous, center-outward frequency waveform.
- * Treble creates sharp upward peaks in the center; bass drives mirrored
- * high-energy impulses through the outer wings.
+ * NEBULA PULSE: fixed frequency map. Every horizontal position is permanently
+ * assigned to one FFT band; only that band's amplitude moves the line.
  */
 @Composable
 fun NebulaPulseSkin(
@@ -317,104 +316,74 @@ fun NebulaPulseSkin(
     transparentBackground: Boolean = false
 ) {
     val safeSpectrum = if (spectrum.isNotEmpty()) spectrum else FloatArray(24)
-    val subBass = (safeSpectrum.take(2).average().toFloat() / 255f).coerceIn(0f, 1f)
-    val punchBass = (safeSpectrum.drop(2).take(6).average().toFloat() / 255f).coerceIn(0f, 1f)
-    val mids = (safeSpectrum.drop(8).take(8).average().toFloat() / 255f).coerceIn(0f, 1f)
-    val highs = (safeSpectrum.drop(16).take(8).average().toFloat() / 255f).coerceIn(0f, 1f)
-    val bassEnergy = (punchBass * 0.82f + subBass * 0.18f).coerceIn(0f, 1f)
-    val toneEnergy = (mids * 0.42f + highs * 0.58f).coerceIn(0f, 1f)
-
+    val bassEnergy = (safeSpectrum.take(8).average().toFloat() / 255f).coerceIn(0f, 1f)
+    val toneEnergy = (safeSpectrum.drop(8).average().toFloat() / 255f).coerceIn(0f, 1f)
     val bass by animateFloatAsState(
         targetValue = bassEnergy,
-        animationSpec = tween(durationMillis = 65),
+        animationSpec = tween(durationMillis = 55),
         label = "nebula-pulse-bass"
     )
     val tones by animateFloatAsState(
         targetValue = toneEnergy,
-        animationSpec = tween(durationMillis = 85),
+        animationSpec = tween(durationMillis = 65),
         label = "nebula-pulse-tones"
-    )
-    val motion = rememberInfiniteTransition(label = "nebula-pulse-outward-motion")
-    val travel by motion.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 880, easing = androidx.compose.animation.core.LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "nebula-pulse-outward-travel"
     )
 
     Box(modifier.background(if (transparentBackground) Color.Transparent else Color(0xFF01040A))) {
         Canvas(Modifier.fillMaxSize()) {
-            val centerY = size.height * if (landscape) 0.54f else 0.53f
-            val maxAmplitude = size.height * if (landscape) 0.46f else 0.38f
-            val points = 240
+            val centerY = size.height * if (landscape) 0.53f else 0.52f
+            val maxAmplitude = size.height * if (landscape) 0.47f else 0.43f
+            val points = 384
             val centerZone = 0.40f
-            val bassLevel = bass.coerceIn(0f, 1f)
-            val toneLevel = tones.coerceIn(0f, 1f)
             val waveform = androidx.compose.ui.graphics.Path()
 
             for (point in 0..points) {
                 val position = point / points.toFloat()
                 val distance = (kotlin.math.abs(position - 0.5f) * 2f).coerceIn(0f, 1f)
-                val isCenter = distance <= centerZone
-                val bandValue: Float
-                val spikeShape: Float
-                val amplitude: Float
-                val y: Float
-
-                if (isCenter) {
-                    // Center: upper musical tones. Higher FFT bands create
-                    // narrower and sharper peaks; the peaks point upward.
-                    val local = (distance / centerZone).coerceIn(0f, 0.9999f)
-                    val bandPosition = (1f - local) * 15.999f
-                    val bandIndex = (8 + bandPosition.toInt()).coerceIn(8, 23)
-                    val withinBand = bandPosition - bandPosition.toInt()
-                    bandValue = (safeSpectrum.getOrElse(bandIndex) { 0f } / 255f).coerceIn(0f, 1f)
-                    val peakDistance = kotlin.math.abs(withinBand - 0.5f) * 2f
-                    val sharpness = 3.2f + (bandIndex - 8) * 0.30f
-                    spikeShape = Math.pow((1f - peakDistance).coerceIn(0f, 1f).toDouble(), sharpness.toDouble()).toFloat()
-                    amplitude = maxAmplitude * bandValue * (0.18f + toneLevel * 1.12f) * spikeShape
-                    // A tiny live tremble keeps the center connected between tone peaks.
-                    val baseline = kotlin.math.sin(position * 29f + travel * 0.8f) * size.height * 0.006f
-                    y = (centerY - amplitude - baseline).coerceIn(1f, size.height - 1f)
+                val isOuterBass = distance > centerZone
+                val bandCount = if (isOuterBass) 8 else 16
+                val local = if (isOuterBass) {
+                    ((distance - centerZone) / (1f - centerZone)).coerceIn(0f, 0.99999f)
                 } else {
-                    // Outer wings: bass only. The mirrored pulse starts at the
-                    // center boundary and travels outward on both sides together.
-                    val local = ((distance - centerZone) / (1f - centerZone)).coerceIn(0f, 0.9999f)
-                    val bandPosition = local * 7.999f
-                    val bandIndex = bandPosition.toInt().coerceIn(0, 7)
-                    val withinBand = bandPosition - bandIndex
-                    bandValue = (safeSpectrum.getOrElse(bandIndex) { 0f } / 255f).coerceIn(0f, 1f)
-                    val peakDistance = kotlin.math.abs(withinBand - 0.5f) * 2f
-                    spikeShape = Math.pow((1f - peakDistance).coerceIn(0f, 1f).toDouble(), 4.2).toFloat()
-                    val travelDistance = kotlin.math.abs(local - travel)
-                    val travelingFront = (1f - travelDistance / 0.22f).coerceIn(0f, 1f)
-                    val pulse = 0.20f + travelingFront * 0.80f
-                    amplitude = maxAmplitude * bandValue * (0.10f + bassLevel * 1.42f) *
-                        spikeShape * pulse
-                    val alternating = if (bandIndex % 2 == 0) 1f else 0.82f
-                    y = (centerY - amplitude * alternating).coerceIn(1f, size.height - 1f)
+                    (1f - distance / centerZone).coerceIn(0f, 0.99999f)
                 }
+                val bandPosition = local * bandCount
+                val bandIndexInZone = bandPosition.toInt().coerceIn(0, bandCount - 1)
+                val withinBand = bandPosition - bandIndexInZone
+                val bandIndex = if (isOuterBass) bandIndexInZone else 8 + bandIndexInZone
+                val energy = (safeSpectrum.getOrElse(bandIndex) { 0f } / 255f).coerceIn(0f, 1f)
 
+                // Each band owns a fixed, narrow peak. No phase, sweep, travel,
+                // or shared sine wave: only the measured band energy changes height.
+                val distanceFromPeak = kotlin.math.abs(withinBand - 0.5f) * 2f
+                val sharpness = if (isOuterBass) 8.5 else 10.5 + bandIndexInZone * 0.55
+                val peakShape = Math.pow(
+                    (1f - distanceFromPeak).coerceIn(0f, 1f).toDouble(),
+                    sharpness
+                ).toFloat()
+                val bandGain = if (isOuterBass) 1.65f else 1.30f
+                val amplitude = maxAmplitude * energy * bandGain * peakShape
+                // Alternating polarity gives the angular ECG-like profile from
+                // the user's sketch while preserving the fixed frequency positions.
+                val direction = if (bandIndex % 2 == 0) -1f else 1f
+                val y = (centerY + direction * amplitude).coerceIn(1f, size.height - 1f)
                 val x = size.width * 0.025f + position * size.width * 0.95f
                 if (point == 0) waveform.moveTo(x, y) else waveform.lineTo(x, y)
             }
 
-            val glowAlpha = (0.20f + bassLevel * 0.40f + toneLevel * 0.18f).coerceIn(0f, 0.78f)
+            val glowAlpha = (0.18f + bass * 0.38f + tones * 0.20f).coerceIn(0f, 0.76f)
             drawPath(
                 path = waveform,
                 color = Color(0xFF087BFF).copy(alpha = glowAlpha),
                 style = androidx.compose.ui.graphics.drawscope.Stroke(
-                    width = 17.dp.toPx() + bassLevel * 9.dp.toPx(),
+                    width = 17.dp.toPx() + bass * 9.dp.toPx(),
                     cap = androidx.compose.ui.graphics.StrokeCap.Round,
                     join = androidx.compose.ui.graphics.StrokeJoin.Round
                 )
             )
             drawPath(
                 path = waveform,
-                color = Color(0xFF087BFF).copy(alpha = 0.90f),
+                color = Color(0xFF087BFF).copy(alpha = 0.94f),
                 style = androidx.compose.ui.graphics.drawscope.Stroke(
                     width = 5.dp.toPx(),
                     cap = androidx.compose.ui.graphics.StrokeCap.Round,
@@ -423,7 +392,7 @@ fun NebulaPulseSkin(
             )
             drawPath(
                 path = waveform,
-                color = Color(0xFFF4FBFF).copy(alpha = 0.92f + bassLevel * 0.08f),
+                color = Color(0xFFF4FBFF).copy(alpha = 0.94f),
                 style = androidx.compose.ui.graphics.drawscope.Stroke(
                     width = 1.9.dp.toPx(),
                     cap = androidx.compose.ui.graphics.StrokeCap.Round,
