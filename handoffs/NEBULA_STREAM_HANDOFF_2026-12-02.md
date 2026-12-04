@@ -879,3 +879,13 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Sendertext wird unabhängig davon um 2 % der Cockpithöhe nach oben versetzt.
 - Kompakte Steuerleiste, Uhrposition/Schriftgröße und Skin-Bereich unverändert.
 - Code-Commit: `16da56a41fb30835cc68b73f1bbe164b8ab57f1a`. CI und Gerätetest ausstehend.
+
+
+## DAB SPACE – letzter Feinschliff der Cockpit-Ausrichtung (2026-12-04)
+- Nutzerfeedback zum aktuellen Screenshot: Logo und Text sind deutlich besser, benötigen aber noch minimale vertikale Korrektur; Uhrzeit muss minimal weiter nach links.
+- Umsetzung in `RadioScreen.kt`:
+  - Logo bleibt unverändert groß und wird von 4,5 % auf 5,8 % der Cockpithöhe nach oben verschoben.
+  - Uhrzeit wird horizontal von 7,5 % auf 8,5 % der Cockpitbreite nach links verschoben; der einzelne Hintergrundrahmen bleibt erhalten, kein zusätzlicher Surface-Rahmen.
+  - Sendertext-Spalte wird unabhängig von 2,0 % auf 3,5 % der Cockpithöhe nach oben verschoben, damit der gesamte Textblock optisch mittiger zum Senderlogo sitzt.
+  - Kompakte Steuerleiste und Scope-Bereich unverändert.
+- Code-Commit: `b48bdb40db3d0be66fe13c1f076a1369073027e4`. CI und Gerätetest ausstehend.
