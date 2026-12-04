@@ -995,3 +995,13 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Standalone NEBULA PULSE verwendet weiterhin Standardwerte; Anpassungen der Mittellinie/Peakhöhe gelten nur für DAB SPACE.
 - Code-Commits auf `development`: `7040e73e` (Transienten-Hüllkurven), `c9dc7ded` (DAB-Baseline/Peakhöhe).
 - Build und Gerätetest ausstehend.
+
+
+## NEBULA PULSE – knackige Bass-Impulse und DAB-Mittellinie nach unten (2026-12-04)
+- Nutzerfeedback: Bass-Peaks sollen auf jeden Kick sofort hochschießen und unmittelbar wieder zur Linie zurückfallen; auch bei Speedcore müssen einzelne Schläge erkennbar bleiben. Der Mittelbereich soll unverändert bleiben.
+- Äußere Basszone von 8 auf 4 Peak-Positionen je Seite reduziert. Zur Abdeckung des bisherigen Bass-Frequenzbereichs werden die FFT-Bänder 0, 2, 4 und 6 verwendet; dadurch mehr Abstand zwischen den Peaks.
+- Transienten-Attack verstärkt (Anstiegsfaktor 5,5), Release pro FFT-Aktualisierung auf Faktor 0,38 verkürzt und stationärer Restpegel auf 4 % reduziert. Ziel: kurze, klar getrennte Bass-Peaks statt langem Halten oben.
+- Mittlere Zone (16 Positionen, bisherige Frequenzzuordnung und Formung) unverändert.
+- DAB SPACE: Mittellinie ausdrücklich NACH UNTEN auf 68 % der Scope-Höhe verschoben; maximale Auslenkung bleibt bei 20 %. Die Änderung betrifft die DAB-Integration, nicht die Standalone-Standardposition.
+- Code-Commits auf `development`: `e5bd40ff` (Transienten/Peakdichte), `fcf2d69a` (DAB-Linie nach unten).
+- Build und Gerätetest ausstehend; reale zeitliche Synchronität hängt von FFT-Aktualisierungsrate und Audioquelle ab und muss am Gerät geprüft werden.
