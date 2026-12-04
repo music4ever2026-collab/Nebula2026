@@ -390,10 +390,12 @@ private fun NebulaDjaneSkin(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    scaleX = imageScale
-                    scaleY = imageScale
-                    rotationZ = idleSway
-                    translationY = idleSway * 1.8f
+                    // In landscape keep the complete portrait artwork inside the viewport.
+                    // Avoid even the subtle idle zoom/sway that can clip the top of the head.
+                    scaleX = if (landscape) 1f else imageScale
+                    scaleY = if (landscape) 1f else imageScale
+                    rotationZ = if (landscape) 0f else idleSway
+                    translationY = if (landscape) 0f else idleSway * 1.8f
                 },
             contentScale = if (landscape) ContentScale.Fit else artworkScale
         )
