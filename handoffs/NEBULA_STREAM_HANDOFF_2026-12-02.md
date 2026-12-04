@@ -846,3 +846,14 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Code-Commits auf `development`: `a5bf394aace3fbb43a5070cb8f5e6990135e5a00` (Popup und kompakte Steuerleiste), `bc82fec6425ca301bedde234526eee93a8803a7c` (Skin-/Content-Fläche für alle Cockpit-Seiten vergrößert).
 - CI: GitHub Actions wurde durch die Code-Pushes neu gestartet. Maßgeblicher Build ist nach dem letzten Code-Commit zu prüfen; der vorherige Run #306 endete `cancelled` und ist kein Fehlernachweis. Ein grüner CI-Build und der anschließende Gerätetest sind getrennt zu dokumentieren.
 - Gerätetest nach erfolgreichem Build: prüfen, dass die Steuerleiste vollständig in einer Zeile bleibt, das SKINS-Popup alle vier Skins korrekt auswählt, Timer/Wecker direkt erreichbar sind und insbesondere DAB SPACE sowie DJANE deutlich mehr sichtbare Skin-Fläche erhalten.
+
+
+## Radio-Cockpit – Uhr- und Senderlogo-Position nach kompakter Leiste (2026-12-04)
+- Nutzer bestätigt die kompakte einzeilige Steuerleiste ausdrücklich; diese bleibt unverändert.
+- Aktueller Gerätetest zeigt zwei reine Layout-/Positionsprobleme im DAB-SPACE-Cockpit: Die Uhr sitzt nicht mittig im dafür vorgesehenen Rahmen des Hintergrundbildes; das Senderlogo ist weiterhin vorhanden, aber gegenüber seiner vorgesehenen linken Kachel zu groß/verschoben.
+- Korrektur auf `development` in `app/src/main/java/de/firetvstick2k2/nebulastream/RadioScreen.kt`:
+  - Uhr-Surface horizontal um 7,5 % der Cockpitbreite nach links versetzt, damit sie im statischen Uhrrahmen sitzt; Uhrzeit bleibt ausschließlich im Format HH:mm.
+  - Logo-Spalte von 27 % auf 23 % der DAB-Inhaltszeile verkleinert und Textspalte entsprechend von 73 % auf 77 % erweitert. Dadurch passt die quadratische Logo-Kachel wieder besser in den links vorgesehenen Hintergrundrahmen; Favicon und NEBULA-Radio-Fallback bleiben erhalten.
+  - Kompakte Steuerleiste, SKINS-Menü, Timer/Wecker und Visualizer-Skins nicht verändert.
+- Code-Commit: `130f54ca821a0e51fba16d32b19a2871f5213f77`.
+- Status: GitHub Actions CI und anschließender Gerätetest stehen noch aus. Beim Gerätetest prüfen: Uhr mittig und vollständig im Hintergrundrahmen; Senderlogo mittig innerhalb des linken Rahmens, ohne Überstand; Favicon und Platzhalter-Fallback weiterhin funktionsfähig.
