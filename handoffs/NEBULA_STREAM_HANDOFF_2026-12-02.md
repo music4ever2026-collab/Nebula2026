@@ -647,3 +647,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Eigene Stream-Eingabe akzeptiert bereits ausschließlich gültige HTTP-/HTTPS-URLs; Radio-Browser-Suchergebnisse übernehmen die vom Anbieter gelieferte URL unverändert.
 - Commit: `968f14d2022091fbe800872466bc32316f7069d7` – `Allow HTTP and HTTPS internet radio streams`.
 - Hinweis: HTTP ist unverschlüsselt. Außerdem hängt die tatsächliche Abspielbarkeit weiterhin vom Streamformat/Codec und der Serverkonfiguration ab; HTTP/HTTPS allein garantiert nicht, dass jeder beliebige Stream läuft. Build und Gerätetest dieses Updates stehen noch aus.
+
+
+## NEBULA Radio – Bitrate im Mini-Player (2026-12-04)
+- Nutzer hat auf dem Gerät den Radio-Bildschirm mit laufendem Sender und gespeicherten Favoriten gezeigt; Grundlayout und Wiedergabe sind sichtbar.
+- Der Mini-Player zeigt jetzt zusätzlich die vom Radio-Browser gelieferte Bitrate des aktuell ausgewählten Senders, aber ausschließlich wenn `bitrate > 0`.
+- Format: `128 kbit/s` (mit tatsächlichem gelieferten Wert). Wenn keine Bitrate vorhanden ist – insbesondere bei eigenen Streams – wird die Zeile vollständig ausgeblendet. Keine Platzhalter und keine Live-Bandbreitenmessung.
+- Umsetzung in `app/src/main/java/de/firetvstick2k2/nebulastream/RadioScreen.kt`.
+- Commit: `efc8cd87ff3ad52e70c8d7c68a59081dae4bab7e` – „Show reported bitrate in radio mini player“.
+- Noch zu prüfen: GitHub Actions Build für diesen Commit; anschließend auf dem Gerät mit einem Sender mit Bitrate sowie einem Sender ohne Bitrate testen. Die Senderzeile in der Favoritenliste zeigt die Bitrate weiterhin nur an, wenn ein Wert vorliegt.
