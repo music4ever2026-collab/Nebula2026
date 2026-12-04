@@ -976,3 +976,12 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Renderer zeichnet nun zwei parallele Konturen (oberhalb/unterhalb der Basislinie), deren Ausschlagshöhe aus exakt demselben FFT-Band und demselben Frame stammt. Bass außen, Mitten/Höhen in der Mitte; Frequenzpositionen bleiben statisch.
 - Code-Commit auf `development`: `2708303226c659cf703c60b7ea37fbfc4889031e`.
 - Build und Gerätetest für die symmetrische Version ausstehend.
+
+
+## NEBULA PULSE – Bass-Außenbereiche verstärkt und DAB-Vordergrundebene (2026-12-04)
+- Nutzerfeedback anhand aktueller DAB-SPACE-Screenshots: Optik gefällt; äußere Frequenzzonen ab etwa Logo-/1LIVE-Höhe sollen auf Bass deutlich stärker reagieren als das Mittelfeld.
+- Bassbänder außen erhalten jetzt eine deutlich stärkere, dynamisch geformte Reaktion (Gain 3.25, weiche Pegelkennlinie); Mitten/Höhen in der Mitte sind bewusst zurückgenommen (Gain 0.62, steilere Kennlinie). Symmetrische Ausschläge nach oben/unten, feste Frequenzpositionen und Neon-Blau/Weiß bleiben bestehen.
+- DAB SPACE zeichnet den Scope nun nach Senderlogo und Metadaten als oberste Ebene. Die Scope-Fläche umfasst den gesamten Visualizerbereich; Baseline liegt bei 68 %, Amplitudenbereich bei 32 %, sodass äußere Bass-Peaks sichtbar über das Senderlogo schlagen können.
+- Standalone NEBULA PULSE behält seine Standard-Baseline und -Amplitude; nur DAB SPACE nutzt die neuen Layout-Parameter.
+- Code-Commits auf `development`: `fd02c4ba` (Bassgewichtung/Layoutparameter), `9fed5dfb` (DAB Vordergrundebene), `c8dea402` (Pow-Funktion kompatibel korrigiert).
+- Build und Gerätetest für diese Anpassung ausstehend.
