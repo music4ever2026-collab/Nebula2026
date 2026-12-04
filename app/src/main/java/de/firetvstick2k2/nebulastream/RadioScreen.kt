@@ -1,9 +1,12 @@
 package de.firetvstick2k2.nebulastream
 
+import android.app.Activity
 import android.content.Context
+import android.content.pm.ActivityInfo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -121,6 +124,8 @@ fun NebulaRadioScreen() {
     var searching by remember { mutableStateOf(false) }
     var searchError by remember { mutableStateOf<String?>(null) }
     var showResults by remember { mutableStateOf(false) }
+    var showLandscapeCockpit by remember { mutableStateOf(false) }
+    val hostActivity = context as? Activity
     var showOwnStream by remember { mutableStateOf(false) }
     var ownName by remember { mutableStateOf("") }
     var ownUrl by remember { mutableStateOf("") }
@@ -180,7 +185,17 @@ fun NebulaRadioScreen() {
         Modifier.fillMaxSize().background(Color.Black).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text("NEBULA RADIO", color = RadioBlue, fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("NEBULA RADIO", modifier = Modifier.weight(1f), color = RadioBlue, fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+            OutlinedButton(
+                onClick = {
+                    hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                    showLandscapeCockpit = true
+                },
+                border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = RadioBlue)
+            ) { Text("⛶ Vollbild") }
+        }
         // Compact persistent-in-screen player
         Surface(
             color = RadioPanel, shape = RoundedCornerShape(16.dp),
@@ -271,6 +286,36 @@ fun NebulaRadioScreen() {
                 }
             }
         }
+    }
+
+    BackHandler(enabled = showLandscapeCockpit) {
+        showLandscapeCockpit = false
+        hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    }
+
+    if (showLandscapeCockpit) Dialog(
+        onDismissRequest = {
+            showLandscapeCockpit = false
+            hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        },
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        NebulaRadioLandscapeCockpit(
+            stationName = current?.name.orEmpty(),
+            subtitle = current?.let { listOf(it.tags, it.country).filter(String::isNotBlank).joinToString(" · ") }.orEmpty(),
+            bitrate = current?.bitrate ?: 0,
+            playing = playing,
+            onPlayPause = {
+                if (current != null) {
+                    if (player.isPlaying) player.pause() else player.play()
+                }
+            },
+            onStop = { player.stop(); playing = false },
+            onClose = {
+                showLandscapeCockpit = false
+                hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
+        )
     }
 
     if (showResults) Dialog(onDismissRequest = { showResults = false },
