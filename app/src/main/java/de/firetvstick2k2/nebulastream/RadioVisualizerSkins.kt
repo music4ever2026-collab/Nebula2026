@@ -327,11 +327,12 @@ fun NebulaPulseSkin(
         val current = (safeSpectrum.getOrElse(index) { 0f } / 255f).coerceIn(0f, 1f)
         val previous = previousBands[index]
         val rise = (current - previous).coerceAtLeast(0f)
-        val trigger = (rise * 3.8f).coerceIn(0f, 1f)
-        transientPeaks[index] = maxOf(trigger, transientPeaks[index] * 0.70f)
+        val trigger = (rise * 5.5f).coerceIn(0f, 1f)
+        // Very short decay: a kick creates a crisp hit, then the line snaps back.
+        transientPeaks[index] = maxOf(trigger, transientPeaks[index] * 0.38f)
         previousBands[index] = current
         // A little residual response keeps sustained notes visible without holding peaks.
-        maxOf(transientPeaks[index], current * 0.10f)
+        maxOf(transientPeaks[index], current * 0.04f)
     }
     val bassEnergy = (bandLevels.take(8).average().toFloat()).coerceIn(0f, 1f)
     val toneEnergy = (bandLevels.drop(8).average().toFloat()).coerceIn(0f, 1f)
@@ -359,7 +360,7 @@ fun NebulaPulseSkin(
                 val position = point / points.toFloat()
                 val distance = (kotlin.math.abs(position - 0.5f) * 2f).coerceIn(0f, 1f)
                 val isOuterBass = distance > centerZone
-                val bandCount = if (isOuterBass) 8 else 16
+                val bandCount = if (isOuterBass) 4 else 16
                 val local = if (isOuterBass) {
                     ((distance - centerZone) / (1f - centerZone)).coerceIn(0f, 0.99999f)
                 } else {
@@ -368,7 +369,7 @@ fun NebulaPulseSkin(
                 val bandPosition = local * bandCount
                 val bandIndexInZone = bandPosition.toInt().coerceIn(0, bandCount - 1)
                 val withinBand = bandPosition - bandIndexInZone
-                val bandIndex = if (isOuterBass) bandIndexInZone else 8 + bandIndexInZone
+                val bandIndex = if (isOuterBass) bandIndexInZone * 2 else 8 + bandIndexInZone
                 val energy = bandLevels.getOrElse(bandIndex) { 0f }
 
                 // Fixed, narrow peak per band. No movement, sweep or phase.
