@@ -751,6 +751,17 @@ private fun NebulaHome(
                 "Aktuell" -> Box(Modifier.weight(1f).fillMaxWidth()) {
                     EpgScreen(channels = channels, onClose = { selectedSection = "TV" })
                 }
+                "Radio" -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("NEBULA RADIO", color = NeonBlue, fontSize = 22.sp,
+                            fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                        Text("Dein Internetradio entsteht hier.", color = MutedText,
+                            style = MaterialTheme.typography.bodyMedium)
+                        Text("Senderbibliothek · Favoriten · Radiowecker · Sleep-Timer",
+                            color = NeonBlueSoft, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
                 "Browser" -> Box(Modifier.weight(1f).fillMaxWidth()) {
                     NebulaBrowserScreen(onClose = { selectedSection = "TV" })
                 }
@@ -777,6 +788,7 @@ private fun NebulaHome(
                     listOf(
                         "TV" to "📺",
                         "Aktuell" to "📰",
+                        "Radio" to "📻",
                         "Browser" to "🌐",
                         "Discovery" to "✨",
                         "Player" to "▶"
@@ -784,8 +796,8 @@ private fun NebulaHome(
                         NavigationBarItem(
                             selected = selectedSection == label,
                             onClick = { selectedSection = label },
-                            icon = { Text(glyph, fontSize = 18.sp) },
-                            label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelSmall) },
+                            icon = { Text(glyph, fontSize = 16.sp) },
+                            label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = NeonBlue,
                                 selectedTextColor = NeonBlue,
