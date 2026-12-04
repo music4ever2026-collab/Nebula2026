@@ -572,7 +572,10 @@ private fun NebulaRadioLandscapeCockpit(
                 }
                 Spacer(Modifier.weight(1f))
                 Surface(
-                    modifier = Modifier.widthIn(min = cockpitWidth * 0.13f).heightIn(min = cockpitHeight * 0.12f),
+                    modifier = Modifier
+                        .offset(x = -cockpitWidth * 0.075f)
+                        .widthIn(min = cockpitWidth * 0.13f)
+                        .heightIn(min = cockpitHeight * 0.12f),
                     color = Color(0xD9000712),
                     shape = RoundedCornerShape(14.dp),
                     border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFF087BFF))
@@ -605,7 +608,7 @@ private fun NebulaRadioLandscapeCockpit(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
-                            Modifier.fillMaxHeight().weight(0.27f).aspectRatio(1f)
+                            Modifier.fillMaxHeight().weight(0.23f).aspectRatio(1f)
                                 .border(2.dp, RadioBlue, RoundedCornerShape(18.dp))
                                 .background(Color(0xB5080B12), RoundedCornerShape(18.dp)),
                             contentAlignment = Alignment.Center
@@ -631,7 +634,7 @@ private fun NebulaRadioLandscapeCockpit(
                             }
                         }
                         Column(
-                            Modifier.weight(0.73f),
+                            Modifier.weight(0.77f),
                             verticalArrangement = Arrangement.spacedBy(cockpitHeight * 0.012f)
                         ) {
                             Text(if (playing) "● JETZT LÄUFT" else "NEBULA RADIO",
