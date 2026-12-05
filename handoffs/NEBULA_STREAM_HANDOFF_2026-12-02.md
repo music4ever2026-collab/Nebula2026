@@ -1058,3 +1058,16 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Panel-Auto-Hide nach 3 Sekunden; Rune-Griff bleibt als sichtbarer Öffner. Timer-/Wecker-Seiten sind im Bestand Platzhalter und benötigen eine spätere echte Funktionsanbindung.
 - GitHub Actions Run #6: https://github.com/music4ever2026-collab/Nebula2026/actions/runs/47478337678 – beim letzten Abruf pending; Ergebnis und Gerätetest des neuen Panels noch offen.
 - Detailübergabe: `handoffs/NEBULA_VIKING_LEFT_CONTROL_PANEL_HANDOFF_2026-12-05.md`.
+
+
+## NEBULA VIKING – Panel-Abnahme und Timer-/Wecker-Ausbau (2026-12-05)
+- Nutzer bestätigt: Linkes Viking-Holz-Control-Panel sieht sehr gut aus und funktioniert im Gerätetest; Panel ist abgeschlossen. Keine weiteren Änderungen daran ohne neuen Wunsch.
+- Nächster Funktionsschritt: die bisherigen Timer-/Wecker-Platzhalter zu echten, zentral implementierten Funktionen ausbauen.
+- **Zusätzliche verbindliche Nutzeranforderung:** Timer und Wecker müssen sowohl über die NEBULA-VIKING-Steuerleiste als auch über den allgemeinen Bereich **Einstellungen** erreichbar und konfigurierbar sein.
+- Beide Zugangswege müssen dieselben Funktionen und gespeicherten Einstellungen verwenden; keine getrennten Timer-/Wecker-Implementierungen.
+- Timer: Dauer einstellen, starten, pausieren, fortsetzen, abbrechen.
+- Wecker: Uhrzeit, Aktivierung/Deaktivierung, Wiederholungen und Alarmton konfigurieren.
+- Timer-/Alarm-Auslösung soll soweit technisch und durch Android-Berechtigungen möglich auch bei nicht im Vordergrund befindlicher App zuverlässig funktionieren. Android-Alarm-/Notification-APIs, Berechtigungen, Persistenz und Neustartverhalten vorab prüfen.
+- Vor Codeänderungen bestehende Timer-/Alarm-Komponenten, Settings-Navigation, Persistenz, Alarmtonverwaltung und Manifest-Berechtigungen untersuchen und vorhandene Infrastruktur wiederverwenden.
+- Weiterhin ausschließlich Repository `music4ever2026-collab/Nebula2026`, Branch `development`; `main` bleibt unangetastet.
+- Detailübergabe: `handoffs/NEBULA_VIKING_LEFT_CONTROL_PANEL_HANDOFF_2026-12-05.md`.
