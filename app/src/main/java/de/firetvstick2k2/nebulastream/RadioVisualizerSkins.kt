@@ -98,7 +98,7 @@ private fun NebulaVikingSkin(modifier: Modifier = Modifier) {
                 useController = false
                 resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                 setShutterBackgroundColor(android.graphics.Color.BLACK)
-                player = player
+                this.player = player
             }
         },
         update = { playerView ->
