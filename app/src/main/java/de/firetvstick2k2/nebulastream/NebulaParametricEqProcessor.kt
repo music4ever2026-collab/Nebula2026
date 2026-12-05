@@ -45,6 +45,7 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
     private var states: Array<Array<State>> = emptyArray()
     private var channelCount = 0
     private var sampleRate = 0
+    private var lastBuiltSettings: Settings? = null
 
     fun updateSettings(value: Settings) {
         settings.set(value.copy(bands = value.bands.take(6)))
@@ -56,6 +57,7 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         }
         sampleRate = inputAudioFormat.sampleRate
         channelCount = inputAudioFormat.channelCount
+        lastBuiltSettings = null
         rebuildFilters()
         return inputAudioFormat
     }
@@ -103,7 +105,8 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
     }
 
     private fun rebuildFilters(snapshot: Settings = settings.get()) {
-        if (sampleRate <= 0 || channelCount <= 0) return
+        if (sampleRate <= 0 || channelCount <= 0 || snapshot == lastBuiltSettings) return
+        lastBuiltSettings = snapshot
         val nyquistLimit = sampleRate * 0.49
         filters = snapshot.bands.take(6).mapNotNull { band ->
             if (!band.enabled || band.gainDb == 0f) return@mapNotNull null
