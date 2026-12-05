@@ -183,7 +183,8 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
 
             val displayed = if (selectedPlaylist != null) {
                 val ids = activePlaylist?.trackIds.orEmpty()
-                tracks.filter { it.id in ids }.filter { query.isBlank() || it.title.contains(query, true) || it.artist.contains(query, true) }
+                ids.mapNotNull { id -> tracks.firstOrNull { it.id == id } }
+                    .filter { query.isBlank() || it.title.contains(query, true) || it.artist.contains(query, true) }
             } else visibleTracks
 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -204,14 +205,25 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                         }, colors = CheckboxDefaults.colors(checkedColor = LibraryBlue))
                         IconButton(onClick = {
                             musicController?.let { controller ->
-                                val item = MediaItem.Builder().setMediaId(track.id.toString())
-                                    .setUri(track.uri)
-                                    .setMediaMetadata(MediaMetadata.Builder().setTitle(track.title)
-                                        .setArtist(track.artist).setAlbumTitle(track.album).build()).build()
-                                controller.setMediaItem(item)
-                                controller.prepare()
-                                controller.play()
-                                currentMediaId = track.id.toString()
+                                // Queue the complete current view (playlist, folder, or library)
+                                // and start at the tapped track so Previous/Next traverse that view.
+                                val queue = displayed.map { queuedTrack ->
+                                    MediaItem.Builder().setMediaId(queuedTrack.id.toString())
+                                        .setUri(queuedTrack.uri)
+                                        .setMediaMetadata(MediaMetadata.Builder()
+                                            .setTitle(queuedTrack.title)
+                                            .setArtist(queuedTrack.artist)
+                                            .setAlbumTitle(queuedTrack.album)
+                                            .build())
+                                        .build()
+                                }
+                                val startIndex = displayed.indexOfFirst { it.id == track.id }
+                                if (queue.isNotEmpty() && startIndex >= 0) {
+                                    controller.setMediaItems(queue, startIndex, 0L)
+                                    controller.prepare()
+                                    controller.play()
+                                    currentMediaId = track.id.toString()
+                                }
                             }
                         }, modifier = Modifier.size(34.dp)) {
                             Icon(if (currentMediaId == track.id.toString()) Icons.Default.GraphicEq else Icons.Default.PlayArrow,
