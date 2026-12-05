@@ -1,35 +1,82 @@
 package de.firetvstick2k2.nebulastream
 
+import android.content.SharedPreferences
+import android.media.audiofx.LoudnessEnhancer
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
-import android.media.audiofx.LoudnessEnhancer
 import kotlin.math.log10
 
 /**
  * Owns NEBULA's local music playback independently from the UI.
- *
- * MediaSessionService keeps playback alive when the activity is backgrounded
- * and exposes standard Android media controls to the system and Bluetooth devices.
+ * MediaSessionService exposes Android, lock-screen and Bluetooth controls.
  */
+@UnstableApi
 class NebulaMusicService : MediaSessionService() {
     private var player: ExoPlayer? = null
     private var mediaSession: MediaSession? = null
     private var loudnessEnhancer: LoudnessEnhancer? = null
     private var boostPercent: Int = 100
+    private lateinit var eqProcessor: NebulaParametricEqProcessor
+    private lateinit var eqPreferences: SharedPreferences
+
+    private val eqPreferenceListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> loadEqSettings() }
 
     override fun onCreate() {
         super.onCreate()
 
-        val exoPlayer = ExoPlayer.Builder(this).build()
+        eqPreferences = getSharedPreferences("nebula_music_eq", MODE_PRIVATE)
+        eqProcessor = NebulaParametricEqProcessor()
+        loadEqSettings()
+        eqPreferences.registerOnSharedPreferenceChangeListener(eqPreferenceListener)
+
+        // Keep float output disabled: Media3's PCM processor chain needs integer PCM.
+        // This custom sink intentionally processes decoded PCM instead of passthrough.
+        val renderersFactory = object : DefaultRenderersFactory(this) {
+            override fun buildAudioSink(
+                context: android.content.Context,
+                enableFloatOutput: Boolean,
+                enableAudioOutputPlaybackParams: Boolean
+            ): androidx.media3.exoplayer.audio.AudioSink {
+                return DefaultAudioSink.Builder(context)
+                    .setEnableFloatOutput(false)
+                    .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                    .setAudioProcessors(arrayOf(eqProcessor))
+                    .build()
+            }
+        }
+
+        val exoPlayer = ExoPlayer.Builder(this, renderersFactory).build()
         player = exoPlayer
         mediaSession = MediaSession.Builder(this, exoPlayer).build()
     }
 
+    private fun loadEqSettings() {
+        if (!::eqProcessor.isInitialized || !::eqPreferences.isInitialized) return
+        val defaults = NebulaParametricEqProcessor.DEFAULT_BANDS
+        val bands = defaults.mapIndexed { index, default ->
+            NebulaParametricEqProcessor.Band(
+                frequencyHz = eqPreferences.getFloat("f$index", default.frequencyHz),
+                gainDb = eqPreferences.getFloat("g$index", 0f),
+                q = eqPreferences.getFloat("q$index", 1f),
+                enabled = eqPreferences.getBoolean("e$index", true)
+            )
+        }
+        eqProcessor.updateSettings(
+            NebulaParametricEqProcessor.Settings(
+                enabled = eqPreferences.getBoolean("enabled", true),
+                bands = bands
+            )
+        )
+    }
+
     /**
-     * Sets the effective music level. Values above 100% use Android's
-     * session-scoped LoudnessEnhancer; 100% and below use player volume.
-     * MAX is capped at +12 dB to avoid an unbounded gain request.
+     * Values above 100% use Android's session-scoped LoudnessEnhancer.
+     * The requested gain is capped at +12 dB; device behavior may vary.
      */
     fun setVolumeBoost(percent: Int) {
         val level = percent.coerceIn(0, 200)
@@ -49,9 +96,7 @@ class NebulaMusicService : MediaSessionService() {
                     setTargetGain(gainMb)
                     enabled = true
                 }
-            } else {
-                null
-            }
+            } else null
         }
     }
 
@@ -61,6 +106,9 @@ class NebulaMusicService : MediaSessionService() {
         mediaSession
 
     override fun onDestroy() {
+        if (::eqPreferences.isInitialized) {
+            eqPreferences.unregisterOnSharedPreferenceChangeListener(eqPreferenceListener)
+        }
         loudnessEnhancer?.release()
         loudnessEnhancer = null
         mediaSession?.release()
