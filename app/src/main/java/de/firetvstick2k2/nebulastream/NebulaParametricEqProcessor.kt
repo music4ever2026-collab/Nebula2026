@@ -1,0 +1,142 @@
+package de.firetvstick2k2.nebulastream
+
+import androidx.media3.common.C
+import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.audio.BaseAudioProcessor
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * Six-band RBJ peaking EQ for decoded PCM16 audio.
+ *
+ * Settings are replaced atomically so the audio thread never waits for the UI.
+ * Encoded passthrough is intentionally not processed by this PCM processor.
+ */
+@androidx.media3.common.util.UnstableApi
+class NebulaParametricEqProcessor : BaseAudioProcessor() {
+
+    data class Band(
+        val frequencyHz: Float,
+        val gainDb: Float,
+        val q: Float,
+        val enabled: Boolean = true
+    )
+
+    data class Settings(
+        val enabled: Boolean = true,
+        val bands: List<Band> = DEFAULT_BANDS
+    )
+
+    private data class Coefficients(
+        val b0: Double, val b1: Double, val b2: Double,
+        val a1: Double, val a2: Double
+    )
+
+    private data class State(var z1: Double = 0.0, var z2: Double = 0.0)
+
+    private val settings = AtomicReference(Settings())
+    private var filters: List<Coefficients> = emptyList()
+    private var states: Array<Array<State>> = emptyArray()
+    private var channelCount = 0
+    private var sampleRate = 0
+
+    fun updateSettings(value: Settings) {
+        settings.set(value.copy(bands = value.bands.take(6)))
+    }
+
+    override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
+        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) {
+            return AudioProcessor.AudioFormat.NOT_SET
+        }
+        sampleRate = inputAudioFormat.sampleRate
+        channelCount = inputAudioFormat.channelCount
+        rebuildFilters()
+        return inputAudioFormat
+    }
+
+    override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
+        resetStates()
+    }
+
+    override fun queueInput(inputBuffer: ByteBuffer) {
+        val bytes = inputBuffer.remaining()
+        if (bytes <= 0) return
+
+        val output = replaceOutputBuffer(bytes).order(ByteOrder.LITTLE_ENDIAN)
+        val input = inputBuffer.order(ByteOrder.LITTLE_ENDIAN)
+        val snapshot = settings.get()
+        rebuildFilters(snapshot)
+
+        val positiveBoost = if (snapshot.enabled) {
+            snapshot.bands.filter { it.enabled && it.gainDb > 0f }.sumOf { it.gainDb.toDouble() }
+        } else 0.0
+        // Conservative pre-attenuation preserves headroom for stacked boosts.
+        val headroom = 10.0.pow(-positiveBoost / 20.0)
+
+        while (input.remaining() >= 2) {
+            val channel = if (channelCount > 0) {
+                ((input.position() / 2) % channelCount)
+            } else 0
+            var sample = input.short.toDouble() / 32768.0
+            if (snapshot.enabled) {
+                for (index in filters.indices) {
+                    val c = filters[index]
+                    val state = states[index][channel.coerceIn(0, states[index].lastIndex)]
+                    val result = c.b0 * sample + state.z1
+                    state.z1 = c.b1 * sample - c.a1 * result + state.z2
+                    state.z2 = c.b2 * sample - c.a2 * result
+                    sample = result
+                }
+                sample *= headroom
+            }
+            val pcm = (sample.coerceIn(-1.0, 0.999969482421875) * 32768.0).toInt()
+            output.putShort(pcm.toShort())
+        }
+        inputBuffer.position(inputBuffer.limit())
+        output.flip()
+    }
+
+    private fun rebuildFilters(snapshot: Settings = settings.get()) {
+        if (sampleRate <= 0 || channelCount <= 0) return
+        val nyquistLimit = sampleRate * 0.49
+        filters = snapshot.bands.take(6).mapNotNull { band ->
+            if (!band.enabled || band.gainDb == 0f) return@mapNotNull null
+            val frequency = band.frequencyHz.coerceIn(10f, nyquistLimit.toFloat()).toDouble()
+            val q = band.q.coerceIn(0.3f, 10f).toDouble()
+            peaking(frequency, band.gainDb.toDouble(), q, sampleRate.toDouble())
+        }
+        states = Array(filters.size) { Array(channelCount) { State() } }
+    }
+
+    private fun resetStates() {
+        states.forEach { channelStates -> channelStates.forEach { it.z1 = 0.0; it.z2 = 0.0 } }
+    }
+
+    private fun peaking(frequency: Double, gainDb: Double, q: Double, rate: Double): Coefficients {
+        val a = 10.0.pow(gainDb / 40.0)
+        val omega = 2.0 * PI * frequency / rate
+        val alpha = sin(omega) / (2.0 * q)
+        val cosOmega = cos(omega)
+        val a0 = 1.0 + alpha / a
+        return Coefficients(
+            b0 = (1.0 + alpha * a) / a0,
+            b1 = (-2.0 * cosOmega) / a0,
+            b2 = (1.0 - alpha * a) / a0,
+            a1 = (-2.0 * cosOmega) / a0,
+            a2 = (1.0 - alpha / a) / a0
+        )
+    }
+
+    companion object {
+        val DEFAULT_BANDS = listOf(
+            Band(25f, 0f, 1f), Band(80f, 0f, 1f), Band(250f, 0f, 1f),
+            Band(1_000f, 0f, 1f), Band(4_000f, 0f, 1f), Band(10_000f, 0f, 1f)
+        )
+    }
+}
