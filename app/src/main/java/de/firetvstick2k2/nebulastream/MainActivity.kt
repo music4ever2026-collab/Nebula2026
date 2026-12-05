@@ -523,6 +523,7 @@ private fun NebulaHome(
             Modifier.fillMaxSize()
                 .background(NebulaBlack)
                 .windowInsetsPadding(WindowInsets.statusBars)
+                .windowInsetsPadding(WindowInsets.navigationBars)
         ) {
             Row(
                 Modifier.fillMaxWidth().background(NebulaPanel)
@@ -777,6 +778,15 @@ private fun NebulaHome(
                             color = MutedText, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
+                "MP3" -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("MP3", color = NeonBlue, fontSize = 22.sp,
+                            fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                        Text("Noch keine MP3-Dateien vorhanden.",
+                            color = MutedText, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
 
             if (!playerFullscreen && !(selectedSection == "Aktuell" && isLandscape)) {
@@ -785,7 +795,7 @@ private fun NebulaHome(
                         .height(43.dp)
                         .background(NebulaPanel)
                         .padding(horizontal = 3.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(1.dp),
+                    horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     listOf(
@@ -794,11 +804,12 @@ private fun NebulaHome(
                         "Radio" to "📻",
                         "Browser" to "🌐",
                         "Discovery" to "✨",
-                        "Player" to "▶"
+                        "Player" to "▶",
+                        "MP3" to "♫"
                     ).forEach { (label, glyph) ->
                         val selected = selectedSection == label
                         Column(
-                            Modifier.weight(1f).fillMaxHeight()
+                            Modifier.width(50.dp).fillMaxHeight()
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(if (selected) Color(0xFF071A28) else Color.Transparent)
                                 .clickable { selectedSection = label }
