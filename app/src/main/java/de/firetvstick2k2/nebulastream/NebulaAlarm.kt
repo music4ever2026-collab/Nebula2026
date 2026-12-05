@@ -291,6 +291,7 @@ class NebulaAlarmBootReceiver : BroadcastReceiver() {
         NebulaAlarmStore.alarms(context).filter { it.enabled }.forEach {
             NebulaAlarmScheduler.schedule(context, it)
         }
+        NebulaSleepTimer.rescheduleAfterBoot(context)
     }
 }
 
