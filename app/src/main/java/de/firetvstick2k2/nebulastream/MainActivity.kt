@@ -674,6 +674,7 @@ private fun NebulaHome(
                                 )
                             )
                         }
+                        }
                         if (groups.isNotEmpty()) {
                             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -744,7 +745,6 @@ private fun NebulaHome(
                                     }
                                 }
                             }
-                        }
                         }
                     }
                 }
