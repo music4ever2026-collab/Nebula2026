@@ -27,6 +27,10 @@ Current development application ID: `de.firetvstick2k2.nebulastream`.
 
 Treat this ID as provisional until the owner confirms it for the first distributable release. Once published or installed for ongoing updates, the application ID and signing identity must remain stable.
 
+## Repository migration check
+
+This repository is the active private development copy. The original `firetvstick2k2-afk/NEBULA` repository is retained as a reference source. If a missing historical file or decision is needed, consult that source rather than reopening it publicly.
+
 ## Development rules
 
 - Work only on `development`.
