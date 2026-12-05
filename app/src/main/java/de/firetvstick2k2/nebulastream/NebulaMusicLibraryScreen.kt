@@ -42,7 +42,7 @@ private val LibraryMuted = Color(0xFF94A3B8)
 
 private data class LibraryTrack(
     val id: Long, val title: String, val artist: String, val album: String,
-    val folder: String, val uri: String, val duration: Long
+    val folder: String, val uri: String, val duration: Long, val albumId: Long
 )
 private data class LibraryPlaylist(val name: String, val trackIds: List<Long>)
 
