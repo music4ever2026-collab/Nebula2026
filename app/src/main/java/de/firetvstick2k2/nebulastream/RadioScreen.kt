@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.ActivityInfo
 import android.media.audiofx.Visualizer
 import androidx.compose.foundation.background
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.draw.clip
@@ -545,6 +546,16 @@ private fun NebulaRadioLandscapeCockpit(
     }
     var clockText by remember { mutableStateOf("") }
     var showSkinMenu by remember { mutableStateOf(false) }
+    var leftPanelOpen by remember { mutableStateOf(false) }
+    var panelActivity by remember { mutableIntStateOf(0) }
+    val panelOffset by animateDpAsState(targetValue = if (leftPanelOpen) 0.dp else (-78).dp, label = "viking-left-panel")
+
+    LaunchedEffect(leftPanelOpen, panelActivity, showSkinMenu) {
+        if (leftPanelOpen && !showSkinMenu) {
+            kotlinx.coroutines.delay(3000)
+            if (!showSkinMenu) leftPanelOpen = false
+        }
+    }
 
     LaunchedEffect(selectedPage) {
         preferences.edit().putString("cockpit_page", selectedPage.name).apply()
@@ -712,78 +723,7 @@ private fun NebulaRadioLandscapeCockpit(
                 }
             }
 
-            Row(
-                Modifier.fillMaxWidth().weight(0.09f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                // Compact transport controls: keep the artwork/visualizer as the focus.
-                IconButton(onClick = onPlayPause, modifier = Modifier.size(38.dp)) {
-                    Text(if (playing) "Ⅱ" else "▶", color = RadioBlue, fontSize = 25.sp)
-                }
-                IconButton(onClick = onStop, modifier = Modifier.size(38.dp)) {
-                    Text("■", color = RadioBlueSoft, fontSize = 19.sp)
-                }
-                Box {
-                    OutlinedButton(
-                        onClick = { showSkinMenu = true },
-                        modifier = Modifier.height(36.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = RadioBlueSoft)
-                    ) {
-                        Text("SKINS  ▾", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                    DropdownMenu(
-                        expanded = showSkinMenu,
-                        onDismissRequest = { showSkinMenu = false },
-                        modifier = Modifier.background(Color(0xFF07111E))
-                    ) {
-                        listOf(
-                            RadioCockpitPage.DAB_SPACE,
-                            RadioCockpitPage.NEON_BARS,
-                            RadioCockpitPage.NEBULA_MUSIC,
-                            RadioCockpitPage.DJANE,
-                            RadioCockpitPage.NEBULA_VIKING,
-                            RadioCockpitPage.NEBULA_PULSE
-                        ).forEach { page ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        (if (selectedPage == page) "✓  " else "") + page.label,
-                                        color = if (selectedPage == page) Color.White else RadioBlueSoft,
-                                        fontWeight = if (selectedPage == page) FontWeight.Bold else FontWeight.Medium
-                                    )
-                                },
-                                onClick = {
-                                    selectedPage = page
-                                    showSkinMenu = false
-                                }
-                            )
-                        }
-                    }
-                }
-                Spacer(Modifier.width(6.dp))
-                OutlinedButton(
-                    onClick = { selectedPage = RadioCockpitPage.TIMER },
-                    modifier = Modifier.height(36.dp),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, if (selectedPage == RadioCockpitPage.TIMER) RadioBlue else Color(0xFF174968)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = if (selectedPage == RadioCockpitPage.TIMER) Color.White else RadioBlueSoft)
-                ) {
-                    Text("Timer", fontSize = 12.sp)
-                }
-                Spacer(Modifier.width(6.dp))
-                OutlinedButton(
-                    onClick = { selectedPage = RadioCockpitPage.ALARM },
-                    modifier = Modifier.height(36.dp),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, if (selectedPage == RadioCockpitPage.ALARM) RadioBlue else Color(0xFF174968)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = if (selectedPage == RadioCockpitPage.ALARM) Color.White else RadioBlueSoft)
-                ) {
-                    Text("Wecker", fontSize = 12.sp)
-                }
-            }
+            Spacer(Modifier.weight(0.09f))
         }
 
         // Foreground scope overlay: peaks can cross the bottom control strip,
@@ -798,6 +738,99 @@ private fun NebulaRadioLandscapeCockpit(
                 baselineFraction = 0.76f,
                 amplitudeFraction = 0.22f
             )
+        }
+
+        // Viking control panel: independent overlay; it never replaces or recreates the player.
+        Row(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .offset(x = panelOffset)
+                .padding(start = 0.dp)
+                .width(96.dp)
+                .fillMaxHeight(0.78f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier
+                    .width(78.dp)
+                    .fillMaxHeight()
+                    .border(1.dp, Color(0xFFC49A55), RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp))
+                    .background(Color(0xFF24170F), RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp))
+                    .padding(horizontal = 6.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("ᚾ  VIKING  ᚾ", color = Color(0xFFE0BD78), fontSize = 9.sp, fontWeight = FontWeight.Black)
+                @Composable
+                fun VikingControl(glyph: String, caption: String, tint: Color = RadioBlueSoft, action: () -> Unit) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp)
+                            .border(1.dp, Color(0xFF9A7544), RoundedCornerShape(8.dp))
+                            .background(Color(0xFF38271A), RoundedCornerShape(8.dp))
+                            .clickable {
+                                panelActivity++
+                                action()
+                            }
+                            .padding(3.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(glyph, color = tint, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                        Text(caption, color = Color(0xFFE8D6B6), fontSize = 9.sp, maxLines = 1)
+                    }
+                }
+                VikingControl(if (playing) "Ⅱ" else "▶", "PLAY", RadioBlue) { onPlayPause() }
+                VikingControl("■", "STOP", RadioBlueSoft) { onStop() }
+                Box {
+                    VikingControl("✧", "SKINS", Color(0xFFE4C17C)) { showSkinMenu = true }
+                    DropdownMenu(
+                        expanded = showSkinMenu,
+                        onDismissRequest = { showSkinMenu = false; panelActivity++ },
+                        modifier = Modifier.background(Color(0xFF17120E))
+                    ) {
+                        listOf(
+                            RadioCockpitPage.DAB_SPACE,
+                            RadioCockpitPage.NEON_BARS,
+                            RadioCockpitPage.NEBULA_MUSIC,
+                            RadioCockpitPage.DJANE,
+                            RadioCockpitPage.NEBULA_VIKING,
+                            RadioCockpitPage.NEBULA_PULSE
+                        ).forEach { page ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        (if (selectedPage == page) "✓  " else "") + page.label,
+                                        color = if (selectedPage == page) Color.White else RadioBlueSoft
+                                    )
+                                },
+                                onClick = {
+                                    selectedPage = page
+                                    showSkinMenu = false
+                                    panelActivity++
+                                }
+                            )
+                        }
+                    }
+                }
+                VikingControl("◷", "TIMER", Color(0xFFE4C17C)) { selectedPage = RadioCockpitPage.TIMER }
+                VikingControl("⏰", "WECKER", Color(0xFFE4C17C)) { selectedPage = RadioCockpitPage.ALARM }
+            }
+            Box(
+                modifier = Modifier
+                    .width(18.dp)
+                    .height(76.dp)
+                    .border(1.dp, Color(0xFF087BFF), RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp))
+                    .background(Color(0xFF07182A), RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp))
+                    .clickable {
+                        leftPanelOpen = !leftPanelOpen
+                        panelActivity++
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(if (leftPanelOpen) "‹" else "ᚱ", color = RadioBlue, fontSize = 17.sp, fontWeight = FontWeight.Black)
+            }
         }
     }
 }
