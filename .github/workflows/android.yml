@@ -82,9 +82,14 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nebula-build-${{ github.run_number }}
-          name: NEBULA Build #${{ github.run_number }}
+          name: NEBULA – Build #${{ github.run_number }} (development)
           target_commitish: development
+          body: |
+            Automatisch veröffentlichter NEBULA-Testbuild.
+            Branch: development
+            Commit: ${{ github.sha }}
+            Dieser Release wurde erst nach erfolgreichem Build und Signierung erstellt.
           files: NEBULA.apk
           draft: false
           prerelease: true
-          make_latest: false
+          make_latest: true
