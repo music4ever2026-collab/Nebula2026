@@ -123,3 +123,11 @@ Bitte zuerst die oben genannten Dateien und den zentralen Handoff direkt aus dem
 - Zusammen mit dem Bereich **Einstellungen** ergeben sich damit drei gleichwertige Zugangswege: Bedienelemente in jedem Skin, NEBULA-VIKING-Holzpanel und allgemeine Einstellungen. Alle greifen auf dieselben gespeicherten Einstellungen und denselben Laufzeitstatus zu.
 - Bei der Umsetzung sämtliche Skin-Seiten und deren Button-Callbacks systematisch erfassen und prüfen, dass kein Timer-/Wecker-Knopf ein altes Platzhalterziel oder eine nicht verbundene Aktion behält.
 - Die übrigen skin-spezifischen Funktionen und das bestätigte Viking-Panel-Design bleiben unverändert.
+
+
+## NEBULA-Wecker – erster Implementierungsstand und CI-Korrektur (2026-12-05)
+- Zentrale Wecker-Implementierung liegt in `NebulaAlarm.kt`; die Alarm-Seite des Cockpits und der allgemeine Menü-Einstieg verwenden `NebulaAlarmSettingsPanel`.
+- Enthalten: Zeitwahl, einmalig oder Wochentage, Android-Klingeltonauswahl, Aktivierung/Deaktivierung, `AlarmManager`, Boot-/Zeitänderungs-Neuplanung, Vordergrunddienst mit stoppbarer Alarm-Benachrichtigung.
+- Manifest ergänzt um exakte Alarm-/Boot-/Benachrichtigungs-/Foreground-Service-/Wake-Lock-Berechtigungen und Receiver/Service-Deklarationen. Android-spezifische Freigaben müssen auf dem Gerät weiterhin vom Nutzer bestätigt werden.
+- Der erste CI-Lauf `47481221941` scheiterte beim Kotlin-Compile in `NebulaAlarm.kt` Zeile 268: generischer Rückgabetyp des `getParcelableExtra` beim Klingelton-Picker war nicht inferierbar. In Commit `8fd1e95398540062b6325ec9a8ee0fd431361256` wurde das API-33-typisierte `Uri`-Overload plus kompatibler Legacy-Zweig ergänzt.
+- Der korrigierte Stand benötigt einen frischen CI-Build; bis ein erfolgreicher Lauf und ein realer Gerätetest vorliegen, gilt der Wecker als Implementierung in Prüfung, nicht als fertig abgenommen.
