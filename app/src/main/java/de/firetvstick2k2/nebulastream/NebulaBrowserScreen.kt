@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.json.JSONArray
 import org.json.JSONObject
@@ -48,6 +49,7 @@ private data class BrowserFavorite(val title: String, val url: String)
 fun NebulaBrowserScreen(onClose: () -> Unit) {
     val context = LocalContext.current
     var address by remember { mutableStateOf("about:blank") }
+    var homeSearch by remember { mutableStateOf("") }
     var startPage by remember { mutableStateOf(true) }
     val favorites = remember { mutableStateListOf<BrowserFavorite>().apply {
         val raw = context.getSharedPreferences("nebula_browser_favorites", android.content.Context.MODE_PRIVATE).getString("items", "[]")
@@ -172,7 +174,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 OutlinedTextField(value = address, onValueChange = { address = it }, modifier = Modifier.weight(1f).height(54.dp), singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyMedium,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
                     label = { Text("Webadresse oder Suche", style = MaterialTheme.typography.labelSmall) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                     keyboardActions = KeyboardActions(onGo = { navigate(address) }))
@@ -210,6 +212,24 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
         }
         if (startPage && !fullScreen) {
             Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("NEBULA STARTSEITE", color = BrowserBlue, style = MaterialTheme.typography.titleMedium)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedTextField(
+                        value = homeSearch,
+                        onValueChange = { homeSearch = it },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        placeholder = { Text("Google-Suche oder Webadresse", color = BrowserMuted) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { navigate(homeSearch); homeSearch = "" })
+                    )
+                    Button(onClick = { navigate(homeSearch); homeSearch = "" },
+                        enabled = homeSearch.isNotBlank(),
+                        colors = ButtonDefaults.buttonColors(containerColor = BrowserBlue, contentColor = BrowserBlack)) {
+                        Text("Suchen")
+                    }
+                }
                 Text("NEBULA FAVORITEN", color = BrowserBlue, style = MaterialTheme.typography.titleMedium)
                 if (favorites.isEmpty()) Text("Deine gespeicherten Webseiten erscheinen hier.", color = BrowserMuted)
                 favorites.forEach { favorite ->
