@@ -34,7 +34,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
-import kotlinx.coroutines.delay
 
 private val LibraryBlue = Color(0xFF087BFF)
 private val LibraryBg = Color(0xFF050A14)
@@ -51,11 +50,20 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val musicController = rememberNebulaMusicController()
     var currentMediaId by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(musicController) {
-        while (true) {
-            currentMediaId = musicController?.currentMediaItem?.mediaId
-            delay(400)
+    DisposableEffect(musicController) {
+        val controller = musicController
+        if (controller == null) return@DisposableEffect onDispose { }
+        val listener = object : androidx.media3.common.Player.Listener {
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                currentMediaId = mediaItem?.mediaId
+            }
+            override fun onEvents(player: androidx.media3.common.Player, events: androidx.media3.common.Player.Events) {
+                currentMediaId = player.currentMediaItem?.mediaId
+            }
         }
+        controller.addListener(listener)
+        currentMediaId = controller.currentMediaItem?.mediaId
+        onDispose { controller.removeListener(listener) }
     }
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
         else Manifest.permission.READ_EXTERNAL_STORAGE
