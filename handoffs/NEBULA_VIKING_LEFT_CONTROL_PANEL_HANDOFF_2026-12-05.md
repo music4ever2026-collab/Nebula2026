@@ -80,3 +80,18 @@ Der Nutzer hat ausdrücklich zugestimmt, als nächsten Schritt die bisherige Bed
 
 ### Startanweisung für den neuen Chat
 Bitte zuerst die oben genannten Dateien und den zentralen Handoff direkt aus dem privaten Repository auf Branch `development` lesen. Danach die linke NEBULA-VIKING-Steuerleiste gemäß dieser Übergabe implementieren. Keine Änderungen an `main`; nach Codeänderung den zentralen Handoff aktualisieren und einen CI-Build starten.
+
+
+## Umsetzung linkes Viking-Control-Panel – 2026-12-05
+- Nutzer hat bestätigt: NEBULA-VIKING-Video-Skin wurde auf dem echten Android-Gerät getestet und funktioniert. Dieser Gerätetest gilt für die Video-Skin-Integration, nicht automatisch für das neue Panel.
+- Umsetzung auf `development`, Commit `880251c70a6fb6fbb4a6782ea78217fd869600a7`.
+- Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/RadioScreen.kt`.
+- Neue linke, ein-/ausfahrende Holzoptik-Leiste mit goldfarbenem Rand, NEBULA-blauem Runengriff und Tasten in der vereinbarten Reihenfolge: Play, Stop, Skins, Timer, Wecker.
+- Play/Pause und Stop verwenden die bestehenden Callbacks; kein zweiter Radio-Player wurde angelegt. Skin-Auswahl verwendet die vorhandenen Cockpit-Seiten.
+- Panel ist auf NEBULA VIKING sowie die Timer-/Wecker-Seiten begrenzt. Die bisherige untere Steuerleiste bleibt für die übrigen Skins erhalten.
+- Panel-Auto-Hide: 3 Sekunden über Compose-LaunchedEffect; Bedienaktionen setzen die Inaktivitätszeit zurück. Offenes Skin-Dropdown hält das Panel sichtbar.
+- Timer- und Wecker-Seiten waren im bestehenden Cockpit nur Platzhalter. Die Leiste öffnet diese bestehenden Seiten; echte Timer-/Wecker-Funktionen sind ausdrücklich noch nicht implementiert.
+- Der Rune-Griff öffnet/schließt die Leiste. Ein globales Öffnen durch beliebige Bildschirmberührung ist in dieser ersten Fassung noch nicht umgesetzt.
+- GitHub Actions Android Build Run #6: https://github.com/music4ever2026-collab/Nebula2026/actions/runs/47478337678 (Status beim letzten Abruf: pending; Build-Ergebnis noch nicht bestätigt).
+- Nächste Schritte: CI-Ergebnis abwarten, gegebenenfalls Kotlin-Compile-Fehler anhand des Logs korrigieren; danach Panel auf echtem Android-Gerät testen (Animation, 3-Sekunden-Timeout, Runengriff, Play/Stop, Skinwechsel und ununterbrochene Video-Wiedergabe).
+- `main` wurde nicht verändert.
