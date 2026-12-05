@@ -155,10 +155,10 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
         )
     }
 
-    Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (!fullScreen) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("NEBULA  •  BROWSER", color = BrowserBlue, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text("NEBULA  •  BROWSER", color = BrowserBlue, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 if (detectedMedia.isNotEmpty()) {
                     TextButton(onClick = { showMediaDialog = true }) { Text("⬇", color = MediaGreen, style = MaterialTheme.typography.headlineLarge) }
                 }
@@ -171,17 +171,27 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                 TextButton(onClick = onClose) { Text("Schließen", color = BrowserBlue) }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                OutlinedTextField(value = address, onValueChange = { address = it }, modifier = Modifier.weight(1f), singleLine = true,
-                    label = { Text("Webadresse oder Suche") },
+                OutlinedTextField(value = address, onValueChange = { address = it }, modifier = Modifier.weight(1f).height(54.dp), singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    label = { Text("Webadresse oder Suche", style = MaterialTheme.typography.labelSmall) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                     keyboardActions = KeyboardActions(onGo = { navigate(address) }))
-                Button(onClick = { navigate(address) }, colors = ButtonDefaults.buttonColors(containerColor = BrowserBlue, contentColor = BrowserBlack)) { Text("Los") }
+                Button(onClick = { navigate(address) }, modifier = Modifier.height(46.dp), contentPadding = PaddingValues(horizontal = 14.dp), colors = ButtonDefaults.buttonColors(containerColor = BrowserBlue, contentColor = BrowserBlack)) { Text("Los", style = MaterialTheme.typography.labelLarge) }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = { webView?.goBack() }, enabled = canGoBack) { Text("‹") }
-                OutlinedButton(onClick = { webView?.goForward() }, enabled = canGoForward) { Text("›") }
-                OutlinedButton(onClick = { browserError = null; webView?.reload() }, enabled = webView != null) { Text("↻") }
-                OutlinedButton(onClick = { address = "about:blank"; startPage = true; browserError = null; detectedMedia.clear(); webView?.loadUrl("about:blank") }) { Text("⌂") }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                listOf("‹", "›", "↻", "⌂").forEachIndexed { index, glyph ->
+                    OutlinedButton(onClick = {
+                        when(index) {
+                            0 -> webView?.goBack()
+                            1 -> webView?.goForward()
+                            2 -> { browserError = null; webView?.reload() }
+                            else -> { address = "about:blank"; startPage = true; browserError = null; detectedMedia.clear(); webView?.loadUrl("about:blank") }
+                        }
+                    }, enabled = when(index) { 0 -> canGoBack; 1 -> canGoForward; 2 -> webView != null; else -> true },
+                        modifier = Modifier.height(34.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)) {
+                        Text(glyph, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
                 Spacer(Modifier.weight(1f))
                 Text("$progress%", color = BrowserMuted, style = MaterialTheme.typography.labelSmall)
             }
@@ -199,13 +209,13 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             }
         }
         if (startPage && !fullScreen) {
-            Column(Modifier.weight(1f).fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("NEBULA FAVORITEN", color = BrowserBlue, style = MaterialTheme.typography.titleLarge)
+            Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("NEBULA FAVORITEN", color = BrowserBlue, style = MaterialTheme.typography.titleMedium)
                 if (favorites.isEmpty()) Text("Deine gespeicherten Webseiten erscheinen hier.", color = BrowserMuted)
                 favorites.forEach { favorite ->
                     var askDelete by remember(favorite.url) { mutableStateOf(false) }
                     Surface(color = Color(0xFF101722), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
-                        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f).clickable { navigate(favorite.url) }) {
                                 Text(favorite.title, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                                 Text(favorite.url, color = BrowserMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
