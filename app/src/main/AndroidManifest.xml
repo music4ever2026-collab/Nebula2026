@@ -24,6 +24,9 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
         <receiver
+            android:name=".NebulaSleepTimerReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".NebulaAlarmReceiver"
             android:exported="false" />
         <receiver
