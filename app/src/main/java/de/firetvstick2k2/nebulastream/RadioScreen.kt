@@ -702,8 +702,7 @@ private fun NebulaRadioLandscapeCockpit(
                         )
                     }
                 }
-                RadioCockpitPage.TIMER,
-                RadioCockpitPage.ALARM -> {
+                RadioCockpitPage.TIMER -> {
                     Box(
                         Modifier.fillMaxWidth().weight(0.70f)
                             .border(1.dp, RadioBlue.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
@@ -712,13 +711,21 @@ private fun NebulaRadioLandscapeCockpit(
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(if (selectedPage == RadioCockpitPage.TIMER) "RADIO-TIMER" else "RADIO-WECKER",
+                            Text("RADIO-TIMER",
                                 color = RadioBlue, fontSize = (cockpitHeight.value * 0.055f).sp,
                                 fontWeight = FontWeight.Black)
-                            Text("Einstellungen findest du unter Einstellungen → Radio.",
+                            Text("Der Timer wird im nächsten Ausbauschritt aktiviert.",
                                 color = Color.White, fontSize = (cockpitHeight.value * 0.032f).sp,
                                 textAlign = TextAlign.Center)
                         }
+                    }
+                }
+                RadioCockpitPage.ALARM -> {
+                    Box(Modifier.fillMaxWidth().weight(0.70f)
+                        .background(Color(0xFF020711))) {
+                        NebulaAlarmSettingsPanel(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)
+                        )
                     }
                 }
             }
