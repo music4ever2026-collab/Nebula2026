@@ -115,3 +115,11 @@ Bitte zuerst die oben genannten Dateien und den zentralen Handoff direkt aus dem
 - Zuverlässigkeit: Alarm-/Timer-Auslösung soll – soweit Android-Betriebssystem und Berechtigungen es zulassen – auch funktionieren, wenn NEBULA nicht im Vordergrund ist. Exakte Alarm- und Benachrichtigungs-APIs, Berechtigungen und Verhalten bei App-Neustart anhand der bestehenden Projektarchitektur und Android-Zielversion prüfen.
 - Vor der Implementierung vorhandene Timer-/Alarm-Komponenten, Settings-Navigation, Persistenz, Audio-/Alarmton-Verwaltung und Android-Manifest/Berechtigungen untersuchen. Bestehende Komponenten wiederverwenden und keine parallelen Systeme anlegen.
 - Arbeitsregeln: ausschließlich `music4ever2026-collab/Nebula2026`, Branch `development`; `main` unverändert lassen. Vor Umsetzung aktuelle Dateien aus GitHub lesen.
+
+
+## Verbindliche Erweiterung – Timer/Wecker in allen Skins (2026-12-05)
+- Nutzer präzisiert: Die entsprechenden Bedienknöpfe sind in jedem Skin vorhanden. Timer und Wecker müssen deshalb in **allen Skins** vollständig mit den zentralen Funktionen verbunden werden – nicht nur im NEBULA-VIKING-Skin.
+- Jeder Skin-Button für Timer bzw. Wecker muss dieselbe zentrale Timer-/Wecker-Funktion öffnen und bedienen. Keine Skin-spezifischen Einzelimplementierungen und keine getrennten Zustände.
+- Zusammen mit dem Bereich **Einstellungen** ergeben sich damit drei gleichwertige Zugangswege: Bedienelemente in jedem Skin, NEBULA-VIKING-Holzpanel und allgemeine Einstellungen. Alle greifen auf dieselben gespeicherten Einstellungen und denselben Laufzeitstatus zu.
+- Bei der Umsetzung sämtliche Skin-Seiten und deren Button-Callbacks systematisch erfassen und prüfen, dass kein Timer-/Wecker-Knopf ein altes Platzhalterziel oder eine nicht verbundene Aktion behält.
+- Die übrigen skin-spezifischen Funktionen und das bestätigte Viking-Panel-Design bleiben unverändert.
