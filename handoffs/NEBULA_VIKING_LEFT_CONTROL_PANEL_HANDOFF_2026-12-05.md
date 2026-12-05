@@ -114,7 +114,7 @@ Bitte zuerst die oben genannten Dateien und den zentralen Handoff direkt aus dem
 - Wecker-Umfang: Uhrzeit einstellen, aktivieren/deaktivieren, Wiederholung konfigurieren und Alarmton auswählen/einstellen.
 - Zuverlässigkeit: Alarm-/Timer-Auslösung soll – soweit Android-Betriebssystem und Berechtigungen es zulassen – auch funktionieren, wenn NEBULA nicht im Vordergrund ist. Exakte Alarm- und Benachrichtigungs-APIs, Berechtigungen und Verhalten bei App-Neustart anhand der bestehenden Projektarchitektur und Android-Zielversion prüfen.
 - Vor der Implementierung vorhandene Timer-/Alarm-Komponenten, Settings-Navigation, Persistenz, Audio-/Alarmton-Verwaltung und Android-Manifest/Berechtigungen untersuchen. Bestehende Komponenten wiederverwenden und keine parallelen Systeme anlegen.
-- Arbeitsregeln: ausschließlich `music4ever2026-collab/Nebula2026`, Branch `development`; `main` unverändert lassen. Vor Umsetzung aktuelle Dateien aus GitHub lesen.
+- Arbeitsregeln: ausschließlich `music4ever2026-collab/Nebula2026`, Branch `development`; `main` unverändert lassen.
 
 
 ## Verbindliche Erweiterung – Timer/Wecker in allen Skins (2026-12-05)
@@ -122,7 +122,6 @@ Bitte zuerst die oben genannten Dateien und den zentralen Handoff direkt aus dem
 - Jeder Skin-Button für Timer bzw. Wecker muss dieselbe zentrale Timer-/Wecker-Funktion öffnen und bedienen. Keine Skin-spezifischen Einzelimplementierungen und keine getrennten Zustände.
 - Zusammen mit dem Bereich **Einstellungen** ergeben sich damit drei gleichwertige Zugangswege: Bedienelemente in jedem Skin, NEBULA-VIKING-Holzpanel und allgemeine Einstellungen. Alle greifen auf dieselben gespeicherten Einstellungen und denselben Laufzeitstatus zu.
 - Bei der Umsetzung sämtliche Skin-Seiten und deren Button-Callbacks systematisch erfassen und prüfen, dass kein Timer-/Wecker-Knopf ein altes Platzhalterziel oder eine nicht verbundene Aktion behält.
-- Die übrigen skin-spezifischen Funktionen und das bestätigte Viking-Panel-Design bleiben unverändert.
 
 
 ## NEBULA-Wecker – erster Implementierungsstand und CI-Korrektur (2026-12-05)
@@ -137,7 +136,20 @@ Bitte zuerst die oben genannten Dateien und den zentralen Handoff direkt aus dem
 - Nutzer bestätigt den Funktionsumfang als Internetradio-Sleeptimer; dieselbe zentrale Timerfunktion soll später im Video- und MP3-/Audio-Player verwendet werden.
 - Neue zentrale Implementierung: `NebulaSleepTimer.kt`. Ein gemeinsamer persistenter Timer mit Dauerwahl, Start, Pause, Fortsetzen und Abbrechen.
 - Timer-Seite des Cockpits ersetzt den Platzhalter; alle Skin-Timer-Tasten führen über dieselbe Cockpit-Seite zur gemeinsamen Funktion. Viking-Panel-Design bleibt unverändert.
-- Zusätzlich in den allgemeinen Einstellungen als „Radio-Sleeptimer einstellen“ erreichbar.
-- Aktuell stoppt der Timer bei Ablauf die Radio-Wiedergabe über die gemeinsame Stop-Broadcast-Schnittstelle. Video- und Audio-Player sind für spätere Integration vorgesehen, aber noch nicht angebunden.
-- AlarmManager-Receiver im Manifest; laufender Timer wird über den vorhandenen Boot-Receiver nach Neustart neu eingeplant.
-- CI und Gerätetest stehen noch aus; insbesondere Ablaufgenauigkeit, Hintergrundverhalten und Timer-Steuerung am Gerät prüfen.
+- Timer zusätzlich in den allgemeinen Einstellungen als „Radio-Sleeptimer einstellen“ erreichbar.
+- Toggle „NEBULA nach Timer beenden“: optionales Schließen/Entfernen der App-Aufgabe nach Ablauf, zusätzlich zum Stoppen der Radiowiedergabe.
+- Aktuell ist die Radio-Wiedergabe angebunden; Video- und Audio-Player sind für spätere Integration vorgesehen und noch nicht angebunden.
+- Timer-/Wecker-Geräteteststatus separat dokumentieren; CI-Erfolg ist kein Gerätetest.
+
+
+## NEBULA – zwei getrennte App-Builds für persönliche Nutzung und Weitergabe (Nutzerentscheidung 2026-12-05)
+- **Verbindliches Ziel:** Am Ende sollen zwei eigenständige NEBULA-APK-Builds bereitstehen:
+  1. **Personal-Version (privat):** enthält alle persönlichen Inhalte/Skins, insbesondere **NEBULA VIKING** und **DJANE**; diese bleiben nur in der persönlichen Version auswählbar.
+  2. **Public-/Weitergabe-Version:** enthält weder NEBULA VIKING noch DJANE. Diese Skins, ihre Video-/Bild-/Audio-Assets und zugehörigen Auswahloptionen dürfen in diesem Build nicht enthalten bzw. nicht erreichbar sein.
+- Bevorzugte technische Umsetzung: Gradle Product Flavors bzw. getrennte Build-Varianten (z. B. `personal` und `public`) mit gemeinsam genutztem App-Kern. Persönliche Skins/Assets werden beim Build der Public-Variante ausgeschlossen, nicht nur per UI versteckt.
+- Die beiden Varianten sollen reproduzierbar über GitHub Actions gebaut und als getrennte APK-Artefakte/Downloads bereitgestellt werden. Build- und Testschritte für beide Varianten getrennt ausweisen.
+- Alle allgemeinen NEBULA-Funktionen, Einstellungen, Timer, Wecker, Radio-/TV-Funktionen und sonstigen gemeinsam vorgesehenen Features bleiben in beiden Varianten identisch, soweit keine ausdrückliche abweichende Entscheidung folgt.
+- **Noch offene Architekturentscheidung – Application ID:** Die bestehende persönliche App-ID `de.firetvstick2k2.nebulastream` bleibt unverändert. Für die Public-Version muss später entschieden werden, ob sie dieselbe Application ID nutzt (Installation ersetzt die andere Version) oder eine eigene ID erhält (beide Versionen parallel installierbar). Nicht eigenmächtig ändern; vor der Flavor-Implementierung mit dem Nutzer abstimmen.
+- Release-Signierung und Update-Fähigkeit beider Varianten vor Umsetzung prüfen. Idealerweise konsistente, geschützte Release-Signierung; niemals private Signierschlüssel ins Repository oder in APK-Ressourcen schreiben.
+- **Status:** Anforderung verbindlich vorgemerkt, noch nicht implementiert. Die aktuelle Arbeit an der TV-Zeitung wird dadurch nicht unterbrochen; die zwei Build-Varianten werden als späterer eigener Arbeitsschritt eingeplant.
+- Arbeitsregeln bleiben bestehen: ausschließlich `music4ever2026-collab/Nebula2026`, Branch `development`; `main` unverändert lassen.
