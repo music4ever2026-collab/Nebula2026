@@ -749,7 +749,7 @@ private fun NebulaHome(
                     }
                 }
                 "Aktuell" -> Box(Modifier.weight(1f).fillMaxWidth()) {
-                    EpgScreen(channels = channels, onClose = { selectedSection = "TV" })
+                    EpgScreen(onClose = { selectedSection = "TV" })
                 }
                 "Radio" -> Box(Modifier.weight(1f).fillMaxWidth()) {
                     NebulaRadioScreen()
@@ -856,7 +856,7 @@ private fun NebulaHome(
     }
 
     if (showEpg) Dialog(onDismissRequest = { showEpg = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = NebulaBlack) { EpgScreen(channels = channels, onClose = { showEpg = false }) }
+        Surface(Modifier.fillMaxSize(), color = NebulaBlack) { EpgScreen(onClose = { showEpg = false }) }
     }
 
     if (showUrlDialog) AlertDialog(
