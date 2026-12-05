@@ -723,7 +723,72 @@ private fun NebulaRadioLandscapeCockpit(
                 }
             }
 
-            Spacer(Modifier.weight(0.09f))
+            if (selectedPage !in setOf(RadioCockpitPage.NEBULA_VIKING, RadioCockpitPage.TIMER, RadioCockpitPage.ALARM)) {
+                Row(
+                    Modifier.fillMaxWidth().weight(0.09f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    IconButton(onClick = onPlayPause, modifier = Modifier.size(38.dp)) {
+                        Text(if (playing) "Ⅱ" else "▶", color = RadioBlue, fontSize = 25.sp)
+                    }
+                    IconButton(onClick = onStop, modifier = Modifier.size(38.dp)) {
+                        Text("■", color = RadioBlueSoft, fontSize = 19.sp)
+                    }
+                    Box {
+                        OutlinedButton(
+                            onClick = { showSkinMenu = true },
+                            modifier = Modifier.height(36.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = RadioBlueSoft)
+                        ) { Text("SKINS  ▾", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        DropdownMenu(
+                            expanded = showSkinMenu,
+                            onDismissRequest = { showSkinMenu = false },
+                            modifier = Modifier.background(Color(0xFF07111E))
+                        ) {
+                            listOf(
+                                RadioCockpitPage.DAB_SPACE,
+                                RadioCockpitPage.NEON_BARS,
+                                RadioCockpitPage.NEBULA_MUSIC,
+                                RadioCockpitPage.DJANE,
+                                RadioCockpitPage.NEBULA_VIKING,
+                                RadioCockpitPage.NEBULA_PULSE
+                            ).forEach { page ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            (if (selectedPage == page) "✓  " else "") + page.label,
+                                            color = if (selectedPage == page) Color.White else RadioBlueSoft,
+                                            fontWeight = if (selectedPage == page) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                    },
+                                    onClick = { selectedPage = page; showSkinMenu = false }
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    OutlinedButton(
+                        onClick = { selectedPage = RadioCockpitPage.TIMER },
+                        modifier = Modifier.height(36.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, if (selectedPage == RadioCockpitPage.TIMER) RadioBlue else Color(0xFF174968)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (selectedPage == RadioCockpitPage.TIMER) Color.White else RadioBlueSoft)
+                    ) { Text("Timer", fontSize = 12.sp) }
+                    Spacer(Modifier.width(6.dp))
+                    OutlinedButton(
+                        onClick = { selectedPage = RadioCockpitPage.ALARM },
+                        modifier = Modifier.height(36.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, if (selectedPage == RadioCockpitPage.ALARM) RadioBlue else Color(0xFF174968)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (selectedPage == RadioCockpitPage.ALARM) Color.White else RadioBlueSoft)
+                    ) { Text("Wecker", fontSize = 12.sp) }
+                }
+            } else {
+                Spacer(Modifier.weight(0.09f))
+            }
         }
 
         // Foreground scope overlay: peaks can cross the bottom control strip,
@@ -740,7 +805,7 @@ private fun NebulaRadioLandscapeCockpit(
             )
         }
 
-        if (selectedPage == RadioCockpitPage.NEBULA_VIKING) {
+        if (selectedPage in setOf(RadioCockpitPage.NEBULA_VIKING, RadioCockpitPage.TIMER, RadioCockpitPage.ALARM)) {
         // Viking control panel: independent overlay; it never replaces or recreates the player.
         Row(
             modifier = Modifier
