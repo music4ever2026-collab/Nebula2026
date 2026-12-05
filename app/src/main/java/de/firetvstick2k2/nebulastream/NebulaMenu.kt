@@ -53,7 +53,12 @@ fun NebulaMenuDialog(
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MenuBlack) {
-            Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(
+                Modifier.fillMaxSize()
+                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("NEBULA", color = MenuBlue, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
@@ -96,8 +101,14 @@ fun NebulaMenuDialog(
                         MenuEntry("Radio-Wecker einstellen", icon = "⏰") { page = "alarm" }
                         MenuEntry("Radio-Sleeptimer einstellen", icon = "◷") { page = "timer" }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
-                        Text(stringResource(R.string.menu_language), color = MenuBlue, fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.menu_language_hint), color = MenuMuted)
+                        Column(
+                            Modifier.fillMaxWidth()
+                                .background(MenuPanel, RoundedCornerShape(14.dp))
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(stringResource(R.string.menu_language), color = MenuBlue, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.menu_language_hint), color = MenuMuted)
                         listOf(
                             Triple("de", "🇩🇪", stringResource(R.string.language_german)),
                             Triple("en", "🇬🇧", stringResource(R.string.language_english)),
@@ -112,6 +123,7 @@ fun NebulaMenuDialog(
                                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
                                 (context as? Activity)?.recreate()
                             }
+                        }
                         }
                     }
                     "media" -> {
@@ -145,7 +157,7 @@ fun NebulaMenuDialog(
                         MenuEntry("Über", icon = "ℹ️", enabled = false) {}
                     }
                 }
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.height(8.dp))
                 Text("NEBULA STREAM", color = MenuMuted, style = MaterialTheme.typography.labelSmall)
             }
         }
