@@ -22,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -439,6 +440,7 @@ private fun NebulaHome(
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showEpg by remember { mutableStateOf(false) }
+    var showEpgSettings by remember { mutableStateOf(false) }
     var showBrowser by remember { mutableStateOf(false) }
     var showDiscovery by remember { mutableStateOf(false) }
     var selectedSection by remember { mutableStateOf("TV") }
@@ -460,6 +462,7 @@ private fun NebulaHome(
     var liveSearchQuery by remember { mutableStateOf("") }
     var liveTvPanelExpanded by remember { mutableStateOf(true) }
 
+    val isLandscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     val activePlaylist = playlists.firstOrNull { it.id == activeId } ?: playlists.firstOrNull()
     val channels = if (isNebulaLiveTv) liveChannels else activePlaylist?.channels.orEmpty()
     fun persist(updated: List<TvPlaylist>, selected: String?) {
@@ -775,7 +778,7 @@ private fun NebulaHome(
                 }
             }
 
-            if (!playerFullscreen) {
+            if (!playerFullscreen && !(selectedSection == "Aktuell" && isLandscape)) {
                 NavigationBar(containerColor = NebulaPanel, contentColor = NeonBlue) {
                     listOf(
                         "TV" to "📺",
@@ -822,6 +825,7 @@ private fun NebulaHome(
                 },
                 onImportUrl = { showMainMenu = false; showUrlDialog = true },
                 onOpenEpg = { showMainMenu = false; selectedSection = "Aktuell" },
+                onOpenEpgSettings = { showMainMenu = false; showEpgSettings = true },
                 onSelectGroup = { selectedGroup = it; selectedSection = "TV"; showMainMenu = false },
                 onOpenBrowser = { showMainMenu = false; selectedSection = "Browser" },
                 onOpenDiscovery = { showMainMenu = false; selectedSection = "Discovery" },
@@ -855,7 +859,7 @@ private fun NebulaHome(
         )
     }
 
-    if (showEpg) Dialog(onDismissRequest = { showEpg = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    if (showEpgSettings) Dialog(onDismissRequest = { showEpgSettings = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {\n        Surface(Modifier.fillMaxSize(), color = NebulaBlack) { EpgSettingsScreen(onClose = { showEpgSettings = false }) }\n    }\n\n    if (showEpg) Dialog(onDismissRequest = { showEpg = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = NebulaBlack) { EpgScreen(onClose = { showEpg = false }) }
     }
 
