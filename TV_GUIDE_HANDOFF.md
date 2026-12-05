@@ -1,16 +1,28 @@
 # NEBULA TV-Zeitung – technische Festlegung
 
-Stand: 2026-12-03  
+Stand: 2026-12-05  
 Branch: `development`
 
 ## Produktgrenzen
 
 Die TV-Zeitung ist ein eigenständiger Programmführer. Sie darf weder den NEBULA-Live-TV-Senderbestand noch den Videoplayer als Datenquelle oder Navigationsziel voraussetzen. Ein Programm-Eintrag startet niemals automatisch einen Stream und löst keinen Senderwechsel aus.
 
+## Verbindlicher Bedienablauf – FreeEPG
+
+- Quelle ist FreeEPG Deutschland: `https://free-epg.de/api/epg/de.xml.gz`.
+- Beim Öffnen der Senderauswahl wird die verfügbare deutsche XMLTV-Kanalliste geladen und als auswählbare Liste angezeigt.
+- Jeder Sender erhält eine eigene Checkbox/anklickbare Auswahl; Mehrfachauswahl ist ausdrücklich vorgesehen.
+- Aktionen: „Alle auswählen“/„Auswahl aufheben“ als Komfortfunktionen, „Speichern“ und danach „Suchen“.
+- „Speichern“ persistiert die ausgewählten XMLTV-Channel-IDs lokal (nicht nur Sendernamen), damit die Auswahl App-Neustarts übersteht.
+- „Suchen“ lädt die FreeEPG-Programmdaten und übernimmt ausschließlich Programme der gespeicherten Channel-IDs in den lokalen EPG-Cache.
+- Bei erneutem Öffnen bleiben die gespeicherten Häkchen erhalten; Sender können jederzeit ergänzt oder abgewählt und erneut gespeichert werden.
+- Während Laden/Suchen klare Fortschrittsanzeige; bei Fehlern Auswahl und letzter gültiger Programm-Cache bleiben erhalten.
+- Die Auswahl ist eigenständig und verwendet keine M3U-/Live-TV-Senderliste.
+
 ## UX und Layout
 
-- Hochformat: kompakte, gut lesbare Programmzeitschrift mit klaren Senderzeilen und Programm-Karten.
-- Querformat: eigener EPG-Grid-Modus. Senderlogos/-namen bleiben links in einer festen Spalte; Zeitachse und Sendungsblöcke liegen rechts.
+- Hochformat: kompakte, gut lesbare Programmzeitschrift mit klaren Senderzeilen und Programm-Karten. Senderauswahl als gut bedienbare scrollbare Liste mit Checkboxen.
+- Querformat: bevorzugter EPG-Grid-Modus. Senderlogos/-namen bleiben links in einer festen Spalte; Zeitachse und Sendungsblöcke liegen rechts. Senderauswahl muss auch im Querformat vollständig bedienbar bleiben.
 - Obere Zeitraumsteuerung: Jetzt, Als Nächstes, Heute Abend, Tagesansicht und Datumsauswahl für kommende Tage.
 - Laufende Sendungen erhalten eine dezente Fortschrittsanzeige.
 - Antippen einer Sendung öffnet eine eigene Detailansicht mit Titel, Sender, Start/Ende, Genre und Beschreibung; zusätzliche Metadaten nur, wenn die Quelle sie liefert.
@@ -44,10 +56,12 @@ Die TV-Zeitung ist ein eigenständiger Programmführer. Sie darf weder den NEBUL
 - Die Website erklärt ihre eigenen Daten/Dateien als CC0; das ist nicht automatisch ein Nachweis, dass sämtliche zugrunde liegenden Programmdaten oder Bilder frei von Dritt-Rechten sind.
 - Kandidat für einen technischen Prototyp, aber vor produktiver Standardaktivierung sind die konkreten Terms sowie die Rechtekette der Programmdaten zu prüfen.
 
-### FreeEPG
-- Website beschreibt selbst gehostete XMLTV-/Rytec-Feeds und einen deutschen Länder-Feed.
+### FreeEPG – ausgewählte Quelle
+- Verbindliche EPG-Quelle für den ersten NEBULA-TV-Zeitungsausbau.
+- Deutscher XMLTV-Gzip-Feed: `https://free-epg.de/api/epg/de.xml.gz`.
+- FreeEPG dokumentiert XMLTV-Channel-IDs und `display-name`; Zuordnung erfolgt über die exakte Channel-ID.
 - Die Website weist ausdrücklich darauf hin, dass Vollständigkeit nicht garantiert ist.
-- Verfügbarkeit des Feeds allein klärt keine Rechte an zugrunde liegenden Programmdaten. Vor produktiver Nutzung Terms/Quellenhinweise prüfen.
+- Vor produktiver Verteilung Nutzungsbedingungen/Quellenhinweise weiter beachten; keine Vollständigkeit oder Rechte an Dritt-Daten versprechen.
 
 ### Kaimandura epg-de
 - Öffentliche Projektbeschreibung nennt DE-MASTER sowie separate DE-MAGENTA-Datei und beschreibt Quellen wie MagentaTV, Sky, epgshare01 und Plex.
@@ -56,13 +70,14 @@ Die TV-Zeitung ist ein eigenständiger Programmführer. Sie darf weder den NEBUL
 
 ## Implementierungsreihenfolge
 
-1. Unabhängiges EPG-Datenmodell mit XMLTV-Channel-Metadaten und Programm-IDs.
-2. Quellenadapter mit HTTP-Download, gzip-Erkennung, Größen-/Zeitlimits und Validierung.
-3. Lokaler Cache und persistierte Senderauswahl.
-4. Hochformat-Liste und Querformat-Grid mit gemeinsamem Filter-/Zeitraummodell.
-5. Sendungsdetailansicht und interner Zurück-Verlauf.
-6. WorkManager-Aktualisierung und sichtbarer Cache-/Quellenstatus.
-7. Quellenfreigabe und Abdeckungsprüfung einschließlich Sky/MagentaTV, bevor zusätzliche Feeds aktiviert werden.
+1. FreeEPG-Adapter: deutschen gzip-XMLTV-Feed abrufen und XMLTV-Channel-Katalog (ID + display-name) getrennt von Programmen erfassen.
+2. Unabhängiges EPG-Datenmodell mit XMLTV-Channel-Metadaten und Programm-IDs.
+3. Quellenadapter mit HTTP-Download, gzip-Erkennung, Größen-/Zeitlimits und Validierung.
+4. Lokaler Cache und persistierte Senderauswahl.
+5. Hochformat-Liste und Querformat-Grid mit gemeinsamem Filter-/Zeitraummodell.
+6. Sendungsdetailansicht und interner Zurück-Verlauf.
+7. WorkManager-Aktualisierung und sichtbarer Cache-/Quellenstatus.
+8. Quellenfreigabe und Abdeckungsprüfung; keine zusätzlichen Feeds ohne separate Entscheidung.
 
 ## Sicherheits- und Qualitätsregeln
 
