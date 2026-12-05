@@ -30,6 +30,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import kotlinx.coroutines.delay
 
 private val LibraryBlue = Color(0xFF087BFF)
 private val LibraryBg = Color(0xFF050A14)
@@ -44,6 +47,14 @@ private data class LibraryPlaylist(val name: String, val trackIds: List<Long>)
 @Composable
 fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    val musicController = rememberNebulaMusicController()
+    var currentMediaId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(musicController) {
+        while (true) {
+            currentMediaId = musicController?.currentMediaItem?.mediaId
+            delay(400)
+        }
+    }
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
         else Manifest.permission.READ_EXTERNAL_STORAGE
     var granted by remember {
@@ -185,16 +196,32 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
             LazyColumn(Modifier.weight(1f)) {
                 items(displayed, key = { it.id }) { track ->
                     val marked = track.id in selectedIds
-                    Row(Modifier.fillMaxWidth().clickable {
-                        selectedIds = if (marked) selectedIds - track.id else selectedIds + track.id
-                    }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = marked, onCheckedChange = {
                             selectedIds = if (it) selectedIds + track.id else selectedIds - track.id
                         }, colors = CheckboxDefaults.colors(checkedColor = LibraryBlue))
-                        Icon(Icons.Default.MusicNote, null, tint = LibraryMuted, modifier = Modifier.size(20.dp))
-                        Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                            Text(track.title, color = Color.White, fontSize = 13.sp, maxLines = 1,
-                                fontWeight = FontWeight.Medium)
+                        IconButton(onClick = {
+                            musicController?.let { controller ->
+                                val item = MediaItem.Builder().setMediaId(track.id.toString())
+                                    .setUri(track.uri)
+                                    .setMediaMetadata(MediaMetadata.Builder().setTitle(track.title)
+                                        .setArtist(track.artist).setAlbumTitle(track.album).build()).build()
+                                controller.setMediaItem(item)
+                                controller.prepare()
+                                controller.play()
+                                currentMediaId = track.id.toString()
+                            }
+                        }, modifier = Modifier.size(34.dp)) {
+                            Icon(if (currentMediaId == track.id.toString()) Icons.Default.GraphicEq else Icons.Default.PlayArrow,
+                                contentDescription = "Titel abspielen",
+                                tint = if (currentMediaId == track.id.toString()) LibraryBlue else LibraryMuted)
+                        }
+                        Column(Modifier.weight(1f).padding(start = 4.dp).clickable {
+                            selectedIds = if (marked) selectedIds - track.id else selectedIds + track.id
+                        }) {
+                            Text(track.title, color = if (currentMediaId == track.id.toString()) LibraryBlue else Color.White,
+                                fontSize = 13.sp, maxLines = 1,
+                                fontWeight = if (currentMediaId == track.id.toString()) FontWeight.Bold else FontWeight.Medium)
                             Text(track.artist + "  ·  " + track.folder, color = LibraryMuted, fontSize = 10.sp, maxLines = 1)
                         }
                         if (selectedPlaylist != null) {
