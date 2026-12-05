@@ -39,6 +39,7 @@ fun NebulaMenuDialog(
     onImportFile: () -> Unit,
     onImportUrl: () -> Unit,
     onOpenEpg: () -> Unit,
+    onOpenEpgSettings: () -> Unit,
     onSelectGroup: (String) -> Unit,
     onOpenBrowser: () -> Unit,
     onOpenDiscovery: () -> Unit,
@@ -91,6 +92,7 @@ fun NebulaMenuDialog(
                             }
                         }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
+                        MenuEntry("TV-Zeitung – Sender verwalten", icon = "🗓️") { onOpenEpgSettings() }
                         MenuEntry("Radio-Wecker einstellen", icon = "⏰") { page = "alarm" }
                         MenuEntry("Radio-Sleeptimer einstellen", icon = "◷") { page = "timer" }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
