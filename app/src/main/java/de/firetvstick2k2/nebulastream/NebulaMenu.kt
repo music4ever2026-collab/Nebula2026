@@ -59,6 +59,7 @@ fun NebulaMenuDialog(
                         Text(
                             when (page) {
                                 "settings" -> stringResource(R.string.menu_settings)
+                                "alarm" -> "Radio-Wecker"
                                 "media" -> stringResource(R.string.menu_media)
                                 "program" -> stringResource(R.string.menu_program)
                                 else -> stringResource(R.string.menu_title)
@@ -88,6 +89,8 @@ fun NebulaMenuDialog(
                                 }
                             }
                         }
+                        HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
+                        MenuEntry("Radio-Wecker einstellen", icon = "⏰") { page = "alarm" }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
                         Text(stringResource(R.string.menu_language), color = MenuBlue, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.menu_language_hint), color = MenuMuted)
@@ -124,6 +127,7 @@ fun NebulaMenuDialog(
                         }
                     }
                     "program" -> MenuEntry(stringResource(R.string.menu_open_epg), icon = "🗓️") { onOpenEpg() }
+                    "alarm" -> NebulaAlarmSettingsPanel(modifier = Modifier.fillMaxWidth())
                     else -> {
                         MenuEntry("Stream-TV", icon = "📺") { page = "media" }
                         MenuEntry("TV Zeitung", icon = "🗓️") { onOpenEpg() }
