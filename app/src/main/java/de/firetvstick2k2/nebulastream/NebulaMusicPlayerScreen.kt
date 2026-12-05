@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import coil.compose.AsyncImage
 import androidx.media3.common.Player
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -60,6 +61,20 @@ fun NebulaMusicPlayerScreen(
     }
     var currentTitle by remember { mutableStateOf("Noch kein Titel ausgewählt") }
     var currentArtist by remember { mutableStateOf("Wähle Musik aus deiner Kartei") }
+    var currentArtworkUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var currentMediaId by remember { mutableStateOf<String?>(null) }
+    val favoritesPreferences = remember(context) {
+        context.getSharedPreferences("nebula_music_favorites", android.content.Context.MODE_PRIVATE)
+    }
+    var favoriteIds by remember { mutableStateOf(favoritesPreferences.getStringSet("ids", emptySet())?.toSet() ?: emptySet()) }
+    val isFavorite = currentMediaId != null && currentMediaId in favoriteIds
+    DisposableEffect(favoritesPreferences) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+            if (key == "ids") favoriteIds = prefs.getStringSet("ids", emptySet())?.toSet() ?: emptySet()
+        }
+        favoritesPreferences.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { favoritesPreferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
     var isPlaying by remember { mutableStateOf(false) }
     var position by remember { mutableLongStateOf(0L) }
     var duration by remember { mutableLongStateOf(0L) }
@@ -68,6 +83,8 @@ fun NebulaMusicPlayerScreen(
     fun syncPlayerState(controller: Player) {
         currentTitle = controller.currentMediaItem?.mediaMetadata?.title?.toString() ?: "Noch kein Titel ausgewählt"
         currentArtist = controller.currentMediaItem?.mediaMetadata?.artist?.toString() ?: "Wähle Musik aus deiner Kartei"
+        currentArtworkUri = controller.currentMediaItem?.mediaMetadata?.artworkUri
+        currentMediaId = controller.currentMediaItem?.mediaId
         isPlaying = controller.isPlaying
         duration = controller.duration.takeIf { it > 0 } ?: 0L
         shuffleEnabled = controller.shuffleModeEnabled
@@ -125,12 +142,21 @@ fun NebulaMusicPlayerScreen(
                 .border(1.dp, PlayerBlue.copy(alpha = .55f), RoundedCornerShape(18.dp)),
             contentAlignment = Alignment.Center
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.Album, contentDescription = null,
-                    tint = PlayerBlue.copy(alpha = .8f), modifier = Modifier.size(88.dp))
-                Spacer(Modifier.height(8.dp))
-                Text("NEBULA AUDIO", color = PlayerCyan, fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+            if (currentArtworkUri != null) {
+                AsyncImage(
+                    model = currentArtworkUri,
+                    contentDescription = "Albumcover",
+                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                )
+            } else {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.Album, contentDescription = null,
+                        tint = PlayerBlue.copy(alpha = .8f), modifier = Modifier.size(88.dp))
+                    Spacer(Modifier.height(8.dp))
+                    Text("NEBULA AUDIO", color = PlayerCyan, fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+                }
             }
         }
 
@@ -159,8 +185,17 @@ fun NebulaMusicPlayerScreen(
 
         Spacer(Modifier.height(20.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = {}, enabled = false) {
-                Icon(Icons.Default.FavoriteBorder, null, tint = Color.White, modifier = Modifier.size(27.dp))
+            IconButton(onClick = {
+                currentMediaId?.let { mediaId ->
+                    val updated = if (mediaId in favoriteIds) favoriteIds - mediaId else favoriteIds + mediaId
+                    favoriteIds = updated
+                    favoritesPreferences.edit().putStringSet("ids", updated).apply()
+                }
+            }, enabled = currentMediaId != null) {
+                Icon(if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                    contentDescription = if (isFavorite) "Aus Favoriten entfernen" else "Zu Favoriten hinzufügen",
+                    tint = if (isFavorite) Color(0xFFFF5C91) else Color.White,
+                    modifier = Modifier.size(27.dp))
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(currentTitle, color = Color.White, fontSize = 20.sp,
