@@ -21,23 +21,27 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -53,6 +57,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -65,14 +70,16 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import org.json.JSONArray
+import org.json.JSONObject
 import java.util.Calendar
+import java.util.UUID
 
 private const val ALARM_PREFS = "nebula_alarm"
-private const val ALARM_ID = 7315
 private const val ALARM_NOTIFICATION_ID = 7316
 private const val ALARM_CHANNEL_ID = "nebula_radio_alarm"
 private const val ACTION_FIRE_ALARM = "de.firetvstick2k2.nebulastream.FIRE_ALARM"
 private const val ACTION_STOP_ALARM = "de.firetvstick2k2.nebulastream.STOP_ALARM"
+private const val EXTRA_ALARM_ID = "alarm_id"
 private const val STREAM_START_TIMEOUT_MS = 20_000L
 
 internal data class AlarmFavoriteStation(
@@ -81,48 +88,86 @@ internal data class AlarmFavoriteStation(
     val url: String
 )
 
+internal data class NebulaAlarmConfig(
+    val id: String,
+    val hour: Int,
+    val minute: Int,
+    val days: Set<Int>,
+    val fallbackTone: String?,
+    val stationId: String?,
+    val stationUrl: String?,
+    val stationName: String?,
+    val enabled: Boolean
+)
+
 private object NebulaAlarmStore {
-    fun prefs(context: Context) = context.getSharedPreferences(ALARM_PREFS, Context.MODE_PRIVATE)
-    fun hour(context: Context) = prefs(context).getInt("hour", 7)
-    fun minute(context: Context) = prefs(context).getInt("minute", 0)
-    fun enabled(context: Context) = prefs(context).getBoolean("enabled", false)
-    fun days(context: Context): Set<Int> = prefs(context).getString("days", "")!!
-        .split(",").mapNotNull { it.toIntOrNull() }.toSet()
-    fun fallbackTone(context: Context): String? = prefs(context).getString("tone_uri", null)
-    fun stationId(context: Context): String? = prefs(context).getString("station_id", null)
-    fun stationUrl(context: Context): String? = prefs(context).getString("station_url", null)
-    fun stationName(context: Context): String? = prefs(context).getString("station_name", null)
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(ALARM_PREFS, Context.MODE_PRIVATE)
 
-    fun save(
-        context: Context,
-        hour: Int,
-        minute: Int,
-        days: Set<Int>,
-        fallbackTone: String?,
-        station: AlarmFavoriteStation?,
-        enabled: Boolean
-    ) {
-        prefs(context).edit()
-            .putInt("hour", hour)
-            .putInt("minute", minute)
-            .putString("days", days.sorted().joinToString(","))
-            .putString("tone_uri", fallbackTone)
-            .putString("station_id", station?.id)
-            .putString("station_url", station?.url)
-            .putString("station_name", station?.name)
-            .putBoolean("enabled", enabled)
-            .apply()
+    fun alarms(context: Context): List<NebulaAlarmConfig> = runCatching {
+        val json = JSONArray(prefs(context).getString("alarms", "[]") ?: "[]")
+        (0 until json.length()).map { index ->
+            val item = json.getJSONObject(index)
+            NebulaAlarmConfig(
+                id = item.optString("id"),
+                hour = item.optInt("hour", 7),
+                minute = item.optInt("minute", 0),
+                days = item.optString("days").split(",").mapNotNull { it.toIntOrNull() }.toSet(),
+                fallbackTone = item.optString("tone").takeIf { it.isNotBlank() },
+                stationId = item.optString("stationId").takeIf { it.isNotBlank() },
+                stationUrl = item.optString("stationUrl").takeIf { it.isNotBlank() },
+                stationName = item.optString("stationName").takeIf { it.isNotBlank() },
+                enabled = item.optBoolean("enabled", false)
+            )
+        }.filter { it.id.isNotBlank() }
+    }.getOrDefault(emptyList())
+
+    fun saveAll(context: Context, alarms: List<NebulaAlarmConfig>) {
+        val json = JSONArray()
+        alarms.forEach { alarm ->
+            json.put(JSONObject().apply {
+                put("id", alarm.id)
+                put("hour", alarm.hour)
+                put("minute", alarm.minute)
+                put("days", alarm.days.sorted().joinToString(","))
+                put("tone", alarm.fallbackTone ?: "")
+                put("stationId", alarm.stationId ?: "")
+                put("stationUrl", alarm.stationUrl ?: "")
+                put("stationName", alarm.stationName ?: "")
+                put("enabled", alarm.enabled)
+            })
+        }
+        prefs(context).edit().putString("alarms", json.toString()).apply()
     }
 
-    fun setEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean("enabled", enabled).apply()
+    fun setAlarm(context: Context, alarm: NebulaAlarmConfig) {
+        saveAll(context, alarms(context).filterNot { it.id == alarm.id } + alarm)
     }
 
-    fun selectedFavorite(context: Context): AlarmFavoriteStation? {
+    fun delete(context: Context, id: String) {
+        saveAll(context, alarms(context).filterNot { it.id == id })
+    }
+
+    fun alarm(context: Context, id: String?): NebulaAlarmConfig? =
+        if (id == null) null else alarms(context).firstOrNull { it.id == id }
+
+    fun setEnabled(context: Context, id: String, enabled: Boolean) {
+        alarm(context, id)?.let { setAlarm(context, it.copy(enabled = enabled)) }
+    }
+
+    fun activeAlarmId(context: Context): String? =
+        prefs(context).getString("ringing_alarm_id", null)
+
+    fun setActiveAlarmId(context: Context, id: String?) {
+        prefs(context).edit().putString("ringing_alarm_id", id).apply()
+    }
+
+    fun selectedFavorite(context: Context, alarm: NebulaAlarmConfig): AlarmFavoriteStation? {
         val favorites = loadAlarmFavorites(context)
-        val id = stationId(context)
-        val url = stationUrl(context)
-        return favorites.firstOrNull { (id != null && it.id == id) || (url != null && it.url == url) }
+        return favorites.firstOrNull {
+            (!alarm.stationId.isNullOrBlank() && it.id == alarm.stationId) ||
+                (!alarm.stationUrl.isNullOrBlank() && it.url == alarm.stationUrl)
+        }
     }
 }
 
@@ -148,27 +193,32 @@ private object NebulaAlarmScheduler {
     }
 
     fun requestExactAccess(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            runCatching {
-                context.startActivity(
-                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) runCatching {
+            context.startActivity(
+                Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
         }
     }
 
-    fun schedule(context: Context, hour: Int, minute: Int, days: Set<Int>) {
+    fun schedule(context: Context, alarm: NebulaAlarmConfig) {
+        if (!alarm.enabled) {
+            cancel(context, alarm.id)
+            return
+        }
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val triggerAt = nextTrigger(hour, minute, days)
-        val fireIntent = Intent(context, NebulaAlarmReceiver::class.java).setAction(ACTION_FIRE_ALARM)
+        val triggerAt = nextTrigger(alarm.hour, alarm.minute, alarm.days)
+        val fireIntent = Intent(context, NebulaAlarmReceiver::class.java)
+            .setAction(ACTION_FIRE_ALARM)
+            .putExtra(EXTRA_ALARM_ID, alarm.id)
         val firePending = PendingIntent.getBroadcast(
-            context, ALARM_ID, fireIntent,
+            context, alarm.id.hashCode(), fireIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val showIntent = PendingIntent.getActivity(
-            context, ALARM_ID,
+            context, alarm.id.hashCode(),
             Intent(context, NebulaAlarmActivity::class.java)
+                .putExtra(EXTRA_ALARM_ID, alarm.id)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -180,13 +230,16 @@ private object NebulaAlarmScheduler {
         }
     }
 
-    fun cancel(context: Context) {
-        val intent = Intent(context, NebulaAlarmReceiver::class.java).setAction(ACTION_FIRE_ALARM)
+    fun cancel(context: Context, id: String) {
+        val intent = Intent(context, NebulaAlarmReceiver::class.java)
+            .setAction(ACTION_FIRE_ALARM)
+            .putExtra(EXTRA_ALARM_ID, id)
         val pending = PendingIntent.getBroadcast(
-            context, ALARM_ID, intent,
+            context, id.hashCode(), intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending)
+        pending.cancel()
     }
 
     private fun nextTrigger(hour: Int, minute: Int, days: Set<Int>): Long {
@@ -202,7 +255,9 @@ private object NebulaAlarmScheduler {
             return candidate.timeInMillis
         }
         for (offset in 0..7) {
-            val check = (candidate.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, offset) }
+            val check = (candidate.clone() as Calendar).apply {
+                add(Calendar.DAY_OF_YEAR, offset)
+            }
             if (check.get(Calendar.DAY_OF_WEEK) in days && check.after(now)) return check.timeInMillis
         }
         candidate.add(Calendar.DAY_OF_YEAR, 7)
@@ -212,18 +267,18 @@ private object NebulaAlarmScheduler {
 
 class NebulaAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        if (intent?.action != ACTION_FIRE_ALARM || !NebulaAlarmStore.enabled(context)) return
+        if (intent?.action != ACTION_FIRE_ALARM) return
+        val id = intent.getStringExtra(EXTRA_ALARM_ID) ?: return
+        val alarm = NebulaAlarmStore.alarm(context, id) ?: return
+        if (!alarm.enabled) return
 
-        val days = NebulaAlarmStore.days(context)
-        if (days.isEmpty()) {
-            NebulaAlarmStore.setEnabled(context, false)
+        if (alarm.days.isEmpty()) {
+            NebulaAlarmStore.setEnabled(context, id, false)
         } else {
-            NebulaAlarmScheduler.schedule(
-                context, NebulaAlarmStore.hour(context), NebulaAlarmStore.minute(context), days
-            )
+            NebulaAlarmScheduler.schedule(context, alarm)
         }
-
-        val service = Intent(context, NebulaAlarmService::class.java)
+        NebulaAlarmStore.setActiveAlarmId(context, id)
+        val service = Intent(context, NebulaAlarmService::class.java).putExtra(EXTRA_ALARM_ID, id)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(service)
         else context.startService(service)
     }
@@ -231,11 +286,8 @@ class NebulaAlarmReceiver : BroadcastReceiver() {
 
 class NebulaAlarmBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        if (NebulaAlarmStore.enabled(context)) {
-            NebulaAlarmScheduler.schedule(
-                context, NebulaAlarmStore.hour(context),
-                NebulaAlarmStore.minute(context), NebulaAlarmStore.days(context)
-            )
+        NebulaAlarmStore.alarms(context).filter { it.enabled }.forEach {
+            NebulaAlarmScheduler.schedule(context, it)
         }
     }
 }
@@ -254,6 +306,7 @@ class NebulaAlarmService : Service() {
     private var streamReady = false
     private var fallbackStarted = false
     private var stationName = "Internetradio"
+    private var alarmId: String? = null
 
     private val streamTimeout = Runnable {
         if (!streamReady && !fallbackStarted) startFallback("Der Sender hat nicht rechtzeitig gestartet.")
@@ -265,8 +318,7 @@ class NebulaAlarmService : Service() {
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "NebulaStream:RadioAlarm")
             .apply { acquire(12 * 60 * 60 * 1000L) }
         createNotificationChannel()
-        startForeground(ALARM_NOTIFICATION_ID, buildNotification("Verbinde mit deinem Radiosender …"))
-        startRadioPlayback()
+        startForeground(ALARM_NOTIFICATION_ID, buildNotification("Wecker startet …"))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -274,16 +326,22 @@ class NebulaAlarmService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        alarmId = intent?.getStringExtra(EXTRA_ALARM_ID) ?: NebulaAlarmStore.activeAlarmId(this)
+        if (player == null && fallbackRingtone == null) startRadioPlayback()
         return START_NOT_STICKY
     }
 
     private fun startRadioPlayback() {
-        val station = NebulaAlarmStore.selectedFavorite(this)
+        val alarm = NebulaAlarmStore.alarm(this, alarmId)
+        if (alarm == null) {
+            stopSelf()
+            return
+        }
+        val station = NebulaAlarmStore.selectedFavorite(this, alarm)
         if (station == null) {
-            val missingName = NebulaAlarmStore.stationName(this)
             startFallback(
-                if (missingName.isNullOrBlank()) "Kein Hauptsender ausgewählt."
-                else "Der gespeicherte Favorit „" + missingName + "“ ist nicht mehr vorhanden."
+                if (alarm.stationName.isNullOrBlank()) "Kein Hauptsender ausgewählt."
+                else "Der gespeicherte Favorit „" + alarm.stationName + "“ ist nicht mehr vorhanden."
             )
             return
         }
@@ -319,9 +377,7 @@ class NebulaAlarmService : Service() {
             }
 
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-                if (!streamReady && !fallbackStarted) {
-                    startFallback("Der Stream konnte nicht gestartet werden.")
-                }
+                if (!streamReady && !fallbackStarted) startFallback("Der Stream konnte nicht gestartet werden.")
             }
         })
         handler.postDelayed(streamTimeout, STREAM_START_TIMEOUT_MS)
@@ -336,8 +392,8 @@ class NebulaAlarmService : Service() {
         handler.removeCallbacks(streamTimeout)
         player?.release()
         player = null
-
-        val uri = NebulaAlarmStore.fallbackTone(this)?.let(Uri::parse)
+        val alarm = NebulaAlarmStore.alarm(this, alarmId)
+        val uri = alarm?.fallbackTone?.let(Uri::parse)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
         fallbackRingtone = RingtoneManager.getRingtone(this, uri)
             ?: RingtoneManager.getRingtone(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
@@ -371,6 +427,7 @@ class NebulaAlarmService : Service() {
         val openPending = PendingIntent.getActivity(
             this, ALARM_NOTIFICATION_ID,
             Intent(this, NebulaAlarmActivity::class.java)
+                .putExtra(EXTRA_ALARM_ID, alarmId)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -405,6 +462,7 @@ class NebulaAlarmService : Service() {
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
         (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(ALARM_NOTIFICATION_ID)
+        NebulaAlarmStore.setActiveAlarmId(this, null)
         super.onDestroy()
     }
 }
@@ -412,16 +470,18 @@ class NebulaAlarmService : Service() {
 @Composable
 fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    var hour by remember(context) { mutableIntStateOf(NebulaAlarmStore.hour(context)) }
-    var minute by remember(context) { mutableIntStateOf(NebulaAlarmStore.minute(context)) }
-    var days by remember(context) { mutableStateOf(NebulaAlarmStore.days(context)) }
-    var fallbackTone by remember(context) { mutableStateOf(NebulaAlarmStore.fallbackTone(context)) }
-    var enabled by remember(context) { mutableStateOf(NebulaAlarmStore.enabled(context)) }
-    var favorites by remember(context) { mutableStateOf(loadAlarmFavorites(context)) }
-    var selectedStationId by remember(context) { mutableStateOf(NebulaAlarmStore.stationId(context)) }
-    var selectedStationUrl by remember(context) { mutableStateOf(NebulaAlarmStore.stationUrl(context)) }
+    var alarms by remember { mutableStateOf(NebulaAlarmStore.alarms(context)) }
+    var editingId by remember { mutableStateOf<String?>(null) }
+    var hour by remember { mutableIntStateOf(7) }
+    var minute by remember { mutableIntStateOf(0) }
+    var days by remember { mutableStateOf(emptySet<Int>()) }
+    var fallbackTone by remember { mutableStateOf<String?>(null) }
+    var enabled by remember { mutableStateOf(true) }
+    var favorites by remember { mutableStateOf(loadAlarmFavorites(context)) }
+    var selectedStationId by remember { mutableStateOf<String?>(null) }
+    var selectedStationUrl by remember { mutableStateOf<String?>(null) }
     var showStationPicker by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf("Noch kein aktiver Wecker") }
+    var status by remember { mutableStateOf("Noch keine Wecker gespeichert") }
     var exactAllowed by remember { mutableStateOf(NebulaAlarmScheduler.exactAllowed(context)) }
     var notificationsAllowed by remember {
         mutableStateOf(Build.VERSION.SDK_INT < 33 ||
@@ -429,16 +489,38 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
             android.content.pm.PackageManager.PERMISSION_GRANTED)
     }
 
+    fun refreshAlarms() { alarms = NebulaAlarmStore.alarms(context) }
+    fun beginNewAlarm() {
+        editingId = UUID.randomUUID().toString()
+        hour = 7
+        minute = 0
+        days = emptySet()
+        fallbackTone = null
+        enabled = true
+        selectedStationId = null
+        selectedStationUrl = null
+    }
+    fun beginEditAlarm(alarm: NebulaAlarmConfig) {
+        editingId = alarm.id
+        hour = alarm.hour
+        minute = alarm.minute
+        days = alarm.days
+        fallbackTone = alarm.fallbackTone
+        enabled = alarm.enabled
+        selectedStationId = alarm.stationId
+        selectedStationUrl = alarm.stationUrl
+    }
+
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         notificationsAllowed = granted
-        status = if (granted) "Mitteilungen freigegeben. Jetzt Wecker aktivieren."
+        status = if (granted) "Mitteilungen freigegeben. Jetzt Wecker speichern."
         else "Mitteilungen wurden nicht freigegeben."
     }
     val tonePicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == android.app.Activity.RESULT_OK) {
-            val pickedTone: Uri? = if (Build.VERSION.SDK_INT >= 33) {
+            val pickedTone: Uri? = if (Build.VERSION.SDK_INT >= 33)
                 result.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
-            } else {
+            else {
                 @Suppress("DEPRECATION")
                 result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
             }
@@ -447,107 +529,214 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
     }
 
     LaunchedEffect(Unit) {
-        exactAllowed = NebulaAlarmScheduler.exactAllowed(context)
-        notificationsAllowed = Build.VERSION.SDK_INT < 33 ||
-            ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) ==
-            android.content.pm.PackageManager.PERMISSION_GRANTED
+        refreshAlarms()
         favorites = loadAlarmFavorites(context)
+        exactAllowed = NebulaAlarmScheduler.exactAllowed(context)
     }
 
     val selectedStation = favorites.firstOrNull {
-        (selectedStationId != null && it.id == selectedStationId) ||
-            (selectedStationUrl != null && it.url == selectedStationUrl)
+        (!selectedStationId.isNullOrBlank() && it.id == selectedStationId) ||
+            (!selectedStationUrl.isNullOrBlank() && it.url == selectedStationUrl)
     }
+    val weekdays = listOf(
+        Calendar.MONDAY to "Mo", Calendar.TUESDAY to "Di", Calendar.WEDNESDAY to "Mi",
+        Calendar.THURSDAY to "Do", Calendar.FRIDAY to "Fr", Calendar.SATURDAY to "Sa",
+        Calendar.SUNDAY to "So"
+    )
 
-    Column(modifier = modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("RADIO-WECKER", color = Color(0xFF00A8FF), fontWeight = FontWeight.Black,
                     letterSpacing = 1.8.sp, fontSize = 18.sp)
-                Text("Ein zentraler Wecker für alle NEBULA-Skins", color = Color(0xFF9AA9B8), fontSize = 12.sp)
+                Text("Mehrere unabhängige Wecker für alle NEBULA-Skins",
+                    color = Color(0xFF9AA9B8), fontSize = 12.sp)
             }
-            Switch(checked = enabled, onCheckedChange = { enabled = it })
+            Text(alarms.count { it.enabled }.toString() + " aktiv",
+                color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF080F1A)),
-            shape = RoundedCornerShape(14.dp)) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("WECKZEIT", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
-                OutlinedButton(onClick = {
-                    TimePickerDialog(context, { _, h, m -> hour = h; minute = m }, hour, minute, true).show()
-                }) {
-                    Text(String.format(java.util.Locale.GERMANY, "%02d:%02d Uhr", hour, minute),
-                        color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                }
+        if (alarms.isEmpty()) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF080F1A)),
+                shape = RoundedCornerShape(14.dp)) {
+                Text("Noch keine Wecker angelegt. Über „+ Wecker hinzufügen“ kannst du deinen ersten Wecker erstellen.",
+                    modifier = Modifier.padding(16.dp), color = Color(0xFF9AA9B8))
+            }
+        }
 
-                Text("WIEDERHOLUNG", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
-                val weekdayOptions = listOf(
-                    Calendar.MONDAY to "Mo", Calendar.TUESDAY to "Di", Calendar.WEDNESDAY to "Mi",
-                    Calendar.THURSDAY to "Do", Calendar.FRIDAY to "Fr", Calendar.SATURDAY to "Sa",
-                    Calendar.SUNDAY to "So"
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    weekdayOptions.forEach { (day, label) ->
-                        FilterChip(
-                            selected = day in days,
-                            onClick = { days = if (day in days) days - day else days + day },
-                            label = { Text(label) }
-                        )
+        alarms.sortedWith(compareBy<NebulaAlarmConfig> { it.hour }.thenBy { it.minute }).forEach { alarm ->
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF080F1A)),
+                shape = RoundedCornerShape(14.dp)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(String.format(java.util.Locale.GERMANY, "%02d:%02d Uhr", alarm.hour, alarm.minute),
+                                color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                            Text(alarm.stationName ?: "Kein Sender gespeichert",
+                                color = Color(0xFF69C9FF), fontSize = 13.sp)
+                        }
+                        Switch(checked = alarm.enabled, onCheckedChange = { checked ->
+                            val changed = alarm.copy(enabled = checked)
+                            if (checked && changed.stationUrl.isNullOrBlank()) {
+                                status = "Bitte den Wecker bearbeiten und einen Hauptsender auswählen."
+                            } else if (checked && !NebulaAlarmScheduler.exactAllowed(context)) {
+                                NebulaAlarmScheduler.requestExactAccess(context)
+                                status = "Bitte Android-Zugriff „Alarme & Erinnerungen“ erlauben."
+                            } else {
+                                NebulaAlarmStore.setAlarm(context, changed)
+                                if (checked) NebulaAlarmScheduler.schedule(context, changed)
+                                else NebulaAlarmScheduler.cancel(context, alarm.id)
+                                refreshAlarms()
+                                status = if (checked) "Wecker aktiviert." else "Wecker ausgeschaltet."
+                            }
+                        })
+                    }
+                    val repeatText = if (alarm.days.isEmpty()) "Einmalig" else
+                        weekdays.filter { it.first in alarm.days }.joinToString(" · ") { it.second }
+                    Text(repeatText, color = Color(0xFF9AA9B8), fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { beginEditAlarm(alarm) }) {
+                            Text("Bearbeiten", color = Color(0xFF69C9FF))
+                        }
+                        TextButton(onClick = {
+                            NebulaAlarmScheduler.cancel(context, alarm.id)
+                            NebulaAlarmStore.delete(context, alarm.id)
+                            if (NebulaAlarmStore.activeAlarmId(context) == alarm.id) {
+                                context.stopService(Intent(context, NebulaAlarmService::class.java))
+                            }
+                            if (editingId == alarm.id) editingId = null
+                            refreshAlarms()
+                            status = "Wecker gelöscht."
+                        }) {
+                            Text("Löschen", color = Color(0xFFFF8A80))
+                        }
                     }
                 }
-                Text(
-                    if (days.isEmpty()) "Einmalig – beim nächsten Erreichen der Uhrzeit."
-                    else "Wiederholt an den ausgewählten Tagen.",
-                    color = Color(0xFF9AA9B8), fontSize = 12.sp
-                )
+            }
+        }
 
-                Text("HAUPTSENDER", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
-                OutlinedButton(onClick = {
-                    favorites = loadAlarmFavorites(context)
-                    showStationPicker = true
-                }, modifier = Modifier.fillMaxWidth()) {
-                    Text(selectedStation?.name ?: "Radiosender aus Favoriten auswählen",
-                        color = if (selectedStation == null) Color(0xFFFFCC80) else Color.White)
-                }
-                if (selectedStation == null && (!selectedStationId.isNullOrBlank() || !selectedStationUrl.isNullOrBlank())) {
-                    Text("Der gespeicherte Favorit wurde nicht gefunden. Bitte einen neuen Hauptsender auswählen.",
-                        color = Color(0xFFFFCC80), fontSize = 12.sp)
-                } else if (selectedStation == null) {
-                    Text("Bitte einen Sender aus deinen NEBULA-Radiofavoriten festlegen.",
+        if (editingId == null) {
+            Button(onClick = { beginNewAlarm() }, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF087BFF))) {
+                Text("+ Wecker hinzufügen", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+        } else {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF080F1A)),
+                shape = RoundedCornerShape(14.dp)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(if (alarms.any { it.id == editingId }) "WECKER BEARBEITEN" else "NEUER WECKER",
+                        color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Wecker aktiv", color = Color.White, modifier = Modifier.weight(1f))
+                        Switch(checked = enabled, onCheckedChange = { enabled = it })
+                    }
+                    Text("WECKZEIT", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
+                    OutlinedButton(onClick = {
+                        TimePickerDialog(context, { _, h, m -> hour = h; minute = m },
+                            hour, minute, true).show()
+                    }) {
+                        Text(String.format(java.util.Locale.GERMANY, "%02d:%02d Uhr", hour, minute),
+                            color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text("WIEDERHOLUNG", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        weekdays.forEach { (day, label) ->
+                            val selected = day in days
+                            Box(
+                                Modifier.weight(1f).height(42.dp)
+                                    .clip(RoundedCornerShape(9.dp))
+                                    .background(if (selected) Color(0xFF087BFF) else Color(0xFF353346))
+                                    .clickable {
+                                        days = if (selected) days - day else days + day
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(label, color = Color.White, fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp, maxLines = 1)
+                            }
+                        }
+                    }
+                    Text(if (days.isEmpty()) "Einmalig – der Wecker deaktiviert sich nach dem Klingeln."
+                        else "Wiederholt an den ausgewählten Tagen.",
                         color = Color(0xFF9AA9B8), fontSize = 12.sp)
-                }
-
-                Text("ERSATZTON BEI STREAM-AUSFALL", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
-                OutlinedButton(onClick = {
-                    val pick = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Ersatzton für NEBULA auswählen")
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI,
-                            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, fallbackTone?.let(Uri::parse)
-                            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
+                    Text("HAUPTSENDER", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
+                    OutlinedButton(onClick = {
+                        favorites = loadAlarmFavorites(context)
+                        showStationPicker = true
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Text(selectedStation?.name ?: "Radiosender aus Favoriten auswählen",
+                            color = if (selectedStation == null) Color(0xFFFFCC80) else Color.White)
                     }
-                    tonePicker.launch(pick)
-                }, modifier = Modifier.fillMaxWidth()) {
-                    Text("♫  Android-Ersatzton auswählen", color = Color(0xFF69C9FF))
-                }
-                Text(
-                    fallbackTone?.let {
+                    Text("ERSATZTON BEI STREAM-AUSFALL",
+                        color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
+                    OutlinedButton(onClick = {
+                        val pick = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Ersatzton für NEBULA auswählen")
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI,
+                                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, fallbackTone?.let(Uri::parse)
+                                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
+                        }
+                        tonePicker.launch(pick)
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Text("♫ Android-Ersatzton auswählen", color = Color(0xFF69C9FF))
+                    }
+                    Text(fallbackTone?.let {
                         runCatching { RingtoneManager.getRingtone(context, Uri.parse(it))?.getTitle(context) }
                             .getOrNull()
-                    } ?: "Android-Standard-Weckton (automatischer Ersatz)",
-                    color = Color.White, fontSize = 12.sp
-                )
-                Text("Der Ersatzton startet nur, wenn der Radiosender nicht verbunden werden kann oder nicht rechtzeitig startet.",
-                    color = Color(0xFF9AA9B8), fontSize = 11.sp)
+                    } ?: "Android-Standard-Weckton", color = Color.White, fontSize = 12.sp)
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
+                            if (selectedStation == null) {
+                                status = "Bitte einen Hauptsender aus deinen NEBULA-Favoriten auswählen."
+                            } else if (enabled && !NebulaAlarmScheduler.exactAllowed(context)) {
+                                NebulaAlarmScheduler.requestExactAccess(context)
+                                status = "Bitte die exakte Wecker-Berechtigung erteilen und erneut speichern."
+                            } else if (enabled && Build.VERSION.SDK_INT >= 33 && !notificationsAllowed) {
+                                notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                val config = NebulaAlarmConfig(
+                                    id = editingId!!,
+                                    hour = hour,
+                                    minute = minute,
+                                    days = days,
+                                    fallbackTone = fallbackTone,
+                                    stationId = selectedStation.id,
+                                    stationUrl = selectedStation.url,
+                                    stationName = selectedStation.name,
+                                    enabled = enabled
+                                )
+                                NebulaAlarmStore.setAlarm(context, config)
+                                if (enabled) NebulaAlarmScheduler.schedule(context, config)
+                                else NebulaAlarmScheduler.cancel(context, config.id)
+                                refreshAlarms()
+                                editingId = null
+                                status = if (enabled) "Wecker gespeichert und aktiviert."
+                                    else "Wecker gespeichert – ausgeschaltet."
+                            }
+                        }, modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF087BFF))) {
+                            Text("Speichern", color = Color.White)
+                        }
+                        OutlinedButton(onClick = { editingId = null }) { Text("Abbrechen") }
+                    }
+                }
             }
         }
 
         if (!exactAllowed) {
-            Text("Für minutengenaue Weckzeiten braucht NEBULA den Android-Zugriff „Alarme & Erinnerungen“. Ohne ihn kann Android den Wecker verzögern.",
+            Text("Für minutengenaue Weckzeiten braucht NEBULA den Android-Zugriff „Alarme & Erinnerungen“.",
                 color = Color(0xFFFFCC80), fontSize = 12.sp)
-            OutlinedButton(onClick = { NebulaAlarmScheduler.requestExactAccess(context) }, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { NebulaAlarmScheduler.requestExactAccess(context) },
+                modifier = Modifier.fillMaxWidth()) {
                 Text("Exakte Wecker-Berechtigung öffnen")
             }
         }
@@ -555,35 +744,10 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
             Text("Mitteilungen erlauben, damit Android den aktiven Wecker sichtbar anzeigen kann.",
                 color = Color(0xFFFFCC80), fontSize = 12.sp)
             OutlinedButton(onClick = {
-                if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                if (Build.VERSION.SDK_INT >= 33)
+                    notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             }, modifier = Modifier.fillMaxWidth()) { Text("Mitteilungen erlauben") }
         }
-
-        Button(
-            onClick = {
-                val stationToSave = selectedStation
-                NebulaAlarmStore.save(context, hour, minute, days, fallbackTone, stationToSave, enabled)
-                if (enabled) {
-                    if (stationToSave == null) {
-                        status = "Bitte zuerst einen gültigen Hauptsender aus deinen Favoriten auswählen."
-                    } else if (Build.VERSION.SDK_INT >= 33 && !notificationsAllowed) {
-                        notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                    } else if (!NebulaAlarmScheduler.exactAllowed(context)) {
-                        NebulaAlarmScheduler.requestExactAccess(context)
-                        status = "Bitte den Zugriff erlauben und anschließend erneut aktivieren."
-                    } else {
-                        NebulaAlarmScheduler.schedule(context, hour, minute, days)
-                        status = "Radio-Wecker aktiv für %02d:%02d Uhr · %s".format(hour, minute, stationToSave.name)
-                    }
-                } else {
-                    NebulaAlarmScheduler.cancel(context)
-                    context.stopService(Intent(context, NebulaAlarmService::class.java))
-                    status = "Wecker ausgeschaltet"
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF087BFF))
-        ) { Text(if (enabled) "Wecker speichern & aktivieren" else "Wecker ausschalten", color = Color.White) }
         Text(status, color = Color(0xFF69C9FF), style = MaterialTheme.typography.bodySmall)
     }
 
@@ -593,17 +757,12 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
             title = { Text("Hauptsender auswählen", color = Color(0xFF00A8FF)) },
             text = {
                 if (favorites.isEmpty()) {
-                    Text("Du hast noch keine Radiofavoriten gespeichert. Suche im Bereich Radio einen Sender und füge ihn mit dem Herz zu deinen Favoriten hinzu.")
+                    Text("Noch keine Radiofavoriten vorhanden. Füge zuerst im Radio einen Sender zu deinen Favoriten hinzu.")
                 } else {
-                    Column(
-                        Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
+                    Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         favorites.forEach { station ->
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(
                                     selected = station.id == selectedStationId || station.url == selectedStationUrl,
                                     onClick = {
@@ -622,7 +781,9 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showStationPicker = false }) { Text("Fertig", color = Color(0xFF00A8FF)) }
+                TextButton(onClick = { showStationPicker = false }) {
+                    Text("Fertig", color = Color(0xFF00A8FF))
+                }
             }
         )
     }
@@ -631,8 +792,9 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
 @Composable
 fun NebulaAlarmRingingScreen(onStop: () -> Unit) {
     val context = LocalContext.current
-    val fallback = remember { NebulaAlarmStore.fallbackTone(context) }
-    val station = remember { NebulaAlarmStore.stationName(context) ?: "NEBULA Radio" }
+    val alarm = remember { NebulaAlarmStore.alarm(context, NebulaAlarmStore.activeAlarmId(context)) }
+    val fallback = alarm?.fallbackTone
+    val station = alarm?.stationName ?: "NEBULA Radio"
     Column(
         Modifier.fillMaxWidth().padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -643,8 +805,7 @@ fun NebulaAlarmRingingScreen(onStop: () -> Unit) {
             fontWeight = FontWeight.Black, letterSpacing = 5.sp)
         Text("GUTEN MORGEN", color = Color.White, fontSize = 30.sp,
             fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-        Text(station, color = Color(0xFF69C9FF), fontSize = 22.sp,
-            fontWeight = FontWeight.Bold)
+        Text(station, color = Color(0xFF69C9FF), fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(
             if (fallback == null) "Dein Internetradio-Wecker ist aktiv."
             else "Dein Internetradio-Wecker ist aktiv. Bei Stream-Ausfall übernimmt der Ersatzton.",
