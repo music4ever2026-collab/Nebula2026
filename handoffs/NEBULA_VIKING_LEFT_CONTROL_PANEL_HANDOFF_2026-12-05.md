@@ -131,3 +131,13 @@ Bitte zuerst die oben genannten Dateien und den zentralen Handoff direkt aus dem
 - Manifest ergänzt um exakte Alarm-/Boot-/Benachrichtigungs-/Foreground-Service-/Wake-Lock-Berechtigungen und Receiver/Service-Deklarationen. Android-spezifische Freigaben müssen auf dem Gerät weiterhin vom Nutzer bestätigt werden.
 - Der erste CI-Lauf `47481221941` scheiterte beim Kotlin-Compile in `NebulaAlarm.kt` Zeile 268: generischer Rückgabetyp des `getParcelableExtra` beim Klingelton-Picker war nicht inferierbar. In Commit `8fd1e95398540062b6325ec9a8ee0fd431361256` wurde das API-33-typisierte `Uri`-Overload plus kompatibler Legacy-Zweig ergänzt.
 - Der korrigierte Stand benötigt einen frischen CI-Build; bis ein erfolgreicher Lauf und ein realer Gerätetest vorliegen, gilt der Wecker als Implementierung in Prüfung, nicht als fertig abgenommen.
+
+
+## NEBULA Sleep Timer – zentraler Radio-Timer (2026-12-05)
+- Nutzer bestätigt den Funktionsumfang als Internetradio-Sleeptimer; dieselbe zentrale Timerfunktion soll später im Video- und MP3-/Audio-Player verwendet werden.
+- Neue zentrale Implementierung: `NebulaSleepTimer.kt`. Ein gemeinsamer persistenter Timer mit Dauerwahl, Start, Pause, Fortsetzen und Abbrechen.
+- Timer-Seite des Cockpits ersetzt den Platzhalter; alle Skin-Timer-Tasten führen über dieselbe Cockpit-Seite zur gemeinsamen Funktion. Viking-Panel-Design bleibt unverändert.
+- Zusätzlich in den allgemeinen Einstellungen als „Radio-Sleeptimer einstellen“ erreichbar.
+- Aktuell stoppt der Timer bei Ablauf die Radio-Wiedergabe über die gemeinsame Stop-Broadcast-Schnittstelle. Video- und Audio-Player sind für spätere Integration vorgesehen, aber noch nicht angebunden.
+- AlarmManager-Receiver im Manifest; laufender Timer wird über den vorhandenen Boot-Receiver nach Neustart neu eingeplant.
+- CI und Gerätetest stehen noch aus; insbesondere Ablaufgenauigkeit, Hintergrundverhalten und Timer-Steuerung am Gerät prüfen.
