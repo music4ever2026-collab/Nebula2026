@@ -1,0 +1,82 @@
+# NEBULA VIKING – Linke Holz-Steuerleiste
+## Chat-Übergabe – 2026-12-05
+
+### Repository und verbindliche Arbeitsregeln
+- Repository: `music4ever2026-collab/Nebula2026` (privat)
+- Arbeitsbranch: ausschließlich `development`
+- `main` nicht verändern.
+- Package/Application-ID unverändert lassen: `de.firetvstick2k2.nebulastream`
+- Zentraler Projekt-Handoff: `handoffs/NEBULA_STREAM_HANDOFF_2026-12-02.md`
+- Bei jeder relevanten Anforderungs- oder Codeänderung den zentralen Handoff aktualisieren.
+- Builds über GitHub Actions ausführen und Ergebnis mit Run-Link dokumentieren. CI-Erfolg ist noch kein Ersatz für den echten Gerätetest.
+
+### Aktueller bestätigter Stand
+- Nutzer bestätigt: Der zuletzt erneut gestartete GitHub Actions Run war erfolgreich.
+- Erfolgreicher Build bezog sich auf Run #2 im neuen Repository:
+  https://github.com/music4ever2026-collab/Nebula2026/actions/runs/47475958892
+- Die NEBULA-VIKING-Video-Skin-Integration ist bereits im Code vorhanden:
+  - Asset: `app/src/main/assets/skins/NEBULA_VIKING_SKIN_LOOP_43s.mp4`
+  - `RadioVisualizerSkin.NEBULA_VIKING` ist ergänzt.
+  - Im Radio-Cockpit als eigener Skin auswählbar.
+  - Separater Media3-ExoPlayer, Asset-URI `asset:///skins/NEBULA_VIKING_SKIN_LOOP_43s.mp4`, stumm, Endlosschleife, keine Player-Controls, Zoom-Fit.
+  - Radio-Stream-Player und bestehende Audio-Visualisierung bleiben getrennt.
+  - Compile-Korrektur in `RadioVisualizerSkins.kt`: `this.player = player`.
+- Die Video-Skin-Funktion wurde noch nicht als am echten Gerät erfolgreich getestet bestätigt. Prüfen: Start, Stummschaltung, Loop, Freigabe beim Skinwechsel und beim Schließen des Cockpits.
+- Aktuell gelesene Dateien auf `development`:
+  - `app/src/main/java/de/firetvstick2k2/nebulastream/RadioScreen.kt`
+  - `app/src/main/java/de/firetvstick2k2/nebulastream/RadioVisualizerSkins.kt`
+- Die normale Radio-Screen-Oberfläche und der Landscape-Cockpit-Dialog sind vorhanden. Das Cockpit übergibt derzeit Play/Pause, Stop und Close an `NebulaRadioLandscapeCockpit`.
+
+### Nächster vereinbarter Arbeitsschritt: linke NEBULA-VIKING-Steuerleiste
+Der Nutzer hat ausdrücklich zugestimmt, als nächsten Schritt die bisherige Bedienung für NEBULA VIKING als linkes, ein-/ausblendbares Holzpanel umzusetzen.
+
+#### Gestaltung
+- Schmale, vertikale Steuerleiste links im Cockpit.
+- Dunkles Eichenholz / dunkles Holz, nordische dezente Ornamente.
+- Eingelassene Metalltasten, gut erkennbare Symbole.
+- Dezente goldene Zierlinien und blaue Akzente in NEBULA-Blau `#087BFF`.
+- Video bleibt der visuelle Hauptinhalt und läuft während Bedienung und Menüwechsel ununterbrochen weiter.
+
+#### Tasten – exakt diese Reihenfolge von oben nach unten
+1. Play
+2. Stop
+3. Skins
+4. Timer
+5. Wecker
+
+#### Ein-/Ausblendverhalten
+- Berührung des Bildschirms blendet das Panel ein; es fährt von links herein.
+- Nach 3 Sekunden ohne weitere Eingabe fährt das Panel wieder nach links aus.
+- Ein schmaler, dezenter blauer Rune-Griff bleibt am linken Bildschirmrand sichtbar und öffnet das Panel erneut.
+- Solange ein Untermenü (z. B. Skins, Timer oder Wecker) geöffnet ist, pausiert der 3-Sekunden-Auto-Hide-Timer. Erst nach Schließen des Untermenüs darf das Panel wieder automatisch ausblenden.
+- Das Video darf durch Panel-Animation, Touch-Erkennung oder Menüs nicht angehalten oder neu gestartet werden.
+
+### Umsetzungshinweise / zuerst prüfen
+1. Vor Änderungen den aktuellen Stand von `RadioScreen.kt` und `RadioVisualizerSkins.kt` auf `development` neu lesen; nicht von älteren Chat-Snippets ausgehen.
+2. Im Cockpit-Aufbau die aktuelle Composable `NebulaRadioLandscapeCockpit` und ihre Parameter/Callbacks prüfen.
+3. Bestehende Bedienlogik für Play/Pause und Stop wiederverwenden, nicht duplizieren.
+4. Vorhandene Skin-Auswahl, Timer- und Wecker-Dialoge/Flows suchen und nach Möglichkeit aufrufen statt parallele neue Implementierungen anzulegen. Falls Timer/Wecker in diesem Cockpit noch nicht existieren, zuerst feststellen, welche vorhandenen App-Komponenten dafür vorgesehen sind.
+5. Panel-Auto-Hide mit Compose-Zustand und Coroutine/LaunchedEffect lösen; keine blockierenden Sleeps oder Handler-Timer. Timer bei Touch/Interaktion zurücksetzen und bei offenem Untermenü aussetzen.
+6. Touch-Erkennung so integrieren, dass die fünf Tasten und der Rune-Griff zuverlässig bedienbar bleiben; das Overlay darf keine Klicks auf die Bedienelemente verschlucken.
+7. Panel zunächst nur für NEBULA VIKING aktivieren, sofern die bestehende Cockpit-Architektur dies sauber ermöglicht. Andere Skins und DAB SPACE / NEBULA PULSE nicht unbeabsichtigt verändern.
+8. Nach Implementierung den zentralen Handoff ergänzen, dann CI-Build auslösen. Gerätetest bleibt eigener Abnahmeschritt.
+
+### Abnahmekriterien für den nächsten Build
+- [ ] Panel fährt links herein und wieder heraus.
+- [ ] Reihenfolge Play, Stop, Skins, Timer, Wecker ist korrekt.
+- [ ] Rune-Griff bleibt am linken Rand sichtbar und öffnet das Panel.
+- [ ] 3-Sekunden-Timeout wird bei jeder Interaktion zurückgesetzt.
+- [ ] Bei offenem Untermenü blendet das Panel nicht aus.
+- [ ] Video läuft durchgehend weiter, bleibt stumm und looped.
+- [ ] Play/Pause und Stop funktionieren weiterhin.
+- [ ] Skin-Auswahl funktioniert und schließt/freigibt Video-Player korrekt.
+- [ ] Andere Skins und Radio-Stream-Wiedergabe bleiben unverändert.
+- [ ] GitHub Actions Build erfolgreich; anschließend echter Gerätetest.
+
+### Noch nicht erledigt
+- Die linke Holz-Steuerleiste ist bislang nur abgestimmt/beschrieben, noch nicht implementiert.
+- Der echte Gerätetest der NEBULA-VIKING-Video-Skin-Integration ist noch offen.
+- Timer- und Wecker-Anbindung an das neue Panel muss anhand des tatsächlichen vorhandenen Codes geprüft werden; keine neuen Funktionen erfinden, bevor der Bestand geprüft ist.
+
+### Startanweisung für den neuen Chat
+Bitte zuerst die oben genannten Dateien und den zentralen Handoff direkt aus dem privaten Repository auf Branch `development` lesen. Danach die linke NEBULA-VIKING-Steuerleiste gemäß dieser Übergabe implementieren. Keine Änderungen an `main`; nach Codeänderung den zentralen Handoff aktualisieren und einen CI-Build starten.
