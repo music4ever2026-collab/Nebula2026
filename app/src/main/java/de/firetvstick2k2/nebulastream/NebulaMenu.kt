@@ -68,6 +68,7 @@ fun NebulaMenuDialog(
                                 "settings" -> stringResource(R.string.menu_settings)
                                 "alarm" -> "Radio-Wecker"
                                 "timer" -> "Radio-Sleeptimer"
+                                "languages" -> stringResource(R.string.menu_language)
                                 "media" -> stringResource(R.string.menu_media)
                                 "program" -> stringResource(R.string.menu_program)
                                 else -> stringResource(R.string.menu_title)
@@ -84,7 +85,6 @@ fun NebulaMenuDialog(
                 when (page) {
                     "settings" -> {
                         Text("Playlists", color = MenuBlue, fontWeight = FontWeight.Bold)
-                        MenuEntry("Browser – NEBULA-Startseite und Favoriten", icon = "🌐") { onOpenBrowser() }
                         Text("Gespeicherte M3U-Playlists verwalten und bei Bedarf entfernen.", color = MenuMuted)
                         if (playlists.isEmpty()) Text("Noch keine Playlist vorhanden.", color = MenuMuted)
                         else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -103,6 +103,9 @@ fun NebulaMenuDialog(
                         MenuEntry("Radio-Wecker einstellen", icon = "⏰") { page = "alarm" }
                         MenuEntry("Radio-Sleeptimer einstellen", icon = "◷") { page = "timer" }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
+                        MenuEntry("Sprachen", icon = "🌐") { page = "languages" }
+                    }
+                    "languages" -> {
                         Text(stringResource(R.string.menu_language), color = MenuBlue, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.menu_language_hint), color = MenuMuted)
                         Column(
