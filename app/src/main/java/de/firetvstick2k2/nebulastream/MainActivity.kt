@@ -783,7 +783,15 @@ private fun NebulaHome(
                     }
                 }
                 "MP3" -> Box(Modifier.weight(1f).fillMaxSize()) {
-                    NebulaMusicEqualizerScreen(onClose = { selectedSection = "TV" })
+                    var showMusicEqualizer by remember { mutableStateOf(false) }
+                    if (showMusicEqualizer) {
+                        NebulaMusicEqualizerScreen(onClose = { showMusicEqualizer = false })
+                    } else {
+                        NebulaMusicPlayerScreen(
+                            onOpenEqualizer = { showMusicEqualizer = true },
+                            onOpenLibrary = { message = "Musik-Kartei wird im nächsten Schritt angebunden." }
+                        )
+                    }
                 }
             }
 
