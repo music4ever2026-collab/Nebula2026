@@ -20,6 +20,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.delay
 
 private val PlayerBlue = Color(0xFF087BFF)
@@ -45,18 +48,34 @@ fun NebulaMusicPlayerScreen(
     var duration by remember { mutableLongStateOf(0L) }
     var shuffleEnabled by remember { mutableStateOf(false) }
     var repeatMode by remember { mutableIntStateOf(Player.REPEAT_MODE_OFF) }
+    fun syncPlayerState(controller: Player) {
+        currentTitle = controller.currentMediaItem?.mediaMetadata?.title?.toString() ?: "Noch kein Titel ausgewählt"
+        currentArtist = controller.currentMediaItem?.mediaMetadata?.artist?.toString() ?: "Wähle Musik aus deiner Kartei"
+        isPlaying = controller.isPlaying
+        duration = controller.duration.takeIf { it > 0 } ?: 0L
+        shuffleEnabled = controller.shuffleModeEnabled
+        repeatMode = controller.repeatMode
+    }
+    DisposableEffect(musicController) {
+        val controller = musicController
+        if (controller == null) return@DisposableEffect onDispose { }
+        val listener = object : Player.Listener {
+            override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) = syncPlayerState(controller)
+            override fun onMediaMetadataChanged(mediaMetadata: androidx.media3.common.MediaMetadata) = syncPlayerState(controller)
+            override fun onIsPlayingChanged(playing: Boolean) = syncPlayerState(controller)
+            override fun onPlaybackStateChanged(playbackState: Int) = syncPlayerState(controller)
+            override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = syncPlayerState(controller)
+            override fun onRepeatModeChanged(repeatModeValue: Int) = syncPlayerState(controller)
+        }
+        controller.addListener(listener)
+        syncPlayerState(controller)
+        onDispose { controller.removeListener(listener) }
+    }
+    // Only the seek position needs a lightweight ticker; all other state is event-driven.
     LaunchedEffect(musicController) {
         while (true) {
-            musicController?.let { controller ->
-                currentTitle = controller.currentMediaItem?.mediaMetadata?.title?.toString() ?: "Noch kein Titel ausgewählt"
-                currentArtist = controller.currentMediaItem?.mediaMetadata?.artist?.toString() ?: "Wähle Musik aus deiner Kartei"
-                isPlaying = controller.isPlaying
-                position = controller.currentPosition.coerceAtLeast(0L)
-                duration = controller.duration.takeIf { it > 0 } ?: 0L
-                shuffleEnabled = controller.shuffleModeEnabled
-                repeatMode = controller.repeatMode
-            }
-            delay(350)
+            musicController?.let { position = it.currentPosition.coerceAtLeast(0L) }
+            delay(250)
         }
     }
     fun timeLabel(ms: Long): String {
