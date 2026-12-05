@@ -95,3 +95,12 @@ Bitte zuerst die oben genannten Dateien und den zentralen Handoff direkt aus dem
 - GitHub Actions Android Build Run #6: https://github.com/music4ever2026-collab/Nebula2026/actions/runs/47478337678 (Status beim letzten Abruf: pending; Build-Ergebnis noch nicht bestätigt).
 - Nächste Schritte: CI-Ergebnis abwarten, gegebenenfalls Kotlin-Compile-Fehler anhand des Logs korrigieren; danach Panel auf echtem Android-Gerät testen (Animation, 3-Sekunden-Timeout, Runengriff, Play/Stop, Skinwechsel und ununterbrochene Video-Wiedergabe).
 - `main` wurde nicht verändert.
+
+
+## Abnahme – linkes Viking-Control-Panel abgeschlossen (2026-12-05)
+- Nutzer bestätigt ausdrücklich: „Sieht mega aus und klappt super.“ Das linke NEBULA-VIKING-Control-Panel gilt damit als erfolgreich auf dem Gerät abgenommen und erledigt.
+- Keine weitere Feinarbeit am Panel eingeplant, solange kein neuer Änderungswunsch kommt.
+- Nächster vereinbarter Funktionsschritt: Timer und Wecker aus den bisherigen Platzhalterseiten zu echten, nutzbaren Funktionen ausbauen.
+- Vor der Umsetzung zuerst vorhandene Timer-/Alarm-Komponenten, App-Berechtigungen, Lifecycle und Benachrichtigungs-/Alarm-Architektur prüfen und nach Möglichkeit bestehende App-Funktionen anbinden statt doppelte Systeme zu bauen.
+- Die Touch-Erkennung zum Öffnen des Panels bei beliebiger Bildschirmberührung war in der ersten Fassung nicht umgesetzt. Sie ist nicht Teil der bestätigten Abnahme und bleibt nur bei erneutem Wunsch ein separates optionales Thema.
+- Weiterhin ausschließlich Repository `music4ever2026-collab/Nebula2026`, Branch `development`; `main` unverändert lassen.
