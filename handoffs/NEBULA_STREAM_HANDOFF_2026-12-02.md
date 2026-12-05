@@ -1032,3 +1032,13 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Nur DAB SPACE betroffen; NEBULA PULSE Standalone sowie andere Skins bleiben unverändert.
 - Code-Commit auf `development`: `84a6520ee8573ca1b717f781085ebb0fa51ae68a`.
 - CI-Build und Gerätetest ausstehend. Prüfen: Peaks sichtbar über der Leiste, Mittellinie nicht stark verschoben, alle fünf Bedienelemente weiterhin zuverlässig antippbar.
+
+
+## NEBULA VIKING – Video-Skin eingebunden (2026-12-05)
+- Repository-Sichtbarkeit wurde auf private geändert; GitHub API bestätigt visibility=private. Branch development ist weiterhin erreichbar. main blieb unangetastet.
+- Videodatei in app/src/main/assets/skins/NEBULA_VIKING_SKIN_LOOP_43s.mp4 (20.211.013 Bytes) vorhanden.
+- RadioVisualizerSkin um NEBULA_VIKING erweitert. Das Radio-Cockpit bietet den Skin als eigene Auswahl an; vorhandene Skins bleiben erhalten.
+- Wiedergabe über separaten Media3-ExoPlayer, Asset-URI asset:///skins/NEBULA_VIKING_SKIN_LOOP_43s.mp4, stummgeschaltet, endlos wiederholend, ohne Player-Steuerung und mit Zoom-Fit. Der vorhandene Radio-Stream-Player und seine Audio-Visualisierung bleiben davon getrennt.
+- Geänderte Dateien: RadioVisualizerSkins.kt und RadioScreen.kt.
+- CI-Build und echter Gerätetest stehen noch aus. Prüfen: Video startet im NEBULA-VIKING-Skin, läuft stumm und wiederholt sich; beim Wechsel zu anderen Skins und beim Schließen des Cockpits wird der Video-Player freigegeben.
+- Lizenz-/Rechtehinweis: Private Repository-Sichtbarkeit schützt den Test-Asset vor öffentlichem Repository-Zugriff, ersetzt aber keine erforderliche Nutzungserlaubnis für Ausgangsmaterial.
