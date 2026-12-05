@@ -114,7 +114,7 @@ Bitte zuerst die oben genannten Dateien und den zentralen Handoff direkt aus dem
 - Wecker-Umfang: Uhrzeit einstellen, aktivieren/deaktivieren, Wiederholung konfigurieren und Alarmton auswählen/einstellen.
 - Zuverlässigkeit: Alarm-/Timer-Auslösung soll – soweit Android-Betriebssystem und Berechtigungen es zulassen – auch funktionieren, wenn NEBULA nicht im Vordergrund ist. Exakte Alarm- und Benachrichtigungs-APIs, Berechtigungen und Verhalten bei App-Neustart anhand der bestehenden Projektarchitektur und Android-Zielversion prüfen.
 - Vor der Implementierung vorhandene Timer-/Alarm-Komponenten, Settings-Navigation, Persistenz, Audio-/Alarmton-Verwaltung und Android-Manifest/Berechtigungen untersuchen. Bestehende Komponenten wiederverwenden und keine parallelen Systeme anlegen.
-- Arbeitsregeln: ausschließlich `music4ever2026-collab/Nebula2026`, Branch `development`; `main` unverändert lassen.
+- Arbeitsregeln: ausschließlich Repository `music4ever2026-collab/Nebula2026`, Branch `development`; `main` unverändert lassen.
 
 
 ## Verbindliche Erweiterung – Timer/Wecker in allen Skins (2026-12-05)
@@ -146,6 +146,7 @@ Bitte zuerst die oben genannten Dateien und den zentralen Handoff direkt aus dem
 - **Verbindliches Ziel:** Am Ende sollen zwei eigenständige NEBULA-APK-Builds bereitstehen:
   1. **Personal-Version (privat):** enthält alle persönlichen Inhalte/Skins, insbesondere **NEBULA VIKING** und **DJANE**; diese bleiben nur in der persönlichen Version auswählbar.
   2. **Public-/Weitergabe-Version:** enthält weder NEBULA VIKING noch DJANE. Diese Skins, ihre Video-/Bild-/Audio-Assets und zugehörigen Auswahloptionen dürfen in diesem Build nicht enthalten bzw. nicht erreichbar sein.
+- **Wichtige Klarstellung zur Skin-Auswahl:** Die Public-Version behält die normale Skin-Auswahl vollständig bei. Nutzer können weiterhin zwischen allen öffentlichen/standardmäßig vorgesehenen Skins wechseln. Ausschließlich **NEBULA VIKING** und **DJANE** werden aus der Liste und aus dem Build entfernt. Die Skin-Auswahl als Funktion darf in Public weder ausgeblendet noch deaktiviert werden.
 - Bevorzugte technische Umsetzung: Gradle Product Flavors bzw. getrennte Build-Varianten (z. B. `personal` und `public`) mit gemeinsam genutztem App-Kern. Persönliche Skins/Assets werden beim Build der Public-Variante ausgeschlossen, nicht nur per UI versteckt.
 - Die beiden Varianten sollen reproduzierbar über GitHub Actions gebaut und als getrennte APK-Artefakte/Downloads bereitgestellt werden. Build- und Testschritte für beide Varianten getrennt ausweisen.
 - Alle allgemeinen NEBULA-Funktionen, Einstellungen, Timer, Wecker, Radio-/TV-Funktionen und sonstigen gemeinsam vorgesehenen Features bleiben in beiden Varianten identisch, soweit keine ausdrückliche abweichende Entscheidung folgt.
@@ -153,3 +154,11 @@ Bitte zuerst die oben genannten Dateien und den zentralen Handoff direkt aus dem
 - Release-Signierung und Update-Fähigkeit beider Varianten vor Umsetzung prüfen. Idealerweise konsistente, geschützte Release-Signierung; niemals private Signierschlüssel ins Repository oder in APK-Ressourcen schreiben.
 - **Status:** Anforderung verbindlich vorgemerkt, noch nicht implementiert. Die aktuelle Arbeit an der TV-Zeitung wird dadurch nicht unterbrochen; die zwei Build-Varianten werden als späterer eigener Arbeitsschritt eingeplant.
 - Arbeitsregeln bleiben bestehen: ausschließlich `music4ever2026-collab/Nebula2026`, Branch `development`; `main` unverändert lassen.
+
+
+## Präzisierung: Public-Skin-Auswahl bleibt erhalten (2026-12-05)
+- Nutzer stellt klar: In der Public-Version soll die Skin-Auswahl als Funktion bestehen bleiben.
+- Die Public-Skin-Liste enthält alle regulären/freigegebenen Skins wie bisher, jedoch ohne **NEBULA VIKING** und ohne **DJANE**.
+- Die Skin-Auswahl darf im Public-Build weder entfernt noch versteckt noch deaktiviert werden.
+- Nur die beiden persönlichen Skins einschließlich ihrer spezifischen Medien-Assets und Registrierung/Einträge werden aus der Public-Variante ausgeschlossen. Alle anderen Skins bleiben auswählbar und funktionieren wie vorgesehen.
+- Die Personal-Version behält die vollständige Skin-Auswahl inklusive NEBULA VIKING und DJANE.
