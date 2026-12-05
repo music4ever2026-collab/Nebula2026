@@ -209,6 +209,7 @@ private object NebulaAlarmScheduler {
         val triggerAt = nextTrigger(alarm.hour, alarm.minute, alarm.days)
         val fireIntent = Intent(context, NebulaAlarmReceiver::class.java)
             .setAction(ACTION_FIRE_ALARM)
+            .setData(Uri.parse("nebula-alarm://" + alarm.id))
             .putExtra(EXTRA_ALARM_ID, alarm.id)
         val firePending = PendingIntent.getBroadcast(
             context, alarm.id.hashCode(), fireIntent,
@@ -217,6 +218,7 @@ private object NebulaAlarmScheduler {
         val showIntent = PendingIntent.getActivity(
             context, alarm.id.hashCode(),
             Intent(context, NebulaAlarmActivity::class.java)
+                .setData(Uri.parse("nebula-alarm-show://" + alarm.id))
                 .putExtra(EXTRA_ALARM_ID, alarm.id)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -232,6 +234,7 @@ private object NebulaAlarmScheduler {
     fun cancel(context: Context, id: String) {
         val intent = Intent(context, NebulaAlarmReceiver::class.java)
             .setAction(ACTION_FIRE_ALARM)
+            .setData(Uri.parse("nebula-alarm://" + id))
             .putExtra(EXTRA_ALARM_ID, id)
         val pending = PendingIntent.getBroadcast(
             context, id.hashCode(), intent,
