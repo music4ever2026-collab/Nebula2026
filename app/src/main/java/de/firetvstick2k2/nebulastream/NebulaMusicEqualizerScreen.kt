@@ -204,7 +204,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
         }
 
         Text(
-            "Hinweis: Die EQ-Oberfläche und Profileinstellungen sind vorbereitet. Die Audio-DSP-Anbindung an die Wiedergabe folgt als nächster Schritt; Änderungen wirken in dieser Ausbaustufe noch nicht auf den Ton.",
+            "Der parametrische 6-Band-EQ ist in die PCM-Wiedergabekette eingebunden. Die Wirkung hängt vom verwendeten Decoder und Audioausgabepfad ab; bitte nach Installation mit Musik testen.",
             color = MusicMuted, style = MaterialTheme.typography.bodySmall
         )
         Spacer(Modifier.height(18.dp))
