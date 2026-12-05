@@ -3,43 +3,27 @@ package de.firetvstick2k2.nebulastream
 import android.content.Context
 import android.util.Xml
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -66,14 +50,15 @@ private val EpgBlue = Color(0xFF087BFF)
 private val EpgBlueSoft = Color(0xFF69C9FF)
 private val EpgMuted = Color(0xFF9AA9B8)
 
-data class EpgChannel(val id: String, val displayName: String)
+data class EpgChannel(val id: String, val displayName: String, val logoUrl: String = "")
 data class EpgProgramme(
     val channelId: String,
     val title: String,
     val description: String,
     val category: String,
     val startMillis: Long,
-    val stopMillis: Long
+    val stopMillis: Long,
+    val imageUrl: String = ""
 )
 
 private fun epgCacheFile(context: Context) = File(context.cacheDir, "freeepg-de.xml.gz")
@@ -113,83 +98,6 @@ private fun downloadFreeEpg(context: Context) {
     }
 }
 
-private fun openXmltv(context: Context) =
-    Xml.newPullParser().apply {
-        setInput(GZIPInputStream(FileInputStream(epgCacheFile(context))), "UTF-8")
-    }
-
-private fun readChannelCatalogue(context: Context): List<EpgChannel> {
-    val file = epgCacheFile(context)
-    require(file.exists() && file.length() > 0L) { "Bitte zuerst FreeEPG aktualisieren." }
-    val parser = openXmltv(context)
-    val channels = linkedMapOf<String, String>()
-    try {
-        var event = parser.eventType
-        var currentId: String? = null
-        while (event != XmlPullParser.END_DOCUMENT) {
-            if (event == XmlPullParser.START_TAG) {
-                when (parser.name) {
-                    "channel" -> currentId = parser.getAttributeValue(null, "id")
-                    "display-name" -> if (!currentId.isNullOrBlank()) {
-                        val name = parser.nextText().trim()
-                        if (name.isNotBlank() && !channels.containsKey(currentId)) channels[currentId!!] = name
-                    }
-                }
-            } else if (event == XmlPullParser.END_TAG && parser.name == "channel") {
-                currentId = null
-            }
-            event = parser.next()
-        }
-    } finally {
-        runCatching { parser.setInput(null as java.io.InputStream?, null) }
-    }
-    return channels.map { EpgChannel(it.key, it.value) }.sortedBy { it.displayName.lowercase(Locale.getDefault()) }
-}
-
-private fun parseSelectedProgrammes(context: Context, selectedIds: Set<String>): List<EpgProgramme> {
-    require(selectedIds.isNotEmpty()) { "Bitte wähle mindestens einen Sender aus und speichere die Auswahl." }
-    val parser = openXmltv(context)
-    val programmes = mutableListOf<EpgProgramme>()
-    try {
-        var event = parser.eventType
-        while (event != XmlPullParser.END_DOCUMENT) {
-            if (event == XmlPullParser.START_TAG && parser.name == "programme") {
-                val channel = parser.getAttributeValue(null, "channel").orEmpty()
-                val start = parseXmltvDate(parser.getAttributeValue(null, "start").orEmpty())
-                val stop = parseXmltvDate(parser.getAttributeValue(null, "stop").orEmpty())
-                var title = ""
-                var description = ""
-                var category = ""
-                var depth = 1
-                while (depth > 0) {
-                    event = parser.next()
-                    when (event) {
-                        XmlPullParser.START_TAG -> {
-                            depth++
-                            if (channel in selectedIds && depth == 2) {
-                                when (parser.name) {
-                                    "title" -> title = parser.nextText().trim().also { depth-- }
-                                    "desc" -> description = parser.nextText().trim().also { depth-- }
-                                    "category" -> category = parser.nextText().trim().also { depth-- }
-                                }
-                            }
-                        }
-                        XmlPullParser.END_TAG -> depth--
-                        XmlPullParser.END_DOCUMENT -> depth = 0
-                    }
-                }
-                if (channel in selectedIds && title.isNotBlank() && start > 0L && stop > start) {
-                    programmes += EpgProgramme(channel, title, description, category, start, stop)
-                }
-            }
-            event = parser.next()
-        }
-    } finally {
-        runCatching { parser.setInput(null as java.io.InputStream?, null) }
-    }
-    return programmes.sortedBy { it.startMillis }
-}
-
 private fun parseXmltvDate(value: String): Long {
     for (pattern in listOf("yyyyMMddHHmmss Z", "yyyyMMddHHmmss")) {
         try {
@@ -205,34 +113,41 @@ private fun parseXmltvDate(value: String): Long {
 private fun formatEpgTime(millis: Long): String =
     SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(millis))
 
-private fun loadSelectedIds(context: Context): Set<String> {
-    val raw = context.getSharedPreferences(EPG_PREFS, Context.MODE_PRIVATE)
-        .getString("selected_channel_ids", null) ?: return emptySet()
-    return try {
-        val array = JSONArray(raw)
-        (0 until array.length()).map { array.getString(it) }.toSet()
-    } catch (_: Exception) { emptySet() }
+private fun loadSelectedOrder(context: Context): List<String> {
+    val prefs = context.getSharedPreferences(EPG_PREFS, Context.MODE_PRIVATE)
+    val rawOrder = prefs.getString("selected_channel_order", null)
+    if (!rawOrder.isNullOrBlank()) {
+        runCatching {
+            val a = JSONArray(rawOrder)
+            return (0 until a.length()).map { a.getString(it) }.distinct()
+        }
+    }
+    val raw = prefs.getString("selected_channel_ids", null) ?: return emptyList()
+    return runCatching {
+        val a = JSONArray(raw)
+        (0 until a.length()).map { a.getString(it) }
+    }.getOrDefault(emptyList())
 }
 
-private fun saveSelectedIds(context: Context, ids: Set<String>) {
-    val array = JSONArray()
-    ids.sorted().forEach { array.put(it) }
-    context.getSharedPreferences(EPG_PREFS, Context.MODE_PRIVATE)
-        .edit().putString("selected_channel_ids", array.toString()).apply()
+private fun saveSelectedOrder(context: Context, ids: List<String>) {
+    val prefs = context.getSharedPreferences(EPG_PREFS, Context.MODE_PRIVATE)
+    val array = JSONArray(ids.distinct())
+    prefs.edit().putString("selected_channel_order", array.toString())
+        .putString("selected_channel_ids", array.toString()).apply()
 }
 
 private fun loadProgrammes(context: Context): List<EpgProgramme> {
     val raw = context.getSharedPreferences(EPG_PREFS, Context.MODE_PRIVATE)
         .getString("programmes", null) ?: return emptyList()
-    return try {
+    return runCatching {
         val array = JSONArray(raw)
         (0 until array.length()).map { i ->
             val item = array.getJSONObject(i)
             EpgProgramme(item.getString("channel"), item.getString("title"),
                 item.optString("description"), item.optString("category"),
-                item.getLong("start"), item.getLong("stop"))
+                item.getLong("start"), item.getLong("stop"), item.optString("image"))
         }
-    } catch (_: Exception) { emptyList() }
+    }.getOrDefault(emptyList())
 }
 
 private fun saveProgrammes(context: Context, programmes: List<EpgProgramme>) {
@@ -241,187 +156,338 @@ private fun saveProgrammes(context: Context, programmes: List<EpgProgramme>) {
         array.put(JSONObject().apply {
             put("channel", p.channelId); put("title", p.title)
             put("description", p.description); put("category", p.category)
-            put("start", p.startMillis); put("stop", p.stopMillis)
+            put("start", p.startMillis); put("stop", p.stopMillis); put("image", p.imageUrl)
         })
     }
-    context.getSharedPreferences(EPG_PREFS, Context.MODE_PRIVATE)
-        .edit().putString("programmes", array.toString())
+    context.getSharedPreferences(EPG_PREFS, Context.MODE_PRIVATE).edit()
+        .putString("programmes", array.toString())
         .putLong("updated_at", System.currentTimeMillis()).apply()
+}
+
+private fun readChannelCatalogue(context: Context): List<EpgChannel> {
+    val file = epgCacheFile(context)
+    require(file.exists() && file.length() > 0L) { "Bitte zuerst FreeEPG aktualisieren." }
+    val result = linkedMapOf<String, Pair<String, String>>()
+    GZIPInputStream(FileInputStream(file)).buffered().use { input ->
+        val parser = Xml.newPullParser()
+        parser.setInput(input, "UTF-8")
+        var event = parser.eventType
+        var id: String? = null
+        var name = ""
+        var logo = ""
+        while (event != XmlPullParser.END_DOCUMENT) {
+            if (event == XmlPullParser.START_TAG) {
+                when (parser.name) {
+                    "channel" -> { id = parser.getAttributeValue(null, "id"); name = ""; logo = "" }
+                    "display-name" -> if (!id.isNullOrBlank() && name.isBlank()) name = parser.nextText().trim()
+                    "icon" -> if (!id.isNullOrBlank()) logo = parser.getAttributeValue(null, "src").orEmpty()
+                }
+            } else if (event == XmlPullParser.END_TAG && parser.name == "channel") {
+                if (!id.isNullOrBlank() && name.isNotBlank()) result[id!!] = name to logo
+                id = null
+            }
+            event = parser.next()
+        }
+    }
+    return result.map { EpgChannel(it.key, it.value.first, it.value.second) }
+        .sortedBy { it.displayName.lowercase(Locale.getDefault()) }
+}
+
+private fun parseSelectedProgrammes(context: Context, selectedIds: Set<String>): List<EpgProgramme> {
+    require(selectedIds.isNotEmpty()) { "Bitte wähle mindestens einen Sender aus." }
+    val output = mutableListOf<EpgProgramme>()
+    GZIPInputStream(FileInputStream(epgCacheFile(context))).buffered().use { input ->
+        val parser = Xml.newPullParser()
+        parser.setInput(input, "UTF-8")
+        var event = parser.eventType
+        while (event != XmlPullParser.END_DOCUMENT) {
+            if (event == XmlPullParser.START_TAG && parser.name == "programme") {
+                val channel = parser.getAttributeValue(null, "channel").orEmpty()
+                val start = parseXmltvDate(parser.getAttributeValue(null, "start").orEmpty())
+                val stop = parseXmltvDate(parser.getAttributeValue(null, "stop").orEmpty())
+                var title = ""; var desc = ""; var category = ""; var image = ""
+                var depth = 1
+                while (depth > 0) {
+                    event = parser.next()
+                    when (event) {
+                        XmlPullParser.START_TAG -> {
+                            depth++
+                            if (channel in selectedIds && depth == 2) {
+                                when (parser.name) {
+                                    "title" -> { title = parser.nextText().trim(); depth-- }
+                                    "desc" -> { desc = parser.nextText().trim(); depth-- }
+                                    "category" -> { category = parser.nextText().trim(); depth-- }
+                                    "icon" -> { image = parser.getAttributeValue(null, "src").orEmpty() }
+                                }
+                            }
+                        }
+                        XmlPullParser.END_TAG -> depth--
+                        XmlPullParser.END_DOCUMENT -> depth = 0
+                    }
+                }
+                if (channel in selectedIds && title.isNotBlank() && start > 0L && stop > start) {
+                    output += EpgProgramme(channel, title, desc, category, start, stop, image)
+                }
+            }
+            event = parser.next()
+        }
+    }
+    return output.sortedBy { it.startMillis }
+}
+
+@Composable
+fun EpgSettingsScreen(onClose: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var catalogue by remember { mutableStateOf(emptyList<EpgChannel>()) }
+    var selected by remember { mutableStateOf(loadSelectedOrder(context)) }
+    var query by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf<String?>(null) }
+    val filtered = remember(catalogue, query) {
+        catalogue.filter { it.displayName.contains(query, true) || it.id.contains(query, true) }
+    }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { runCatching { readChannelCatalogue(context) } }
+            .onSuccess { catalogue = it }
+    }
+
+    Column(Modifier.fillMaxSize().background(EpgBlack).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("TV-ZEITUNG  /  SENDER", color = EpgBlue, fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Text("Sender verwalten", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            }
+            TextButton(onClick = onClose, contentPadding = PaddingValues(6.dp)) {
+                Text("Fertig", color = EpgBlueSoft)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Button(enabled = !loading, onClick = {
+                loading = true; status = "FreeEPG wird aktualisiert …"
+                scope.launch {
+                    val result = withContext(Dispatchers.IO) {
+                        runCatching { downloadFreeEpg(context); readChannelCatalogue(context) }
+                    }
+                    loading = false
+                    result.onSuccess { catalogue = it; status = "${it.size} Sender geladen." }
+                        .onFailure { status = it.message ?: "FreeEPG konnte nicht geladen werden." }
+                }
+            }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = EpgBlue, contentColor = EpgBlack)) {
+                Text("Aktualisieren", fontSize = 12.sp)
+            }
+            OutlinedButton(onClick = { selected = catalogue.map { it.id } },
+                enabled = catalogue.isNotEmpty(), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)) {
+                Text("Alle", color = EpgBlueSoft, fontSize = 12.sp)
+            }
+            OutlinedButton(onClick = { selected = emptyList() },
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)) {
+                Text("Keine", color = EpgBlueSoft, fontSize = 12.sp)
+            }
+        }
+        OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
+            singleLine = true, placeholder = { Text("Sender suchen …") })
+        Text("${selected.size} Favoriten · ${catalogue.size} Sender verfügbar",
+            color = EpgBlueSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            items(filtered, key = { it.id }) { channel ->
+                val checked = channel.id in selected
+                Row(Modifier.fillMaxWidth().clickable {
+                    selected = if (checked) selected - channel.id else selected + channel.id
+                }.padding(horizontal = 3.dp, vertical = 0.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = checked, onCheckedChange = { value ->
+                        selected = if (value) selected + channel.id else selected - channel.id
+                    }, modifier = Modifier.size(36.dp))
+                    Text(channel.displayName, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                }
+            }
+        }
+        if (selected.isNotEmpty()) {
+            Text("Reihenfolge der Favoriten", color = EpgBlueSoft, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            LazyColumn(Modifier.heightIn(max = 145.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                items(selected, key = { it }) { id ->
+                    Row(Modifier.fillMaxWidth().background(EpgPanel, RoundedCornerShape(5.dp))
+                        .padding(horizontal = 7.dp, vertical = 0.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(catalogue.firstOrNull { it.id == id }?.displayName ?: id,
+                            color = Color.White, fontSize = 11.sp, modifier = Modifier.weight(1f), maxLines = 1)
+                        TextButton(onClick = {
+                            val i = selected.indexOf(id)
+                            if (i > 0) selected = selected.toMutableList().apply { add(i - 1, removeAt(i)) }
+                        }, contentPadding = PaddingValues(1.dp)) { Text("↑", color = EpgBlueSoft) }
+                        TextButton(onClick = {
+                            val i = selected.indexOf(id)
+                            if (i < selected.lastIndex) selected = selected.toMutableList().apply { add(i + 1, removeAt(i)) }
+                        }, contentPadding = PaddingValues(1.dp)) { Text("↓", color = EpgBlueSoft) }
+                        TextButton(onClick = { selected = selected - id }, contentPadding = PaddingValues(1.dp)) {
+                            Text("✕", color = Color(0xFFFF8A80))
+                        }
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(enabled = !loading && selected.isNotEmpty(), onClick = {
+                loading = true; status = "Programmdaten werden gesucht …"
+                scope.launch {
+                    val result = withContext(Dispatchers.IO) {
+                        runCatching {
+                            if (!epgCacheFile(context).exists()) downloadFreeEpg(context)
+                            parseSelectedProgrammes(context, selected.toSet())
+                        }
+                    }
+                    loading = false
+                    result.onSuccess { saveProgrammes(context, it); status = "${it.size} Sendungen gespeichert." }
+                        .onFailure { status = it.message ?: "EPG-Suche fehlgeschlagen." }
+                }
+            }, modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = EpgBlue, contentColor = EpgBlack)) {
+                Text("Programm suchen", fontSize = 12.sp)
+            }
+            Button(enabled = !loading, onClick = {
+                saveSelectedOrder(context, selected)
+                status = "${selected.size} Senderfavoriten gespeichert."
+            }, modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = EpgBlue, contentColor = EpgBlack)) {
+                Text("Speichern", fontSize = 12.sp)
+            }
+        }
+        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = EpgBlue)
+        status?.let { Text(it, color = EpgBlueSoft, fontSize = 11.sp) }
+    }
 }
 
 @Composable
 fun EpgScreen(onClose: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var catalogue by remember { mutableStateOf(emptyList<EpgChannel>()) }
-    var selectedIds by remember { mutableStateOf(loadSelectedIds(context)) }
-    var savedIds by remember { mutableStateOf(loadSelectedIds(context)) }
-    var programmes by remember { mutableStateOf(loadProgrammes(context)) }
-    var loading by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
-    var searchText by remember { mutableStateOf("") }
-    var saved by remember { mutableStateOf(false) }
+    val config = LocalConfiguration.current
+    val landscape = config.screenWidthDp > config.screenHeightDp
+    val channels = remember { loadSelectedOrder(context) }
+    val programmes = remember { mutableStateOf(loadProgrammes(context)) }
+    val names = remember { mutableStateOf(emptyMap<String, EpgChannel>()) }
     val now = System.currentTimeMillis()
-    val channelNames = remember(catalogue) { catalogue.associate { it.id to it.displayName } }
-    val programmesByChannel = remember(programmes) { programmes.groupBy { it.channelId } }
-    val visibleCatalogue = remember(catalogue, searchText) {
-        catalogue.filter { it.displayName.contains(searchText, ignoreCase = true) ||
-            it.id.contains(searchText, ignoreCase = true) }
+    val hour = 60L * 60L * 1000L
+    val windowStart = (now / hour) * hour
+    val windowEnd = windowStart + 6L * hour
+    val timelineScroll = rememberScrollState()
+    var selectedProgramme by remember { mutableStateOf<EpgProgramme?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            runCatching { readChannelCatalogue(context) }
+        }.onSuccess { list -> names.value = list.associateBy { it.id } }
     }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween) {
+    Column(Modifier.fillMaxSize().background(EpgBlack).padding(
+        horizontal = if (landscape) 8.dp else 10.dp, vertical = 5.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("NEBULA  /  TV ZEITUNG", color = EpgBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                Text("Dein persönliches Fernsehprogramm", color = Color.White,
-                    fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                Text("TV-ZEITUNG", color = EpgBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Text("Dein Fernsehprogramm", color = Color.White,
+                    fontSize = if (landscape) 15.sp else 18.sp, fontWeight = FontWeight.Bold)
             }
-            TextButton(onClick = onClose) { Text("Schließen", color = EpgBlueSoft) }
+            TextButton(onClick = onClose, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
+                Text("Schließen", color = EpgBlueSoft, fontSize = 11.sp)
+            }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(enabled = !loading, onClick = {
-                loading = true
-                message = "FreeEPG-Senderliste wird geladen …"
-                scope.launch {
-                    val result = withContext(Dispatchers.IO) {
-                        runCatching {
-                            downloadFreeEpg(context)
-                            readChannelCatalogue(context)
-                        }
-                    }
-                    loading = false
-                    result.onSuccess { list ->
-                        catalogue = list
-                        selectedIds = savedIds.intersect(list.map { it.id }.toSet())
-                        saved = false
-                        message = "${list.size} Sender aus FreeEPG geladen. Wähle deine Sender aus."
-                    }.onFailure { message = (it.message ?: "FreeEPG konnte nicht geladen werden.") +
-                        " Bereits gespeicherte Programmdaten bleiben erhalten." }
-                }
-            }, colors = ButtonDefaults.buttonColors(containerColor = EpgBlue, contentColor = EpgBlack)) {
-                Text("Aktualisieren")
-            }
-            OutlinedButton(enabled = !loading && catalogue.isNotEmpty(), onClick = {
-                selectedIds = catalogue.map { it.id }.toSet()
-                saved = false
-            }) { Text("Alle", color = EpgBlueSoft) }
-            OutlinedButton(enabled = !loading && catalogue.isNotEmpty(), onClick = {
-                selectedIds = emptySet()
-                saved = false
-            }) { Text("Keine", color = EpgBlueSoft) }
-        }
-        if (catalogue.isNotEmpty()) {
-            OutlinedTextField(value = searchText, onValueChange = { searchText = it },
-                modifier = Modifier.fillMaxWidth(), singleLine = true,
-                placeholder = { Text("Sender suchen …", color = EpgMuted) })
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("${selectedIds.size} Sender ausgewählt · ${catalogue.size} verfügbar",
-                    color = EpgBlueSoft, fontWeight = FontWeight.SemiBold)
-                Button(enabled = !loading, onClick = {
-                    savedIds = selectedIds
-                    saveSelectedIds(context, selectedIds)
-                    saved = true
-                    message = "${selectedIds.size} Sender gespeichert. Jetzt kannst du das Programm suchen."
-                }, colors = ButtonDefaults.buttonColors(containerColor = EpgBlue, contentColor = EpgBlack)) {
-                    Text("Speichern")
-                }
-            }
-            LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                items(visibleCatalogue, key = { it.id }) { channel ->
-                    val checked = channel.id in selectedIds
-                    Row(Modifier.fillMaxWidth().clickable {
-                        selectedIds = if (checked) selectedIds - channel.id else selectedIds + channel.id
-                        saved = false
-                    }.padding(horizontal = 8.dp, vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = checked, onCheckedChange = { value ->
-                            selectedIds = if (value) selectedIds + channel.id else selectedIds - channel.id
-                            saved = false
-                        })
-                        Column(Modifier.weight(1f)) {
-                            Text(channel.displayName, color = Color.White, fontWeight = FontWeight.Medium)
-                            Text(channel.id, color = EpgMuted, fontSize = 10.sp)
-                        }
-                    }
-                }
-            }
-            Button(enabled = !loading && saved && savedIds.isNotEmpty(), onClick = {
-                loading = true
-                message = "Programmdaten für deine Sender werden gesucht …"
-                scope.launch {
-                    val result = withContext(Dispatchers.IO) {
-                        runCatching {
-                            if (!epgCacheFile(context).exists()) downloadFreeEpg(context)
-                            parseSelectedProgrammes(context, savedIds)
-                        }
-                    }
-                    loading = false
-                    result.onSuccess {
-                        programmes = it
-                        saveProgrammes(context, it)
-                        message = "${it.size} Sendungen für ${savedIds.size} ausgewählte Sender gefunden."
-                    }.onFailure { message = (it.message ?: "EPG-Suche fehlgeschlagen.") +
-                        " Die letzte erfolgreiche Programmliste bleibt erhalten." }
-                }
-            }, colors = ButtonDefaults.buttonColors(containerColor = EpgBlue, contentColor = EpgBlack)) {
-                Text("Suchen")
+        if (channels.isEmpty() || programmes.value.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Noch keine Senderfavoriten oder Programmdaten vorhanden. Bitte die TV-Zeitung in den Einstellungen einrichten.",
+                    color = EpgMuted, fontSize = 13.sp)
             }
         } else {
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text("Lade zuerst die FreeEPG-Senderliste über „Aktualisieren“.\nDanach kannst du deine Sender auswählen.",
-                    color = EpgMuted)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("SENDER", color = EpgBlueSoft, fontSize = 9.sp, modifier = Modifier.width(68.dp))
+                Row(Modifier.weight(1f).horizontalScroll(timelineScroll)) {
+                    Box(Modifier.width(1080.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            (0..6).forEach { offset ->
+                                Text(formatEpgTime(windowStart + offset * hour), color = EpgBlueSoft, fontSize = 10.sp)
+                            }
+                        }
+                        Box(Modifier.fillMaxWidth().padding(top = 16.dp).height(1.dp).background(EpgBlue.copy(alpha = 0.6f)))
+                    }
+                }
             }
-        }
-        if (loading) Row(verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CircularProgressIndicator(color = EpgBlue, modifier = Modifier.width(20.dp))
-            Text("Bitte warten …", color = EpgBlueSoft)
-        }
-        message?.let { Text(it, color = EpgBlueSoft, fontSize = 12.sp) }
-        if (programmes.isNotEmpty()) {
-            Text("PROGRAMM  ·  ${SimpleDateFormat("EEEE, dd.MM.yyyy", Locale.getDefault()).format(Date())}",
-                color = EpgBlue, fontWeight = FontWeight.Bold)
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(savedIds.toList().sortedBy { channelNames[it] ?: it }) { id ->
-                    val channelProgrammes = programmesByChannel[id].orEmpty()
-                        .filter { it.stopMillis > now - 60 * 60 * 1000L }.take(12)
-                    Card(colors = CardDefaults.cardColors(containerColor = EpgPanel),
-                        border = BorderStroke(1.dp, EpgBlue.copy(alpha = 0.35f)),
-                        shape = RoundedCornerShape(10.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(channelNames[id] ?: id, color = EpgBlueSoft, fontWeight = FontWeight.Bold)
-                            if (channelProgrammes.isEmpty()) {
-                                Text("Für diesen Sender sind derzeit keine Programmdaten vorhanden.",
-                                    color = EpgMuted, fontSize = 12.sp)
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                items(channels, key = { it }) { id ->
+                    val channel = names.value[id]
+                    val list = programmes.value.filter { it.channelId == id && it.stopMillis > windowStart && it.startMillis < windowEnd }
+                        .sortedBy { it.startMillis }
+                    Row(Modifier.fillMaxWidth().height(if (landscape) 46.dp else 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.width(68.dp).padding(end = 4.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center) {
+                            if (!channel?.logoUrl.isNullOrBlank()) {
+                                AsyncImage(model = channel?.logoUrl, contentDescription = channel?.displayName,
+                                    modifier = Modifier.size(width = 48.dp, height = 27.dp), contentScale = ContentScale.Fit)
                             } else {
-                                Row(Modifier.horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    channelProgrammes.forEach { p ->
-                                        val current = now in p.startMillis until p.stopMillis
-                                        Card(Modifier.width(190.dp).clickable { message =
-                                            "${p.title} · ${formatEpgTime(p.startMillis)}–${formatEpgTime(p.stopMillis)}" +
-                                                if (p.description.isBlank()) "" else "\n${p.description}" },
+                                Text((channel?.displayName ?: id).take(9), color = EpgBlueSoft,
+                                    fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                            }
+                        }
+                        Row(Modifier.weight(1f).horizontalScroll(timelineScroll)) {
+                            Box(Modifier.width(1080.dp).height(if (landscape) 42.dp else 48.dp)) {
+                                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                                    var cursor = windowStart
+                                    list.forEach { p ->
+                                        val from = maxOf(p.startMillis, windowStart)
+                                        val to = minOf(p.stopMillis, windowEnd)
+                                        val gap = ((from - cursor).coerceAtLeast(0L) / 60000f * 3f).dp
+                                        if (gap > 0.dp) Spacer(Modifier.width(gap))
+                                        val width = (((to - from).coerceAtLeast(15L * 60000L)) / 60000f * 3f).coerceAtLeast(42f).dp
+                                        Card(Modifier.width(width).fillMaxHeight().padding(end = 2.dp)
+                                            .clickable { selectedProgramme = p },
                                             colors = CardDefaults.cardColors(containerColor =
-                                                if (current) Color(0xFF07304A) else Color(0xFF111820)),
-                                            border = BorderStroke(1.dp, if (current) EpgBlue else EpgBlue.copy(alpha = 0.25f))) {
-                                            Column(Modifier.padding(9.dp)) {
-                                                Text("${formatEpgTime(p.startMillis)} – ${formatEpgTime(p.stopMillis)}",
-                                                    color = EpgBlueSoft, fontSize = 11.sp)
-                                                Text(p.title, color = Color.White, fontWeight = FontWeight.SemiBold,
-                                                    maxLines = 2)
-                                                if (current) Text("JETZT", color = EpgBlue, fontSize = 10.sp,
-                                                    fontWeight = FontWeight.Bold)
+                                                if (now in p.startMillis until p.stopMillis) Color(0xFF07304A) else EpgPanel),
+                                            border = BorderStroke(1.dp, EpgBlue.copy(alpha = 0.3f)),
+                                            shape = RoundedCornerShape(5.dp)) {
+                                            Box(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 2.dp),
+                                                contentAlignment = Alignment.CenterStart) {
+                                                Text(p.title, color = Color.White, fontSize = 10.sp,
+                                                    maxLines = 2, fontWeight = FontWeight.Medium)
                                             }
                                         }
+                                        cursor = to
                                     }
                                 }
                             }
                         }
                     }
+                    HorizontalDivider(color = EpgBlue.copy(alpha = 0.14f), thickness = 1.dp)
+                }
+            }
+        }
+    }
+
+    selectedProgramme?.let { p ->
+        Dialog(onDismissRequest = { selectedProgramme = null }) {
+            Card(colors = CardDefaults.cardColors(containerColor = EpgPanel),
+                border = BorderStroke(1.dp, EpgBlue.copy(alpha = 0.6f)), shape = RoundedCornerShape(14.dp)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(names.value[p.channelId]?.displayName ?: p.channelId,
+                                color = EpgBlueSoft, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(p.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        }
+                        TextButton(onClick = { selectedProgramme = null }, contentPadding = PaddingValues(2.dp)) {
+                            Text("✕", color = EpgBlueSoft, fontSize = 20.sp)
+                        }
+                    }
+                    Text("${formatEpgTime(p.startMillis)} – ${formatEpgTime(p.stopMillis)}",
+                        color = EpgBlue, fontWeight = FontWeight.SemiBold)
+                    if (p.imageUrl.isNotBlank()) {
+                        AsyncImage(model = p.imageUrl, contentDescription = p.title,
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp), contentScale = ContentScale.Crop)
+                    }
+                    if (p.category.isNotBlank()) Text(p.category, color = EpgBlueSoft, fontSize = 12.sp)
+                    Text(p.description.ifBlank { "Für diese Sendung liegt keine ausführliche Beschreibung vor." },
+                        color = Color.White, fontSize = 13.sp)
                 }
             }
         }
