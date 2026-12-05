@@ -101,7 +101,6 @@ fun NebulaMenuDialog(
                         MenuEntry("Radio-Wecker einstellen", icon = "⏰") { page = "alarm" }
                         MenuEntry("Radio-Sleeptimer einstellen", icon = "◷") { page = "timer" }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
-                        HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
                         Text(stringResource(R.string.menu_language), color = MenuBlue, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.menu_language_hint), color = MenuMuted)
                         Column(
