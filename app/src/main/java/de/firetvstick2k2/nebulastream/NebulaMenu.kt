@@ -85,8 +85,8 @@ fun NebulaMenuDialog(
                         Text("Playlists", color = MenuBlue, fontWeight = FontWeight.Bold)
                         Text("Gespeicherte M3U-Playlists verwalten und bei Bedarf entfernen.", color = MenuMuted)
                         if (playlists.isEmpty()) Text("Noch keine Playlist vorhanden.", color = MenuMuted)
-                        else LazyColumn(Modifier.fillMaxWidth().heightIn(max = 260.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            items(playlists, key = { it.id }) { playlist ->
+                        else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            playlists.forEach { playlist ->
                                 Row(Modifier.fillMaxWidth().background(MenuPanel, RoundedCornerShape(12.dp)).padding(start = 14.dp, end = 6.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f).clickable { onSelectPlaylist(playlist) }.padding(vertical = 7.dp)) {
                                         Text(playlist.name, color = if (activePlaylistId == playlist.id) MenuBlue else Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -101,14 +101,15 @@ fun NebulaMenuDialog(
                         MenuEntry("Radio-Wecker einstellen", icon = "⏰") { page = "alarm" }
                         MenuEntry("Radio-Sleeptimer einstellen", icon = "◷") { page = "timer" }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
+                        HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
+                        Text(stringResource(R.string.menu_language), color = MenuBlue, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.menu_language_hint), color = MenuMuted)
                         Column(
                             Modifier.fillMaxWidth()
                                 .background(MenuPanel, RoundedCornerShape(14.dp))
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
-                            Text(stringResource(R.string.menu_language), color = MenuBlue, fontWeight = FontWeight.Bold)
-                            Text(stringResource(R.string.menu_language_hint), color = MenuMuted)
                         listOf(
                             Triple("de", "🇩🇪", stringResource(R.string.language_german)),
                             Triple("en", "🇬🇧", stringResource(R.string.language_english)),
