@@ -180,8 +180,8 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                 TextButton(onClick = onClose) { Text("Schließen", color = BrowserBlue) }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                OutlinedTextField(value = address, onValueChange = { address = it }, modifier = Modifier.weight(1f).height(54.dp), singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                OutlinedTextField(value = address, onValueChange = { address = it }, modifier = Modifier.weight(1f).height(56.dp), singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp),
                     label = { Text("Webadresse oder Suche", style = MaterialTheme.typography.labelSmall) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                     keyboardActions = KeyboardActions(onGo = { navigate(address) }))
@@ -225,9 +225,10 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                     OutlinedTextField(
                         value = homeSearch,
                         onValueChange = { homeSearch = it },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).height(52.dp),
                         singleLine = true,
-                        placeholder = { Text("Google-Suche oder Webadresse", color = BrowserMuted) },
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                        placeholder = { Text("Suche", color = BrowserMuted) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { navigate(homeSearch); homeSearch = "" })
                     )
