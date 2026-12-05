@@ -1048,3 +1048,13 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - GitHub Actions Run #366 schlug nicht wegen Kontingent/Billing fehl, sondern beim Kotlin-Compile in RadioVisualizerSkins.kt:101 (`val cannot be reassigned`).
 - Ursache: Receiver-Scope in PlayerView.apply; Zuweisung auf `this.player = player` korrigiert.
 - Nächster Actions-Lauf soll bestätigen, dass Kotlin-Compile und APK-Build erfolgreich sind. Gerätetest weiterhin ausstehend.
+
+
+## Aktueller NEBULA-VIKING-Stand im Repository music4ever2026-collab/Nebula2026 (2026-12-05)
+- Für die laufende NEBULA-VIKING-Panel-Arbeit ist das private Repository `music4ever2026-collab/Nebula2026`, Branch `development`, maßgeblich. Das ältere Repository `firetvstick2k2-afk/NEBULA` ist hiervon zu unterscheiden; keine Änderungen daran im Rahmen dieser Arbeit.
+- Nutzer bestätigt den echten Gerätetest der NEBULA-VIKING-Video-Skin-Integration als erfolgreich.
+- Linkes Viking-Control-Panel in `RadioScreen.kt` umgesetzt; Commit `880251c70a6fb6fbb4a6782ea78217fd869600a7`.
+- Tasten: Play, Stop, Skins, Timer, Wecker. Play/Stop und Skin-Auswahl nutzen bestehende Cockpit-Callbacks/-Seiten. Andere Skins behalten ihre bisherige untere Steuerleiste.
+- Panel-Auto-Hide nach 3 Sekunden; Rune-Griff bleibt als sichtbarer Öffner. Timer-/Wecker-Seiten sind im Bestand Platzhalter und benötigen eine spätere echte Funktionsanbindung.
+- GitHub Actions Run #6: https://github.com/music4ever2026-collab/Nebula2026/actions/runs/47478337678 – beim letzten Abruf pending; Ergebnis und Gerätetest des neuen Panels noch offen.
+- Detailübergabe: `handoffs/NEBULA_VIKING_LEFT_CONTROL_PANEL_HANDOFF_2026-12-05.md`.
