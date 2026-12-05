@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import androidx.media3.common.Player
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -38,9 +39,25 @@ fun NebulaMusicPlayerScreen(
     var showBoost by remember { mutableStateOf(false) }
     var showSleep by remember { mutableStateOf(false) }
     var showPlaylist by remember { mutableStateOf(false) }
-    var boost by remember { mutableIntStateOf(100) }
+    val context = LocalContext.current
+    val controlPreferences = remember(context) {
+        context.getSharedPreferences("nebula_music_player_controls", android.content.Context.MODE_PRIVATE)
+    }
+    var boost by remember { mutableIntStateOf(controlPreferences.getInt("boost_percent", 100)) }
     var sleepMinutes by remember { mutableIntStateOf(30) }
+    var sleepActive by remember { mutableStateOf(controlPreferences.getLong("sleep_deadline_ms", 0L) > System.currentTimeMillis()) }
     val musicController = rememberNebulaMusicController()
+
+    DisposableEffect(controlPreferences) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+            when (key) {
+                "boost_percent" -> boost = prefs.getInt("boost_percent", 100)
+                "sleep_deadline_ms" -> sleepActive = prefs.getLong("sleep_deadline_ms", 0L) > System.currentTimeMillis()
+            }
+        }
+        controlPreferences.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { controlPreferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
     var currentTitle by remember { mutableStateOf("Noch kein Titel ausgewählt") }
     var currentArtist by remember { mutableStateOf("Wähle Musik aus deiner Kartei") }
     var isPlaying by remember { mutableStateOf(false) }
@@ -201,7 +218,7 @@ fun NebulaMusicPlayerScreen(
                         color = PlayerMuted, fontSize = 11.sp)
                 }
             },
-            confirmButton = { TextButton(onClick = { showBoost = false }) { Text("OK", color = PlayerCyan) } }
+            confirmButton = { TextButton(onClick = { controlPreferences.edit().putInt("boost_percent", boost).apply(); showBoost = false }) { Text("ANWENDEN", color = PlayerCyan) } }
         )
     }
 
@@ -214,10 +231,21 @@ fun NebulaMusicPlayerScreen(
                     Text("$sleepMinutes Minuten", color = PlayerCyan, fontSize = 24.sp)
                     Slider(value = sleepMinutes.toFloat(), onValueChange = { sleepMinutes = it.toInt() },
                         valueRange = 5f..180f, steps = 34)
-                    Text("Der Timer wird mit der Wiedergabesteuerung verbunden.", color = PlayerMuted, fontSize = 11.sp)
+                    Text(if (sleepActive) "Ein Sleep-Timer ist aktiv." else "Nach Ablauf wird die Musikwiedergabe angehalten.", color = PlayerMuted, fontSize = 11.sp)
                 }
             },
-            confirmButton = { TextButton(onClick = { showSleep = false }) { Text("OK", color = PlayerCyan) } }
+            confirmButton = {
+                Row {
+                    if (sleepActive) TextButton(onClick = {
+                        controlPreferences.edit().remove("sleep_deadline_ms").apply()
+                    }) { Text("TIMER AUS", color = Color(0xFFFF8A8A)) }
+                    TextButton(onClick = {
+                        val deadline = System.currentTimeMillis() + sleepMinutes * 60_000L
+                        controlPreferences.edit().putLong("sleep_deadline_ms", deadline).apply()
+                        showSleep = false
+                    }) { Text("STARTEN", color = PlayerCyan) }
+                }
+            }
         )
     }
 
