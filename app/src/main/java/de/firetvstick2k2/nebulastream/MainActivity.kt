@@ -859,7 +859,11 @@ private fun NebulaHome(
         )
     }
 
-    if (showEpgSettings) Dialog(onDismissRequest = { showEpgSettings = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {\n        Surface(Modifier.fillMaxSize(), color = NebulaBlack) { EpgSettingsScreen(onClose = { showEpgSettings = false }) }\n    }\n\n    if (showEpg) Dialog(onDismissRequest = { showEpg = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    if (showEpgSettings) Dialog(onDismissRequest = { showEpgSettings = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Surface(Modifier.fillMaxSize(), color = NebulaBlack) { EpgSettingsScreen(onClose = { showEpgSettings = false }) }
+    }
+
+    if (showEpg) Dialog(onDismissRequest = { showEpg = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = NebulaBlack) { EpgScreen(onClose = { showEpg = false }) }
     }
 
