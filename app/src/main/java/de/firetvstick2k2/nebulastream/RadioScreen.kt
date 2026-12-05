@@ -147,6 +147,7 @@ fun NebulaRadioScreen() {
     var searching by remember { mutableStateOf(false) }
     var searchError by remember { mutableStateOf<String?>(null) }
     var showResults by remember { mutableStateOf(false) }
+    var showSearchPanel by remember { mutableStateOf(false) }
     var showLandscapeCockpit by remember { mutableStateOf(false) }
     val hostActivity = context as? Activity
     var previousRadioOrientation by remember {
@@ -286,44 +287,6 @@ fun NebulaRadioScreen() {
             }
         }
 
-        Text("SENDER SUCHEN", color = RadioBlue, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-        OutlinedTextField(
-            value = searchTerm, onValueChange = { searchTerm = it },
-            modifier = Modifier.fillMaxWidth(), singleLine = true,
-            placeholder = { Text("Sendername, Land, Sprache oder Genre …") },
-            leadingIcon = { Text("⌕", color = RadioBlue, fontSize = 22.sp) },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = RadioBlue, unfocusedBorderColor = Color(0xFF173B52),
-                focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-                cursorColor = RadioBlue
-            )
-        )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(
-                onClick = {
-                    searching = true; searchError = null
-                    scope.launch {
-                        runCatching { searchRadioStations(searchTerm.trim()) }
-                            .onSuccess { results = it; showResults = true }
-                            .onFailure { searchError = it.message ?: "Suche fehlgeschlagen." }
-                        searching = false
-                    }
-                },
-                enabled = searchTerm.isNotBlank() && !searching,
-                colors = ButtonDefaults.buttonColors(containerColor = RadioBlue)
-            ) {
-                if (searching) CircularProgressIndicator(Modifier.size(17.dp), color = Color.White, strokeWidth = 2.dp)
-                else Text("⌕", fontSize = 18.sp)
-                Spacer(Modifier.width(6.dp)); Text("Suchen")
-            }
-            OutlinedButton(onClick = { showOwnStream = true; ownName = ""; ownUrl = ""; probeReady = false; probeMessage = null },
-                border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue), colors = ButtonDefaults.outlinedButtonColors(contentColor = RadioBlue)) {
-                Text("＋", fontSize = 18.sp)
-                Spacer(Modifier.width(6.dp)); Text("Eigener Stream")
-            }
-        }
-        searchError?.let { Text(it, color = Color(0xFFFF8A80), fontSize = 12.sp) }
-
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("MEINE FAVORITEN", color = RadioBlue, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Spacer(Modifier.weight(1f))
@@ -343,6 +306,74 @@ fun NebulaRadioScreen() {
                         onFavorite = { toggleFavorite(station) },
                         favoriteEnabled = true
                     )
+                }
+            }
+        }
+
+        // Einklappbare Sendersuche: standardmäßig geschlossen, Favoriten bleiben direkt unter dem Player.
+        Surface(
+            color = RadioPanel,
+            shape = RoundedCornerShape(12.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF123D59)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { showSearchPanel = !showSearchPanel }
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("⌕", color = RadioBlue, fontSize = 21.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Text("SENDER SUCHEN", color = RadioBlue, fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.5.sp, modifier = Modifier.weight(1f))
+                    Text(if (showSearchPanel) "⌃" else "⌄", color = RadioBlue, fontSize = 20.sp)
+                }
+                if (showSearchPanel) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = searchTerm, onValueChange = { searchTerm = it },
+                            modifier = Modifier.fillMaxWidth(), singleLine = true,
+                            placeholder = { Text("Sendername, Land, Sprache oder Genre …") },
+                            leadingIcon = { Text("⌕", color = RadioBlue, fontSize = 22.sp) },
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = RadioBlue, unfocusedBorderColor = Color(0xFF173B52),
+                                focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                                cursorColor = RadioBlue
+                            )
+                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Button(
+                                onClick = {
+                                    searching = true; searchError = null
+                                    scope.launch {
+                                        runCatching { searchRadioStations(searchTerm.trim()) }
+                                            .onSuccess { results = it; showResults = true }
+                                            .onFailure { searchError = it.message ?: "Suche fehlgeschlagen." }
+                                        searching = false
+                                    }
+                                },
+                                enabled = searchTerm.isNotBlank() && !searching,
+                                colors = ButtonDefaults.buttonColors(containerColor = RadioBlue)
+                            ) {
+                                if (searching) CircularProgressIndicator(Modifier.size(17.dp), color = Color.White, strokeWidth = 2.dp)
+                                else Text("⌕", fontSize = 18.sp)
+                                Spacer(Modifier.width(6.dp)); Text("Suchen")
+                            }
+                            OutlinedButton(
+                                onClick = { showOwnStream = true; ownName = ""; ownUrl = ""; probeReady = false; probeMessage = null },
+                                border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = RadioBlue)
+                            ) {
+                                Text("＋", fontSize = 18.sp)
+                                Spacer(Modifier.width(6.dp)); Text("Eigener Stream")
+                            }
+                        }
+                        searchError?.let { Text(it, color = Color(0xFFFF8A80), fontSize = 12.sp) }
+                    }
                 }
             }
         }
