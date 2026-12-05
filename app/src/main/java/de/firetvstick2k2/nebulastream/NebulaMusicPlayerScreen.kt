@@ -19,6 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.media3.common.Player
+import kotlinx.coroutines.delay
 
 private val PlayerBlue = Color(0xFF087BFF)
 private val PlayerCyan = Color(0xFF65E6FF)
@@ -35,6 +37,32 @@ fun NebulaMusicPlayerScreen(
     var showPlaylist by remember { mutableStateOf(false) }
     var boost by remember { mutableIntStateOf(100) }
     var sleepMinutes by remember { mutableIntStateOf(30) }
+    val musicController = rememberNebulaMusicController()
+    var currentTitle by remember { mutableStateOf("Noch kein Titel ausgewählt") }
+    var currentArtist by remember { mutableStateOf("Wähle Musik aus deiner Kartei") }
+    var isPlaying by remember { mutableStateOf(false) }
+    var position by remember { mutableLongStateOf(0L) }
+    var duration by remember { mutableLongStateOf(0L) }
+    var shuffleEnabled by remember { mutableStateOf(false) }
+    var repeatMode by remember { mutableIntStateOf(Player.REPEAT_MODE_OFF) }
+    LaunchedEffect(musicController) {
+        while (true) {
+            musicController?.let { controller ->
+                currentTitle = controller.currentMediaItem?.mediaMetadata?.title?.toString() ?: "Noch kein Titel ausgewählt"
+                currentArtist = controller.currentMediaItem?.mediaMetadata?.artist?.toString() ?: "Wähle Musik aus deiner Kartei"
+                isPlaying = controller.isPlaying
+                position = controller.currentPosition.coerceAtLeast(0L)
+                duration = controller.duration.takeIf { it > 0 } ?: 0L
+                shuffleEnabled = controller.shuffleModeEnabled
+                repeatMode = controller.repeatMode
+            }
+            delay(350)
+        }
+    }
+    fun timeLabel(ms: Long): String {
+        val total = (ms / 1000).coerceAtLeast(0)
+        return "%02d:%02d".format(total / 60, total % 60)
+    }
 
     Column(
         Modifier.fillMaxSize().background(
@@ -79,15 +107,18 @@ fun NebulaMusicPlayerScreen(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = {}, enabled = false) { Icon(Icons.Default.Shuffle, null, tint = PlayerMuted) }
-            IconButton(onClick = {}, enabled = false) { Icon(Icons.Default.SkipPrevious, null, tint = PlayerCyan, modifier = Modifier.size(29.dp)) }
+            IconButton(onClick = { musicController?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled } }) { Icon(Icons.Default.Shuffle, null, tint = if (shuffleEnabled) PlayerCyan else PlayerMuted) }
+            IconButton(onClick = { musicController?.seekToPreviousMediaItem() }) { Icon(Icons.Default.SkipPrevious, null, tint = PlayerCyan, modifier = Modifier.size(29.dp)) }
             Box(Modifier.size(58.dp).clip(CircleShape).background(Color(0xFFE6007E))
-                .border(2.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.PlayArrow, contentDescription = "Wiedergabe",
+                .border(2.dp, Color.White, CircleShape).clickable {
+                    musicController?.let { if (it.isPlaying) it.pause() else it.play() }
+                }, contentAlignment = Alignment.Center) {
+                Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription = if (isPlaying) "Pause" else "Wiedergabe",
                     tint = Color.White, modifier = Modifier.size(38.dp))
             }
-            IconButton(onClick = {}, enabled = false) { Icon(Icons.Default.SkipNext, null, tint = PlayerCyan, modifier = Modifier.size(29.dp)) }
-            IconButton(onClick = {}, enabled = false) { Icon(Icons.Default.Repeat, null, tint = PlayerMuted) }
+            IconButton(onClick = { musicController?.seekToNextMediaItem() }) { Icon(Icons.Default.SkipNext, null, tint = PlayerCyan, modifier = Modifier.size(29.dp)) }
+            IconButton(onClick = { musicController?.let { it.repeatMode = when (it.repeatMode) { Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL; Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE; else -> Player.REPEAT_MODE_OFF } } }) { Icon(Icons.Default.Repeat, null, tint = if (repeatMode == Player.REPEAT_MODE_OFF) PlayerMuted else PlayerCyan) }
         }
 
         Spacer(Modifier.height(20.dp))
@@ -96,9 +127,9 @@ fun NebulaMusicPlayerScreen(
                 Icon(Icons.Default.FavoriteBorder, null, tint = Color.White, modifier = Modifier.size(27.dp))
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Noch kein Titel ausgewählt", color = Color.White, fontSize = 20.sp,
+                Text(currentTitle, color = Color.White, fontSize = 20.sp,
                     fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
-                Text("Wähle Musik aus deiner Kartei", color = PlayerMuted, fontSize = 13.sp)
+                Text(currentArtist, color = PlayerMuted, fontSize = 13.sp)
             }
             IconButton(onClick = { showPlaylist = true }) {
                 Icon(Icons.Default.PlaylistAdd, null, tint = Color.White, modifier = Modifier.size(27.dp))
@@ -106,12 +137,16 @@ fun NebulaMusicPlayerScreen(
         }
 
         Spacer(Modifier.height(18.dp))
-        Slider(value = 0f, onValueChange = {}, enabled = false,
-            colors = SliderDefaults.colors(thumbColor = Color.White, disabledThumbColor = Color.White,
-                disabledActiveTrackColor = Color.White, disabledInactiveTrackColor = PlayerMuted.copy(alpha = .35f)))
+        Slider(value = if (duration > 0) position.toFloat().coerceIn(0f, duration.toFloat()) else 0f,
+            onValueChange = { position = it.toLong() },
+            onValueChangeFinished = { musicController?.seekTo(position) },
+            valueRange = 0f..(duration.coerceAtLeast(1L).toFloat()),
+            enabled = duration > 0,
+            colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White,
+                inactiveTrackColor = PlayerMuted.copy(alpha = .35f)))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("00:00", color = PlayerMuted, fontSize = 12.sp)
-            Text("--:--", color = PlayerMuted, fontSize = 12.sp)
+            Text(timeLabel(position), color = PlayerMuted, fontSize = 12.sp)
+            Text(if (duration > 0) timeLabel(duration) else "--:--", color = PlayerMuted, fontSize = 12.sp)
         }
 
         Spacer(Modifier.height(20.dp))
