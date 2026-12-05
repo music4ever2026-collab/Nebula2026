@@ -82,6 +82,9 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
     var showAddTo by remember { mutableStateOf(false) }
     var showPlaylistManager by remember { mutableStateOf(false) }
     var showFavorites by remember { mutableStateOf(false) }
+    var libraryMode by remember { mutableStateOf("Titel") }
+    var selectedAlbum by remember { mutableStateOf<String?>(null) }
+    var selectedArtist by remember { mutableStateOf<String?>(null) }
     var favoriteIds by remember {
         mutableStateOf(context.getSharedPreferences("nebula_music_favorites", 0)
             .getStringSet("ids", emptySet())?.toSet() ?: emptySet())
@@ -141,6 +144,8 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
     }
     val folders = tracks.map { it.folder }.distinct().sortedBy { it.lowercase() }
     val activePlaylist = playlists.firstOrNull { it.name == selectedPlaylist }
+    val albumGroups = tracks.filter { it.album.isNotBlank() }.groupBy { it.album }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
+    val artistGroups = tracks.filter { it.artist.isNotBlank() }.groupBy { it.artist }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
 
     Column(Modifier.fillMaxSize().background(LibraryBg).padding(horizontal = 12.dp, vertical = 8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -188,12 +193,23 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 }, label = { Text("♥ Favoriten") })
                 FilterChip(selected = selectedPlaylist != null, onClick = { showPlaylistManager = true },
                     label = { Text("Playlists") })
+                FilterChip(selected = libraryMode == "Titel", onClick = {
+                    libraryMode = "Titel"; selectedAlbum = null; selectedArtist = null
+                }, label = { Text("Titel") })
+                FilterChip(selected = libraryMode == "Alben", onClick = {
+                    libraryMode = "Alben"; selectedAlbum = null; selectedArtist = null
+                    selectedPlaylist = null; folderFilter = null
+                }, label = { Text("Alben") })
+                FilterChip(selected = libraryMode == "Interpreten", onClick = {
+                    libraryMode = "Interpreten"; selectedAlbum = null; selectedArtist = null
+                    selectedPlaylist = null; folderFilter = null
+                }, label = { Text("Interpreten") })
                 Spacer(Modifier.weight(1f))
                 Text("${visibleTracks.size} Titel", color = LibraryMuted, fontSize = 11.sp,
                     modifier = Modifier.align(Alignment.CenterVertically))
             }
 
-            if (selectedPlaylist == null && folderFilter == null && query.isBlank()) {
+            if (libraryMode == "Titel" && selectedPlaylist == null && folderFilter == null && query.isBlank()) {
                 Text("ORDNER", color = LibraryBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Row(Modifier.fillMaxWidth().heightIn(max = 74.dp)) {
                     LazyColumn(Modifier.fillMaxWidth()) {
@@ -210,12 +226,44 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 }
             }
 
-            val displayed = if (selectedPlaylist != null) {
-                val ids = activePlaylist?.trackIds.orEmpty()
-                ids.mapNotNull { id -> tracks.firstOrNull { it.id == id } }
-                    .filter { query.isBlank() || it.title.contains(query, true) || it.artist.contains(query, true) }
-            } else visibleTracks
+            val displayed = when {
+                selectedPlaylist != null -> {
+                    val ids = activePlaylist?.trackIds.orEmpty()
+                    ids.mapNotNull { id -> tracks.firstOrNull { it.id == id } }
+                        .filter { query.isBlank() || it.title.contains(query, true) || it.artist.contains(query, true) }
+                }
+                selectedAlbum != null -> tracks.filter { it.album == selectedAlbum }
+                selectedArtist != null -> tracks.filter { it.artist == selectedArtist }
+                else -> visibleTracks
+            }
 
+            if (libraryMode == "Alben" && selectedAlbum == null && selectedPlaylist == null) {
+                LazyColumn(Modifier.weight(1f)) {
+                    items(albumGroups.entries.toList(), key = { it.key }) { entry ->
+                        Row(Modifier.fillMaxWidth().clickable { selectedAlbum = entry.key }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.MusicNote, null, tint = LibraryBlue)
+                            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                                Text(entry.key, color = Color.White, fontSize = 14.sp, maxLines = 1)
+                                Text(entry.value.first().artist + " · " + entry.value.size + " Titel", color = LibraryMuted, fontSize = 11.sp, maxLines = 1)
+                            }
+                        }
+                        HorizontalDivider(color = Color.White.copy(alpha = .06f))
+                    }
+                }
+            } else if (libraryMode == "Interpreten" && selectedArtist == null && selectedPlaylist == null) {
+                LazyColumn(Modifier.weight(1f)) {
+                    items(artistGroups.entries.toList(), key = { it.key }) { entry ->
+                        Row(Modifier.fillMaxWidth().clickable { selectedArtist = entry.key }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.GraphicEq, null, tint = LibraryBlue)
+                            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                                Text(entry.key, color = Color.White, fontSize = 14.sp, maxLines = 1)
+                                Text(entry.value.map { it.album }.filter { it.isNotBlank() }.distinct().size.toString() + " Alben · " + entry.value.size + " Titel", color = LibraryMuted, fontSize = 11.sp)
+                            }
+                        }
+                        HorizontalDivider(color = Color.White.copy(alpha = .06f))
+                    }
+                }
+            } else {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (selectedPlaylist != null) "PLAYLIST-TITEL" else "TITEL", color = LibraryBlue,
                     fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -285,6 +333,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     colors = ButtonDefaults.buttonColors(containerColor = LibraryBlue)) {
                     Text("${selectedIds.size} Titel zur Playlist hinzufügen")
                 }
+            }
             }
         }
     }
