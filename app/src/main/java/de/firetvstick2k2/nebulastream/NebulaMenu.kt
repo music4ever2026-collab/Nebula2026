@@ -84,6 +84,7 @@ fun NebulaMenuDialog(
                 when (page) {
                     "settings" -> {
                         Text("Playlists", color = MenuBlue, fontWeight = FontWeight.Bold)
+                        MenuEntry("Browser – NEBULA-Startseite und Favoriten", icon = "🌐") { onOpenBrowser() }
                         Text("Gespeicherte M3U-Playlists verwalten und bei Bedarf entfernen.", color = MenuMuted)
                         if (playlists.isEmpty()) Text("Noch keine Playlist vorhanden.", color = MenuMuted)
                         else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
