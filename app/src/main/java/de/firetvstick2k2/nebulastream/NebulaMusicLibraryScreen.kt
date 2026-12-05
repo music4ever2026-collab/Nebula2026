@@ -1,0 +1,310 @@
+package de.firetvstick2k2.nebulastream
+
+import android.Manifest
+import android.content.ContentUris
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.MediaStore
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import org.json.JSONArray
+import org.json.JSONObject
+
+private val LibraryBlue = Color(0xFF087BFF)
+private val LibraryBg = Color(0xFF050A14)
+private val LibraryMuted = Color(0xFF94A3B8)
+
+private data class LibraryTrack(
+    val id: Long, val title: String, val artist: String, val album: String,
+    val folder: String, val uri: String, val duration: Long
+)
+private data class LibraryPlaylist(val name: String, val trackIds: List<Long>)
+
+@Composable
+fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
+        else Manifest.permission.READ_EXTERNAL_STORAGE
+    var granted by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED)
+    }
+    var tracks by remember { mutableStateOf<List<LibraryTrack>>(emptyList()) }
+    var query by remember { mutableStateOf("") }
+    var folderFilter by remember { mutableStateOf<String?>(null) }
+    var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var playlists by remember { mutableStateOf(loadLibraryPlaylists(context)) }
+    var selectedPlaylist by remember { mutableStateOf<String?>(null) }
+    var createName by remember { mutableStateOf("") }
+    var showCreate by remember { mutableStateOf(false) }
+    var showAddTo by remember { mutableStateOf(false) }
+    var showPlaylistManager by remember { mutableStateOf(false) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        granted = it
+    }
+
+    LaunchedEffect(granted) {
+        if (granted) {
+            val result = mutableListOf<LibraryTrack>()
+            val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+            val projection = arrayOf(
+                MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE,
+                MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM,
+                MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.DURATION
+            )
+            val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+            context.contentResolver.query(collection, projection, selection, null,
+                "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC")?.use { cursor ->
+                val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+                val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+                val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+                val albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
+                val dataCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
+                val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+                while (cursor.moveToNext()) {
+                    val id = cursor.getLong(idCol)
+                    val path = cursor.getString(dataCol).orEmpty()
+                    val folder = path.substringBeforeLast('/', "Musik")
+                    result += LibraryTrack(id, cursor.getString(titleCol) ?: "Unbekannter Titel",
+                        cursor.getString(artistCol)?.takeUnless { it == "<unknown>" } ?: "Unbekannter Interpret",
+                        cursor.getString(albumCol).orEmpty(), folder.substringAfterLast('/'),
+                        ContentUris.withAppendedId(collection, id).toString(), cursor.getLong(durationCol))
+                }
+            }
+            tracks = result
+        }
+    }
+
+    val visibleTracks = tracks.filter { track ->
+        (folderFilter == null || track.folder == folderFilter) &&
+            (query.isBlank() || track.title.contains(query, true) ||
+                track.artist.contains(query, true) || track.album.contains(query, true) ||
+                track.folder.contains(query, true))
+    }
+    val folders = tracks.map { it.folder }.distinct().sortedBy { it.lowercase() }
+    val activePlaylist = playlists.firstOrNull { it.name == selectedPlaylist }
+
+    Column(Modifier.fillMaxSize().background(LibraryBg).padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = if (selectedPlaylist != null || folderFilter != null) {
+                { selectedPlaylist = null; folderFilter = null; selectedIds = emptySet() }
+            } else onBack) {
+                Icon(Icons.Default.ArrowBack, null, tint = LibraryBlue)
+            }
+            Column(Modifier.weight(1f)) {
+                Text("MUSIK-KARTEI", color = LibraryBlue, fontSize = 11.sp,
+                    fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                Text(selectedPlaylist ?: folderFilter ?: "Bibliothek", color = Color.White,
+                    fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            }
+            IconButton(onClick = { showPlaylistManager = true }) {
+                Icon(Icons.Default.PlaylistAdd, "Playlists", tint = LibraryBlue)
+            }
+        }
+
+        OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
+            singleLine = true, placeholder = { Text("Titel, Interpret, Album oder Ordner suchen…", fontSize = 12.sp) },
+            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LibraryBlue,
+                unfocusedBorderColor = LibraryMuted.copy(alpha = .4f), focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White, cursorColor = LibraryBlue))
+
+        Spacer(Modifier.height(6.dp))
+        if (!granted) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.MusicNote, null, tint = LibraryBlue, modifier = Modifier.size(44.dp))
+                    Text("NEBULA benötigt Lesezugriff auf deine Audiodateien.", color = Color.White)
+                    Button(onClick = { permissionLauncher.launch(permission) }) { Text("Musikzugriff erlauben") }
+                }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = folderFilter == null && selectedPlaylist == null,
+                    onClick = { folderFilter = null; selectedPlaylist = null }, label = { Text("Alle") })
+                FilterChip(selected = folderFilter != null, onClick = { folderFilter = null },
+                    label = { Text("Ordner") })
+                FilterChip(selected = selectedPlaylist != null, onClick = { showPlaylistManager = true },
+                    label = { Text("Playlists") })
+                Spacer(Modifier.weight(1f))
+                Text("${visibleTracks.size} Titel", color = LibraryMuted, fontSize = 11.sp,
+                    modifier = Modifier.align(Alignment.CenterVertically))
+            }
+
+            if (selectedPlaylist == null && folderFilter == null && query.isBlank()) {
+                Text("ORDNER", color = LibraryBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth().heightIn(max = 74.dp)) {
+                    LazyColumn(Modifier.fillMaxWidth()) {
+                        items(folders) { folder ->
+                            Row(Modifier.fillMaxWidth().clickable { folderFilter = folder }
+                                .padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Folder, null, tint = LibraryBlue, modifier = Modifier.size(18.dp))
+                                Text(folder, color = Color.White, fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp))
+                                Spacer(Modifier.weight(1f))
+                                Text("${tracks.count { it.folder == folder }}", color = LibraryMuted, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                }
+            }
+
+            val displayed = if (selectedPlaylist != null) {
+                val ids = activePlaylist?.trackIds.orEmpty()
+                tracks.filter { it.id in ids }.filter { query.isBlank() || it.title.contains(query, true) || it.artist.contains(query, true) }
+            } else visibleTracks
+
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (selectedPlaylist != null) "PLAYLIST-TITEL" else "TITEL", color = LibraryBlue,
+                    fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = { selectedIds = if (selectedIds.size == displayed.size) emptySet() else displayed.map { it.id }.toSet() }) {
+                    Text(if (selectedIds.size == displayed.size && displayed.isNotEmpty()) "Keine" else "Alle markieren",
+                        color = LibraryBlue, fontSize = 11.sp)
+                }
+            }
+            LazyColumn(Modifier.weight(1f)) {
+                items(displayed, key = { it.id }) { track ->
+                    val marked = track.id in selectedIds
+                    Row(Modifier.fillMaxWidth().clickable {
+                        selectedIds = if (marked) selectedIds - track.id else selectedIds + track.id
+                    }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = marked, onCheckedChange = {
+                            selectedIds = if (it) selectedIds + track.id else selectedIds - track.id
+                        }, colors = CheckboxDefaults.colors(checkedColor = LibraryBlue))
+                        Icon(Icons.Default.MusicNote, null, tint = LibraryMuted, modifier = Modifier.size(20.dp))
+                        Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                            Text(track.title, color = Color.White, fontSize = 13.sp, maxLines = 1,
+                                fontWeight = FontWeight.Medium)
+                            Text(track.artist + "  ·  " + track.folder, color = LibraryMuted, fontSize = 10.sp, maxLines = 1)
+                        }
+                        if (selectedPlaylist != null) {
+                            TextButton(onClick = {
+                                playlists = playlists.map { p ->
+                                    if (p.name == selectedPlaylist) p.copy(trackIds = p.trackIds - track.id) else p
+                                }
+                                saveLibraryPlaylists(context, playlists)
+                            }) { Text("Entfernen", color = LibraryMuted, fontSize = 10.sp) }
+                        }
+                    }
+                    HorizontalDivider(color = Color.White.copy(alpha = .06f))
+                }
+            }
+            if (selectedIds.isNotEmpty()) {
+                Button(onClick = { showAddTo = true }, modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = LibraryBlue)) {
+                    Text("${selectedIds.size} Titel zur Playlist hinzufügen")
+                }
+            }
+        }
+    }
+
+    if (showCreate) {
+        AlertDialog(onDismissRequest = { showCreate = false }, containerColor = Color(0xFF0A1428),
+            title = { Text("Neue Playlist", color = Color.White) },
+            text = { OutlinedTextField(value = createName, onValueChange = { createName = it },
+                label = { Text("Name") }, singleLine = true) },
+            confirmButton = { TextButton(onClick = {
+                val name = createName.trim()
+                if (name.isNotEmpty() && playlists.none { it.name.equals(name, true) }) {
+                    playlists = playlists + LibraryPlaylist(name, emptyList())
+                    saveLibraryPlaylists(context, playlists)
+                    selectedPlaylist = name
+                }
+                createName = ""; showCreate = false; showPlaylistManager = true
+            }) { Text("Erstellen", color = LibraryBlue) } },
+            dismissButton = { TextButton(onClick = { showCreate = false }) { Text("Abbrechen") } })
+    }
+
+    if (showPlaylistManager) {
+        AlertDialog(onDismissRequest = { showPlaylistManager = false }, containerColor = Color(0xFF0A1428),
+            title = { Text("Meine Playlists", color = Color.White) },
+            text = {
+                Column {
+                    playlists.forEach { playlist ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f).clickable {
+                                selectedPlaylist = playlist.name; folderFilter = null; showPlaylistManager = false
+                            }.padding(vertical = 6.dp)) {
+                                Text(playlist.name, color = Color.White, fontSize = 13.sp)
+                                Text("${playlist.trackIds.size} Titel", color = LibraryMuted, fontSize = 10.sp)
+                            }
+                            TextButton(onClick = {
+                                playlists = playlists.filterNot { it.name == playlist.name }
+                                if (selectedPlaylist == playlist.name) selectedPlaylist = null
+                                saveLibraryPlaylists(context, playlists)
+                            }) { Text("Löschen", color = Color(0xFFFF7185), fontSize = 10.sp) }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showCreate = true; showPlaylistManager = false }) {
+                Text("+ Neue Playlist", color = LibraryBlue)
+            } },
+            dismissButton = { TextButton(onClick = { showPlaylistManager = false }) { Text("Schließen") } })
+    }
+
+    if (showAddTo) {
+        AlertDialog(onDismissRequest = { showAddTo = false }, containerColor = Color(0xFF0A1428),
+            title = { Text("Zur Playlist hinzufügen", color = Color.White) },
+            text = { Column {
+                playlists.forEach { playlist ->
+                    TextButton(onClick = {
+                        playlists = playlists.map { p ->
+                            if (p.name == playlist.name) p.copy(trackIds = (p.trackIds + selectedIds).distinct()) else p
+                        }
+                        saveLibraryPlaylists(context, playlists)
+                        selectedIds = emptySet(); showAddTo = false
+                    }) { Text("${playlist.name}  ·  ${playlist.trackIds.size} Titel", color = Color.White) }
+                }
+                if (playlists.isEmpty()) Text("Erstelle zuerst eine Playlist.", color = LibraryMuted)
+            } },
+            confirmButton = { TextButton(onClick = { showCreate = true; showAddTo = false }) {
+                Text("+ Neue Playlist", color = LibraryBlue)
+            } },
+            dismissButton = { TextButton(onClick = { showAddTo = false }) { Text("Abbrechen") } })
+    }
+}
+
+private fun loadLibraryPlaylists(context: android.content.Context): List<LibraryPlaylist> {
+    val raw = context.getSharedPreferences("nebula_music_library", 0).getString("playlists", "[]") ?: "[]"
+    return runCatching {
+        val array = JSONArray(raw)
+        (0 until array.length()).map { index ->
+            val item = array.getJSONObject(index)
+            val ids = item.getJSONArray("ids")
+            LibraryPlaylist(item.getString("name"), (0 until ids.length()).map { ids.getLong(it) })
+        }
+    }.getOrDefault(emptyList())
+}
+
+private fun saveLibraryPlaylists(context: android.content.Context, playlists: List<LibraryPlaylist>) {
+    val array = JSONArray()
+    playlists.forEach { playlist ->
+        val item = JSONObject().put("name", playlist.name)
+        val ids = JSONArray()
+        playlist.trackIds.forEach(ids::put)
+        item.put("ids", ids)
+        array.put(item)
+    }
+    context.getSharedPreferences("nebula_music_library", 0).edit().putString("playlists", array.toString()).apply()
+}
