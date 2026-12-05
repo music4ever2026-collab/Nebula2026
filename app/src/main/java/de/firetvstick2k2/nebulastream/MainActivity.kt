@@ -784,12 +784,13 @@ private fun NebulaHome(
                 }
                 "MP3" -> Box(Modifier.weight(1f).fillMaxSize()) {
                     var showMusicEqualizer by remember { mutableStateOf(false) }
-                    if (showMusicEqualizer) {
-                        NebulaMusicEqualizerScreen(onClose = { showMusicEqualizer = false })
-                    } else {
-                        NebulaMusicPlayerScreen(
+                    var showMusicLibrary by remember { mutableStateOf(false) }
+                    when {
+                        showMusicLibrary -> NebulaMusicLibraryScreen(onBack = { showMusicLibrary = false })
+                        showMusicEqualizer -> NebulaMusicEqualizerScreen(onClose = { showMusicEqualizer = false })
+                        else -> NebulaMusicPlayerScreen(
                             onOpenEqualizer = { showMusicEqualizer = true },
-                            onOpenLibrary = { message = "Musik-Kartei wird im nächsten Schritt angebunden." }
+                            onOpenLibrary = { showMusicLibrary = true }
                         )
                     }
                 }
