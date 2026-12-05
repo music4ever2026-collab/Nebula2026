@@ -225,7 +225,40 @@ fun NebulaMusicPlayerScreen(
         AlertDialog(
             onDismissRequest = { showPlaylist = false }, containerColor = PlayerPanel,
             title = { Text("Aktuelle Playlist / Ordner", color = Color.White) },
-            text = { Text("Sobald Titel geladen sind, erscheint hier die Trackliste. Der laufende Titel wird automatisch markiert.", color = PlayerMuted) },
+            text = {
+                val controller = musicController
+                val count = controller?.mediaItemCount ?: 0
+                if (controller == null || count == 0) {
+                    Text("Noch keine Titel in der Wiedergabewarteschlange.", color = PlayerMuted)
+                } else {
+                    LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                        itemsIndexed((0 until count).toList()) { index, _ ->
+                            val item = controller.getMediaItemAt(index)
+                            val active = index == controller.currentMediaItemIndex
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .clickable { controller.seekToDefaultPosition(index); controller.play() }
+                                    .padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(if (active) Icons.Default.GraphicEq else Icons.Default.MusicNote, null,
+                                    tint = if (active) PlayerCyan else PlayerMuted)
+                                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                                    Text(item.mediaMetadata.title?.toString() ?: "Unbekannter Titel",
+                                        color = if (active) PlayerCyan else Color.White, maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
+                                    Text(item.mediaMetadata.artist?.toString().orEmpty(), color = PlayerMuted,
+                                        fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                if (active) Text("JETZT", color = PlayerCyan, fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold)
+                            }
+                            HorizontalDivider(color = Color.White.copy(alpha = .07f))
+                        }
+                    }
+                }
+            },
             confirmButton = { TextButton(onClick = { showPlaylist = false }) { Text("SCHLIESSEN", color = PlayerCyan) } }
         )
     }
