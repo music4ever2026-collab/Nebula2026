@@ -1099,3 +1099,14 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Receiver `.NebulaSleepTimerReceiver` im Manifest registriert. Exakte Alarmplanung wird versucht; wenn Android die Berechtigung verweigert, fällt die Planung auf `setAndAllowWhileIdle` zurück und kann verzögert ausgelöst werden.
 - Relevante Commits auf `development`: `f1b03373651452819903f239e4ae721cfc812a25` (Timer-Kern/UI), `13100cfd139ec8b1bde1ac417595faf1503873e9` (Slider/Scrolling), `622c403d88827f3071c4eaccf09ee81b9326ae0c` (Manifest-Receiver), `23fa18bae7d17bdf81be65acde8af9d6619df9bf` (Neustart-Neuplanung), `4cf6a4073050f739fd60616ff5e60ae4c5c5f605` (Radio-Anbindung), `bbaadd71d900e27314cc1479761331486baa909a` (Einstellungen-Einstieg).
 - Noch offen: CI-Build verifizieren und anschließend am Android-Gerät Start/Pause/Fortsetzen/Abbrechen, Ablauf mit Radio-Wiedergabe, Skinwechsel, Einstellungen-Zugriff sowie Verhalten bei App-Hintergrund/Neustart testen. Video- und Audio-Player-Anbindung folgt erst in deren jeweiligen Ausbauphasen.
+
+
+## Untere Hauptnavigation – Android-Inset, kompaktere Icons und MP3-Platzhalter (2026-12-05)
+- Nutzerwunsch anhand des Gerät-Screenshots: Die untere Navigationsleiste darf nicht hinter der Android-Systemnavigation liegen; alle NEBULA-Schaltflächen müssen vollständig sichtbar und antippbar bleiben.
+- Die untere Leiste bleibt nahe am unteren Rand des App-Inhalts. Die Haupt-Column berücksichtigt jetzt zusätzlich zu den Statusleisten-Insets auch `WindowInsets.navigationBars`, sodass der App-Inhalt oberhalb der Android-Navigationsleiste endet.
+- Navigations-Icons und Labels werden kompakter gruppiert und mittig angeordnet, statt über die gesamte Bildschirmbreite verteilt zu sein.
+- Neue Hauptkategorie **MP3** als leerer Platzhalter ergänzt. Sie zeigt aktuell „Noch keine MP3-Dateien vorhanden.“; Wiedergabe-/Bibliotheksfunktionen sind damit ausdrücklich noch nicht implementiert.
+- Bestehende Kategorien und ihre Reihenfolge bleiben erhalten; MP3 wird als zusätzlicher Eintrag nach Player angefügt.
+- Commit auf `development`: `0a47823190232e918835a1b99f048c0b9bc85218`.
+- CI-Build und Gerätetest stehen noch aus. Auf dem Gerät prüfen: Android-Navigationsleiste überdeckt keine NEBULA-Buttons; alle sieben Kategorien sind erreichbar und die kompaktere Anordnung wirkt stimmig.
+- `main` wurde nicht verändert.
