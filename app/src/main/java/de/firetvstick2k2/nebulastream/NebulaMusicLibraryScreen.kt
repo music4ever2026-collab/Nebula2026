@@ -34,6 +34,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import android.net.Uri
 
 private val LibraryBlue = Color(0xFF087BFF)
 private val LibraryBg = Color(0xFF050A14)
@@ -80,6 +81,19 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
     var showCreate by remember { mutableStateOf(false) }
     var showAddTo by remember { mutableStateOf(false) }
     var showPlaylistManager by remember { mutableStateOf(false) }
+    var showFavorites by remember { mutableStateOf(false) }
+    var favoriteIds by remember {
+        mutableStateOf(context.getSharedPreferences("nebula_music_favorites", 0)
+            .getStringSet("ids", emptySet())?.toSet() ?: emptySet())
+    }
+    DisposableEffect(context) {
+        val prefs = context.getSharedPreferences("nebula_music_favorites", 0)
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
+            if (key == "ids") favoriteIds = p.getStringSet("ids", emptySet())?.toSet() ?: emptySet()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         granted = it
@@ -92,7 +106,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
             val projection = arrayOf(
                 MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE,
                 MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM,
-                MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.DURATION
+                MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.ALBUM_ID
             )
             val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
             context.contentResolver.query(collection, projection, selection, null,
@@ -103,6 +117,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 val albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
                 val dataCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
                 val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+                val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(idCol)
                     val path = cursor.getString(dataCol).orEmpty()
@@ -110,7 +125,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     result += LibraryTrack(id, cursor.getString(titleCol) ?: "Unbekannter Titel",
                         cursor.getString(artistCol)?.takeUnless { it == "<unknown>" } ?: "Unbekannter Interpret",
                         cursor.getString(albumCol).orEmpty(), folder.substringAfterLast('/'),
-                        ContentUris.withAppendedId(collection, id).toString(), cursor.getLong(durationCol))
+                        ContentUris.withAppendedId(collection, id).toString(), cursor.getLong(durationCol), cursor.getLong(albumIdCol))
                 }
             }
             tracks = result
@@ -119,6 +134,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
 
     val visibleTracks = tracks.filter { track ->
         (folderFilter == null || track.folder == folderFilter) &&
+            (!showFavorites || track.id.toString() in favoriteIds) &&
             (query.isBlank() || track.title.contains(query, true) ||
                 track.artist.contains(query, true) || track.album.contains(query, true) ||
                 track.folder.contains(query, true))
@@ -165,6 +181,11 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     onClick = { folderFilter = null; selectedPlaylist = null }, label = { Text("Alle") })
                 FilterChip(selected = folderFilter != null, onClick = { folderFilter = null },
                     label = { Text("Ordner") })
+                FilterChip(selected = showFavorites, onClick = {
+                    showFavorites = !showFavorites
+                    selectedPlaylist = null
+                    folderFilter = null
+                }, label = { Text("♥ Favoriten") })
                 FilterChip(selected = selectedPlaylist != null, onClick = { showPlaylistManager = true },
                     label = { Text("Playlists") })
                 Spacer(Modifier.weight(1f))
@@ -222,6 +243,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                                             .setTitle(queuedTrack.title)
                                             .setArtist(queuedTrack.artist)
                                             .setAlbumTitle(queuedTrack.album)
+                                            .setArtworkUri(Uri.parse("content://media/external/audio/albumart/" + queuedTrack.albumId))
                                             .build())
                                         .build()
                                 }
