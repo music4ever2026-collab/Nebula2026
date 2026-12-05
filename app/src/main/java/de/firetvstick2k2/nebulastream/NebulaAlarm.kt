@@ -17,6 +17,7 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -180,9 +181,12 @@ class NebulaAlarmStopReceiver : BroadcastReceiver() {
 
 class NebulaAlarmService : Service() {
     private var ringtone: Ringtone? = null
+    private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onCreate() {
         super.onCreate()
+        wakeLock = (getSystemService(Context.POWER_SERVICE) as PowerManager)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "NebulaStream:RadioAlarm").apply { acquire() }
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
@@ -232,6 +236,8 @@ class NebulaAlarmService : Service() {
     override fun onDestroy() {
         ringtone?.stop()
         ringtone = null
+        wakeLock?.let { if (it.isHeld) it.release() }
+        wakeLock = null
         (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(ALARM_NOTIFICATION_ID)
         super.onDestroy()
     }
