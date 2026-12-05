@@ -1,5 +1,6 @@
 package de.firetvstick2k2.nebulastream
 
+import android.app.ActivityManager
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -23,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -57,6 +59,13 @@ internal data class NebulaSleepTimerState(
 internal object NebulaSleepTimer {
     private fun prefs(context: Context) =
         context.getSharedPreferences(SLEEP_PREFS, Context.MODE_PRIVATE)
+
+    fun closeAppAfterFinish(context: Context): Boolean =
+        prefs(context).getBoolean("close_app_after_finish", false)
+
+    fun setCloseAppAfterFinish(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean("close_app_after_finish", enabled).apply()
+    }
 
     fun state(context: Context): NebulaSleepTimerState {
         val p = prefs(context)
@@ -131,6 +140,12 @@ internal object NebulaSleepTimer {
         prefs(context).edit().putBoolean("running", false).putBoolean("paused", false)
             .putLong("deadline", 0L).putLong("remaining", 0L).apply()
         context.sendBroadcast(Intent(ACTION_SLEEP_STOP_PLAYBACK).setPackage(context.packageName))
+        if (closeAppAfterFinish(context)) {
+            val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            activityManager.appTasks.forEach { task ->
+                runCatching { task.finishAndRemoveTask() }
+            }
+        }
     }
 }
 
@@ -151,6 +166,7 @@ fun NebulaSleepTimerPanel(modifier: Modifier = Modifier) {
     var hours by remember { mutableIntStateOf(0) }
     var minutes by remember { mutableIntStateOf(30) }
     var timerState by remember { mutableStateOf(NebulaSleepTimer.state(context)) }
+    var closeAppAfterFinish by remember { mutableStateOf(NebulaSleepTimer.closeAppAfterFinish(context)) }
     LaunchedEffect(Unit) {
         while (true) {
             timerState = NebulaSleepTimer.state(context)
@@ -189,6 +205,26 @@ fun NebulaSleepTimerPanel(modifier: Modifier = Modifier) {
                             Text("${preset}m", color = blue)
                         }
                     }
+                }
+            }
+            Surface(color = Color(0xFF101A29), shape = RoundedCornerShape(12.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("NEBULA nach Timer beenden", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("Wiedergabe stoppen und App-Fenster schließen",
+                            color = Color(0xFF9AA9B8), style = MaterialTheme.typography.bodySmall)
+                    }
+                    Switch(
+                        checked = closeAppAfterFinish,
+                        onCheckedChange = {
+                            closeAppAfterFinish = it
+                            NebulaSleepTimer.setCloseAppAfterFinish(context, it)
+                        }
+                    )
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
