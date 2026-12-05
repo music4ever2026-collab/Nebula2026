@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import android.media.audiofx.LoudnessEnhancer
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.DefaultRenderersFactory
@@ -69,6 +70,11 @@ class NebulaMusicService : MediaSessionService() {
 
         val exoPlayer = ExoPlayer.Builder(this, renderersFactory).build()
         player = exoPlayer
+        exoPlayer.addListener(object : Player.Listener {
+            override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                setVolumeBoost(boostPercent)
+            }
+        })
         mediaSession = MediaSession.Builder(this, exoPlayer).build()
         setVolumeBoost(boostPercent)
         scheduleSleepTimer(controlPreferences.getLong("sleep_deadline_ms", 0L))
