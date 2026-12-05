@@ -779,7 +779,14 @@ private fun NebulaHome(
             }
 
             if (!playerFullscreen && !(selectedSection == "Aktuell" && isLandscape)) {
-                NavigationBar(containerColor = NebulaPanel, contentColor = NeonBlue) {
+                Row(
+                    Modifier.fillMaxWidth()
+                        .height(43.dp)
+                        .background(NebulaPanel)
+                        .padding(horizontal = 3.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(1.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     listOf(
                         "TV" to "📺",
                         "Aktuell" to "📰",
@@ -788,19 +795,26 @@ private fun NebulaHome(
                         "Discovery" to "✨",
                         "Player" to "▶"
                     ).forEach { (label, glyph) ->
-                        NavigationBarItem(
-                            selected = selectedSection == label,
-                            onClick = { selectedSection = label },
-                            icon = { Text(glyph, fontSize = 16.sp) },
-                            label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = NeonBlue,
-                                selectedTextColor = NeonBlue,
-                                indicatorColor = Color(0xFF071A28),
-                                unselectedIconColor = MutedText,
-                                unselectedTextColor = MutedText
+                        val selected = selectedSection == label
+                        Column(
+                            Modifier.weight(1f).fillMaxHeight()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (selected) Color(0xFF071A28) else Color.Transparent)
+                                .clickable { selectedSection = label }
+                                .padding(vertical = 1.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(glyph, fontSize = 16.sp, lineHeight = 17.sp)
+                            Text(
+                                label,
+                                maxLines = 1,
+                                fontSize = 8.sp,
+                                lineHeight = 9.sp,
+                                color = if (selected) NeonBlue else MutedText,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
                             )
-                        )
+                        }
                     }
                 }
             }
