@@ -782,14 +782,8 @@ private fun NebulaHome(
                             color = MutedText, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                "MP3" -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("MP3", color = NeonBlue, fontSize = 22.sp,
-                            fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                        Text("Noch keine MP3-Dateien vorhanden.",
-                            color = MutedText, style = MaterialTheme.typography.bodyMedium)
-                    }
+                "MP3" -> Box(Modifier.weight(1f).fillMaxSize()) {
+                    NebulaMusicEqualizerScreen(onClose = { selectedSection = "TV" })
                 }
             }
 
