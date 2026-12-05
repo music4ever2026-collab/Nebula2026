@@ -104,3 +104,14 @@ Bitte zuerst die oben genannten Dateien und den zentralen Handoff direkt aus dem
 - Vor der Umsetzung zuerst vorhandene Timer-/Alarm-Komponenten, App-Berechtigungen, Lifecycle und Benachrichtigungs-/Alarm-Architektur prüfen und nach Möglichkeit bestehende App-Funktionen anbinden statt doppelte Systeme zu bauen.
 - Die Touch-Erkennung zum Öffnen des Panels bei beliebiger Bildschirmberührung war in der ersten Fassung nicht umgesetzt. Sie ist nicht Teil der bestätigten Abnahme und bleibt nur bei erneutem Wunsch ein separates optionales Thema.
 - Weiterhin ausschließlich Repository `music4ever2026-collab/Nebula2026`, Branch `development`; `main` unverändert lassen.
+
+
+## Funktionsausbau Timer & Wecker – erweiterter Scope (2026-12-05)
+- Nutzer bestätigt den geplanten Ausbau der Timer- und Wecker-Platzhalter zu echten Funktionen.
+- Neue verbindliche Anforderung: Timer und Wecker müssen nicht nur über die linke NEBULA-VIKING-Steuerleiste erreichbar und bedienbar sein, sondern auch über den allgemeinen Bereich **Einstellungen** konfiguriert werden können.
+- Ziel ist eine gemeinsame zentrale Implementierung und ein gemeinsamer Einstellungs-/Zustandsbestand; Viking-Leiste und Einstellungen sind zwei Zugangswege zu denselben Timer-/Wecker-Funktionen, keine getrennten Implementierungen.
+- Timer-Umfang: Dauer einstellen, starten, pausieren, fortsetzen und abbrechen.
+- Wecker-Umfang: Uhrzeit einstellen, aktivieren/deaktivieren, Wiederholung konfigurieren und Alarmton auswählen/einstellen.
+- Zuverlässigkeit: Alarm-/Timer-Auslösung soll – soweit Android-Betriebssystem und Berechtigungen es zulassen – auch funktionieren, wenn NEBULA nicht im Vordergrund ist. Exakte Alarm- und Benachrichtigungs-APIs, Berechtigungen und Verhalten bei App-Neustart anhand der bestehenden Projektarchitektur und Android-Zielversion prüfen.
+- Vor der Implementierung vorhandene Timer-/Alarm-Komponenten, Settings-Navigation, Persistenz, Audio-/Alarmton-Verwaltung und Android-Manifest/Berechtigungen untersuchen. Bestehende Komponenten wiederverwenden und keine parallelen Systeme anlegen.
+- Arbeitsregeln: ausschließlich `music4ever2026-collab/Nebula2026`, Branch `development`; `main` unverändert lassen. Vor Umsetzung aktuelle Dateien aus GitHub lesen.
