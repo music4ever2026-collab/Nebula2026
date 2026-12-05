@@ -18,6 +18,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -817,7 +821,13 @@ private fun NebulaHome(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Text(glyph, fontSize = 16.sp, lineHeight = 17.sp)
+                            when (label) {
+                                "Player" -> Icon(Icons.Filled.PlayArrow, contentDescription = "Player",
+                                    tint = if (selected) NeonBlue else MutedText, modifier = Modifier.size(19.dp))
+                                "MP3" -> Icon(Icons.Filled.MusicNote, contentDescription = "MP3",
+                                    tint = if (selected) NeonBlue else MutedText, modifier = Modifier.size(19.dp))
+                                else -> Text(glyph, fontSize = 16.sp, lineHeight = 17.sp)
+                            }
                             Text(
                                 label,
                                 maxLines = 1,
