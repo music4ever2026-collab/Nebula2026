@@ -24,6 +24,11 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.ContentScale
 import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -33,6 +38,7 @@ enum class RadioVisualizerSkin(val label: String) {
     NEON_BARS("NEON BARS"),
     NEBULA_MUSIC("NEBULA MUSIC"),
     DJANE("NEBULA DJANE"),
+    NEBULA_VIKING("NEBULA VIKING"),
     NEBULA_PULSE("NEBULA PULSE")
 }
 
@@ -59,12 +65,46 @@ fun NebulaRadioVisualization(
         RadioVisualizerSkin.DJANE -> NebulaDjaneSkin(
             channelName, spectrum, landscape, frameRatio, resizeMode, modifier
         )
+        RadioVisualizerSkin.NEBULA_VIKING -> NebulaVikingSkin(modifier = modifier)
         RadioVisualizerSkin.NEBULA_PULSE -> NebulaPulseSkin(
             spectrum = spectrum,
             landscape = landscape,
             modifier = modifier
         )
     }
+}
+
+@Composable
+private fun NebulaVikingSkin(modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val player = remember(context) {
+        ExoPlayer.Builder(context.applicationContext).build().apply {
+            volume = 0f
+            repeatMode = Player.REPEAT_MODE_ONE
+            setMediaItem(MediaItem.fromUri("asset:///skins/NEBULA_VIKING_SKIN_LOOP_43s.mp4"))
+            playWhenReady = true
+            prepare()
+        }
+    }
+
+    DisposableEffect(player) {
+        onDispose { player.release() }
+    }
+
+    AndroidView(
+        modifier = modifier,
+        factory = { viewContext ->
+            PlayerView(viewContext).apply {
+                useController = false
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                setShutterBackgroundColor(android.graphics.Color.BLACK)
+                player = player
+            }
+        },
+        update = { playerView ->
+            if (playerView.player !== player) playerView.player = player
+        }
+    )
 }
 
 @Composable
