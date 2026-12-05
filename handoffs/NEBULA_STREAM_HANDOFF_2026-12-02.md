@@ -1071,3 +1071,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Vor Codeänderungen bestehende Timer-/Alarm-Komponenten, Settings-Navigation, Persistenz, Alarmtonverwaltung und Manifest-Berechtigungen untersuchen und vorhandene Infrastruktur wiederverwenden.
 - Weiterhin ausschließlich Repository `music4ever2026-collab/Nebula2026`, Branch `development`; `main` bleibt unangetastet.
 - Detailübergabe: `handoffs/NEBULA_VIKING_LEFT_CONTROL_PANEL_HANDOFF_2026-12-05.md`.
+
+
+## Timer & Wecker – gemeinsame Bedienung in sämtlichen Skins (2026-12-05)
+- Weitere verbindliche Nutzeranforderung: Die Timer- und Wecker-Bedienelemente sind in jedem Skin vorhanden und müssen in **allen Skins** tatsächlich funktionieren.
+- Jeder Timer-/Wecker-Button in jedem Skin wird mit derselben zentralen Implementierung verbunden. Kein Button darf auf einer alten Platzhalterseite, einer nicht verbundenen Aktion oder einer separaten skin-eigenen Implementierung verbleiben.
+- Timer und Wecker sind über alle Skins hinweg zustands- und einstellungsgleich. Änderungen oder laufende Timer/Wecker müssen unabhängig davon sichtbar bzw. bedienbar sein, über welchen Skin der Nutzer zugreift.
+- Zugangswege: Timer-/Wecker-Buttons in jedem Skin, Viking-Holzpanel sowie allgemeiner Bereich **Einstellungen**. Alle drei Wege verwenden denselben zentralen Funktions- und Persistenzbestand.
+- Vor Abschluss der Umsetzung jeden Skin und jede zugehörige Button-Aktion einzeln inventarisieren und testen. Die Viking-Panel-Abnahme bleibt bestehen; das Panel-Design soll nicht unnötig verändert werden.
