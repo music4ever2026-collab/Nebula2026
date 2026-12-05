@@ -44,6 +44,7 @@ private val BrowserMuted = Color(0xFF9AA9B8)
 private val MediaGreen = Color(0xFF35D07F)
 
 private data class BrowserFavorite(val title: String, val url: String)
+private const val MAX_BROWSER_FAVORITES = 10
 
 @Composable
 fun NebulaBrowserScreen(onClose: () -> Unit) {
@@ -53,7 +54,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     var startPage by remember { mutableStateOf(true) }
     val favorites = remember { mutableStateListOf<BrowserFavorite>().apply {
         val raw = context.getSharedPreferences("nebula_browser_favorites", android.content.Context.MODE_PRIVATE).getString("items", "[]")
-        runCatching { JSONArray(raw).let { array -> for (i in 0 until array.length()) { val item = array.getJSONObject(i); add(BrowserFavorite(item.optString("title"), item.optString("url"))) } } }
+        runCatching { JSONArray(raw).let { array -> for (i in 0 until minOf(array.length(), MAX_BROWSER_FAVORITES)) { val item = array.getJSONObject(i); add(BrowserFavorite(item.optString("title"), item.optString("url"))) } } }
     } }
     var progress by remember { mutableIntStateOf(0) }
     var canGoBack by remember { mutableStateOf(false) }
@@ -167,7 +168,13 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                 TextButton(onClick = {
                     val current = webView?.url
                     if (!current.isNullOrBlank() && current != "about:blank" && favorites.none { it.url == current }) {
-                        favorites.add(BrowserFavorite(webView?.title?.takeIf { it.isNotBlank() } ?: current, current)); saveFavorites()
+                        if (favorites.size >= MAX_BROWSER_FAVORITES) {
+                            browserError = "Du kannst maximal 10 Favoriten speichern. Entferne zuerst einen bestehenden Favoriten."
+                        } else {
+                            favorites.add(BrowserFavorite(webView?.title?.takeIf { it.isNotBlank() } ?: current, current))
+                            saveFavorites()
+                            browserError = null
+                        }
                     }
                 }) { Text(if (favorites.any { it.url == webView?.url }) "♥" else "♡", color = Color(0xFFFF5B8A), style = MaterialTheme.typography.headlineSmall) }
                 TextButton(onClick = onClose) { Text("Schließen", color = BrowserBlue) }
@@ -230,7 +237,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                         Text("Suchen")
                     }
                 }
-                Text("NEBULA FAVORITEN", color = BrowserBlue, style = MaterialTheme.typography.titleMedium)
+                Text("NEBULA FAVORITEN  ·  ${favorites.size}/$MAX_BROWSER_FAVORITES", color = BrowserBlue, style = MaterialTheme.typography.titleMedium)
                 if (favorites.isEmpty()) Text("Deine gespeicherten Webseiten erscheinen hier.", color = BrowserMuted)
                 favorites.forEach { favorite ->
                     var askDelete by remember(favorite.url) { mutableStateOf(false) }
