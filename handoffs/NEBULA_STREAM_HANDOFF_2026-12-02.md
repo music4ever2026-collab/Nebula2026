@@ -1042,3 +1042,9 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Geänderte Dateien: RadioVisualizerSkins.kt und RadioScreen.kt.
 - CI-Build und echter Gerätetest stehen noch aus. Prüfen: Video startet im NEBULA-VIKING-Skin, läuft stumm und wiederholt sich; beim Wechsel zu anderen Skins und beim Schließen des Cockpits wird der Video-Player freigegeben.
 - Lizenz-/Rechtehinweis: Private Repository-Sichtbarkeit schützt den Test-Asset vor öffentlichem Repository-Zugriff, ersetzt aber keine erforderliche Nutzungserlaubnis für Ausgangsmaterial.
+
+
+## NEBULA VIKING – Compile-Korrektur (2026-12-05)
+- GitHub Actions Run #366 schlug nicht wegen Kontingent/Billing fehl, sondern beim Kotlin-Compile in RadioVisualizerSkins.kt:101 (`val cannot be reassigned`).
+- Ursache: Receiver-Scope in PlayerView.apply; Zuweisung auf `this.player = player` korrigiert.
+- Nächster Actions-Lauf soll bestätigen, dass Kotlin-Compile und APK-Build erfolgreich sind. Gerätetest weiterhin ausstehend.
