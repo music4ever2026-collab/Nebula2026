@@ -2,6 +2,8 @@ package de.firetvstick2k2.nebulastream
 
 import android.app.Activity
 import android.content.Context
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.media.audiofx.Visualizer
 import androidx.compose.foundation.background
@@ -45,6 +47,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -158,6 +161,23 @@ fun NebulaRadioScreen() {
     val auditionedUrls = remember { mutableStateListOf<String>() }
     val player = remember {
         ExoPlayer.Builder(context).build().apply { playWhenReady = false }
+    }
+
+    DisposableEffect(player) {
+        val sleepReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: android.content.Intent?) {
+                if (intent?.action == ACTION_SLEEP_STOP_PLAYBACK) {
+                    player.stop()
+                    playing = false
+                    probeReady = false
+                }
+            }
+        }
+        ContextCompat.registerReceiver(
+            context, sleepReceiver, IntentFilter(ACTION_SLEEP_STOP_PLAYBACK),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        onDispose { context.unregisterReceiver(sleepReceiver) }
     }
 
     DisposableEffect(player) {
@@ -706,18 +726,9 @@ private fun NebulaRadioLandscapeCockpit(
                     Box(
                         Modifier.fillMaxWidth().weight(0.70f)
                             .border(1.dp, RadioBlue.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
-                            .background(Color(0xB5080B12), RoundedCornerShape(18.dp)),
-                        contentAlignment = Alignment.Center
+                            .background(Color(0xB5080B12), RoundedCornerShape(18.dp))
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("RADIO-TIMER",
-                                color = RadioBlue, fontSize = (cockpitHeight.value * 0.055f).sp,
-                                fontWeight = FontWeight.Black)
-                            Text("Der Timer wird im nächsten Ausbauschritt aktiviert.",
-                                color = Color.White, fontSize = (cockpitHeight.value * 0.032f).sp,
-                                textAlign = TextAlign.Center)
-                        }
+                        NebulaSleepTimerPanel(Modifier.fillMaxWidth())
                     }
                 }
                 RadioCockpitPage.ALARM -> {
