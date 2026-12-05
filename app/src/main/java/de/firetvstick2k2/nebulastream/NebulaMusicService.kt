@@ -1,6 +1,8 @@
 package de.firetvstick2k2.nebulastream
 
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
 import android.media.audiofx.LoudnessEnhancer
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -20,11 +22,22 @@ class NebulaMusicService : MediaSessionService() {
     private var mediaSession: MediaSession? = null
     private var loudnessEnhancer: LoudnessEnhancer? = null
     private var boostPercent: Int = 100
+    private lateinit var controlPreferences: SharedPreferences
+    private val timerHandler = Handler(Looper.getMainLooper())
+    private var sleepTimerRunnable: Runnable? = null
     private lateinit var eqProcessor: NebulaParametricEqProcessor
     private lateinit var eqPreferences: SharedPreferences
 
     private val eqPreferenceListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> loadEqSettings() }
+
+    private val controlPreferenceListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+            when (key) {
+                "boost_percent" -> setVolumeBoost(prefs.getInt("boost_percent", 100))
+                "sleep_deadline_ms" -> scheduleSleepTimer(prefs.getLong("sleep_deadline_ms", 0L))
+            }
+        }
 
     override fun onCreate() {
         super.onCreate()
@@ -33,6 +46,10 @@ class NebulaMusicService : MediaSessionService() {
         eqProcessor = NebulaParametricEqProcessor()
         loadEqSettings()
         eqPreferences.registerOnSharedPreferenceChangeListener(eqPreferenceListener)
+
+        controlPreferences = getSharedPreferences("nebula_music_player_controls", MODE_PRIVATE)
+        boostPercent = controlPreferences.getInt("boost_percent", 100).coerceIn(0, 200)
+        controlPreferences.registerOnSharedPreferenceChangeListener(controlPreferenceListener)
 
         // Keep float output disabled: Media3's PCM processor chain needs integer PCM.
         // This custom sink intentionally processes decoded PCM instead of passthrough.
@@ -53,6 +70,8 @@ class NebulaMusicService : MediaSessionService() {
         val exoPlayer = ExoPlayer.Builder(this, renderersFactory).build()
         player = exoPlayer
         mediaSession = MediaSession.Builder(this, exoPlayer).build()
+        setVolumeBoost(boostPercent)
+        scheduleSleepTimer(controlPreferences.getLong("sleep_deadline_ms", 0L))
     }
 
     private fun loadEqSettings() {
@@ -102,6 +121,27 @@ class NebulaMusicService : MediaSessionService() {
 
     fun currentVolumeBoost(): Int = boostPercent
 
+    private fun scheduleSleepTimer(deadlineMs: Long) {
+        sleepTimerRunnable?.let(timerHandler::removeCallbacks)
+        sleepTimerRunnable = null
+        if (deadlineMs <= 0L) return
+
+        val remainingMs = deadlineMs - System.currentTimeMillis()
+        if (remainingMs <= 0L) {
+            player?.pause()
+            controlPreferences.edit().remove("sleep_deadline_ms").apply()
+            return
+        }
+
+        val task = Runnable {
+            player?.pause()
+            controlPreferences.edit().remove("sleep_deadline_ms").apply()
+            sleepTimerRunnable = null
+        }
+        sleepTimerRunnable = task
+        timerHandler.postDelayed(task, remainingMs)
+    }
+
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
         mediaSession
 
@@ -109,6 +149,11 @@ class NebulaMusicService : MediaSessionService() {
         if (::eqPreferences.isInitialized) {
             eqPreferences.unregisterOnSharedPreferenceChangeListener(eqPreferenceListener)
         }
+        if (::controlPreferences.isInitialized) {
+            controlPreferences.unregisterOnSharedPreferenceChangeListener(controlPreferenceListener)
+        }
+        sleepTimerRunnable?.let(timerHandler::removeCallbacks)
+        sleepTimerRunnable = null
         loudnessEnhancer?.release()
         loudnessEnhancer = null
         mediaSession?.release()
