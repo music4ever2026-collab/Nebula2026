@@ -143,8 +143,10 @@ fun NebulaMenuDialog(
                         MenuEntry(stringResource(R.string.menu_import_url), icon = "🔗") { onImportUrl() }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
                         Text(stringResource(R.string.menu_groups), color = MenuBlue, fontWeight = FontWeight.Bold)
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            items(groups) { group -> MenuEntry(group, selectedGroup == group, icon = "📁") { onSelectGroup(group) } }
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            groups.forEach { group ->
+                                MenuEntry(group, selectedGroup == group, icon = "📁") { onSelectGroup(group) }
+                            }
                         }
                     }
                     "program" -> MenuEntry(stringResource(R.string.menu_open_epg), icon = "🗓️") { onOpenEpg() }
