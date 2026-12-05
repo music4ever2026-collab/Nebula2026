@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -161,7 +163,7 @@ fun NebulaSleepTimerPanel(modifier: Modifier = Modifier) {
     val display = "%02d:%02d:%02d".format(seconds / 3600L, (seconds % 3600L) / 60L, seconds % 60L)
     Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = Color(0xFF080B12)),
         shape = RoundedCornerShape(18.dp)) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("NEBULA SLEEP TIMER", color = blue, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp, fontSize = 18.sp)
             Text("Die Wiedergabe wird nach Ablauf automatisch beendet.", color = Color(0xFF9AA9B8))
             Surface(color = Color(0xFF050A14), shape = RoundedCornerShape(16.dp)) {
@@ -180,7 +182,7 @@ fun NebulaSleepTimerPanel(modifier: Modifier = Modifier) {
                 Slider(value = hours.toFloat(), onValueChange = { hours = it.toInt() }, valueRange = 0f..12f, steps = 11)
                 Text("MINUTEN  ·  $minutes", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
                 Slider(value = minutes.toFloat(), onValueChange = { minutes = (it.toInt() / 5) * 5 },
-                    valueRange = 5f..55f, steps = 9)
+                    valueRange = 0f..55f, steps = 10)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(15, 30, 45, 60, 90).forEach { preset ->
                         TextButton(onClick = { hours = preset / 60; minutes = preset % 60 }) {
