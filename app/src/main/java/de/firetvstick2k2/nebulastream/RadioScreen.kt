@@ -740,6 +740,7 @@ private fun NebulaRadioLandscapeCockpit(
             )
         }
 
+        if (selectedPage == RadioCockpitPage.NEBULA_VIKING) {
         // Viking control panel: independent overlay; it never replaces or recreates the player.
         Row(
             modifier = Modifier
@@ -831,6 +832,7 @@ private fun NebulaRadioLandscapeCockpit(
             ) {
                 Text(if (leftPanelOpen) "‹" else "ᚱ", color = RadioBlue, fontSize = 17.sp, fontWeight = FontWeight.Black)
             }
+        }
         }
     }
 }
