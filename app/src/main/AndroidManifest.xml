@@ -23,6 +23,7 @@
         android:theme="@android:style/Theme.Material.NoActionBar">
         <receiver
             android:name=".NebulaMp3WidgetProvider"
+            android:label="@string/widget_mp3_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -36,6 +37,7 @@
             android:exported="false" />
         <receiver
             android:name=".NebulaRadioWidgetProvider"
+            android:label="@string/widget_radio_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
