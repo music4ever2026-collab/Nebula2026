@@ -493,6 +493,7 @@ private fun NebulaHome(
     var deletePlaylistId by remember { mutableStateOf<String?>(null) }
     var selectedChannel by remember { mutableStateOf<TvChannel?>(null) }
     var playerFullscreen by remember { mutableStateOf(false) }
+    var divxFullscreenActive by remember { mutableStateOf(false) }
     var playlistUrl by remember { mutableStateOf("") }
     var playlistName by remember { mutableStateOf("") }
     var renameValue by remember { mutableStateOf("") }
@@ -570,7 +571,7 @@ private fun NebulaHome(
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .windowInsetsPadding(WindowInsets.navigationBars)
         ) {
-            Row(
+            if (!divxFullscreenActive) Row(
                 Modifier.fillMaxWidth().background(NebulaPanel)
                     .padding(horizontal = 18.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -815,7 +816,7 @@ private fun NebulaHome(
                     )
                 }
                 "DivX" -> Box(Modifier.weight(1f).fillMaxWidth()) {
-                    NebulaDivxScreen()
+                    NebulaDivxScreen(onFullscreenChanged = { divxFullscreenActive = it })
                 }
                 "MP3" -> Box(Modifier.weight(1f).fillMaxSize()) {
                     var showMusicEqualizer by remember { mutableStateOf(false) }
@@ -831,7 +832,7 @@ private fun NebulaHome(
                 }
             }
 
-            if (!playerFullscreen && !(selectedSection == "Aktuell" && isLandscape)) {
+            if (!divxFullscreenActive && !playerFullscreen && !(selectedSection == "Aktuell" && isLandscape)) {
                 Row(
                     Modifier.fillMaxWidth()
                         .height(43.dp)

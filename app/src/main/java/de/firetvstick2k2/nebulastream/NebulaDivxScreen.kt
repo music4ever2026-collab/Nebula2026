@@ -75,7 +75,7 @@ private data class DivxFolder(
 )
 
 @Composable
-fun NebulaDivxScreen() {
+fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
     val permission = remember {
         if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_VIDEO
@@ -91,6 +91,11 @@ fun NebulaDivxScreen() {
     var selectedVideo by remember { mutableStateOf<DivxVideo?>(null) }
     var playerQueue by remember { mutableStateOf<List<DivxVideo>>(emptyList()) }
     var refreshToken by remember { mutableIntStateOf(0) }
+
+    DisposableEffect(selectedVideo != null) {
+        onFullscreenChanged(selectedVideo != null)
+        onDispose { onFullscreenChanged(false) }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasPermission = granted
