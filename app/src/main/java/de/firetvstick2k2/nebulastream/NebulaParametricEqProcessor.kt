@@ -34,7 +34,8 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         val bands: List<Band> = DEFAULT_BANDS,
         val bassEnabled: Boolean = true,
         val bassBands: List<Band> = DEFAULT_BASS_BANDS,
-        val autoPreamp: Boolean = true
+        val preampMode: String = "auto",
+        val manualPreampDb: Float = 0f
     )
 
     private data class Coefficients(
@@ -92,9 +93,9 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
                 ((input.position() / 2) % channelCount)
             } else 0
             var sample = input.short.toDouble() / 32768.0
-            if (snapshot.autoPreamp) sample *= preampLinear
-            if (snapshot.enabled) sample = processFilters(sample, eqFilters, eqStates, channel)
+            sample *= preampLinear
             if (snapshot.bassEnabled) sample = processFilters(sample, bassFilters, bassStates, channel)
+            if (snapshot.enabled) sample = processFilters(sample, eqFilters, eqStates, channel)
             sample *= outputGain
             val pcm = (sample.coerceIn(-1.0, 0.999969482421875) * 32768.0).toInt()
             output.putShort(pcm.toShort())
@@ -121,7 +122,12 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
             (if (snapshot.bassEnabled) snapshot.bassBands else emptyList())
         // Conservative headroom: sum positive band gains, with a small safety margin.
         val headroomDb = activePositiveGain.filter { it.enabled }.sumOf { it.gainDb.coerceAtLeast(0f).toDouble() }
-        preampLinear = if (snapshot.autoPreamp) 10.0.pow(-((headroomDb + 1.0) / 20.0)) else 1.0
+        val preampDb = when (snapshot.preampMode.lowercase()) {
+            "manual" -> snapshot.manualPreampDb.coerceIn(-12f, 12f).toDouble()
+            "off" -> 0.0
+            else -> -(headroomDb + 1.0)
+        }
+        preampLinear = 10.0.pow(preampDb / 20.0)
     }
 
     private fun processFilters(
