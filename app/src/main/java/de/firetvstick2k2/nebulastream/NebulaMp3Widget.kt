@@ -89,9 +89,14 @@ class NebulaMp3WidgetProvider : AppWidgetProvider() {
                     if (player.isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
                 )
                 val artworkUri = metadata.artworkUri?.toString()
-                // Always establish a deterministic fallback first; apply artwork only
-                // after the complete RemoteViews update so a fast/cache hit cannot be overwritten.
-                views.setImageViewResource(R.id.mp3_widget_cover, R.mipmap.ic_launcher)
+                // Reuse cached artwork in the full RemoteViews update. This prevents
+                // the launcher icon flashing on every playback/progress refresh.
+                val cachedArtwork = NebulaWidgetArtwork.cached(artworkUri)
+                if (cachedArtwork != null) {
+                    views.setImageViewBitmap(R.id.mp3_widget_cover, cachedArtwork)
+                } else if (artworkUri.isNullOrBlank()) {
+                    views.setImageViewResource(R.id.mp3_widget_cover, R.mipmap.ic_launcher)
+                }
                 val duration = player.duration.takeIf { it > 0L } ?: 0L
                 val position = player.currentPosition.coerceAtLeast(0L)
                 views.setTextViewText(R.id.mp3_widget_elapsed, formatTime(position))
