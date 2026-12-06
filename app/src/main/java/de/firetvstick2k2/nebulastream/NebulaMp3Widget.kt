@@ -133,26 +133,43 @@ class NebulaMp3WidgetProvider : AppWidgetProvider() {
 
 class NebulaMp3WidgetActionReceiver : android.content.BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.getStringExtra("command")) {
-            MP3_WIDGET_PLAYLISTS -> context.startActivity(
-                Intent(context, NebulaMp3PlaylistPickerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
+        val command = intent.getStringExtra("command") ?: "unknown"
+        NebulaWidgetLog.write(context, "MP3_WIDGET", "tap command=$command")
+        when (command) {
+            MP3_WIDGET_PLAYLISTS -> {
+                NebulaWidgetLog.write(context, "MP3_WIDGET", "opening playlist picker")
+                context.startActivity(Intent(context, NebulaMp3PlaylistPickerActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
             else -> {
                 val pending = goAsync()
+                NebulaWidgetLog.write(context, "MP3_WIDGET", "connecting MediaController")
                 val future = MediaController.Builder(context,
                     SessionToken(context, ComponentName(context, NebulaMusicService::class.java))).buildAsync()
                 future.addListener({
                     try {
                         val controller = future.get()
-                        when (intent.getStringExtra("command")) {
-                            MP3_WIDGET_PLAY_PAUSE -> if (controller.isPlaying) controller.pause() else controller.play()
-                            MP3_WIDGET_PREVIOUS -> controller.seekToPreviousMediaItem()
-                            MP3_WIDGET_NEXT -> controller.seekToNextMediaItem()
+                        NebulaWidgetLog.write(context, "MP3_WIDGET",
+                            "controller connected; isPlaying=${controller.isPlaying}; state=${controller.playbackState}; items=${controller.mediaItemCount}; currentIndex=${controller.currentMediaItemIndex}")
+                        when (command) {
+                            MP3_WIDGET_PLAY_PAUSE -> {
+                                val wasPlaying = controller.isPlaying
+                                NebulaWidgetLog.write(context, "MP3_WIDGET", "toggle requested; wasPlaying=$wasPlaying")
+                                if (wasPlaying) controller.pause() else controller.play()
+                            }
+                            MP3_WIDGET_PREVIOUS -> { NebulaWidgetLog.write(context, "MP3_WIDGET", "previous requested"); controller.seekToPreviousMediaItem() }
+                            MP3_WIDGET_NEXT -> { NebulaWidgetLog.write(context, "MP3_WIDGET", "next requested"); controller.seekToNextMediaItem() }
+                            else -> NebulaWidgetLog.write(context, "MP3_WIDGET", "unknown command=$command")
                         }
+                        NebulaWidgetLog.write(context, "MP3_WIDGET",
+                            "command dispatched; isPlaying=${controller.isPlaying}; state=${controller.playbackState}; currentIndex=${controller.currentMediaItemIndex}")
                         NebulaMp3WidgetProvider.refreshAll(context, controller)
-                    } catch (_: Exception) {
+                    } catch (error: Exception) {
+                        NebulaWidgetLog.write(context, "MP3_WIDGET",
+                            "controller/action FAILED: ${error.javaClass.name}: ${error.message}\n${android.util.Log.getStackTraceString(error)}")
                     } finally {
                         MediaController.releaseFuture(future)
+                        NebulaWidgetLog.write(context, "MP3_WIDGET", "controller future released; receiver finished")
                         pending.finish()
                     }
                 }, context.mainExecutor)
@@ -241,10 +258,13 @@ class NebulaMp3PlaylistPickerActivity : Activity() {
         future.addListener({
             try {
                 val controller = future.get()
+                NebulaWidgetLog.write(this, "MP3_PLAYLIST", "selected playlist; requestedIds=${ids.size}; resolvedTracks=${tracks.size}")
                 controller.setMediaItems(tracks, 0, 0L)
                 controller.prepare()
                 controller.play()
-            } catch (_: Exception) {
+                NebulaWidgetLog.write(this, "MP3_PLAYLIST", "playlist submitted to controller")
+            } catch (error: Exception) {
+                NebulaWidgetLog.write(this, "MP3_PLAYLIST", "playlist start FAILED: ${error.javaClass.name}: ${error.message}\n${android.util.Log.getStackTraceString(error)}")
             } finally {
                 MediaController.releaseFuture(future)
                 finish()
