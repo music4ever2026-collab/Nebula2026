@@ -341,6 +341,7 @@ private fun DivxFullscreenPlayer(video: DivxVideo, onClose: () -> Unit) {
         }
     }
     DisposableEffect(player) { onDispose { player.release() } }
+    var controlsVisible by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -350,16 +351,30 @@ private fun DivxFullscreenPlayer(video: DivxVideo, onClose: () -> Unit) {
                     useController = true
                     resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                     setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+                    setControllerVisibilityListener(
+                        PlayerView.ControllerVisibilityListener { visibility ->
+                            controlsVisible = visibility == View.VISIBLE
+                        }
+                    )
                 }
             },
-            update = { it.player = player }
+            update = { view ->
+                view.player = player
+                view.setControllerVisibilityListener(
+                    PlayerView.ControllerVisibilityListener { visibility ->
+                        controlsVisible = visibility == View.VISIBLE
+                    }
+                )
+            }
         )
-        IconButton(
-            onClick = onClose,
-            modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
-                .background(Color(0x99080B12), RoundedCornerShape(50))
-        ) {
-            Icon(Icons.Default.Close, contentDescription = "Wiedergabe schließen", tint = Color.White)
+        if (controlsVisible) {
+            IconButton(
+                onClick = onClose,
+                modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
+                    .background(Color(0x99080B12), RoundedCornerShape(50))
+            ) {
+                Icon(Icons.Default.Close, contentDescription = "Wiedergabe schließen", tint = Color.White)
+            }
         }
     }
 }
