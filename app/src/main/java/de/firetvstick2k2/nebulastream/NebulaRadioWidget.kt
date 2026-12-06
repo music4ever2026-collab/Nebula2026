@@ -87,9 +87,8 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(ComponentName(context, NebulaRadioWidgetProvider::class.java))
             ids.forEach { id ->
                 val views = RemoteViews(context.packageName, R.layout.widget_nebula_radio)
-                attachActions(context, views, id)
                 setTimerView(context, views)
-                manager.updateAppWidget(id, views)
+                manager.partiallyUpdateAppWidget(id, views)
             }
         }
 
