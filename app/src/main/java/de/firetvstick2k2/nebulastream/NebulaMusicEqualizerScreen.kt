@@ -16,6 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.awaitEachGesture
+import androidx.compose.ui.input.pointer.awaitFirstDown
+import androidx.compose.ui.input.pointer.consume
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -130,7 +135,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                         prefs.edit().putBoolean("enabled", it).apply()
                     })
                 }
-                EqCurve(bands = bands, enabled = eqEnabled, modifier = Modifier.fillMaxWidth().height(190.dp))
+                EqCurve(bands = bands, enabled = eqEnabled, onBandChange = ::updateBand, modifier = Modifier.fillMaxWidth().height(220.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("10 Hz", color = MusicMuted, style = MaterialTheme.typography.labelSmall)
                     Text("20 Hz", color = MusicBlue, style = MaterialTheme.typography.labelSmall)
@@ -342,8 +347,39 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
 }
 
 @Composable
-private fun EqCurve(bands: List<EqBand>, enabled: Boolean, modifier: Modifier = Modifier) {
-    Canvas(modifier.background(Color(0xFF05080E), RoundedCornerShape(10.dp))) {
+private fun EqCurve(
+    bands: List<EqBand>,
+    enabled: Boolean,
+    onBandChange: (Int, EqBand) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val touchModifier = Modifier.pointerInput(bands, enabled, onBandChange) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            down.consume()
+            val left = 12.dp.toPx()
+            val right = size.width - 12.dp.toPx()
+            val top = 12.dp.toPx()
+            val bottom = size.height - 12.dp.toPx()
+            val mid = (top + bottom) / 2f
+            val amplitude = (bottom - top) / 2.4f
+            val index = bands.indices.minByOrNull { bandIndex ->
+                val markerX = left + (right - left) * positionFromFrequency(bands[bandIndex].frequency)
+                abs(markerX - down.position.x)
+            } ?: return@awaitEachGesture
+            var change = down
+            while (change.pressed) {
+                val normalizedX = ((change.position.x - left) / (right - left)).coerceIn(0f, 1f)
+                val frequency = frequencyFromPosition(normalizedX)
+                val gain = (((mid - change.position.y) / amplitude) * 18f).coerceIn(-12f, 12f)
+                onBandChange(index, bands[index].copy(frequency = frequency, gain = gain))
+                change.consume()
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                change = event.changes.firstOrNull { it.id == down.id } ?: break
+            }
+        }
+    }
+    Canvas(modifier.then(touchModifier).background(Color(0xFF05080E), RoundedCornerShape(10.dp))) {
         val left = 12.dp.toPx()
         val right = size.width - 12.dp.toPx()
         val top = 12.dp.toPx()
