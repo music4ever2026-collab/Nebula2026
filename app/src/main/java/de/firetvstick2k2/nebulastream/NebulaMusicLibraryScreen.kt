@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,6 +83,8 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
     var selectedPlaylist by remember { mutableStateOf<String?>(null) }
     var addingToPlaylist by remember { mutableStateOf(false) }
     var playlistFolderPath by remember { mutableStateOf("") }
+    var showFolderBrowser by remember { mutableStateOf(false) }
+    var folderBrowserPath by remember { mutableStateOf("") }
     var createName by remember { mutableStateOf("") }
     var showCreate by remember { mutableStateOf(false) }
     var showAddTo by remember { mutableStateOf(false) }
@@ -213,6 +217,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     libraryMode = "Ordner"; folderFilter = null; selectedPlaylist = null
                     showFavorites = false; addingToPlaylist = false
                     selectedAlbum = null; selectedArtist = null
+                    folderBrowserPath = ""; showFolderBrowser = true
                 }, label = { Text("Ordner") })
                 FilterChip(selected = showFavorites, onClick = {
                     showFavorites = !showFavorites
@@ -240,19 +245,12 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
 
             if (libraryMode == "Ordner" && folderFilter == null && selectedPlaylist == null) {
                 Text("MUSIKORDNER", color = LibraryBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                LazyColumn(Modifier.weight(1f)) {
-                    items(folders, key = { it }) { folder ->
-                        Row(Modifier.fillMaxWidth().clickable {
-                            folderFilter = folder; libraryMode = "Titel"; selectedIds = emptySet()
-                        }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Folder, null, tint = LibraryBlue, modifier = Modifier.size(22.dp))
-                            Text(folder, color = Color.White, fontSize = 14.sp,
-                                modifier = Modifier.weight(1f).padding(start = 12.dp))
-                            Text("${tracks.count { it.folder == folder }} Titel", color = LibraryMuted, fontSize = 11.sp)
-                        }
-                        HorizontalDivider(color = Color.White.copy(alpha = .06f))
-                    }
+                Button(onClick = { folderBrowserPath = ""; showFolderBrowser = true }, modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = LibraryBlue)) {
+                    Icon(Icons.Default.Folder, null)
+                    Text("Vollbild-Ordnerbrowser öffnen", modifier = Modifier.padding(start = 8.dp))
                 }
+                Spacer(Modifier.weight(1f))
             }
 
             val displayed = when {
