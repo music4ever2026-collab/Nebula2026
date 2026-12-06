@@ -354,6 +354,8 @@ private fun DivxFullscreenPlayer(video: DivxVideo, onClose: () -> Unit) {
     }
     DisposableEffect(player) { onDispose { player.release() } }
     var controlsVisible by remember { mutableStateOf(false) }
+    val playbackSpeeds = listOf(0.75f, 1.0f, 1.25f, 1.5f, 2.0f)
+    var playbackSpeedIndex by remember(video.uri) { mutableIntStateOf(1) }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -380,6 +382,22 @@ private fun DivxFullscreenPlayer(video: DivxVideo, onClose: () -> Unit) {
             }
         )
         if (controlsVisible) {
+            Surface(
+                modifier = Modifier.align(Alignment.TopStart).padding(12.dp)
+                    .clickable {
+                        playbackSpeedIndex = (playbackSpeedIndex + 1) % playbackSpeeds.size
+                        player.setPlaybackSpeed(playbackSpeeds[playbackSpeedIndex])
+                    },
+                color = Color(0xCC080B12),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Text(
+                    text = "${playbackSpeeds[playbackSpeedIndex]}×",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+                )
+            }
             IconButton(
                 onClick = onClose,
                 modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
