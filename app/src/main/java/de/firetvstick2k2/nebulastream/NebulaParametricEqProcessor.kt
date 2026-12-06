@@ -33,7 +33,8 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         val enabled: Boolean = true,
         val bands: List<Band> = DEFAULT_BANDS,
         val bassEnabled: Boolean = true,
-        val bassBands: List<Band> = DEFAULT_BASS_BANDS
+        val bassBands: List<Band> = DEFAULT_BASS_BANDS,
+        val autoPreamp: Boolean = true
     )
 
     private data class Coefficients(
@@ -48,8 +49,11 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
 
     /** Master gain applied after EQ; values above 100 intentionally allow PCM clipping. */
     fun updateOutputGain(percent: Int) { outputGainPercent.set(percent.coerceIn(0, 200)) }
-    private var filters: List<Coefficients> = emptyList()
-    private var states: Array<Array<State>> = emptyArray()
+    private var eqFilters: List<Coefficients> = emptyList()
+    private var bassFilters: List<Coefficients> = emptyList()
+    private var eqStates: Array<Array<State>> = emptyArray()
+    private var bassStates: Array<Array<State>> = emptyArray()
+    private var preampLinear: Double = 1.0
     private var channelCount = 0
     private var sampleRate = 0
     private var lastBuiltSettings: Settings? = null
@@ -88,16 +92,9 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
                 ((input.position() / 2) % channelCount)
             } else 0
             var sample = input.short.toDouble() / 32768.0
-            if (snapshot.enabled) {
-                for (index in filters.indices) {
-                    val c = filters[index]
-                    val state = states[index][channel.coerceIn(0, states[index].lastIndex)]
-                    val result = c.b0 * sample + state.z1
-                    state.z1 = c.b1 * sample - c.a1 * result + state.z2
-                    state.z2 = c.b2 * sample - c.a2 * result
-                    sample = result
-                }
-            }
+            if (snapshot.autoPreamp) sample *= preampLinear
+            if (snapshot.enabled) sample = processFilters(sample, eqFilters, eqStates, channel)
+            if (snapshot.bassEnabled) sample = processFilters(sample, bassFilters, bassStates, channel)
             sample *= outputGain
             val pcm = (sample.coerceIn(-1.0, 0.999969482421875) * 32768.0).toInt()
             output.putShort(pcm.toShort())
@@ -110,17 +107,45 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         if (sampleRate <= 0 || channelCount <= 0 || snapshot == lastBuiltSettings) return
         lastBuiltSettings = snapshot
         val nyquistLimit = sampleRate * 0.49
-        filters = (snapshot.bands.take(6) + if (snapshot.bassEnabled) snapshot.bassBands.take(3) else emptyList()).mapNotNull { band ->
+        fun build(source: List<Band>): List<Coefficients> = source.mapNotNull { band ->
             if (!band.enabled || band.gainDb == 0f) return@mapNotNull null
             val frequency = band.frequencyHz.coerceIn(10f, nyquistLimit.toFloat()).toDouble()
             val q = band.q.coerceIn(0.3f, 10f).toDouble()
             peaking(frequency, band.gainDb.toDouble(), q, sampleRate.toDouble())
         }
-        states = Array(filters.size) { Array(channelCount) { State() } }
+        eqFilters = build(snapshot.bands.take(6))
+        bassFilters = build(snapshot.bassBands.take(3))
+        eqStates = Array(eqFilters.size) { Array(channelCount) { State() } }
+        bassStates = Array(bassFilters.size) { Array(channelCount) { State() } }
+        val activePositiveGain = (if (snapshot.enabled) snapshot.bands else emptyList()) +
+            (if (snapshot.bassEnabled) snapshot.bassBands else emptyList())
+        // Conservative headroom: sum positive band gains, with a small safety margin.
+        val headroomDb = activePositiveGain.filter { it.enabled }.sumOf { it.gainDb.coerceAtLeast(0f).toDouble() }
+        preampLinear = if (snapshot.autoPreamp) 10.0.pow(-((headroomDb + 1.0) / 20.0)) else 1.0
+    }
+
+    private fun processFilters(
+        input: Double,
+        coefficients: List<Coefficients>,
+        filterStates: Array<Array<State>>,
+        channel: Int
+    ): Double {
+        var sample = input
+        for (index in coefficients.indices) {
+            val c = coefficients[index]
+            val state = filterStates[index][channel.coerceIn(0, filterStates[index].lastIndex)]
+            val result = c.b0 * sample + state.z1
+            state.z1 = c.b1 * sample - c.a1 * result + state.z2
+            state.z2 = c.b2 * sample - c.a2 * result
+            sample = result
+        }
+        return sample
     }
 
     private fun resetStates() {
-        states.forEach { channelStates -> channelStates.forEach { it.z1 = 0.0; it.z2 = 0.0 } }
+        (eqStates.asList() + bassStates.asList()).forEach { channelStates ->
+            channelStates.forEach { it.z1 = 0.0; it.z2 = 0.0 }
+        }
     }
 
     private fun peaking(frequency: Double, gainDb: Double, q: Double, rate: Double): Coefficients {
