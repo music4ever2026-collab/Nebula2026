@@ -161,7 +161,7 @@ class NebulaSleepTimerReceiver : BroadcastReceiver() {
 }
 
 @Composable
-fun NebulaSleepTimerPanel(modifier: Modifier = Modifier) {
+fun NebulaSleepTimerPanel(modifier: Modifier = Modifier, onClose: () -> Unit = {}) {
     val context = LocalContext.current
     var hours by remember { mutableIntStateOf(0) }
     var minutes by remember { mutableIntStateOf(30) }
@@ -180,7 +180,13 @@ fun NebulaSleepTimerPanel(modifier: Modifier = Modifier) {
     Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = Color(0xFF080B12)),
         shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("NEBULA SLEEP TIMER", color = blue, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp, fontSize = 18.sp)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("NEBULA SLEEP TIMER", color = blue, fontWeight = FontWeight.Black,
+                    letterSpacing = 1.5.sp, fontSize = 18.sp, modifier = Modifier.weight(1f))
+                TextButton(onClick = onClose) {
+                    Text("X SCHLIESSEN", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
+                }
+            }
             Text("Die Wiedergabe wird nach Ablauf automatisch beendet.", color = Color(0xFF9AA9B8))
             Surface(color = Color(0xFF050A14), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -244,6 +250,7 @@ fun NebulaSleepTimerPanel(modifier: Modifier = Modifier) {
                         if (duration > 0L) {
                             NebulaSleepTimer.start(context, duration)
                             timerState = NebulaSleepTimer.state(context)
+                            onClose()
                         }
                     }, enabled = hours > 0 || minutes > 0, modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(containerColor = blue)) {
