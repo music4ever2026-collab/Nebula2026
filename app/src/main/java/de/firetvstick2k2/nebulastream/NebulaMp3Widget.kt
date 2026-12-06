@@ -11,6 +11,7 @@ import android.content.Intent
 import android.net.Uri
 import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.widget.RemoteViews
 import androidx.media3.common.MediaItem
@@ -26,6 +27,7 @@ private const val MP3_WIDGET_PLAY_PAUSE = "play_pause"
 private const val MP3_WIDGET_PREVIOUS = "previous"
 private const val MP3_WIDGET_NEXT = "next"
 private const val MP3_WIDGET_PLAYLISTS = "playlists"
+private const val MP3_WIDGET_TIMER = "sleep_timer"
 
 class NebulaMp3WidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -36,7 +38,41 @@ class NebulaMp3WidgetProvider : AppWidgetProvider() {
         fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_nebula_mp3)
             attachActions(context, views, id)
+            setTimerView(context, views)
             manager.updateAppWidget(id, views)
+        }
+
+        fun refreshTimer(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, NebulaMp3WidgetProvider::class.java))
+            ids.forEach { id ->
+                val views = RemoteViews(context.packageName, R.layout.widget_nebula_mp3)
+                attachActions(context, views, id)
+                setTimerView(context, views)
+                manager.updateAppWidget(id, views)
+            }
+        }
+
+        private fun setTimerView(context: Context, views: RemoteViews) {
+            val state = NebulaWidgetSleepTimer.state(context, WidgetPlayback.MP3)
+            if (state.active) {
+                views.setTextViewText(R.id.mp3_widget_timer, "SLEEP TIMER")
+                views.setChronometer(R.id.mp3_widget_timer_countdown,
+                    SystemClock.elapsedRealtime() + state.remaining, "%s", true)
+                views.setChronometerCountDown(R.id.mp3_widget_timer_countdown, true)
+                views.setViewVisibility(R.id.mp3_widget_timer_countdown, android.view.View.VISIBLE)
+            } else {
+                views.setTextViewText(R.id.mp3_widget_timer, "SLEEP TIMER · SETZEN")
+                views.setViewVisibility(R.id.mp3_widget_timer_countdown, android.view.View.GONE)
+            }
+            views.setOnClickPendingIntent(R.id.mp3_widget_timer, timerIntent(context))
+        }
+
+        private fun timerIntent(context: Context): PendingIntent {
+            val intent = Intent(context, NebulaWidgetSleepTimerActivity::class.java)
+                .putExtra("playback_type", "mp3")
+            return PendingIntent.getActivity(context, 9911, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
 
         fun refreshAll(context: Context, player: Player) {
@@ -70,6 +106,7 @@ class NebulaMp3WidgetProvider : AppWidgetProvider() {
                     false
                 )
                 attachActions(context, views, id)
+                setTimerView(context, views)
                 manager.updateAppWidget(id, views)
             }
         }
