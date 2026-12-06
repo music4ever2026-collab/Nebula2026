@@ -292,6 +292,7 @@ class NebulaAlarmBootReceiver : BroadcastReceiver() {
             NebulaAlarmScheduler.schedule(context, it)
         }
         NebulaSleepTimer.rescheduleAfterBoot(context)
+        NebulaWidgetSleepTimer.rescheduleAfterBoot(context)
     }
 }
 
