@@ -336,6 +336,12 @@ private fun DivxFullscreenPlayer(
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
+    val pipActivity = activity as? MainActivity
+    val inPipMode = pipActivity?.isInPipMode == true
+    DisposableEffect(pipActivity, video.uri) {
+        pipActivity?.setVideoPipActive(true)
+        onDispose { pipActivity?.setVideoPipActive(false) }
+    }
     DisposableEffect(activity) {
         val previousOrientation = activity?.requestedOrientation
         activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -479,7 +485,7 @@ private fun DivxFullscreenPlayer(
             }
         }
 
-        if (controlsVisible) {
+        if (controlsVisible && !inPipMode) {
             Row(
                 modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)

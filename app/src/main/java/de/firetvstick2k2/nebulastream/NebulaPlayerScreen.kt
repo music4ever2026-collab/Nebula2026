@@ -68,6 +68,8 @@ fun NebulaPlayerScreen(
 ) {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
+    val pipActivity = activity as? MainActivity
+    val inPipMode = pipActivity?.isInPipMode == true
     val hostView = LocalView.current
     var immersive by remember { mutableStateOf(!embedded) }
     var landscapeMode by remember { mutableStateOf(false) }
@@ -144,6 +146,11 @@ fun NebulaPlayerScreen(
     val currentIndex = playlistChannels.indexOfFirst { it.streamUrl == channel.streamUrl }
     val hasPrevious = playlistChannels.size > 1 && currentIndex >= 0
     val hasNext = hasPrevious
+
+    DisposableEffect(pipActivity, hasVideoTrack, isPlaying) {
+        pipActivity?.setVideoPipActive(hasVideoTrack && isPlaying)
+        onDispose { pipActivity?.setVideoPipActive(false) }
+    }
 
     DisposableEffect(player) {
         val listener = object : Player.Listener {
@@ -339,7 +346,7 @@ fun NebulaPlayerScreen(
                 modifier = Modifier.fillMaxSize()
             )
         }
-         if (controlsVisible) {
+         if (controlsVisible && !inPipMode) {
             Column(
                 Modifier.fillMaxWidth().align(Alignment.BottomCenter)
                     .background(PlayerPanel)
