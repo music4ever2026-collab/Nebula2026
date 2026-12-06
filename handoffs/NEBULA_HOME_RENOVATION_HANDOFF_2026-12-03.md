@@ -31,7 +31,7 @@ Renovate only the app shell: start page, persistent bottom navigation, side menu
 ## Start page
 - Remove Playlist Import card/actions from the Home screen in both portrait and landscape.
 - Keep file and URL playlist import available from the side menu under Stream-TV / media management.
-- Home content is intentionally undecided by the user. Keep the central area clean and neutral; do not invent permanent dashboard content.
+- The central Home area is reserved for the user's planned widgets. Widgets have priority in the Home implementation; their exact content and arrangement must follow the user's specifications.
 - Preserve NEBULA identity and black/neon-blue visual language.
 - Persistent bottom navigation should be available on the main app shell.
 
