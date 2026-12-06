@@ -89,7 +89,7 @@
                 android:background="@android:color/transparent"
                 android:contentDescription="Radio stoppen"
                 android:padding="8dp"
-                android:src="@android:drawable/ic_media_stop"
+                android:src="@drawable/ic_nebula_stop"
                 android:tint="#69C9FF" />
         </LinearLayout>
 
