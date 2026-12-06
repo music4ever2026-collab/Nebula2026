@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
@@ -28,6 +29,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
@@ -124,7 +127,12 @@ fun NebulaDivxScreen() {
     val currentFolder = folders.firstOrNull { it.name == selectedFolder }
 
     if (selectedVideo != null) {
-        DivxFullscreenPlayer(video = selectedVideo!!, onClose = { selectedVideo = null })
+        Dialog(
+            onDismissRequest = { selectedVideo = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        ) {
+            DivxFullscreenPlayer(video = selectedVideo!!, onClose = { selectedVideo = null })
+        }
         BackHandler { selectedVideo = null }
     } else {
         Column(Modifier.fillMaxSize().background(Color.Black)) {
@@ -225,7 +233,7 @@ private fun DivxFullscreenPlayer(video: DivxVideo, onClose: () -> Unit) {
         }
     }
     DisposableEffect(player) { onDispose { player.release() } }
-    Column(Modifier.fillMaxSize().background(Color.Black)) {
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { viewContext ->
@@ -238,6 +246,13 @@ private fun DivxFullscreenPlayer(video: DivxVideo, onClose: () -> Unit) {
             },
             update = { it.player = player }
         )
+        IconButton(
+            onClick = onClose,
+            modifier = Modifier.align(Alignment.TopStart).padding(10.dp)
+                .background(Color(0x99080B12), RoundedCornerShape(50))
+        ) {
+            Icon(Icons.Default.Close, contentDescription = "Wiedergabe schließen", tint = Color.White)
+        }
     }
 }
 
