@@ -20,6 +20,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import android.provider.MediaStore
+import android.content.ContentUris
+import org.json.JSONArray
 import coil.compose.AsyncImage
 import androidx.media3.common.Player
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,6 +34,7 @@ private val PlayerBlue = Color(0xFF087BFF)
 private val PlayerCyan = Color(0xFF65E6FF)
 private val PlayerMuted = Color(0xFF929EAF)
 private val PlayerPanel = Color(0xFF0A1428)
+private data class PlayerPlaylistEntry(val name: String, val ids: List<Long>)
 
 @Composable
 fun NebulaMusicPlayerScreen(
@@ -40,6 +44,8 @@ fun NebulaMusicPlayerScreen(
     var showBoost by remember { mutableStateOf(false) }
     var showSleep by remember { mutableStateOf(false) }
     var showPlaylist by remember { mutableStateOf(false) }
+    var showPlaylistPicker by remember { mutableStateOf(false) }
+    var playerPlaylists by remember { mutableStateOf<List<PlayerPlaylistEntry>>(emptyList()) }
     val context = LocalContext.current
     val controlPreferences = remember(context) {
         context.getSharedPreferences("nebula_music_player_controls", android.content.Context.MODE_PRIVATE)
@@ -48,6 +54,20 @@ fun NebulaMusicPlayerScreen(
     var sleepMinutes by remember { mutableIntStateOf(30) }
     var sleepActive by remember { mutableStateOf(controlPreferences.getLong("sleep_deadline_ms", 0L) > System.currentTimeMillis()) }
     val musicController = rememberNebulaMusicController()
+    fun refreshPlayerPlaylists() {
+        val raw = context.getSharedPreferences("nebula_music_library", 0)
+            .getString("playlists", "[]") ?: "[]"
+        playerPlaylists = runCatching {
+            val array = JSONArray(raw)
+            (0 until array.length()).map { index ->
+                val item = array.getJSONObject(index)
+                val ids = item.getJSONArray("ids")
+                PlayerPlaylistEntry(item.getString("name"),
+                    (0 until ids.length()).map { ids.getLong(it) })
+            }
+        }.getOrDefault(emptyList())
+    }
+    LaunchedEffect(Unit) { refreshPlayerPlaylists() }
 
     DisposableEffect(controlPreferences) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
@@ -202,8 +222,9 @@ fun NebulaMusicPlayerScreen(
                     fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
                 Text(currentArtist, color = PlayerMuted, fontSize = 13.sp)
             }
-            IconButton(onClick = { showPlaylist = true }) {
-                Icon(Icons.Default.PlaylistAdd, null, tint = Color.White, modifier = Modifier.size(27.dp))
+            IconButton(onClick = { refreshPlayerPlaylists(); showPlaylistPicker = true }) {
+                Icon(Icons.Default.PlaylistPlay, contentDescription = "Playlist auswählen und starten",
+                    tint = PlayerCyan, modifier = Modifier.size(27.dp))
             }
         }
 
@@ -239,7 +260,7 @@ fun NebulaMusicPlayerScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("$boost %", color = PlayerCyan, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                    Slider(value = boost.toFloat(), onValueChange = { boost = it.toInt() },
+                    Slider(value = boost.toFloat(), onValueChange = { boost = it.toInt().coerceIn(0, 200) },
                         valueRange = 0f..200f, steps = 199,
                         colors = SliderDefaults.colors(thumbColor = PlayerBlue, activeTrackColor = PlayerBlue))
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -254,6 +275,91 @@ fun NebulaMusicPlayerScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { controlPreferences.edit().putInt("boost_percent", boost).apply(); showBoost = false }) { Text("ANWENDEN", color = PlayerCyan) } }
+        )
+    }
+
+    if (showPlaylistPicker) {
+        AlertDialog(
+            onDismissRequest = { showPlaylistPicker = false },
+            containerColor = PlayerPanel,
+            title = { Text("Playlist auswählen", color = Color.White) },
+            text = {
+                if (playerPlaylists.isEmpty()) {
+                    Text("Noch keine Playlists vorhanden. Erstelle zuerst eine Playlist in der Musik-Kartei.", color = PlayerMuted)
+                } else {
+                    LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                        itemsIndexed(playerPlaylists) { _, playlist ->
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    val permission = if (android.os.Build.VERSION.SDK_INT >= 33)
+                                        android.Manifest.permission.READ_MEDIA_AUDIO
+                                    else android.Manifest.permission.READ_EXTERNAL_STORAGE
+                                    val hasPermission = androidx.core.content.ContextCompat.checkSelfPermission(
+                                        context, permission
+                                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                                    if (hasPermission && playlist.ids.isNotEmpty()) {
+                                        val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+                                        val placeholders = playlist.ids.joinToString(",") { "?" }
+                                        val resultById = mutableMapOf<Long, androidx.media3.common.MediaItem>()
+                                        context.contentResolver.query(
+                                            collection,
+                                            arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE,
+                                                MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM,
+                                                MediaStore.Audio.Media.ALBUM_ID),
+                                            "${MediaStore.Audio.Media._ID} IN ($placeholders)",
+                                            playlist.ids.map { it.toString() }.toTypedArray(),
+                                            null
+                                        )?.use { cursor ->
+                                            val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+                                            val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+                                            val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+                                            val albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
+                                            val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+                                            while (cursor.moveToNext()) {
+                                                val id = cursor.getLong(idCol)
+                                                val albumId = cursor.getLong(albumIdCol)
+                                                resultById[id] = androidx.media3.common.MediaItem.Builder()
+                                                    .setMediaId(id.toString())
+                                                    .setUri(ContentUris.withAppendedId(collection, id))
+                                                    .setMediaMetadata(androidx.media3.common.MediaMetadata.Builder()
+                                                        .setTitle(cursor.getString(titleCol) ?: "Unbekannter Titel")
+                                                        .setArtist(cursor.getString(artistCol) ?: "")
+                                                        .setAlbumTitle(cursor.getString(albumCol) ?: "")
+                                                        .setArtworkUri(android.net.Uri.parse(
+                                                            "content://media/external/audio/albumart/$albumId"
+                                                        )).build()).build()
+                                            }
+                                        }
+                                        val queue = playlist.ids.mapNotNull { resultById[it] }
+                                        if (queue.isNotEmpty()) {
+                                            musicController?.let { controller ->
+                                                controller.setMediaItems(queue, 0, 0L)
+                                                controller.prepare()
+                                                controller.play()
+                                            }
+                                        }
+                                    }
+                                    showPlaylistPicker = false
+                                }.padding(vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.PlaylistPlay, null, tint = PlayerCyan)
+                                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                                    Text(playlist.name, color = Color.White, maxLines = 1)
+                                    Text("${playlist.ids.size} Titel", color = PlayerMuted, fontSize = 11.sp)
+                                }
+                                Icon(Icons.Default.PlayArrow, null, tint = PlayerCyan)
+                            }
+                            HorizontalDivider(color = Color.White.copy(alpha = .07f))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showPlaylistPicker = false }) {
+                    Text("SCHLIESSEN", color = PlayerCyan)
+                }
+            }
         )
     }
 
