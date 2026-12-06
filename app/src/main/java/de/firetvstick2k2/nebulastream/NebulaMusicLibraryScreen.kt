@@ -79,6 +79,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var playlists by remember { mutableStateOf(loadLibraryPlaylists(context)) }
     var selectedPlaylist by remember { mutableStateOf<String?>(null) }
+    var addingToPlaylist by remember { mutableStateOf(false) }
     var createName by remember { mutableStateOf("") }
     var showCreate by remember { mutableStateOf(false) }
     var showAddTo by remember { mutableStateOf(false) }
@@ -186,16 +187,19 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(selected = libraryMode == "Titel" && folderFilter == null && selectedPlaylist == null,
-                    onClick = { libraryMode = "Titel"; folderFilter = null; selectedPlaylist = null },
+                    onClick = { libraryMode = "Titel"; folderFilter = null; selectedPlaylist = null; showFavorites = false; addingToPlaylist = false },
                     label = { Text("Alle") })
                 FilterChip(selected = libraryMode == "Ordner", onClick = {
                     libraryMode = "Ordner"; folderFilter = null; selectedPlaylist = null
+                    showFavorites = false; addingToPlaylist = false
                     selectedAlbum = null; selectedArtist = null
                 }, label = { Text("Ordner") })
                 FilterChip(selected = showFavorites, onClick = {
                     showFavorites = !showFavorites
                     selectedPlaylist = null
                     folderFilter = null
+                    libraryMode = "Titel"
+                    addingToPlaylist = false
                 }, label = { Text("♥ Favoriten") })
                 FilterChip(selected = selectedPlaylist != null, onClick = { showPlaylistManager = true },
                     label = { Text("Playlists") })
@@ -229,24 +233,10 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                         HorizontalDivider(color = Color.White.copy(alpha = .06f))
                     }
                 }
-            } else if (libraryMode == "Titel" && selectedPlaylist == null && folderFilter == null && query.isBlank()) {
-                Text("ORDNER", color = LibraryBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                Row(Modifier.fillMaxWidth().heightIn(max = 74.dp)) {
-                    LazyColumn(Modifier.fillMaxWidth()) {
-                        items(folders) { folder ->
-                            Row(Modifier.fillMaxWidth().clickable { folderFilter = folder }
-                                .padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Folder, null, tint = LibraryBlue, modifier = Modifier.size(18.dp))
-                                Text(folder, color = Color.White, fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp))
-                                Spacer(Modifier.weight(1f))
-                                Text("${tracks.count { it.folder == folder }}", color = LibraryMuted, fontSize = 11.sp)
-                            }
-                        }
-                    }
-                }
             }
 
             val displayed = when {
+                addingToPlaylist -> visibleTracks
                 selectedPlaylist != null -> {
                     val ids = activePlaylist?.trackIds.orEmpty()
                     ids.mapNotNull { id -> tracks.firstOrNull { it.id == id } }
@@ -284,28 +274,36 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     }
                 }
             } else {
-            if (selectedPlaylist != null) {
-                Button(onClick = {
-                    val playlistTracks = activePlaylist?.trackIds.orEmpty().mapNotNull { id ->
-                        tracks.firstOrNull { it.id == id }
+            if (selectedPlaylist != null && !addingToPlaylist) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        val playlistTracks = activePlaylist?.trackIds.orEmpty().mapNotNull { id ->
+                            tracks.firstOrNull { it.id == id }
+                        }
+                        val queue = playlistTracks.map { item ->
+                            MediaItem.Builder().setMediaId(item.id.toString()).setUri(item.uri)
+                                .setMediaMetadata(MediaMetadata.Builder().setTitle(item.title)
+                                    .setArtist(item.artist).setAlbumTitle(item.album)
+                                    .setArtworkUri(Uri.parse("content://media/external/audio/albumart/" + item.albumId)).build()).build()
+                        }
+                        if (queue.isNotEmpty()) musicController?.let {
+                            it.setMediaItems(queue, 0, 0L); it.prepare(); it.play()
+                        }
+                    }, modifier = Modifier.weight(1f),
+                        enabled = activePlaylist?.trackIds?.isNotEmpty() == true,
+                        colors = ButtonDefaults.buttonColors(containerColor = LibraryBlue)) {
+                        Text("▶ Abspielen")
                     }
-                    val queue = playlistTracks.map { item ->
-                        MediaItem.Builder().setMediaId(item.id.toString()).setUri(item.uri)
-                            .setMediaMetadata(MediaMetadata.Builder().setTitle(item.title)
-                                .setArtist(item.artist).setAlbumTitle(item.album)
-                                .setArtworkUri(Uri.parse("content://media/external/audio/albumart/" + item.albumId)).build()).build()
-                    }
-                    if (queue.isNotEmpty()) musicController?.let {
-                        it.setMediaItems(queue, 0, 0L); it.prepare(); it.play()
-                    }
-                }, modifier = Modifier.fillMaxWidth(),
-                    enabled = activePlaylist?.trackIds?.isNotEmpty() == true,
-                    colors = ButtonDefaults.buttonColors(containerColor = LibraryBlue)) {
-                    Text("▶ Playlist abspielen")
+                    OutlinedButton(onClick = { addingToPlaylist = true; selectedIds = emptySet() },
+                        modifier = Modifier.weight(1f)) { Text("+ Titel hinzufügen") }
+                }
+            } else if (addingToPlaylist) {
+                TextButton(onClick = { addingToPlaylist = false; selectedIds = emptySet() }) {
+                    Text("← Zurück zur Playlist", color = LibraryBlue)
                 }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(if (selectedPlaylist != null) "PLAYLIST-TITEL" else "TITEL", color = LibraryBlue,
+                Text(if (addingToPlaylist) "MUSIK AUSWÄHLEN" else if (selectedPlaylist != null) "PLAYLIST-TITEL" else "TITEL", color = LibraryBlue,
                     fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = { selectedIds = if (selectedIds.size == displayed.size) emptySet() else displayed.map { it.id }.toSet() }) {
@@ -369,9 +367,20 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 }
             }
             if (selectedIds.isNotEmpty()) {
-                Button(onClick = { showAddTo = true }, modifier = Modifier.fillMaxWidth(),
+                Button(onClick = {
+                    if (addingToPlaylist && selectedPlaylist != null) {
+                        playlists = playlists.map { playlist ->
+                            if (playlist.name == selectedPlaylist) {
+                                playlist.copy(trackIds = (playlist.trackIds + selectedIds).distinct())
+                            } else playlist
+                        }
+                        saveLibraryPlaylists(context, playlists)
+                        addingToPlaylist = false
+                        selectedIds = emptySet()
+                    } else showAddTo = true
+                }, modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = LibraryBlue)) {
-                    Text("${selectedIds.size} Titel zur Playlist hinzufügen")
+                    Text("${selectedIds.size} Titel ${if (addingToPlaylist) "in Playlist übernehmen" else "zur Playlist hinzufügen"}")
                 }
             }
             }
@@ -389,6 +398,8 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     playlists = playlists + LibraryPlaylist(name, emptyList())
                     saveLibraryPlaylists(context, playlists)
                     selectedPlaylist = name
+                    showFavorites = false
+                    addingToPlaylist = false
                 }
                 createName = ""; showCreate = false; showPlaylistManager = true
             }) { Text("Erstellen", color = LibraryBlue) } },
@@ -404,7 +415,8 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f).clickable {
                                 selectedPlaylist = playlist.name; folderFilter = null
-                                libraryMode = "Titel"; selectedIds = emptySet(); showPlaylistManager = false
+                                libraryMode = "Titel"; showFavorites = false; addingToPlaylist = false
+                                selectedIds = emptySet(); showPlaylistManager = false
                             }.padding(vertical = 6.dp)) {
                                 Text(playlist.name, color = Color.White, fontSize = 13.sp)
                                 Text("${playlist.trackIds.size} Titel", color = LibraryMuted, fontSize = 10.sp)
