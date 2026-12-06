@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import android.media.AudioManager
 import android.provider.MediaStore
 import android.content.ContentUris
 import org.json.JSONArray
@@ -50,7 +51,36 @@ fun NebulaMusicPlayerScreen(
     val controlPreferences = remember(context) {
         context.getSharedPreferences("nebula_music_player_controls", android.content.Context.MODE_PRIVATE)
     }
-    var boost by remember { mutableIntStateOf(controlPreferences.getInt("boost_percent", 100)) }
+    var boost by remember { mutableIntStateOf(controlPreferences.getInt("boost_percent", 100).coerceIn(100, 200)) }
+    val audioManager = remember(context) {
+        context.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
+    }
+    var systemVolume by remember { mutableFloatStateOf(0f) }
+    val systemVolumeMax = remember(audioManager) {
+        audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+    }
+    fun openVolumePanel() {
+        systemVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) * 100f / systemVolumeMax
+        boost = controlPreferences.getInt("boost_percent", 100).coerceIn(100, 200)
+        showBoost = true
+    }
+    fun applyBoost(value: Int) {
+        val level = value.coerceIn(100, 200)
+        boost = level
+        controlPreferences.edit().putInt("boost_percent", level).apply()
+    }
+    fun applySystemVolume(value: Float) {
+        val percent = value.coerceIn(0f, 100f)
+        systemVolume = percent
+        val streamLevel = (percent / 100f * systemVolumeMax).toInt().coerceIn(0, systemVolumeMax)
+        if (streamLevel != audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)) {
+            audioManager.setStreamVolume(
+                AudioManager.STREAM_MUSIC,
+                streamLevel,
+                AudioManager.FLAG_SHOW_UI
+            )
+        }
+    }
     var sleepMinutes by remember { mutableIntStateOf(30) }
     var sleepActive by remember { mutableStateOf(controlPreferences.getLong("sleep_deadline_ms", 0L) > System.currentTimeMillis()) }
     val musicController = rememberNebulaMusicController()
@@ -245,7 +275,7 @@ fun NebulaMusicPlayerScreen(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically) {
             ToolIcon(Icons.Default.Equalizer, "EQ", onOpenEqualizer)
-            ToolIcon(Icons.Default.VolumeUp, "BOOST", { showBoost = true })
+            ToolIcon(Icons.Default.VolumeUp, "VOLUME", { openVolumePanel() })
             ToolIcon(Icons.Default.Timer, "SLEEP", { showSleep = true })
             ToolIcon(Icons.Default.QueueMusic, "TRACKS", { showPlaylist = true })
         }
@@ -256,25 +286,45 @@ fun NebulaMusicPlayerScreen(
         AlertDialog(
             onDismissRequest = { showBoost = false },
             containerColor = PlayerPanel,
-            title = { Text("Lautstärke-Booster", color = Color.White) },
+            title = { Text("NEBULA Lautstärke", color = Color.White) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("$boost %", color = PlayerCyan, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                    Slider(value = boost.toFloat(), onValueChange = { boost = it.toInt().coerceIn(0, 200) },
-                        valueRange = 0f..200f, steps = 199,
-                        colors = SliderDefaults.colors(thumbColor = PlayerBlue, activeTrackColor = PlayerBlue))
+                    Text("ANDROID MEDIENLAUTSTÄRKE", color = PlayerCyan, fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text("${systemVolume.toInt()} %", color = Color.White, fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold)
+                    Slider(
+                        value = systemVolume,
+                        onValueChange = { applySystemVolume(it) },
+                        valueRange = 0f..100f,
+                        steps = (systemVolumeMax - 1).coerceAtLeast(0),
+                        colors = SliderDefaults.colors(thumbColor = PlayerCyan, activeTrackColor = PlayerCyan)
+                    )
+                    Text("Steuert die Android-Medienlautstärke und zeigt dabei die native Samsung-Lautstärkeanzeige.",
+                        color = PlayerMuted, fontSize = 11.sp)
+                    HorizontalDivider(color = Color.White.copy(alpha = .12f))
+                    Text("NEBULA VOLUME BOOSTER", color = PlayerCyan, fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text("${boost} %", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    Slider(
+                        value = boost.toFloat(),
+                        onValueChange = { applyBoost(it.toInt()) },
+                        valueRange = 100f..200f,
+                        steps = 99,
+                        colors = SliderDefaults.colors(thumbColor = PlayerBlue, activeTrackColor = PlayerBlue)
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        listOf(100, 105, 110, 125, 150, 175, 200).forEach { value ->
-                            TextButton(onClick = { boost = value }, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                        listOf(100, 110, 125, 150, 175, 200).forEach { value ->
+                            TextButton(onClick = { applyBoost(value) }, contentPadding = PaddingValues(horizontal = 4.dp)) {
                                 Text("$value", color = if (boost == value) PlayerCyan else PlayerMuted, fontSize = 10.sp)
                             }
                         }
                     }
-                    Text("Über 100 % kann die Klangqualität je nach Gerät und Aufnahme beeinträchtigt werden.",
+                    Text("100 % = unverstärkt. Bis 200 % wird das Audiosignal direkt in NEBULA angehoben; starke Verstärkung kann hörbar verzerren.",
                         color = PlayerMuted, fontSize = 11.sp)
                 }
             },
-            confirmButton = { TextButton(onClick = { controlPreferences.edit().putInt("boost_percent", boost).apply(); showBoost = false }) { Text("ANWENDEN", color = PlayerCyan) } }
+            confirmButton = { TextButton(onClick = { showBoost = false }) { Text("FERTIG", color = PlayerCyan) } }
         )
     }
 
