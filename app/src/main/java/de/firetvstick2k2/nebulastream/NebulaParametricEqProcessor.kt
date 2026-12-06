@@ -31,7 +31,9 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
 
     data class Settings(
         val enabled: Boolean = true,
-        val bands: List<Band> = DEFAULT_BANDS
+        val bands: List<Band> = DEFAULT_BANDS,
+        val bassEnabled: Boolean = true,
+        val bassBands: List<Band> = DEFAULT_BASS_BANDS
     )
 
     private data class Coefficients(
@@ -53,7 +55,7 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
     private var lastBuiltSettings: Settings? = null
 
     fun updateSettings(value: Settings) {
-        settings.set(value.copy(bands = value.bands.take(6)))
+        settings.set(value.copy(bands = value.bands.take(6), bassBands = value.bassBands.take(3)))
     }
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
@@ -108,7 +110,7 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         if (sampleRate <= 0 || channelCount <= 0 || snapshot == lastBuiltSettings) return
         lastBuiltSettings = snapshot
         val nyquistLimit = sampleRate * 0.49
-        filters = snapshot.bands.take(6).mapNotNull { band ->
+        filters = (snapshot.bands.take(6) + if (snapshot.bassEnabled) snapshot.bassBands.take(3) else emptyList()).mapNotNull { band ->
             if (!band.enabled || band.gainDb == 0f) return@mapNotNull null
             val frequency = band.frequencyHz.coerceIn(10f, nyquistLimit.toFloat()).toDouble()
             val q = band.q.coerceIn(0.3f, 10f).toDouble()
@@ -140,6 +142,11 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         val DEFAULT_BANDS = listOf(
             Band(25f, 0f, 1f), Band(80f, 0f, 1f), Band(250f, 0f, 1f),
             Band(1_000f, 0f, 1f), Band(4_000f, 0f, 1f), Band(10_000f, 0f, 1f)
+        )
+        val DEFAULT_BASS_BANDS = listOf(
+            Band(32f, 0f, 0.85f),   // Sub-bass foundation
+            Band(72f, 0f, 0.95f),   // Mid-bass body
+            Band(115f, 0f, 1.10f)   // Kick punch
         )
     }
 }
