@@ -3,7 +3,6 @@ package de.firetvstick2k2.nebulastream
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
-import android.media.audiofx.LoudnessEnhancer
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -11,7 +10,6 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
-import kotlin.math.log10
 
 /**
  * Owns NEBULA's local music playback independently from the UI.
@@ -21,7 +19,6 @@ import kotlin.math.log10
 class NebulaMusicService : MediaSessionService() {
     private var player: ExoPlayer? = null
     private var mediaSession: MediaSession? = null
-    private var loudnessEnhancer: LoudnessEnhancer? = null
     private var boostPercent: Int = 100
     private lateinit var controlPreferences: SharedPreferences
     private val timerHandler = Handler(Looper.getMainLooper())
@@ -70,11 +67,6 @@ class NebulaMusicService : MediaSessionService() {
 
         val exoPlayer = ExoPlayer.Builder(this, renderersFactory).build()
         player = exoPlayer
-        exoPlayer.addListener(object : Player.Listener {
-            override fun onAudioSessionIdChanged(audioSessionId: Int) {
-                setVolumeBoost(boostPercent)
-            }
-        })
         mediaSession = MediaSession.Builder(this, exoPlayer).build()
         setVolumeBoost(boostPercent)
         scheduleSleepTimer(controlPreferences.getLong("sleep_deadline_ms", 0L))
@@ -100,29 +92,15 @@ class NebulaMusicService : MediaSessionService() {
     }
 
     /**
-     * Values above 100% use Android's session-scoped LoudnessEnhancer.
-     * The requested gain is capped at +12 dB; device behavior may vary.
+     * Master gain is applied to decoded PCM inside NEBULA's audio processor.
+     * Above 100% the PCM16 signal is intentionally allowed to clip, as requested.
      */
     fun setVolumeBoost(percent: Int) {
         val level = percent.coerceIn(0, 200)
         boostPercent = level
-        val exoPlayer = player ?: return
-        exoPlayer.volume = level.coerceAtMost(100) / 100f
-
-        val sessionId = exoPlayer.audioSessionId
-        if (sessionId == 0) return
-
-        runCatching {
-            loudnessEnhancer?.release()
-            loudnessEnhancer = if (level > 100) {
-                LoudnessEnhancer(sessionId).apply {
-                    val linearGain = level / 100.0
-                    val gainMb = (2000.0 * log10(linearGain)).toInt().coerceIn(0, 1200)
-                    setTargetGain(gainMb)
-                    enabled = true
-                }
-            } else null
-        }
+        eqProcessor.updateOutputGain(level)
+        // Keep ExoPlayer at unity so its own volume does not cancel in-pipeline gain.
+        player?.volume = 1f
     }
 
     fun currentVolumeBoost(): Int = boostPercent
@@ -160,8 +138,6 @@ class NebulaMusicService : MediaSessionService() {
         }
         sleepTimerRunnable?.let(timerHandler::removeCallbacks)
         sleepTimerRunnable = null
-        loudnessEnhancer?.release()
-        loudnessEnhancer = null
         mediaSession?.release()
         mediaSession = null
         player?.release()
