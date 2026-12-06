@@ -96,7 +96,7 @@ class NebulaMusicService : MediaSessionService() {
      * Above 100% the PCM16 signal is intentionally allowed to clip, as requested.
      */
     fun setVolumeBoost(percent: Int) {
-        val level = percent.coerceIn(0, 200)
+        val level = percent.coerceIn(100, 200)
         boostPercent = level
         eqProcessor.updateOutputGain(level)
         // Keep ExoPlayer at unity so its own volume does not cancel in-pipeline gain.
