@@ -16,8 +16,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
@@ -48,13 +48,18 @@ private val DivxMuted = Color(0xFF9AA9B8)
 private data class DivxVideo(
     val id: Long,
     val name: String,
-    val folder: String,
+    val folderPath: String,
     val uri: Uri,
     val size: Long,
     val modified: Long
 )
 
-private data class DivxFolder(val name: String, val videos: List<DivxVideo>)
+private data class DivxFolder(
+    val path: String,
+    val name: String,
+    val videos: List<DivxVideo>,
+    val childFolders: List<DivxFolder>
+)
 
 @Composable
 fun NebulaDivxScreen() {
@@ -69,7 +74,7 @@ fun NebulaDivxScreen() {
     var videos by remember { mutableStateOf<List<DivxVideo>>(emptyList()) }
     var scanning by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var selectedFolder by remember { mutableStateOf<String?>(null) }
+    var selectedFolderPath by remember { mutableStateOf<String?>(null) }
     var selectedVideo by remember { mutableStateOf<DivxVideo?>(null) }
     var refreshToken by remember { mutableIntStateOf(0) }
 
@@ -104,20 +109,29 @@ fun NebulaDivxScreen() {
                     )?.use { cursor ->
                         val idCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
                         val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME)
-                        val pathCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.RELATIVE_PATH)
+                        // Use the same column selected for the current Android version.
+                        val pathCol = cursor.getColumnIndexOrThrow(pathColumn)
                         val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.SIZE)
                         val dateCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DATE_MODIFIED)
                         while (cursor.moveToNext()) {
                             val id = cursor.getLong(idCol)
-                            val mediaPath = cursor.getString(pathCol).orEmpty().trimEnd('/')
-                            val folder = if (Build.VERSION.SDK_INT >= 29) {
-                                mediaPath.substringAfterLast('/').ifBlank { "Interner Speicher" }
+                            val rawPath = cursor.getString(pathCol).orEmpty()
+                            val folderPath = if (Build.VERSION.SDK_INT >= 29) {
+                                rawPath.trim('/')
                             } else {
-                                mediaPath.substringAfterLast('/').ifBlank { "Interner Speicher" }
+                                // Convert the absolute file path into a stable folder path.
+                                rawPath.substringBeforeLast('/', "").substringAfterLast("storage/emulated/0/")
+                                    .ifBlank { "Interner Speicher" }.trim('/')
                             }
                             val uri = Uri.withAppendedPath(collection, id.toString())
-                            found += DivxVideo(id, cursor.getString(nameCol).orEmpty(), folder, uri,
-                                cursor.getLong(sizeCol), cursor.getLong(dateCol))
+                            found += DivxVideo(
+                                id = id,
+                                name = cursor.getString(nameCol).orEmpty(),
+                                folderPath = folderPath,
+                                uri = uri,
+                                size = cursor.getLong(sizeCol),
+                                modified = cursor.getLong(dateCol)
+                            )
                         }
                     }
                     found
@@ -129,11 +143,15 @@ fun NebulaDivxScreen() {
         }
     }
 
-    val folders = remember(videos) {
-        videos.groupBy { it.folder }.map { (name, entries) -> DivxFolder(name, entries) }
-            .sortedBy { it.name.lowercase(Locale.ROOT) }
+    val rootFolders = remember(videos) { buildDivxFolderTree(videos) }
+    val currentFolder = remember(rootFolders, selectedFolderPath) {
+        selectedFolderPath?.let { findDivxFolder(rootFolders, it) }
     }
-    val currentFolder = folders.firstOrNull { it.name == selectedFolder }
+    val parentPath = selectedFolderPath?.substringBeforeLast('/', "").orEmpty().ifBlank { null }
+
+    if (selectedFolderPath != null && currentFolder == null) {
+        LaunchedEffect(selectedFolderPath, rootFolders) { selectedFolderPath = null }
+    }
 
     if (selectedVideo != null) {
         Dialog(
@@ -149,14 +167,14 @@ fun NebulaDivxScreen() {
                 Modifier.fillMaxWidth().background(DivxPanel).padding(horizontal = 18.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (selectedFolder != null) {
-                    IconButton(onClick = { selectedFolder = null }) {
+                if (selectedFolderPath != null) {
+                    IconButton(onClick = { selectedFolderPath = parentPath }) {
                         Icon(Icons.Default.ArrowBack, "Zurück", tint = DivxBlue)
                     }
                 }
                 Column(Modifier.weight(1f)) {
                     Text("NEBULA DIVX", color = DivxBlue, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                    Text(selectedFolder ?: "VIDEOORDNER", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text(currentFolder?.name ?: "VIDEOORDNER", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 }
                 IconButton(onClick = { refreshToken++ }, enabled = hasPermission && !scanning) {
                     Icon(Icons.Default.Refresh, "Aktualisieren", tint = DivxBlue)
@@ -171,8 +189,10 @@ fun NebulaDivxScreen() {
                 ) {
                     Icon(Icons.Default.Movie, null, tint = DivxBlue, modifier = Modifier.size(54.dp))
                     Text("Zugriff auf Videos erlauben", color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("NEBULA benötigt die Android-Medienberechtigung, um deine Videoordner automatisch einzulesen.",
-                        color = DivxMuted)
+                    Text(
+                        "NEBULA benötigt die Android-Medienberechtigung, um deine Videoordner automatisch einzulesen.",
+                        color = DivxMuted
+                    )
                     Button(onClick = { permissionLauncher.launch(permission) }) { Text("Berechtigung erteilen") }
                 }
                 scanning -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -181,40 +201,50 @@ fun NebulaDivxScreen() {
                 error != null -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                     Text(error!!, color = DivxMuted)
                 }
-                selectedFolder == null -> {
-                    if (folders.isEmpty()) EmptyDivx("Keine Videos gefunden.")
-                    else LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        items(folders, key = { it.name }) { folder ->
-                            Row(
-                                Modifier.fillMaxWidth().background(DivxPanel, RoundedCornerShape(10.dp))
-                                    .clickable { selectedFolder = folder.name }
-                                    .padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.Folder, null, tint = DivxBlue, modifier = Modifier.size(48.dp))
-                                Spacer(Modifier.width(14.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(folder.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                                    Text("${folder.videos.size} Videos · ${formatDivxSize(folder.videos.sumOf { it.size })}",
-                                        color = DivxMuted, fontSize = 13.sp)
+                else -> {
+                    val visibleFolders = currentFolder?.childFolders ?: rootFolders
+                    val visibleVideos = currentFolder?.videos.orEmpty()
+                    if (visibleFolders.isEmpty() && visibleVideos.isEmpty()) {
+                        EmptyDivx(if (currentFolder == null) "Keine Videos gefunden." else "Dieser Ordner enthält keine Videos.")
+                    } else {
+                        LazyColumn(
+                            contentPadding = PaddingValues(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            items(visibleFolders, key = { "folder:${it.path}" }) { folder ->
+                                Row(
+                                    Modifier.fillMaxWidth().background(DivxPanel, RoundedCornerShape(10.dp))
+                                        .clickable { selectedFolderPath = folder.path }
+                                        .padding(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(Icons.Default.Folder, null, tint = DivxBlue, modifier = Modifier.size(48.dp))
+                                    Spacer(Modifier.width(14.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(folder.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                                        val count = countDivxVideos(folder)
+                                        Text(
+                                            "$count Videos · ${formatDivxSize(totalDivxSize(folder))}",
+                                            color = DivxMuted,
+                                            fontSize = 13.sp
+                                        )
+                                    }
                                 }
                             }
-                        }
-                    }
-                }
-                currentFolder != null -> LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(currentFolder.videos, key = { it.id }) { video ->
-                        Row(
-                            Modifier.fillMaxWidth().background(DivxPanel, RoundedCornerShape(9.dp))
-                                .clickable { selectedVideo = video }
-                                .padding(13.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Movie, null, tint = DivxBlue, modifier = Modifier.size(38.dp))
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(video.name, color = Color.White, maxLines = 2, fontWeight = FontWeight.Medium)
-                                Text(formatDivxSize(video.size), color = DivxMuted, fontSize = 12.sp)
+                            items(visibleVideos, key = { "video:${it.id}" }) { video ->
+                                Row(
+                                    Modifier.fillMaxWidth().background(DivxPanel, RoundedCornerShape(9.dp))
+                                        .clickable { selectedVideo = video }
+                                        .padding(13.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(Icons.Default.Movie, null, tint = DivxBlue, modifier = Modifier.size(38.dp))
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(video.name, color = Color.White, maxLines = 2, fontWeight = FontWeight.Medium)
+                                        Text(formatDivxSize(video.size), color = DivxMuted, fontSize = 12.sp)
+                                    }
+                                }
                             }
                         }
                     }
@@ -223,6 +253,54 @@ fun NebulaDivxScreen() {
         }
     }
 }
+
+private fun buildDivxFolderTree(videos: List<DivxVideo>): List<DivxFolder> {
+    class MutableFolder(val path: String, val name: String) {
+        val videos = mutableListOf<DivxVideo>()
+        val children = linkedMapOf<String, MutableFolder>()
+    }
+    val roots = linkedMapOf<String, MutableFolder>()
+    videos.forEach { video ->
+        val segments = video.folderPath.split('/').filter { it.isNotBlank() }
+        if (segments.isEmpty()) {
+            roots.getOrPut("Interner Speicher") { MutableFolder("Interner Speicher", "Interner Speicher") }
+                .videos += video
+        } else {
+            var current: MutableFolder? = null
+            var accumulated = ""
+            segments.forEach { segment ->
+                accumulated = if (accumulated.isEmpty()) segment else "$accumulated/$segment"
+                current = if (current == null) {
+                    roots.getOrPut(accumulated) { MutableFolder(accumulated, segment) }
+                } else {
+                    current!!.children.getOrPut(accumulated) { MutableFolder(accumulated, segment) }
+                }
+            }
+            current?.videos?.add(video)
+        }
+    }
+    fun freeze(folder: MutableFolder): DivxFolder = DivxFolder(
+        path = folder.path,
+        name = folder.name,
+        videos = folder.videos.sortedBy { it.name.lowercase(Locale.ROOT) },
+        childFolders = folder.children.values.sortedBy { it.name.lowercase(Locale.ROOT) }.map(::freeze)
+    )
+    return roots.values.sortedBy { it.name.lowercase(Locale.ROOT) }.map(::freeze)
+}
+
+private fun findDivxFolder(folders: List<DivxFolder>, path: String): DivxFolder? {
+    folders.forEach { folder ->
+        if (folder.path == path) return folder
+        findDivxFolder(folder.childFolders, path)?.let { return it }
+    }
+    return null
+}
+
+private fun countDivxVideos(folder: DivxFolder): Int =
+    folder.videos.size + folder.childFolders.sumOf(::countDivxVideos)
+
+private fun totalDivxSize(folder: DivxFolder): Long =
+    folder.videos.sumOf { it.size } + folder.childFolders.sumOf(::totalDivxSize)
 
 @Composable
 private fun EmptyDivx(message: String) {
