@@ -152,11 +152,6 @@ fun NebulaMenuDialog(
                     "program" -> MenuEntry(stringResource(R.string.menu_open_epg), icon = "🗓️") { onOpenEpg() }
                     "alarm" -> NebulaAlarmSettingsPanel(modifier = Modifier.fillMaxWidth())
                     "timer" -> NebulaSleepTimerPanel(modifier = Modifier.fillMaxWidth().weight(1f), onClose = { page = "home" })
-                    else -> {
-                        MenuEntry(stringResource(R.string.menu_settings), icon = "⚙️") { page = "settings" }
-                        MenuEntry("Lizenz", icon = "🔐") { page = "license" }
-                        MenuEntry("Über", icon = "ℹ️") { page = "about" }
-                    }
                     "license" -> {
                         Text("LIZENZ", color = MenuBlue, fontWeight = FontWeight.Bold)
                         Text("Lizenzinformationen und Aktivierungsstatus.", color = MenuMuted)
@@ -164,6 +159,11 @@ fun NebulaMenuDialog(
                     "about" -> {
                         Text("NEBULA STREAM", color = MenuBlue, fontWeight = FontWeight.Bold)
                         Text("Informationen zu NEBULA und der installierten Version.", color = MenuMuted)
+                    }
+                    else -> {
+                        MenuEntry(stringResource(R.string.menu_settings), icon = "⚙️") { page = "settings" }
+                        MenuEntry("Lizenz", icon = "🔐") { page = "license" }
+                        MenuEntry("Über", icon = "ℹ️") { page = "about" }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
