@@ -89,17 +89,9 @@ class NebulaMp3WidgetProvider : AppWidgetProvider() {
                     if (player.isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
                 )
                 val artworkUri = metadata.artworkUri?.toString()
-                if (!artworkUri.isNullOrBlank()) {
-                    NebulaWidgetArtwork.load(context, artworkUri) { bitmap ->
-                        if (bitmap != null) {
-                            val artworkUpdate = RemoteViews(context.packageName, R.layout.widget_nebula_mp3)
-                            artworkUpdate.setImageViewBitmap(R.id.mp3_widget_cover, bitmap)
-                            manager.partiallyUpdateAppWidget(id, artworkUpdate)
-                        }
-                    }
-                } else {
-                    views.setImageViewResource(R.id.mp3_widget_cover, R.mipmap.ic_launcher)
-                }
+                // Always establish a deterministic fallback first; apply artwork only
+                // after the complete RemoteViews update so a fast/cache hit cannot be overwritten.
+                views.setImageViewResource(R.id.mp3_widget_cover, R.mipmap.ic_launcher)
                 val duration = player.duration.takeIf { it > 0L } ?: 0L
                 val position = player.currentPosition.coerceAtLeast(0L)
                 views.setTextViewText(R.id.mp3_widget_elapsed, formatTime(position))
@@ -113,6 +105,15 @@ class NebulaMp3WidgetProvider : AppWidgetProvider() {
                 attachActions(context, views, id)
                 setTimerView(context, views)
                 manager.updateAppWidget(id, views)
+                if (!artworkUri.isNullOrBlank()) {
+                    NebulaWidgetArtwork.load(context, artworkUri) { bitmap ->
+                        if (bitmap != null) {
+                            val artworkUpdate = RemoteViews(context.packageName, R.layout.widget_nebula_mp3)
+                            artworkUpdate.setImageViewBitmap(R.id.mp3_widget_cover, bitmap)
+                            manager.partiallyUpdateAppWidget(id, artworkUpdate)
+                        }
+                    }
+                }
             }
         }
 
