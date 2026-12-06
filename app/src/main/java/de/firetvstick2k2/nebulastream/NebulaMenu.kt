@@ -84,7 +84,7 @@ fun NebulaMenuDialog(
                 HorizontalDivider(color = MenuBlue.copy(alpha = 0.45f))
                 when (page) {
                     "settings" -> {
-                        Text("Playlists", color = MenuBlue, fontWeight = FontWeight.Bold)
+                        Text("M3U PLAYLISTEN", color = MenuBlue, fontWeight = FontWeight.Bold)
                         Text("Gespeicherte M3U-Playlists verwalten und bei Bedarf entfernen.", color = MenuMuted)
                         if (playlists.isEmpty()) Text("Noch keine Playlist vorhanden.", color = MenuMuted)
                         else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -153,15 +153,17 @@ fun NebulaMenuDialog(
                     "alarm" -> NebulaAlarmSettingsPanel(modifier = Modifier.fillMaxWidth())
                     "timer" -> NebulaSleepTimerPanel(modifier = Modifier.fillMaxWidth().weight(1f), onClose = { page = "home" })
                     else -> {
-                        MenuEntry("Stream-TV", icon = "📺") { page = "media" }
-                        MenuEntry("TV Zeitung", icon = "🗓️") { onOpenEpg() }
-                        MenuEntry("Media Browser", icon = "🌐") { onOpenBrowser() }
-                        MenuEntry("Discovery – Dokus und mehr", icon = "✨") { onOpenDiscovery() }
-                        MenuEntry("Nebula Media Player", icon = "▶️") { onOpenPlayer() }
-                        HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
                         MenuEntry(stringResource(R.string.menu_settings), icon = "⚙️") { page = "settings" }
-                        MenuEntry("Lizenz", icon = "🔐", enabled = false) {}
-                        MenuEntry("Über", icon = "ℹ️", enabled = false) {}
+                        MenuEntry("Lizenz", icon = "🔐") { page = "license" }
+                        MenuEntry("Über", icon = "ℹ️") { page = "about" }
+                    }
+                    "license" -> {
+                        Text("LIZENZ", color = MenuBlue, fontWeight = FontWeight.Bold)
+                        Text("Lizenzinformationen und Aktivierungsstatus.", color = MenuMuted)
+                    }
+                    "about" -> {
+                        Text("NEBULA STREAM", color = MenuBlue, fontWeight = FontWeight.Bold)
+                        Text("Informationen zu NEBULA und der installierten Version.", color = MenuMuted)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
