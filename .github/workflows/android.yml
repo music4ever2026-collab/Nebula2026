@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-      - uses: actions/setup-java@v4
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
@@ -81,8 +81,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          # run_id is unique per workflow execution; unlike run_number, its tag cannot
-          # already exist from an earlier attempt and will sort by the real creation time.
+          # Use a unique tag per workflow execution so releases sort by actual creation time.
           tag_name: nebula-run-${{ github.run_id }}
           name: NEBULA – Build #${{ github.run_number }} (development)
           target_commitish: development
