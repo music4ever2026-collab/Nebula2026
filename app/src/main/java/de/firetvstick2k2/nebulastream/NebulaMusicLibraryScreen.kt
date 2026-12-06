@@ -339,7 +339,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     }
                 }
                 if (playlistFolderChildren.isNotEmpty()) {
-                    LazyColumn(Modifier.heightIn(max = 180.dp)) {
+                    LazyColumn(Modifier.weight(0.45f)) {
                         items(playlistFolderChildren, key = { it }) { child ->
                             Row(Modifier.fillMaxWidth().clickable {
                                 playlistFolderPath += "$child/"
