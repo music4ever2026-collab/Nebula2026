@@ -92,9 +92,8 @@ class NebulaMp3WidgetProvider : AppWidgetProvider() {
                 if (!artworkUri.isNullOrBlank()) {
                     NebulaWidgetArtwork.load(context, artworkUri) { bitmap ->
                         if (bitmap != null) {
-                            val latest = RemoteViews(context.packageName, R.layout.widget_nebula_mp3)
-                            latest.setImageViewBitmap(R.id.mp3_widget_cover, bitmap)
-                            manager.updateAppWidget(id, latest)
+                            views.setImageViewBitmap(R.id.mp3_widget_cover, bitmap)
+                            manager.updateAppWidget(id, views)
                         }
                     }
                 } else {
