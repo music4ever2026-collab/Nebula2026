@@ -37,7 +37,8 @@ class NebulaRadioService : MediaSessionService() {
                     this@NebulaRadioService,
                     exoPlayer.mediaMetadata.title?.toString(),
                     exoPlayer.mediaMetadata.artist?.toString(),
-                    isPlaying
+                    isPlaying,
+                    exoPlayer.mediaMetadata.artworkUri?.toString()
                 )
             }
 
@@ -53,7 +54,8 @@ class NebulaRadioService : MediaSessionService() {
                     this@NebulaRadioService,
                     mediaMetadata.title?.toString(),
                     mediaMetadata.artist?.toString(),
-                    exoPlayer.isPlaying
+                    exoPlayer.isPlaying,
+                    mediaMetadata.artworkUri?.toString()
                 )
             }
 
