@@ -44,10 +44,10 @@ class NebulaMusicService : MediaSessionService() {
         super.onCreate()
 
         eqPreferences = getSharedPreferences("nebula_music_eq", MODE_PRIVATE)
+        bassPreferences = getSharedPreferences("nebula_music_bass", MODE_PRIVATE)
         eqProcessor = NebulaParametricEqProcessor()
         loadEqSettings()
         eqPreferences.registerOnSharedPreferenceChangeListener(eqPreferenceListener)
-        bassPreferences = getSharedPreferences("nebula_music_bass", MODE_PRIVATE)
         bassPreferences.registerOnSharedPreferenceChangeListener(bassPreferenceListener)
 
         controlPreferences = getSharedPreferences("nebula_music_player_controls", MODE_PRIVATE)
