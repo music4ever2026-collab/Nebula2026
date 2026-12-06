@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:padding="10dp"
@@ -17,10 +17,11 @@
 
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:layout_weight="1"
+        android:gravity="center_vertical"
         android:orientation="vertical"
-        android:paddingStart="10dp"
+        android:paddingStart="12dp"
         android:paddingEnd="4dp">
 
         <TextView
@@ -48,12 +49,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingTop="3dp">
 
             <ImageButton
                 android:id="@+id/mp3_widget_previous"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="7dp"
                 android:background="@android:color/transparent"
                 android:contentDescription="Vorheriger Titel"
                 android:padding="7dp"
@@ -64,6 +67,7 @@
                 android:id="@+id/mp3_widget_play_pause"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
+                android:layout_marginEnd="7dp"
                 android:background="@android:color/transparent"
                 android:contentDescription="Wiedergabe oder Pause"
                 android:padding="7dp"
@@ -72,8 +76,9 @@
 
             <ImageButton
                 android:id="@+id/mp3_widget_next"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="10dp"
                 android:background="@android:color/transparent"
                 android:contentDescription="Nächster Titel"
                 android:padding="7dp"
@@ -82,9 +87,8 @@
 
             <ImageButton
                 android:id="@+id/mp3_widget_playlist"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginStart="8dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:background="@android:color/transparent"
                 android:contentDescription="Playlist auswählen"
                 android:padding="7dp"
@@ -128,6 +132,7 @@
                 android:textColor="#9DB2C9"
                 android:textSize="10sp" />
         </LinearLayout>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -137,7 +142,7 @@
                 android:id="@+id/mp3_widget_timer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingTop="5dp"
+                android:paddingTop="4dp"
                 android:text="SLEEP TIMER · SETZEN"
                 android:textColor="#69C9FF"
                 android:textSize="10sp"
