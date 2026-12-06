@@ -43,6 +43,14 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
         <service
+            android:name=".NebulaRadioService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+        <service
             android:name=".NebulaMusicService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
