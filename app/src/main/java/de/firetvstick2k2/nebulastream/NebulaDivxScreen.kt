@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.media.AudioManager
 import android.os.Build
 import android.view.View
 import android.provider.MediaStore
@@ -39,6 +40,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
@@ -81,6 +83,7 @@ fun NebulaDivxScreen() {
     var error by remember { mutableStateOf<String?>(null) }
     var selectedFolderPath by remember { mutableStateOf<String?>(null) }
     var selectedVideo by remember { mutableStateOf<DivxVideo?>(null) }
+    var playerQueue by remember { mutableStateOf<List<DivxVideo>>(emptyList()) }
     var refreshToken by remember { mutableIntStateOf(0) }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -163,7 +166,12 @@ fun NebulaDivxScreen() {
             onDismissRequest = { selectedVideo = null },
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
-            DivxFullscreenPlayer(video = selectedVideo!!, onClose = { selectedVideo = null })
+            DivxFullscreenPlayer(
+                video = selectedVideo!!,
+                queue = playerQueue,
+                onSelectVideo = { selectedVideo = it },
+                onClose = { selectedVideo = null }
+            )
         }
         BackHandler { selectedVideo = null }
     } else {
@@ -239,7 +247,7 @@ fun NebulaDivxScreen() {
                             items(visibleVideos, key = { "video:${it.id}" }) { video ->
                                 Row(
                                     Modifier.fillMaxWidth().background(DivxPanel, RoundedCornerShape(9.dp))
-                                        .clickable { selectedVideo = video }
+                                        .clickable { playerQueue = visibleVideos; selectedVideo = video }
                                         .padding(13.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -314,17 +322,21 @@ private fun EmptyDivx(message: String) {
     }
 }
 
+@OptIn(UnstableApi::class)
 @Composable
-private fun DivxFullscreenPlayer(video: DivxVideo, onClose: () -> Unit) {
+private fun DivxFullscreenPlayer(
+    video: DivxVideo,
+    queue: List<DivxVideo>,
+    onSelectVideo: (DivxVideo) -> Unit,
+    onClose: () -> Unit
+) {
     val context = LocalContext.current
     val activity = context as? Activity
     DisposableEffect(activity) {
         val previousOrientation = activity?.requestedOrientation
         activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         onDispose {
-            if (previousOrientation != null) {
-                activity?.requestedOrientation = previousOrientation
-            }
+            if (previousOrientation != null) activity?.requestedOrientation = previousOrientation
         }
     }
     val composeView = LocalView.current
@@ -333,37 +345,59 @@ private fun DivxFullscreenPlayer(video: DivxVideo, onClose: () -> Unit) {
         val decorView = dialogWindow?.decorView
         val previousVisibility = decorView?.systemUiVisibility ?: 0
         val immersiveFlags = (
-            View.SYSTEM_UI_FLAG_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
             )
         decorView?.systemUiVisibility = immersiveFlags
-        onDispose {
-            decorView?.systemUiVisibility = previousVisibility
-        }
+        onDispose { decorView?.systemUiVisibility = previousVisibility }
+    }
+
+    val preferences = remember(context) {
+        context.getSharedPreferences("nebula_divx_playback", android.content.Context.MODE_PRIVATE)
     }
     val player = remember(video.uri) {
         ExoPlayer.Builder(context).build().apply {
+            val resumePosition = preferences.getLong("position_${video.id}", 0L)
             setMediaItem(MediaItem.fromUri(video.uri))
+            if (resumePosition > 5_000L) seekTo(resumePosition)
             prepare()
             playWhenReady = true
         }
     }
-    DisposableEffect(player) { onDispose { player.release() } }
+    DisposableEffect(player, video.id) {
+        onDispose {
+            val position = player.currentPosition
+            if (position > 5_000L) {
+                preferences.edit().putLong("position_${video.id}", position).apply()
+            }
+            player.release()
+        }
+    }
+
     var controlsVisible by remember { mutableStateOf(false) }
     val playbackSpeeds = listOf(0.75f, 1.0f, 1.25f, 1.5f, 2.0f)
     var playbackSpeedIndex by remember(video.uri) { mutableIntStateOf(1) }
+    val aspectModes = listOf(
+        "FIT" to AspectRatioFrameLayout.RESIZE_MODE_FIT,
+        "FILL" to AspectRatioFrameLayout.RESIZE_MODE_FILL,
+        "ZOOM" to AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+    )
+    var aspectIndex by remember(video.uri) { mutableIntStateOf(0) }
+    var playerView by remember { mutableStateOf<PlayerView?>(null) }
+    val queueIndex = queue.indexOfFirst { it.id == video.id }
+    val canGoPrevious = queueIndex > 0
+    val canGoNext = queueIndex >= 0 && queueIndex < queue.lastIndex
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { viewContext ->
                 PlayerView(viewContext).apply {
+                    playerView = this
                     this.player = player
                     useController = true
-                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                    resizeMode = aspectModes[aspectIndex].second
                     setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                     setControllerVisibilityListener(
                         PlayerView.ControllerVisibilityListener { visibility ->
@@ -373,7 +407,9 @@ private fun DivxFullscreenPlayer(video: DivxVideo, onClose: () -> Unit) {
                 }
             },
             update = { view ->
+                playerView = view
                 view.player = player
+                view.resizeMode = aspectModes[aspectIndex].second
                 view.setControllerVisibilityListener(
                     PlayerView.ControllerVisibilityListener { visibility ->
                         controlsVisible = visibility == View.VISIBLE
@@ -382,21 +418,53 @@ private fun DivxFullscreenPlayer(video: DivxVideo, onClose: () -> Unit) {
             }
         )
         if (controlsVisible) {
-            Surface(
-                modifier = Modifier.align(Alignment.TopStart).padding(12.dp)
-                    .clickable {
+            Row(
+                modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    modifier = Modifier.clickable {
                         playbackSpeedIndex = (playbackSpeedIndex + 1) % playbackSpeeds.size
                         player.setPlaybackSpeed(playbackSpeeds[playbackSpeedIndex])
                     },
-                color = Color(0xCC080B12),
-                shape = RoundedCornerShape(20.dp)
+                    color = Color(0xCC080B12), shape = RoundedCornerShape(20.dp)
+                ) {
+                    Text(
+                        text = "${playbackSpeeds[playbackSpeedIndex]}×",
+                        color = Color.White, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp)
+                    )
+                }
+                Surface(
+                    modifier = Modifier.clickable {
+                        aspectIndex = (aspectIndex + 1) % aspectModes.size
+                        playerView?.resizeMode = aspectModes[aspectIndex].second
+                    },
+                    color = Color(0xCC080B12), shape = RoundedCornerShape(20.dp)
+                ) {
+                    Text(
+                        text = aspectModes[aspectIndex].first,
+                        color = Color.White, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp)
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 74.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "${playbackSpeeds[playbackSpeedIndex]}×",
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
-                )
+                if (canGoPrevious) {
+                    FilledTonalButton(onClick = { onSelectVideo(queue[queueIndex - 1]) }) {
+                        Text("⏮ Vorheriges")
+                    }
+                }
+                if (canGoNext) {
+                    FilledTonalButton(onClick = { onSelectVideo(queue[queueIndex + 1]) }) {
+                        Text("Nächstes ⏭")
+                    }
+                }
             }
             IconButton(
                 onClick = onClose,
