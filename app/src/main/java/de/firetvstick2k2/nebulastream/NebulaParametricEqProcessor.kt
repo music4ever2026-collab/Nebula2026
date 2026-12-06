@@ -6,6 +6,7 @@ import androidx.media3.common.audio.BaseAudioProcessor
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.pow
@@ -41,6 +42,10 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
     private data class State(var z1: Double = 0.0, var z2: Double = 0.0)
 
     private val settings = AtomicReference(Settings())
+    private val outputGainPercent = AtomicInteger(100)
+
+    /** Master gain applied after EQ; values above 100 intentionally allow PCM clipping. */
+    fun updateOutputGain(percent: Int) { outputGainPercent.set(percent.coerceIn(0, 200)) }
     private var filters: List<Coefficients> = emptyList()
     private var states: Array<Array<State>> = emptyArray()
     private var channelCount = 0
@@ -75,6 +80,7 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         val snapshot = settings.get()
         rebuildFilters(snapshot)
 
+        val outputGain = outputGainPercent.get() / 100.0
         val positiveBoost = if (snapshot.enabled) {
             snapshot.bands.filter { it.enabled && it.gainDb > 0f }.sumOf { it.gainDb.toDouble() }
         } else 0.0
@@ -97,6 +103,7 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
                 }
                 sample *= headroom
             }
+            sample *= outputGain
             val pcm = (sample.coerceIn(-1.0, 0.999969482421875) * 32768.0).toInt()
             output.putShort(pcm.toShort())
         }
