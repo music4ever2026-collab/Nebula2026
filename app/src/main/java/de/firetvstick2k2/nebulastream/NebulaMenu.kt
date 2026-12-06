@@ -85,7 +85,10 @@ fun NebulaMenuDialog(
                 when (page) {
                     "settings" -> {
                         Text("M3U PLAYLISTEN", color = MenuBlue, fontWeight = FontWeight.Bold)
-                        Text("Gespeicherte M3U-Playlists verwalten und bei Bedarf entfernen.", color = MenuMuted)
+                        Text("M3U-Playlists hinzufügen und gespeicherte Listen verwalten.", color = MenuMuted)
+                        MenuEntry("M3U-Datei importieren", icon = "📂") { onImportFile() }
+                        MenuEntry("M3U über URL hinzufügen", icon = "🔗") { onImportUrl() }
+                        HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
                         if (playlists.isEmpty()) Text("Noch keine Playlist vorhanden.", color = MenuMuted)
                         else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             playlists.forEach { playlist ->
@@ -114,21 +117,21 @@ fun NebulaMenuDialog(
                                 .padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
-                        listOf(
-                            Triple("de", "🇩🇪", stringResource(R.string.language_german)),
-                            Triple("en", "🇬🇧", stringResource(R.string.language_english)),
-                            Triple("ar", "🇸🇦", stringResource(R.string.language_arabic)),
-                            Triple("fr", "🇫🇷", stringResource(R.string.language_french)),
-                            Triple("tr", "🇹🇷", stringResource(R.string.language_turkish)),
-                            Triple("am", "🇪🇹", stringResource(R.string.language_amharic))
-                        ).forEach { (tag, icon, label) ->
-                            MenuEntry(label, selected = currentLanguage == tag, icon = icon) {
-                                context.getSharedPreferences("nebula_settings", android.content.Context.MODE_PRIVATE)
-                                    .edit().putString("app_language", tag).apply()
-                                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-                                (context as? Activity)?.recreate()
+                            listOf(
+                                Triple("de", "🇩🇪", stringResource(R.string.language_german)),
+                                Triple("en", "🇬🇧", stringResource(R.string.language_english)),
+                                Triple("ar", "🇸🇦", stringResource(R.string.language_arabic)),
+                                Triple("fr", "🇫🇷", stringResource(R.string.language_french)),
+                                Triple("tr", "🇹🇷", stringResource(R.string.language_turkish)),
+                                Triple("am", "🇪🇹", stringResource(R.string.language_amharic))
+                            ).forEach { (tag, icon, label) ->
+                                MenuEntry(label, selected = currentLanguage == tag, icon = icon) {
+                                    context.getSharedPreferences("nebula_settings", android.content.Context.MODE_PRIVATE)
+                                        .edit().putString("app_language", tag).apply()
+                                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                                    (context as? Activity)?.recreate()
+                                }
                             }
-                        }
                         }
                     }
                     "media" -> {
