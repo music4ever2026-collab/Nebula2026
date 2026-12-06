@@ -50,7 +50,7 @@ internal object NebulaWidgetArtwork {
 
     private fun decode(context: Context, rawUri: String): Bitmap? {
         val uri = Uri.parse(rawUri)
-        val stream = when (uri.scheme?.lowercase()) {
+        return when (uri.scheme?.lowercase()) {
             "http", "https" -> {
                 val connection = (URL(rawUri).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 5000
@@ -61,14 +61,14 @@ internal object NebulaWidgetArtwork {
                 try {
                     connection.connect()
                     if (connection.responseCode !in 200..299) return null
-                    connection.inputStream
+                    connection.inputStream.use { BitmapFactory.decodeStream(it) }
                 } finally {
-                    // The stream is consumed below; disconnect is handled after decode.
+                    connection.disconnect()
                 }
             }
-            "content", "file", null -> context.contentResolver.openInputStream(uri)
+            "content", "file", null ->
+                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
             else -> null
-        } ?: return null
-        return stream.use { BitmapFactory.decodeStream(it) }
+        }
     }
 }
