@@ -151,7 +151,7 @@ fun NebulaMenuDialog(
                     }
                     "program" -> MenuEntry(stringResource(R.string.menu_open_epg), icon = "🗓️") { onOpenEpg() }
                     "alarm" -> NebulaAlarmSettingsPanel(modifier = Modifier.fillMaxWidth())
-                    "timer" -> NebulaSleepTimerPanel(modifier = Modifier.fillMaxWidth().weight(1f))
+                    "timer" -> NebulaSleepTimerPanel(modifier = Modifier.fillMaxWidth().weight(1f), onClose = { page = "home" })
                     else -> {
                         MenuEntry("Stream-TV", icon = "📺") { page = "media" }
                         MenuEntry("TV Zeitung", icon = "🗓️") { onOpenEpg() }
