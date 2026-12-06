@@ -161,13 +161,6 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 track.artist.contains(query, true) || track.album.contains(query, true) ||
                 track.folder.contains(query, true))
     }
-    val folders = tracks.map { it.folder }.distinct().sortedBy { it.lowercase() }
-    val playlistFolderPrefix = playlistFolderPath.trim('/').let { if (it.isBlank()) "" else "$it/" }
-    val playlistFolderChildren = tracks.mapNotNull { track ->
-        val relative = track.relativePath.trim('/')
-        if (!relative.startsWith(playlistFolderPrefix)) null
-        else relative.removePrefix(playlistFolderPrefix).substringBefore('/').takeIf { it.isNotBlank() }
-    }.distinct().sortedBy { it.lowercase() }
     val playlistFolderTracks = tracks.filter { it.relativePath.trim('/') == playlistFolderPath.trim('/') }
         .filter { query.isBlank() || it.title.contains(query, true) || it.artist.contains(query, true) || it.album.contains(query, true) }
     val activePlaylist = playlists.firstOrNull { it.name == selectedPlaylist }
