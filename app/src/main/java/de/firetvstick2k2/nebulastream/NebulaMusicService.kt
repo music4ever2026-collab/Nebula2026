@@ -37,13 +37,22 @@ class NebulaMusicService : MediaSessionService() {
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            NebulaWidgetLog.write(this@NebulaMusicService, "MP3_PLAYER",
+                "isPlayingChanged=$isPlaying; playbackState=${player?.playbackState}; currentIndex=${player?.currentMediaItemIndex}; positionMs=${player?.currentPosition}")
             timerHandler.removeCallbacks(widgetUpdateRunnable)
             player?.let { NebulaMp3WidgetProvider.refreshAll(this@NebulaMusicService, it) }
             if (isPlaying) timerHandler.post(widgetUpdateRunnable)
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
+            NebulaWidgetLog.write(this@NebulaMusicService, "MP3_PLAYER",
+                "playbackStateChanged=$playbackState; isPlaying=${player?.isPlaying}; currentIndex=${player?.currentMediaItemIndex}")
             player?.let { NebulaMp3WidgetProvider.refreshAll(this@NebulaMusicService, it) }
+        }
+
+        override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+            NebulaWidgetLog.write(this@NebulaMusicService, "MP3_PLAYER",
+                "PLAYER ERROR code=${error.errorCode}; name=${error.errorCodeName}; message=${error.message}\n${android.util.Log.getStackTraceString(error)}")
         }
 
         override fun onPositionDiscontinuity(
@@ -103,8 +112,10 @@ class NebulaMusicService : MediaSessionService() {
 
         val exoPlayer = ExoPlayer.Builder(this, renderersFactory).build()
         player = exoPlayer
+        NebulaWidgetLog.write(this, "MP3_PLAYER", "NebulaMusicService created; session/player initializing")
         exoPlayer.addListener(widgetPlayerListener)
         mediaSession = MediaSession.Builder(this, exoPlayer).build()
+        NebulaWidgetLog.write(this, "MP3_PLAYER", "MediaSession ready; audioSessionId=${exoPlayer.audioSessionId}")
         NebulaMp3WidgetProvider.refreshAll(this, exoPlayer)
         setVolumeBoost(boostPercent)
         scheduleSleepTimer(controlPreferences.getLong("sleep_deadline_ms", 0L))
@@ -177,6 +188,7 @@ class NebulaMusicService : MediaSessionService() {
         mediaSession
 
     override fun onDestroy() {
+        NebulaWidgetLog.write(this, "MP3_PLAYER", "NebulaMusicService onDestroy")
         if (::eqPreferences.isInitialized) {
             eqPreferences.unregisterOnSharedPreferenceChangeListener(eqPreferenceListener)
         }
