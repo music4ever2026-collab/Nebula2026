@@ -9,6 +9,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -181,11 +183,15 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 }
             }
         } else {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = folderFilter == null && selectedPlaylist == null,
-                    onClick = { folderFilter = null; selectedPlaylist = null }, label = { Text("Alle") })
-                FilterChip(selected = folderFilter != null, onClick = { folderFilter = null },
-                    label = { Text("Ordner") })
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = libraryMode == "Titel" && folderFilter == null && selectedPlaylist == null,
+                    onClick = { libraryMode = "Titel"; folderFilter = null; selectedPlaylist = null },
+                    label = { Text("Alle") })
+                FilterChip(selected = libraryMode == "Ordner", onClick = {
+                    libraryMode = "Ordner"; folderFilter = null; selectedPlaylist = null
+                    selectedAlbum = null; selectedArtist = null
+                }, label = { Text("Ordner") })
                 FilterChip(selected = showFavorites, onClick = {
                     showFavorites = !showFavorites
                     selectedPlaylist = null
@@ -204,12 +210,26 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     libraryMode = "Interpreten"; selectedAlbum = null; selectedArtist = null
                     selectedPlaylist = null; folderFilter = null
                 }, label = { Text("Interpreten") })
-                Spacer(Modifier.weight(1f))
-                Text("${visibleTracks.size} Titel", color = LibraryMuted, fontSize = 11.sp,
-                    modifier = Modifier.align(Alignment.CenterVertically))
             }
+            Text("${visibleTracks.size} Titel in der Bibliothek", color = LibraryMuted, fontSize = 10.sp,
+                modifier = Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 5.dp))
 
-            if (libraryMode == "Titel" && selectedPlaylist == null && folderFilter == null && query.isBlank()) {
+            if (libraryMode == "Ordner" && folderFilter == null && selectedPlaylist == null) {
+                Text("MUSIKORDNER", color = LibraryBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                LazyColumn(Modifier.weight(1f)) {
+                    items(folders, key = { it }) { folder ->
+                        Row(Modifier.fillMaxWidth().clickable {
+                            folderFilter = folder; libraryMode = "Titel"; selectedIds = emptySet()
+                        }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Folder, null, tint = LibraryBlue, modifier = Modifier.size(22.dp))
+                            Text(folder, color = Color.White, fontSize = 14.sp,
+                                modifier = Modifier.weight(1f).padding(start = 12.dp))
+                            Text("${tracks.count { it.folder == folder }} Titel", color = LibraryMuted, fontSize = 11.sp)
+                        }
+                        HorizontalDivider(color = Color.White.copy(alpha = .06f))
+                    }
+                }
+            } else if (libraryMode == "Titel" && selectedPlaylist == null && folderFilter == null && query.isBlank()) {
                 Text("ORDNER", color = LibraryBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Row(Modifier.fillMaxWidth().heightIn(max = 74.dp)) {
                     LazyColumn(Modifier.fillMaxWidth()) {
@@ -264,6 +284,26 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     }
                 }
             } else {
+            if (selectedPlaylist != null) {
+                Button(onClick = {
+                    val playlistTracks = activePlaylist?.trackIds.orEmpty().mapNotNull { id ->
+                        tracks.firstOrNull { it.id == id }
+                    }
+                    val queue = playlistTracks.map { item ->
+                        MediaItem.Builder().setMediaId(item.id.toString()).setUri(item.uri)
+                            .setMediaMetadata(MediaMetadata.Builder().setTitle(item.title)
+                                .setArtist(item.artist).setAlbumTitle(item.album)
+                                .setArtworkUri(Uri.parse("content://media/external/audio/albumart/" + item.albumId)).build()).build()
+                    }
+                    if (queue.isNotEmpty()) musicController?.let {
+                        it.setMediaItems(queue, 0, 0L); it.prepare(); it.play()
+                    }
+                }, modifier = Modifier.fillMaxWidth(),
+                    enabled = activePlaylist?.trackIds?.isNotEmpty() == true,
+                    colors = ButtonDefaults.buttonColors(containerColor = LibraryBlue)) {
+                    Text("▶ Playlist abspielen")
+                }
+            }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (selectedPlaylist != null) "PLAYLIST-TITEL" else "TITEL", color = LibraryBlue,
                     fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -363,7 +403,8 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     playlists.forEach { playlist ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f).clickable {
-                                selectedPlaylist = playlist.name; folderFilter = null; showPlaylistManager = false
+                                selectedPlaylist = playlist.name; folderFilter = null
+                                libraryMode = "Titel"; selectedIds = emptySet(); showPlaylistManager = false
                             }.padding(vertical = 6.dp)) {
                                 Text(playlist.name, color = Color.White, fontSize = 13.sp)
                                 Text("${playlist.trackIds.size} Titel", color = LibraryMuted, fontSize = 10.sp)
