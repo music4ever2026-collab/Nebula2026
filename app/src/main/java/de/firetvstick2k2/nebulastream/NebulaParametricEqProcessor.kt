@@ -81,12 +81,6 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         rebuildFilters(snapshot)
 
         val outputGain = outputGainPercent.get() / 100.0
-        val positiveBoost = if (snapshot.enabled) {
-            snapshot.bands.filter { it.enabled && it.gainDb > 0f }.sumOf { it.gainDb.toDouble() }
-        } else 0.0
-        // Conservative pre-attenuation preserves headroom for stacked boosts.
-        val headroom = 10.0.pow(-positiveBoost / 20.0)
-
         while (input.remaining() >= 2) {
             val channel = if (channelCount > 0) {
                 ((input.position() / 2) % channelCount)
@@ -101,7 +95,6 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
                     state.z2 = c.b2 * sample - c.a2 * result
                     sample = result
                 }
-                sample *= headroom
             }
             sample *= outputGain
             val pcm = (sample.coerceIn(-1.0, 0.999969482421875) * 32768.0).toInt()
