@@ -773,12 +773,12 @@ private fun NebulaHome(
                         onSave = ::saveDiscoveryItem
                     )
                 }
-                "Player" -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                "DivX" -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("PLAYER", color = NeonBlue, fontSize = 22.sp,
+                        Text("DIVX", color = NeonBlue, fontSize = 22.sp,
                             fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                        Text("Der eigenständige Universal Player folgt im nächsten Ausbauschritt.",
+                        Text("Die NEBULA DivX-Videobibliothek folgt im nächsten Ausbauschritt.",
                             color = MutedText, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
@@ -811,7 +811,7 @@ private fun NebulaHome(
                         "Radio" to "📻",
                         "Browser" to "🌐",
                         "Discovery" to "✨",
-                        "Player" to "▶",
+                        "DivX" to "▶",
                         "MP3" to "♫"
                     ).forEach { (label, glyph) ->
                         val selected = selectedSection == label
@@ -825,7 +825,7 @@ private fun NebulaHome(
                             verticalArrangement = Arrangement.Center
                         ) {
                             when (label) {
-                                "Player" -> Icon(Icons.Filled.PlayArrow, contentDescription = "Player",
+                                "DivX" -> Icon(Icons.Filled.PlayArrow, contentDescription = "DivX",
                                     tint = if (selected) NeonBlue else MutedText, modifier = Modifier.size(19.dp))
                                 "MP3" -> Icon(Icons.Filled.MusicNote, contentDescription = "MP3",
                                     tint = if (selected) NeonBlue else MutedText, modifier = Modifier.size(19.dp))
@@ -868,7 +868,7 @@ private fun NebulaHome(
                 onSelectGroup = { selectedGroup = it; selectedSection = "TV"; showMainMenu = false },
                 onOpenBrowser = { showMainMenu = false; selectedSection = "Browser" },
                 onOpenDiscovery = { showMainMenu = false; selectedSection = "Discovery" },
-                onOpenPlayer = { showMainMenu = false; selectedSection = "Player" },
+                onOpenPlayer = { showMainMenu = false; selectedSection = "DivX" },
                 onDeletePlaylist = { playlist -> deletePlaylistId = playlist.id; showDeleteDialog = true }
             )
         }
