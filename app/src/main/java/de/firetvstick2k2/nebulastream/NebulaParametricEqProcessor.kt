@@ -118,16 +118,44 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         bassFilters = build(snapshot.bassBands.take(3))
         eqStates = Array(eqFilters.size) { Array(channelCount) { State() } }
         bassStates = Array(bassFilters.size) { Array(channelCount) { State() } }
-        val activePositiveGain = (if (snapshot.enabled) snapshot.bands else emptyList()) +
-            (if (snapshot.bassEnabled) snapshot.bassBands else emptyList())
-        // Conservative headroom: sum positive band gains, with a small safety margin.
-        val headroomDb = activePositiveGain.filter { it.enabled }.sumOf { it.gainDb.coerceAtLeast(0f).toDouble() }
+        // Estimate the peak of the complete cascaded Bass Lab + EQ response.
+        // AUTO therefore follows the actual combined filter curve, not a blunt sum
+        // of every positive slider value.
+        val activeFilters = (if (snapshot.bassEnabled) bassFilters else emptyList()) +
+            (if (snapshot.enabled) eqFilters else emptyList())
+        var peakResponseDb = 0.0
+        if (activeFilters.isNotEmpty()) {
+            val minFrequency = 10.0
+            val maxFrequency = nyquistLimit.coerceAtLeast(minFrequency + 1.0)
+            for (step in 0..512) {
+                val fraction = step / 512.0
+                val frequency = minFrequency * (maxFrequency / minFrequency).pow(fraction)
+                val responseDb = activeFilters.sumOf { filterMagnitudeDb(it, frequency, sampleRate.toDouble()) }
+                if (responseDb > peakResponseDb) peakResponseDb = responseDb
+            }
+        }
+        val headroomDb = peakResponseDb.coerceAtLeast(0.0)
         val preampDb = when (snapshot.preampMode.lowercase()) {
             "manual" -> snapshot.manualPreampDb.coerceIn(-12f, 12f).toDouble()
             "off" -> 0.0
             else -> -(headroomDb + 1.0)
         }
         preampLinear = 10.0.pow(preampDb / 20.0)
+    }
+
+    private fun filterMagnitudeDb(c: Coefficients, frequency: Double, rate: Double): Double {
+        val angle = 2.0 * PI * frequency / rate
+        val cos1 = cos(angle)
+        val sin1 = -sin(angle)
+        val cos2 = cos(2.0 * angle)
+        val sin2 = -sin(2.0 * angle)
+        val numeratorReal = c.b0 + c.b1 * cos1 + c.b2 * cos2
+        val numeratorImag = c.b1 * sin1 + c.b2 * sin2
+        val denominatorReal = 1.0 + c.a1 * cos1 + c.a2 * cos2
+        val denominatorImag = c.a1 * sin1 + c.a2 * sin2
+        val numerator = sqrt(numeratorReal * numeratorReal + numeratorImag * numeratorImag)
+        val denominator = sqrt(denominatorReal * denominatorReal + denominatorImag * denominatorImag)
+        return 20.0 * kotlin.math.log10((numerator / denominator.coerceAtLeast(1e-12)).coerceAtLeast(1e-12))
     }
 
     private fun processFilters(
