@@ -225,7 +225,10 @@ fun NebulaRadioScreen() {
         onDispose { activePlayer.removeListener(listener) }
     }
 
-    fun persistFavorites() = saveRadioFavorites(context, favorites.toList())
+    fun persistFavorites() {
+        saveRadioFavorites(context, favorites.toList())
+        NebulaRadioWidgetProvider.refreshAll(context)
+    }
     fun playStation(station: RadioStation, isProbe: Boolean = false) {
         playbackError = null
         current = station
