@@ -773,7 +773,9 @@ private fun NebulaHome(
                         onSave = ::saveDiscoveryItem
                     )
                 }
-                "DivX" -> NebulaDivxScreen()
+                "DivX" -> Box(Modifier.weight(1f).fillMaxWidth()) {
+                    NebulaDivxScreen()
+                }
                 "MP3" -> Box(Modifier.weight(1f).fillMaxSize()) {
                     var showMusicEqualizer by remember { mutableStateOf(false) }
                     var showMusicLibrary by remember { mutableStateOf(false) }
