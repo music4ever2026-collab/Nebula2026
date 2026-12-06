@@ -47,9 +47,8 @@ class NebulaMp3WidgetProvider : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(ComponentName(context, NebulaMp3WidgetProvider::class.java))
             ids.forEach { id ->
                 val views = RemoteViews(context.packageName, R.layout.widget_nebula_mp3)
-                attachActions(context, views, id)
                 setTimerView(context, views)
-                manager.updateAppWidget(id, views)
+                manager.partiallyUpdateAppWidget(id, views)
             }
         }
 
