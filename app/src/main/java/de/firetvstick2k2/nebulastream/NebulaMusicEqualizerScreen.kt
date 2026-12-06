@@ -65,6 +65,8 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
     var selectedBand by remember { mutableIntStateOf(0) }
     var advanced by remember { mutableStateOf(false) }
     var eqEnabled by remember { mutableStateOf(prefs.getBoolean("enabled", true)) }
+    var preampMode by remember { mutableStateOf(prefs.getString("preamp_mode", "auto") ?: "auto") }
+    var manualPreampDb by remember { mutableFloatStateOf(prefs.getFloat("manual_preamp_db", 0f)) }
     val bassPrefs = remember { context.getSharedPreferences("nebula_music_bass", android.content.Context.MODE_PRIVATE) }
     var bassEnabled by remember { mutableStateOf(bassPrefs.getBoolean("enabled", true)) }
     var subGain by remember { mutableFloatStateOf(bassPrefs.getFloat("sub_gain", 0f)) }
@@ -134,6 +136,45 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                     Text("20 Hz", color = MusicBlue, style = MaterialTheme.typography.labelSmall)
                     Text("1 kHz", color = MusicMuted, style = MaterialTheme.typography.labelSmall)
                     Text("20 kHz+", color = MusicMuted, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+
+        Card(colors = CardDefaults.cardColors(containerColor = MusicPanel),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MusicBlue.copy(alpha = 0.65f))) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("PREAMP", color = MusicBlue, fontWeight = FontWeight.Bold)
+                Text("Eingangspegel und Headroom vor Bass Lab und Equalizer",
+                    color = MusicMuted, style = MaterialTheme.typography.labelSmall)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("auto" to "AUTO", "manual" to "MANUELL", "off" to "AUS").forEach { (mode, label) ->
+                        FilterChip(
+                            selected = preampMode == mode,
+                            onClick = {
+                                preampMode = mode
+                                prefs.edit().putString("preamp_mode", mode).apply()
+                            },
+                            label = { Text(label) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MusicBlue.copy(alpha = 0.22f),
+                                selectedLabelColor = MusicBlue
+                            )
+                        )
+                    }
+                }
+                if (preampMode == "manual") {
+                    Text("MANUELLER PEGEL · ${"%.1f".format(java.util.Locale.US, manualPreampDb)} dB",
+                        color = Color.White)
+                    Slider(value = manualPreampDb, onValueChange = {
+                        manualPreampDb = it
+                        prefs.edit().putFloat("manual_preamp_db", it).apply()
+                    }, valueRange = -12f..12f,
+                        colors = SliderDefaults.colors(thumbColor = MusicBlue, activeTrackColor = MusicBlue))
+                } else {
+                    Text(
+                        if (preampMode == "auto") "AUTO berechnet den nötigen Headroom aus Bass Lab und EQ."
+                        else "Preamp deaktiviert · kein zusätzlicher Eingangspegelabzug.",
+                        color = MusicMuted, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
