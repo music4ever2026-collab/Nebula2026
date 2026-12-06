@@ -350,13 +350,21 @@ private fun DivxFullscreenPlayer(
     DisposableEffect(dialogWindow) {
         val decorView = dialogWindow?.decorView
         val previousVisibility = decorView?.systemUiVisibility ?: 0
+        val previousBrightness = dialogWindow?.attributes?.screenBrightness ?: -1f
         val immersiveFlags = (
             View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
                 View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
             )
         decorView?.systemUiVisibility = immersiveFlags
-        onDispose { decorView?.systemUiVisibility = previousVisibility }
+        onDispose {
+            decorView?.systemUiVisibility = previousVisibility
+            dialogWindow?.let { window ->
+                val attrs = window.attributes
+                attrs.screenBrightness = previousBrightness
+                window.attributes = attrs
+            }
+        }
     }
 
     val prefs = remember(context) { context.getSharedPreferences("nebula_divx_resume", Activity.MODE_PRIVATE) }
