@@ -107,6 +107,35 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
+    val playlistImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    ?: error("Backup konnte nicht gelesen werden")
+                val root = JSONObject(json)
+                val imported = root.getJSONArray("playlists")
+                val byPath = tracks.associateBy { it.relativePath.trim('/') + "/" + it.fileName }
+                val byName = tracks.groupBy { it.fileName.lowercase() }
+                val restored = (0 until imported.length()).map { i ->
+                    val item = imported.getJSONObject(i)
+                    val entries = item.getJSONArray("tracks")
+                    val ids = (0 until entries.length()).mapNotNull { n ->
+                        val entry = entries.getJSONObject(n)
+                        val key = entry.optString("relativePath").trim('/') + "/" + entry.optString("fileName")
+                        (byPath[key] ?: byName[entry.optString("fileName").lowercase()]?.firstOrNull())?.id
+                    }
+                    LibraryPlaylist(item.getString("name"), ids)
+                }
+                playlists = (playlists.filterNot { old -> restored.any { it.name.equals(old.name, true) } } + restored)
+                saveLibraryPlaylists(context, playlists)
+                selectedPlaylist = null
+                showPlaylistManager = true
+            }.onFailure { error ->
+                android.widget.Toast.makeText(context, "Import fehlgeschlagen: ${error.message}", android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         granted = it
     }
@@ -549,6 +578,24 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
             title = { Text("Meine Playlists", color = Color.White) },
             text = {
                 Column {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
+                            runCatching { exportLibraryPlaylists(context, playlists, tracks) }
+                                .onSuccess { uri ->
+                                    android.widget.Toast.makeText(context, "Backup in Downloads/NEBULA gespeichert", android.widget.Toast.LENGTH_LONG).show()
+                                }
+                                .onFailure { error ->
+                                    android.widget.Toast.makeText(context, "Export fehlgeschlagen: ${error.message}", android.widget.Toast.LENGTH_LONG).show()
+                                }
+                        }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = LibraryBlue)) {
+                            Text("Export")
+                        }
+                        OutlinedButton(onClick = {
+                            playlistImportLauncher.launch(arrayOf("application/json", "text/json", "text/plain"))
+                        }, modifier = Modifier.weight(1f)) {
+                            Text("Import")
+                        }
+                    }
                     playlists.forEach { playlist ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f).clickable {
@@ -618,4 +665,60 @@ private fun saveLibraryPlaylists(context: android.content.Context, playlists: Li
         array.put(item)
     }
     context.getSharedPreferences("nebula_music_library", 0).edit().putString("playlists", array.toString()).apply()
+}
+
+private fun exportLibraryPlaylists(
+    context: android.content.Context,
+    playlists: List<LibraryPlaylist>,
+    tracks: List<LibraryTrack>
+): Uri {
+    val root = JSONObject()
+        .put("format", "nebula-playlists")
+        .put("version", 1)
+        .put("createdAt", System.currentTimeMillis())
+    val byId = tracks.associateBy { it.id }
+    val playlistArray = JSONArray()
+    playlists.forEach { playlist ->
+        val item = JSONObject().put("name", playlist.name)
+        val entries = JSONArray()
+        playlist.trackIds.forEach { id ->
+            val track = byId[id] ?: return@forEach
+            entries.put(JSONObject()
+                .put("fileName", track.fileName)
+                .put("relativePath", track.relativePath)
+                .put("title", track.title)
+                .put("artist", track.artist)
+                .put("album", track.album))
+        }
+        item.put("tracks", entries)
+        playlistArray.put(item)
+    }
+    root.put("playlists", playlistArray)
+    val resolver = context.contentResolver
+    val values = android.content.ContentValues().apply {
+        put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME,
+            "NEBULA_Playlists_${java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", java.util.Locale.GERMANY).format(java.util.Date())}.json")
+        put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/NEBULA")
+            put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+    }
+    val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+        MediaStore.Downloads.EXTERNAL_CONTENT_URI else android.provider.MediaStore.Files.getContentUri("external")
+    val uri = resolver.insert(collection, values) ?: error("Datei in Downloads konnte nicht angelegt werden")
+    try {
+        resolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(root.toString(2)) }
+            ?: error("Backup-Datei konnte nicht geschrieben werden")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val done = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+            }
+            resolver.update(uri, done, null, null)
+        }
+    } catch (error: Throwable) {
+        resolver.delete(uri, null, null)
+        throw error
+    }
+    return uri
 }
