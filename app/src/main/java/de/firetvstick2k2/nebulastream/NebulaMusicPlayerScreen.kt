@@ -1,5 +1,6 @@
 package de.firetvstick2k2.nebulastream
 
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -251,9 +252,19 @@ fun NebulaMusicPlayerScreen(
                     modifier = Modifier.size(27.dp))
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(currentTitle, color = Color.White, fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
-                Text(currentArtist, color = PlayerMuted, fontSize = 13.sp)
+                Text(currentTitle, modifier = Modifier.fillMaxWidth().basicMarquee(
+                    iterations = Int.MAX_VALUE,
+                    initialDelayMillis = 1000,
+                    repeatDelayMillis = 1400
+                ), color = Color.White, fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1,
+                    softWrap = false, overflow = TextOverflow.Clip)
+                Text(currentArtist, modifier = Modifier.fillMaxWidth().basicMarquee(
+                    iterations = Int.MAX_VALUE,
+                    initialDelayMillis = 1200,
+                    repeatDelayMillis = 1400
+                ), color = PlayerMuted, fontSize = 13.sp, textAlign = TextAlign.Center,
+                    maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
             }
             IconButton(onClick = { refreshPlayerPlaylists(); showPlaylistPicker = true }) {
                 Icon(Icons.Default.PlaylistPlay, contentDescription = "Playlist auswählen und starten",
