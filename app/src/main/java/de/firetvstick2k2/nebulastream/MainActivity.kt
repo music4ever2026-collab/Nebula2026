@@ -773,15 +773,7 @@ private fun NebulaHome(
                         onSave = ::saveDiscoveryItem
                     )
                 }
-                "DivX" -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("DIVX", color = NeonBlue, fontSize = 22.sp,
-                            fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                        Text("Die NEBULA DivX-Videobibliothek folgt im nächsten Ausbauschritt.",
-                            color = MutedText, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
+                "DivX" -> NebulaDivxScreen()
                 "MP3" -> Box(Modifier.weight(1f).fillMaxSize()) {
                     var showMusicEqualizer by remember { mutableStateOf(false) }
                     var showMusicLibrary by remember { mutableStateOf(false) }
