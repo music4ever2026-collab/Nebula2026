@@ -55,7 +55,7 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        fun refreshAll(context: Context, title: String? = null, subtitle: String? = null, isPlaying: Boolean = false) {
+        fun refreshAll(context: Context, title: String? = null, subtitle: String? = null, isPlaying: Boolean = false, artworkUri: String? = null) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, NebulaRadioWidgetProvider::class.java))
             ids.forEach { id ->
@@ -65,6 +65,17 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
                     ?: favorites.firstOrNull()?.name ?: "Sender auswählen")
                 views.setTextViewText(R.id.radio_widget_subtitle, subtitle?.takeIf { it.isNotBlank() }
                     ?: if (favorites.isEmpty()) "Zuerst Sender in NEBULA Radio favorisieren" else "${favorites.size} Favoriten verfügbar")
+                val logoUri = artworkUri?.takeIf { it.isNotBlank() } ?: favorites.firstOrNull()?.favicon
+                if (!logoUri.isNullOrBlank()) {
+                    NebulaWidgetArtwork.load(context, logoUri) { bitmap ->
+                        if (bitmap != null) {
+                            views.setImageViewBitmap(R.id.radio_widget_logo, bitmap)
+                            manager.updateAppWidget(id, views)
+                        }
+                    }
+                } else {
+                    views.setImageViewResource(R.id.radio_widget_logo, R.mipmap.ic_launcher)
+                }
                 views.setImageViewResource(
                     R.id.radio_widget_play_pause,
                     if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
@@ -81,6 +92,14 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.radio_widget_title, favorite?.name ?: "Sender auswählen")
             views.setTextViewText(R.id.radio_widget_subtitle,
                 if (favorite == null) "Zuerst Sender in NEBULA Radio favorisieren" else "${favorite.country} · ${favorite.tags}".trim(' ', '·'))
+            if (!favorite?.favicon.isNullOrBlank()) {
+                NebulaWidgetArtwork.load(context, favorite?.favicon) { bitmap ->
+                    if (bitmap != null) {
+                        views.setImageViewBitmap(R.id.radio_widget_logo, bitmap)
+                        manager.updateAppWidget(id, views)
+                    }
+                }
+            }
             attachActions(context, views, id)
             setTimerView(context, views)
             manager.updateAppWidget(id, views)
@@ -216,7 +235,8 @@ class NebulaRadioWidgetActionReceiver : BroadcastReceiver() {
                             appContext,
                             controller.mediaMetadata.title?.toString(),
                             controller.mediaMetadata.artist?.toString(),
-                            controller.isPlaying
+                            controller.isPlaying,
+                            controller.mediaMetadata.artworkUri?.toString()
                         )
                     } catch (error: Exception) {
                         NebulaWidgetLog.write(appContext, "RADIO_WIDGET",
@@ -255,7 +275,7 @@ class NebulaRadioFavoritePickerActivity : Activity() {
                     listOf(station.tags, station.country).filter { it.isNotBlank() }.joinToString(" · "),
                     station.favicon)
                 NebulaRadioWidgetProvider.refreshAll(this, station.name,
-                    listOf(station.country, station.tags).filter { it.isNotBlank() }.joinToString(" · "), true)
+                    listOf(station.country, station.tags).filter { it.isNotBlank() }.joinToString(" · "), true, station.favicon)
                 finish()
             }
             .setNegativeButton("Abbrechen") { _, _ ->
