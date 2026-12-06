@@ -46,7 +46,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import android.content.ComponentName
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -160,15 +162,30 @@ fun NebulaRadioScreen() {
     var probeMessage by remember { mutableStateOf<String?>(null) }
     var playbackError by remember { mutableStateOf<String?>(null) }
     val auditionedUrls = remember { mutableStateListOf<String>() }
-    val player = remember {
-        ExoPlayer.Builder(context).build().apply { playWhenReady = false }
+    var player by remember { mutableStateOf<MediaController?>(null) }
+    var radioAudioSessionId by remember { mutableIntStateOf(0) }
+
+    DisposableEffect(context) {
+        val token = SessionToken(context, ComponentName(context, NebulaRadioService::class.java))
+        val future = MediaController.Builder(context, token).buildAsync()
+        future.addListener({
+            runCatching { future.get() }.onSuccess { controller ->
+                player = controller
+                radioAudioSessionId = context.getSharedPreferences("nebula_radio_runtime", Context.MODE_PRIVATE)
+                    .getInt("audio_session_id", 0)
+            }
+        }, context.mainExecutor)
+        onDispose {
+            player = null
+            MediaController.releaseFuture(future)
+        }
     }
 
-    DisposableEffect(player) {
+    DisposableEffect(context) {
         val sleepReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: android.content.Intent?) {
                 if (intent?.action == ACTION_SLEEP_STOP_PLAYBACK) {
-                    player.stop()
+                    player?.stop()
                     playing = false
                     probeReady = false
                 }
@@ -182,10 +199,12 @@ fun NebulaRadioScreen() {
     }
 
     DisposableEffect(player) {
+        val activePlayer = player
+        if (activePlayer == null) return@DisposableEffect onDispose { }
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_READY && current != null) {
-                    playing = player.isPlaying
+                    playing = activePlayer.isPlaying
                     current?.url?.let { url -> if (url !in auditionedUrls) auditionedUrls.add(url) }
                     if (showOwnStream) {
                         probeReady = true
@@ -202,8 +221,8 @@ fun NebulaRadioScreen() {
                 probeMessage = playbackError
             }
         }
-        player.addListener(listener)
-        onDispose { player.removeListener(listener); player.release() }
+        activePlayer.addListener(listener)
+        onDispose { activePlayer.removeListener(listener) }
     }
 
     fun persistFavorites() = saveRadioFavorites(context, favorites.toList())
@@ -214,9 +233,24 @@ fun NebulaRadioScreen() {
         if (isProbe) {
             probeMessage = "Verbinde mit dem Stream …"
         }
-        player.setMediaItem(MediaItem.fromUri(station.url))
-        player.prepare()
-        player.play()
+        val activePlayer = player
+        if (activePlayer == null) {
+            playbackError = "Radio-Dienst wird noch gestartet. Bitte kurz erneut versuchen."
+            return
+        }
+        activePlayer.setMediaItem(
+            MediaItem.Builder()
+                .setUri(station.url)
+                .setMediaMetadata(
+                    androidx.media3.common.MediaMetadata.Builder()
+                        .setTitle(station.name)
+                        .setArtist(listOf(station.tags, station.country).filter(String::isNotBlank).joinToString(" · "))
+                        .setArtworkUri(station.favicon.takeIf { it.isNotBlank() }?.let(android.net.Uri::parse))
+                        .build()
+                ).build()
+        )
+        activePlayer.prepare()
+        activePlayer.play()
         playing = true
     }
     fun toggleFavorite(station: RadioStation) {
@@ -264,12 +298,12 @@ fun NebulaRadioScreen() {
                 }
                 IconButton(onClick = {
                     if (current != null) {
-                        if (player.isPlaying) player.pause() else player.play()
+                        if (player?.isPlaying == true) player?.pause() else player?.play()
                     }
                 }, enabled = current != null) {
                     Text(if (playing) "Ⅱ" else "▶", color = RadioBlue, fontSize = 25.sp)
                 }
-                IconButton(onClick = { player.stop(); playing = false; probeReady = false }) {
+                IconButton(onClick = { player?.stop(); playing = false; probeReady = false }) {
                     Text("■", color = RadioMuted, fontSize = 20.sp)
                 }
                 IconButton(
@@ -397,13 +431,13 @@ fun NebulaRadioScreen() {
             bitrate = current?.bitrate ?: 0,
             playing = playing,
             favicon = current?.favicon.orEmpty(),
-            audioSessionId = player.audioSessionId,
+            audioSessionId = radioAudioSessionId,
             onPlayPause = {
                 if (current != null) {
                     if (player.isPlaying) player.pause() else player.play()
                 }
             },
-            onStop = { player.stop(); playing = false },
+            onStop = { player?.stop(); playing = false },
             onClose = {
                 showLandscapeCockpit = false
                 hostActivity?.requestedOrientation = previousRadioOrientation
