@@ -27,6 +27,25 @@ class NebulaRadioService : MediaSessionService() {
             playWhenReady = false
         }
         player = exoPlayer
+        exoPlayer.addListener(object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                NebulaRadioWidgetProvider.refreshAll(
+                    this@NebulaRadioService,
+                    exoPlayer.mediaMetadata.title?.toString(),
+                    exoPlayer.mediaMetadata.artist?.toString(),
+                    isPlaying
+                )
+            }
+
+            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+                NebulaRadioWidgetProvider.refreshAll(
+                    this@NebulaRadioService,
+                    mediaMetadata.title?.toString(),
+                    mediaMetadata.artist?.toString(),
+                    exoPlayer.isPlaying
+                )
+            }
+        })
         getSharedPreferences("nebula_radio_runtime", MODE_PRIVATE).edit()
             .putInt("audio_session_id", exoPlayer.audioSessionId).apply()
         mediaSession = MediaSession.Builder(this, exoPlayer).build()
