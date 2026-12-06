@@ -19,6 +19,11 @@ internal object NebulaWidgetArtwork {
     private val cache = LruCache<String, Bitmap>(8 * 1024) // approx. 8 MiB
     private val pending = ConcurrentHashMap<String, MutableList<(Bitmap?) -> Unit>>()
 
+    fun cached(rawUri: String?): Bitmap? {
+        val key = rawUri?.takeIf { it.isNotBlank() } ?: return null
+        return synchronized(cache) { cache.get(key) }
+    }
+
     fun load(context: Context, rawUri: String?, callback: (Bitmap?) -> Unit) {
         val key = rawUri?.takeIf { it.isNotBlank() } ?: run {
             callback(null)
