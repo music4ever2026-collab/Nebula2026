@@ -109,7 +109,14 @@ class NebulaRadioWidgetActionReceiver : BroadcastReceiver() {
                         val controller = future.get()
                         when (intent.getStringExtra("command")) {
                             RADIO_WIDGET_STOP -> controller.stop()
-                            RADIO_WIDGET_TOGGLE -> if (controller.isPlaying) controller.pause() else controller.play()
+                            RADIO_WIDGET_TOGGLE -> {
+                                if (controller.currentMediaItem == null) {
+                                    context.startActivity(
+                                        Intent(context, NebulaRadioFavoritePickerActivity::class.java)
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                } else if (controller.isPlaying) controller.pause() else controller.play()
+                            }
                         }
                         NebulaRadioWidgetProvider.refreshAll(
                             context,
