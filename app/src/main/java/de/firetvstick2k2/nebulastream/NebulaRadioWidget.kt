@@ -10,6 +10,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import android.os.SystemClock
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import org.json.JSONArray
@@ -19,6 +20,7 @@ private const val RADIO_WIDGET_ACTION = "de.firetvstick2k2.nebulastream.RADIO_WI
 private const val RADIO_WIDGET_PICK = "pick"
 private const val RADIO_WIDGET_TOGGLE = "toggle"
 private const val RADIO_WIDGET_STOP = "stop"
+private const val RADIO_WIDGET_TIMER = "sleep_timer"
 
 private data class RadioWidgetFavorite(
     val name: String,
@@ -64,6 +66,7 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
                     if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
                 )
                 attachActions(context, views, id)
+                setTimerView(context, views)
                 manager.updateAppWidget(id, views)
             }
         }
@@ -75,7 +78,38 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.radio_widget_subtitle,
                 if (favorite == null) "Zuerst Sender in NEBULA Radio favorisieren" else "${favorite.country} · ${favorite.tags}".trim(' ', '·'))
             attachActions(context, views, id)
+            setTimerView(context, views)
             manager.updateAppWidget(id, views)
+        }
+
+        fun refreshTimer(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, NebulaRadioWidgetProvider::class.java))
+            ids.forEach { id ->
+                val views = RemoteViews(context.packageName, R.layout.widget_nebula_radio)
+                attachActions(context, views, id)
+                setTimerView(context, views)
+                manager.updateAppWidget(id, views)
+            }
+        }
+
+        private fun setTimerView(context: Context, views: RemoteViews) {
+            val state = NebulaWidgetSleepTimer.state(context, WidgetPlayback.RADIO)
+            if (state.active) {
+                views.setTextViewText(R.id.radio_widget_timer, "SLEEP TIMER")
+                views.setChronometer(R.id.radio_widget_timer_countdown,
+                    SystemClock.elapsedRealtime() + state.remaining, "%s", true)
+                views.setChronometerCountDown(R.id.radio_widget_timer_countdown, true)
+                views.setViewVisibility(R.id.radio_widget_timer_countdown, android.view.View.VISIBLE)
+            } else {
+                views.setTextViewText(R.id.radio_widget_timer, "SLEEP TIMER · SETZEN")
+                views.setViewVisibility(R.id.radio_widget_timer_countdown, android.view.View.GONE)
+            }
+            val intent = Intent(context, NebulaWidgetSleepTimerActivity::class.java)
+                .putExtra("playback_type", "radio")
+            val pending = PendingIntent.getActivity(context, 9912, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            views.setOnClickPendingIntent(R.id.radio_widget_timer, pending)
         }
 
         private fun attachActions(context: Context, views: RemoteViews, id: Int) {
