@@ -9,7 +9,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -89,11 +88,15 @@ class NebulaMp3WidgetProvider : AppWidgetProvider() {
                     R.id.mp3_widget_play_pause,
                     if (player.isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
                 )
-                val artwork = metadata.artworkData
-                if (artwork != null) {
-                    runCatching {
-                        BitmapFactory.decodeByteArray(artwork, 0, artwork.size)
-                    }.getOrNull()?.let { views.setImageViewBitmap(R.id.mp3_widget_cover, it) }
+                val artworkUri = metadata.artworkUri?.toString()
+                if (!artworkUri.isNullOrBlank()) {
+                    NebulaWidgetArtwork.load(context, artworkUri) { bitmap ->
+                        if (bitmap != null) {
+                            val latest = RemoteViews(context.packageName, R.layout.widget_nebula_mp3)
+                            latest.setImageViewBitmap(R.id.mp3_widget_cover, bitmap)
+                            manager.updateAppWidget(id, latest)
+                        }
+                    }
                 } else {
                     views.setImageViewResource(R.id.mp3_widget_cover, R.mipmap.ic_launcher)
                 }
