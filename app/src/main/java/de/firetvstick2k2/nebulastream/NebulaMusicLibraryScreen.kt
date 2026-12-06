@@ -321,6 +321,37 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 TextButton(onClick = { addingToPlaylist = false; playlistFolderPath = ""; selectedIds = emptySet() }) {
                     Text("← Zurück zur Playlist", color = LibraryBlue)
                 }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("INTERNER SPEICHER", color = LibraryBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text(playlistFolderPath.trim('/').ifBlank { "Hauptverzeichnis" },
+                        color = LibraryMuted, fontSize = 10.sp, maxLines = 1)
+                }
+                if (playlistFolderPath.isNotBlank()) {
+                    TextButton(onClick = {
+                        playlistFolderPath = playlistFolderPath.trimEnd('/').substringBeforeLast('/', "").let {
+                            if (it.isBlank()) "" else "$it/"
+                        }
+                        selectedIds = emptySet()
+                    }) {
+                        Icon(Icons.Default.ArrowBack, null, tint = LibraryBlue)
+                        Text("Übergeordneter Ordner", color = LibraryBlue)
+                    }
+                }
+                if (playlistFolderChildren.isNotEmpty()) {
+                    LazyColumn(Modifier.heightIn(max = 180.dp)) {
+                        items(playlistFolderChildren, key = { it }) { child ->
+                            Row(Modifier.fillMaxWidth().clickable {
+                                playlistFolderPath += "$child/"
+                                selectedIds = emptySet()
+                            }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Folder, null, tint = LibraryBlue)
+                                Text(child, color = Color.White, modifier = Modifier.padding(start = 10.dp))
+                            }
+                            HorizontalDivider(color = Color.White.copy(alpha = .06f))
+                        }
+                    }
+                }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (addingToPlaylist) "MUSIK AUSWÄHLEN" else if (selectedPlaylist != null) "PLAYLIST-TITEL" else "TITEL", color = LibraryBlue,
