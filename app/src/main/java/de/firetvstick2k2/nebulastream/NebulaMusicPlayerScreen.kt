@@ -173,7 +173,7 @@ fun NebulaMusicPlayerScreen(
     Column(
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(Color(0xFF02050B), Color(0xFF08142B), Color(0xFF080F20)))
-        ).padding(horizontal = 18.dp, vertical = 10.dp),
+        ).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -190,7 +190,7 @@ fun NebulaMusicPlayerScreen(
 
         Spacer(Modifier.height(12.dp))
         Box(
-            Modifier.fillMaxWidth().weight(0.9f).clip(RoundedCornerShape(18.dp))
+            Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(18.dp))
                 .background(Brush.linearGradient(listOf(Color(0xFF102B52), Color(0xFF050A16))))
                 .border(1.dp, PlayerBlue.copy(alpha = .55f), RoundedCornerShape(18.dp)),
             contentAlignment = Alignment.Center
