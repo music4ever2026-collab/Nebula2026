@@ -316,40 +316,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                         modifier = Modifier.weight(1f)) { Text("+ Titel hinzufügen") }
                 }
             } else if (addingToPlaylist) {
-                TextButton(onClick = { addingToPlaylist = false; playlistFolderPath = ""; selectedIds = emptySet() }) {
-                    Text("← Zurück zur Playlist", color = LibraryBlue)
-                }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("INTERNER SPEICHER", color = LibraryBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.weight(1f))
-                    Text(playlistFolderPath.trim('/').ifBlank { "Hauptverzeichnis" },
-                        color = LibraryMuted, fontSize = 10.sp, maxLines = 1)
-                }
-                if (playlistFolderPath.isNotBlank()) {
-                    TextButton(onClick = {
-                        playlistFolderPath = playlistFolderPath.trimEnd('/').substringBeforeLast('/', "").let {
-                            if (it.isBlank()) "" else "$it/"
-                        }
-                        selectedIds = emptySet()
-                    }) {
-                        Icon(Icons.Default.ArrowBack, null, tint = LibraryBlue)
-                        Text("Übergeordneter Ordner", color = LibraryBlue)
-                    }
-                }
-                if (playlistFolderChildren.isNotEmpty()) {
-                    LazyColumn(Modifier.weight(0.45f)) {
-                        items(playlistFolderChildren, key = { it }) { child ->
-                            Row(Modifier.fillMaxWidth().clickable {
-                                playlistFolderPath += "$child/"
-                                selectedIds = emptySet()
-                            }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Folder, null, tint = LibraryBlue)
-                                Text(child, color = Color.White, modifier = Modifier.padding(start = 10.dp))
-                            }
-                            HorizontalDivider(color = Color.White.copy(alpha = .06f))
-                        }
-                    }
-                }
+                Spacer(Modifier.height(1.dp))
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (addingToPlaylist) "MUSIK AUSWÄHLEN" else if (selectedPlaylist != null) "PLAYLIST-TITEL" else "TITEL", color = LibraryBlue,
@@ -432,6 +399,83 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     Text("${selectedIds.size} Titel ${if (addingToPlaylist) "in Playlist übernehmen" else "zur Playlist hinzufügen"}")
                 }
             }
+            }
+        }
+    }
+
+    if (showFolderBrowser || (addingToPlaylist && selectedPlaylist != null)) {
+        val playlistPicker = addingToPlaylist && selectedPlaylist != null
+        val path = if (playlistPicker) playlistFolderPath else folderBrowserPath
+        val prefix = path.trim('/').let { if (it.isBlank()) "" else "$it/" }
+        val childFolders = tracks.mapNotNull { track ->
+            val relative = track.relativePath.trim('/')
+            if (!relative.startsWith(prefix)) null else relative.removePrefix(prefix).substringBefore('/').takeIf { it.isNotBlank() }
+        }.distinct().sortedBy { it.lowercase() }
+        val folderTracks = tracks.filter { it.relativePath.trim('/') == path.trim('/') }
+        Dialog(onDismissRequest = { showFolderBrowser = false; addingToPlaylist = false; selectedIds = emptySet() },
+            properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(Modifier.fillMaxSize(), color = LibraryBg) {
+                Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(if (playlistPicker) "TITEL ZUR PLAYLIST" else "MUSIKORDNER", color = LibraryBlue, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                            Text(if (playlistPicker) selectedPlaylist ?: "Playlist" else path.trim('/').ifBlank { "Interner Speicher" }, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            if (playlistPicker) Text(path.trim('/').ifBlank { "Interner Speicher" }, color = LibraryMuted, fontSize = 11.sp)
+                        }
+                        TextButton(onClick = { showFolderBrowser = false; addingToPlaylist = false; selectedIds = emptySet() }) { Text("X SCHLIESSEN", color = LibraryBlue) }
+                    }
+                    if (path.isNotBlank()) TextButton(onClick = {
+                        val parent = path.trimEnd('/').substringBeforeLast('/', "")
+                        if (playlistPicker) playlistFolderPath = if (parent.isBlank()) "" else "$parent/"
+                        else folderBrowserPath = if (parent.isBlank()) "" else "$parent/"
+                        selectedIds = emptySet()
+                    }) { Icon(Icons.Default.ArrowBack, null, tint = LibraryBlue); Text("Übergeordneter Ordner", color = LibraryBlue) }
+                    HorizontalDivider(color = LibraryBlue.copy(alpha = .4f))
+                    if (playlistPicker) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("ORDNER", color = LibraryBlue, fontSize = 10.sp)
+                        Spacer(Modifier.weight(1f))
+                        TextButton(onClick = { selectedIds = if (folderTracks.isNotEmpty() && folderTracks.all { it.id in selectedIds }) selectedIds - folderTracks.map { it.id }.toSet() else selectedIds + folderTracks.map { it.id } }) { Text("Alle Titel markieren", color = LibraryBlue) }
+                    }
+                    LazyColumn(Modifier.weight(1f)) {
+                        items(childFolders, key = { "folder-" + it }) { child ->
+                            val childPath = prefix + child
+                            val folderIds = tracks.filter { it.relativePath.trim('/') == childPath || it.relativePath.trim('/').startsWith(childPath + "/") }.map { it.id }.toSet()
+                            Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Folder, null, tint = LibraryBlue, modifier = Modifier.size(25.dp))
+                                Text(child, color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f).padding(start = 12.dp).clickable {
+                                    if (playlistPicker) playlistFolderPath += "$child/" else folderBrowserPath += "$child/"
+                                    selectedIds = emptySet()
+                                })
+                                if (playlistPicker) TextButton(onClick = { selectedIds = selectedIds + folderIds }) { Text("Ordner +", color = LibraryBlue) }
+                                else Text("${folderIds.size} Titel", color = LibraryMuted, fontSize = 11.sp)
+                            }
+                            HorizontalDivider(color = Color.White.copy(alpha = .07f))
+                        }
+                        items(folderTracks, key = { "track-" + it.id }) { track ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (playlistPicker) Checkbox(checked = track.id in selectedIds, onCheckedChange = { selectedIds = if (it) selectedIds + track.id else selectedIds - track.id }, colors = CheckboxDefaults.colors(checkedColor = LibraryBlue))
+                                else Icon(Icons.Default.MusicNote, null, tint = LibraryMuted)
+                                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                                    Text(track.title, color = Color.White, fontSize = 14.sp, maxLines = 1)
+                                    Text(track.artist, color = LibraryMuted, fontSize = 11.sp, maxLines = 1)
+                                }
+                                if (!playlistPicker) IconButton(onClick = {
+                                    val queue = folderTracks.map { item -> MediaItem.Builder().setMediaId(item.id.toString()).setUri(item.uri).setMediaMetadata(MediaMetadata.Builder().setTitle(item.title).setArtist(item.artist).setAlbumTitle(item.album).build()).build() }
+                                    val index = folderTracks.indexOfFirst { it.id == track.id }
+                                    musicController?.let { it.setMediaItems(queue, index, 0L); it.prepare(); it.play() }
+                                }) { Icon(Icons.Default.PlayArrow, null, tint = LibraryBlue) }
+                            }
+                            HorizontalDivider(color = Color.White.copy(alpha = .05f))
+                        }
+                    }
+                    if (playlistPicker) Button(onClick = {
+                        playlists = playlists.map { playlist -> if (playlist.name == selectedPlaylist) playlist.copy(trackIds = (playlist.trackIds + selectedIds).distinct()) else playlist }
+                        saveLibraryPlaylists(context, playlists)
+                        addingToPlaylist = false; selectedIds = emptySet(); playlistFolderPath = ""
+                    }, enabled = selectedIds.isNotEmpty(), modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = LibraryBlue)) {
+                        Text("${selectedIds.size} Titel in Playlist übernehmen")
+                    }
+                }
             }
         }
     }
