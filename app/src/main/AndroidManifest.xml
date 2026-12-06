@@ -21,6 +21,23 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
+        <receiver
+            android:name=".NebulaMp3WidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nebula_mp3_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".NebulaMp3WidgetActionReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".NebulaMp3PlaylistPickerActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.Dialog.Alert" />
         <service
             android:name=".NebulaAlarmService"
             android:exported="false"
