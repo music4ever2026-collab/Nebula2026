@@ -131,6 +131,13 @@ fun NebulaMusicPlayerScreen(
     var duration by remember { mutableLongStateOf(0L) }
     var shuffleEnabled by remember { mutableStateOf(false) }
     var repeatMode by remember { mutableIntStateOf(Player.REPEAT_MODE_OFF) }
+    var modeFeedback by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(modeFeedback) {
+        if (modeFeedback != null) {
+            delay(1800)
+            modeFeedback = null
+        }
+    }
     var currentQueueIndex by remember { mutableIntStateOf(-1) }
     fun syncPlayerState(controller: Player) {
         currentTitle = controller.currentMediaItem?.mediaMetadata?.title?.toString() ?: "Noch kein Titel ausgewählt"
@@ -223,7 +230,12 @@ fun NebulaMusicPlayerScreen(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { musicController?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled } }) { Icon(Icons.Default.Shuffle, null, tint = if (shuffleEnabled) PlayerCyan else PlayerMuted) }
+            IconButton(onClick = {
+                musicController?.let {
+                    it.shuffleModeEnabled = !it.shuffleModeEnabled
+                    modeFeedback = if (it.shuffleModeEnabled) "Zufallswiedergabe: Ein" else "Zufallswiedergabe: Aus"
+                }
+            }) { Icon(Icons.Default.Shuffle, contentDescription = "Zufallswiedergabe", tint = if (shuffleEnabled) PlayerCyan else PlayerMuted) }
             IconButton(onClick = { musicController?.seekToPreviousMediaItem() }) { Icon(Icons.Default.SkipPrevious, null, tint = PlayerCyan, modifier = Modifier.size(29.dp)) }
             Box(Modifier.size(58.dp).clip(CircleShape).background(Color(0xFFE6007E))
                 .border(2.dp, Color.White, CircleShape).clickable {
@@ -234,7 +246,20 @@ fun NebulaMusicPlayerScreen(
                     tint = Color.White, modifier = Modifier.size(38.dp))
             }
             IconButton(onClick = { musicController?.seekToNextMediaItem() }) { Icon(Icons.Default.SkipNext, null, tint = PlayerCyan, modifier = Modifier.size(29.dp)) }
-            IconButton(onClick = { musicController?.let { it.repeatMode = when (it.repeatMode) { Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL; Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE; else -> Player.REPEAT_MODE_OFF } } }) { Icon(Icons.Default.Repeat, null, tint = if (repeatMode == Player.REPEAT_MODE_OFF) PlayerMuted else PlayerCyan) }
+            IconButton(onClick = {
+                musicController?.let {
+                    it.repeatMode = when (it.repeatMode) {
+                        Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                        Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                        else -> Player.REPEAT_MODE_OFF
+                    }
+                    modeFeedback = when (it.repeatMode) {
+                        Player.REPEAT_MODE_ALL -> "Wiederholen: Alle Titel"
+                        Player.REPEAT_MODE_ONE -> "Wiederholen: Aktueller Titel"
+                        else -> "Wiederholen: Aus"
+                    }
+                }
+            }) { Icon(Icons.Default.Repeat, contentDescription = "Wiederholmodus", tint = if (repeatMode == Player.REPEAT_MODE_OFF) PlayerMuted else PlayerCyan) }
         }
 
         Spacer(Modifier.height(20.dp))
@@ -294,6 +319,20 @@ fun NebulaMusicPlayerScreen(
             ToolIcon(Icons.Default.QueueMusic, "TRACKS", { showPlaylist = true })
         }
         Spacer(Modifier.height(10.dp))
+    }
+
+    modeFeedback?.let { message ->
+        Box(Modifier.fillMaxSize().padding(bottom = 76.dp), contentAlignment = Alignment.BottomCenter) {
+            Surface(
+                color = PlayerPanel,
+                shape = RoundedCornerShape(24.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, PlayerCyan.copy(alpha = 0.75f)),
+                shadowElevation = 8.dp
+            ) {
+                Text(message, color = Color.White, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 11.dp))
+            }
+        }
     }
 
     if (showBoost) {
