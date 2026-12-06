@@ -112,7 +112,13 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
         }
 
         private fun attachActions(context: Context, views: RemoteViews, id: Int) {
-            views.setOnClickPendingIntent(R.id.radio_widget_choose, pending(context, RADIO_WIDGET_PICK, id * 10 + 1))
+            // Make the complete station-selection area open the in-widget favorites dialog.
+            // Tapping the title/subtitle/logo must behave exactly like tapping the search icon.
+            val chooseFavorite = pending(context, RADIO_WIDGET_PICK, id * 10 + 1)
+            views.setOnClickPendingIntent(R.id.radio_widget_choose, chooseFavorite)
+            views.setOnClickPendingIntent(R.id.radio_widget_title, chooseFavorite)
+            views.setOnClickPendingIntent(R.id.radio_widget_subtitle, chooseFavorite)
+            views.setOnClickPendingIntent(R.id.radio_widget_logo, chooseFavorite)
             views.setOnClickPendingIntent(R.id.radio_widget_play_pause, pending(context, RADIO_WIDGET_TOGGLE, id * 10 + 2))
             views.setOnClickPendingIntent(R.id.radio_widget_stop, pending(context, RADIO_WIDGET_STOP, id * 10 + 3))
         }
