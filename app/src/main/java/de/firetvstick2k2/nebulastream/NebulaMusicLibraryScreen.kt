@@ -44,7 +44,7 @@ private val LibraryMuted = Color(0xFF94A3B8)
 
 private data class LibraryTrack(
     val id: Long, val title: String, val artist: String, val album: String,
-    val folder: String, val uri: String, val duration: Long, val albumId: Long
+    val folder: String, val relativePath: String, val uri: String, val duration: Long, val albumId: Long
 )
 private data class LibraryPlaylist(val name: String, val trackIds: List<Long>)
 
@@ -80,6 +80,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
     var playlists by remember { mutableStateOf(loadLibraryPlaylists(context)) }
     var selectedPlaylist by remember { mutableStateOf<String?>(null) }
     var addingToPlaylist by remember { mutableStateOf(false) }
+    var playlistFolderPath by remember { mutableStateOf("") }
     var createName by remember { mutableStateOf("") }
     var showCreate by remember { mutableStateOf(false) }
     var showAddTo by remember { mutableStateOf(false) }
@@ -113,7 +114,8 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE,
                 MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM,
                 MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.ALBUM_ID
-            )
+            ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+                arrayOf(MediaStore.Audio.Media.RELATIVE_PATH) else emptyArray())
             val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
             context.contentResolver.query(collection, projection, selection, null,
                 "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC")?.use { cursor ->
@@ -124,14 +126,24 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 val dataCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
                 val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
                 val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+                val relativePathCol = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+                    cursor.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH) else -1
+                val storageRoot = android.os.Environment.getExternalStorageDirectory().absolutePath.trimEnd('/')
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(idCol)
                     val path = cursor.getString(dataCol).orEmpty()
-                    val folder = path.substringBeforeLast('/', "Musik")
+                    val relativePath = if (relativePathCol >= 0) {
+                        cursor.getString(relativePathCol).orEmpty().trim('/').let { if (it.isBlank()) "" else "$it/" }
+                    } else {
+                        path.removePrefix("$storageRoot/").substringBeforeLast('/', "").trim('/').let {
+                            if (it.isBlank()) "" else "$it/"
+                        }
+                    }
+                    val folder = relativePath.trimEnd('/').substringAfterLast('/').ifBlank { "Interner Speicher" }
                     result += LibraryTrack(id, cursor.getString(titleCol) ?: "Unbekannter Titel",
                         cursor.getString(artistCol)?.takeUnless { it == "<unknown>" } ?: "Unbekannter Interpret",
                         cursor.getString(albumCol).orEmpty(), folder.substringAfterLast('/'),
-                        ContentUris.withAppendedId(collection, id).toString(), cursor.getLong(durationCol), cursor.getLong(albumIdCol))
+                        relativePath, ContentUris.withAppendedId(collection, id).toString(), cursor.getLong(durationCol), cursor.getLong(albumIdCol))
                 }
             }
             tracks = result
@@ -146,6 +158,14 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 track.folder.contains(query, true))
     }
     val folders = tracks.map { it.folder }.distinct().sortedBy { it.lowercase() }
+    val playlistFolderPrefix = playlistFolderPath.trim('/').let { if (it.isBlank()) "" else "$it/" }
+    val playlistFolderChildren = tracks.mapNotNull { track ->
+        val relative = track.relativePath.trim('/')
+        if (!relative.startsWith(playlistFolderPrefix)) null
+        else relative.removePrefix(playlistFolderPrefix).substringBefore('/').takeIf { it.isNotBlank() }
+    }.distinct().sortedBy { it.lowercase() }
+    val playlistFolderTracks = tracks.filter { it.relativePath.trim('/') == playlistFolderPath.trim('/') }
+        .filter { query.isBlank() || it.title.contains(query, true) || it.artist.contains(query, true) || it.album.contains(query, true) }
     val activePlaylist = playlists.firstOrNull { it.name == selectedPlaylist }
     val albumGroups = tracks.filter { it.album.isNotBlank() }.groupBy { it.album }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
     val artistGroups = tracks.filter { it.artist.isNotBlank() }.groupBy { it.artist }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
@@ -236,7 +256,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
             }
 
             val displayed = when {
-                addingToPlaylist -> visibleTracks
+                addingToPlaylist -> playlistFolderTracks
                 selectedPlaylist != null -> {
                     val ids = activePlaylist?.trackIds.orEmpty()
                     ids.mapNotNull { id -> tracks.firstOrNull { it.id == id } }
@@ -294,11 +314,11 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                         colors = ButtonDefaults.buttonColors(containerColor = LibraryBlue)) {
                         Text("▶ Abspielen")
                     }
-                    OutlinedButton(onClick = { addingToPlaylist = true; selectedIds = emptySet() },
+                    OutlinedButton(onClick = { addingToPlaylist = true; playlistFolderPath = ""; selectedIds = emptySet() },
                         modifier = Modifier.weight(1f)) { Text("+ Titel hinzufügen") }
                 }
             } else if (addingToPlaylist) {
-                TextButton(onClick = { addingToPlaylist = false; selectedIds = emptySet() }) {
+                TextButton(onClick = { addingToPlaylist = false; playlistFolderPath = ""; selectedIds = emptySet() }) {
                     Text("← Zurück zur Playlist", color = LibraryBlue)
                 }
             }
