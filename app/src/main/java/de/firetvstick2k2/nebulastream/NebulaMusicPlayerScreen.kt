@@ -419,7 +419,14 @@ fun NebulaMusicPlayerScreen(
     if (showSleep) {
         AlertDialog(
             onDismissRequest = { showSleep = false }, containerColor = PlayerPanel,
-            title = { Text("Sleep-Timer", color = Color.White) },
+            title = {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Sleep-Timer", color = Color.White, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { showSleep = false }) {
+                        Text("X", color = PlayerCyan, fontWeight = FontWeight.Bold)
+                    }
+                }
+            },
             text = {
                 Column {
                     Text("$sleepMinutes Minuten", color = PlayerCyan, fontSize = 24.sp)
@@ -438,6 +445,7 @@ fun NebulaMusicPlayerScreen(
                         controlPreferences.edit().putLong("sleep_deadline_ms", deadline).apply()
                         showSleep = false
                     }) { Text("STARTEN", color = PlayerCyan) }
+                    TextButton(onClick = { showSleep = false }) { Text("SCHLIESSEN", color = PlayerMuted) }
                 }
             }
         )
