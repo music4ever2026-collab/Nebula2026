@@ -66,8 +66,14 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.radio_widget_subtitle, subtitle?.takeIf { it.isNotBlank() }
                     ?: if (favorites.isEmpty()) "Zuerst Sender in NEBULA Radio favorisieren" else "${favorites.size} Favoriten verfügbar")
                 val logoUri = artworkUri?.takeIf { it.isNotBlank() } ?: favorites.firstOrNull()?.favicon
-                // Set fallback before publishing the card; artwork is applied afterwards.
-                views.setImageViewResource(R.id.radio_widget_logo, R.mipmap.ic_launcher)
+                // Keep cached station artwork in the full update to avoid flashing
+                // the app icon during frequent playback-state refreshes.
+                val cachedLogo = NebulaWidgetArtwork.cached(logoUri)
+                if (cachedLogo != null) {
+                    views.setImageViewBitmap(R.id.radio_widget_logo, cachedLogo)
+                } else if (logoUri.isNullOrBlank()) {
+                    views.setImageViewResource(R.id.radio_widget_logo, R.mipmap.ic_launcher)
+                }
                 views.setImageViewResource(
                     R.id.radio_widget_play_pause,
                     if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
@@ -93,7 +99,12 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.radio_widget_title, favorite?.name ?: "Sender auswählen")
             views.setTextViewText(R.id.radio_widget_subtitle,
                 if (favorite == null) "Zuerst Sender in NEBULA Radio favorisieren" else "${favorite.country} · ${favorite.tags}".trim(' ', '·'))
-            views.setImageViewResource(R.id.radio_widget_logo, R.mipmap.ic_launcher)
+            val cachedLogo = NebulaWidgetArtwork.cached(favorite?.favicon)
+            if (cachedLogo != null) {
+                views.setImageViewBitmap(R.id.radio_widget_logo, cachedLogo)
+            } else if (favorite?.favicon.isNullOrBlank()) {
+                views.setImageViewResource(R.id.radio_widget_logo, R.mipmap.ic_launcher)
+            }
             attachActions(context, views, id)
             setTimerView(context, views)
             manager.updateAppWidget(id, views)
