@@ -23,6 +23,37 @@ class NebulaMusicService : MediaSessionService() {
     private lateinit var controlPreferences: SharedPreferences
     private val timerHandler = Handler(Looper.getMainLooper())
     private var sleepTimerRunnable: Runnable? = null
+    private val widgetUpdateRunnable = object : Runnable {
+        override fun run() {
+            player?.let { activePlayer ->
+                NebulaMp3WidgetProvider.refreshAll(this@NebulaMusicService, activePlayer)
+                if (activePlayer.isPlaying) timerHandler.postDelayed(this, 1000L)
+            }
+        }
+    }
+    private val widgetPlayerListener = object : Player.Listener {
+        override fun onMediaMetadataChanged(mediaMetadata: androidx.media3.common.MediaMetadata) {
+            player?.let { NebulaMp3WidgetProvider.refreshAll(this@NebulaMusicService, it) }
+        }
+
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            timerHandler.removeCallbacks(widgetUpdateRunnable)
+            player?.let { NebulaMp3WidgetProvider.refreshAll(this@NebulaMusicService, it) }
+            if (isPlaying) timerHandler.post(widgetUpdateRunnable)
+        }
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            player?.let { NebulaMp3WidgetProvider.refreshAll(this@NebulaMusicService, it) }
+        }
+
+        override fun onPositionDiscontinuity(
+            oldPosition: Player.PositionInfo,
+            newPosition: Player.PositionInfo,
+            reason: Int
+        ) {
+            player?.let { NebulaMp3WidgetProvider.refreshAll(this@NebulaMusicService, it) }
+        }
+    }
     private lateinit var eqProcessor: NebulaParametricEqProcessor
     private lateinit var eqPreferences: SharedPreferences
     private lateinit var bassPreferences: SharedPreferences
@@ -72,7 +103,9 @@ class NebulaMusicService : MediaSessionService() {
 
         val exoPlayer = ExoPlayer.Builder(this, renderersFactory).build()
         player = exoPlayer
+        exoPlayer.addListener(widgetPlayerListener)
         mediaSession = MediaSession.Builder(this, exoPlayer).build()
+        NebulaMp3WidgetProvider.refreshAll(this, exoPlayer)
         setVolumeBoost(boostPercent)
         scheduleSleepTimer(controlPreferences.getLong("sleep_deadline_ms", 0L))
     }
@@ -155,6 +188,8 @@ class NebulaMusicService : MediaSessionService() {
         }
         sleepTimerRunnable?.let(timerHandler::removeCallbacks)
         sleepTimerRunnable = null
+        timerHandler.removeCallbacks(widgetUpdateRunnable)
+        player?.removeListener(widgetPlayerListener)
         mediaSession?.release()
         mediaSession = null
         player?.release()
