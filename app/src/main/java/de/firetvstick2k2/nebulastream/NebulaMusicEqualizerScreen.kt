@@ -64,7 +64,29 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
     var selectedBand by remember { mutableIntStateOf(0) }
     var advanced by remember { mutableStateOf(false) }
     var eqEnabled by remember { mutableStateOf(prefs.getBoolean("enabled", true)) }
+    val bassPrefs = remember { context.getSharedPreferences("nebula_music_bass", android.content.Context.MODE_PRIVATE) }
+    var bassEnabled by remember { mutableStateOf(bassPrefs.getBoolean("enabled", true)) }
+    var subGain by remember { mutableFloatStateOf(bassPrefs.getFloat("sub_gain", 0f)) }
+    var bodyGain by remember { mutableFloatStateOf(bassPrefs.getFloat("body_gain", 0f)) }
+    var punchGain by remember { mutableFloatStateOf(bassPrefs.getFloat("punch_gain", 0f)) }
     val band = bands[selectedBand]
+
+    fun updateBass(key: String, value: Float) {
+        when (key) {
+            "sub_gain" -> subGain = value
+            "body_gain" -> bodyGain = value
+            "punch_gain" -> punchGain = value
+        }
+        bassPrefs.edit().putFloat(key, value).apply()
+    }
+
+    fun applyBassPreset(sub: Float, body: Float, punch: Float) {
+        updateBass("sub_gain", sub)
+        updateBass("body_gain", body)
+        updateBass("punch_gain", punch)
+        bassEnabled = true
+        bassPrefs.edit().putBoolean("enabled", true).apply()
+    }
 
     fun updateBand(index: Int, updated: EqBand) {
         bands = bands.toMutableList().also { it[index] = updated }
@@ -112,6 +134,48 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                     Text("1 kHz", color = MusicMuted, style = MaterialTheme.typography.labelSmall)
                     Text("20 kHz+", color = MusicMuted, style = MaterialTheme.typography.labelSmall)
                 }
+            }
+        }
+
+        Card(colors = CardDefaults.cardColors(containerColor = MusicPanel),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MusicBlue.copy(alpha = 0.65f))) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("BASS LAB · MOMENTUM 4", color = MusicBlue, fontWeight = FontWeight.Bold)
+                        Text("Eigenständige Bassformung · zusätzlich zum 6-Band-EQ",
+                            color = MusicMuted, style = MaterialTheme.typography.labelSmall)
+                    }
+                    Switch(checked = bassEnabled, onCheckedChange = {
+                        bassEnabled = it
+                        bassPrefs.edit().putBoolean("enabled", it).apply()
+                    })
+                }
+                Text("SUB BASS  ·  \${"%.1f".format(java.util.Locale.US, subGain)} dB", color = Color.White)
+                Slider(value = subGain, onValueChange = { updateBass("sub_gain", it) },
+                    valueRange = -6f..9f, enabled = bassEnabled,
+                    colors = SliderDefaults.colors(thumbColor = MusicBlue, activeTrackColor = MusicBlue))
+                Text("BASS BODY  ·  \${"%.1f".format(java.util.Locale.US, bodyGain)} dB", color = Color.White)
+                Slider(value = bodyGain, onValueChange = { updateBass("body_gain", it) },
+                    valueRange = -6f..9f, enabled = bassEnabled,
+                    colors = SliderDefaults.colors(thumbColor = MusicBlue, activeTrackColor = MusicBlue))
+                Text("KICK PUNCH  ·  \${"%.1f".format(java.util.Locale.US, punchGain)} dB", color = Color.White)
+                Slider(value = punchGain, onValueChange = { updateBass("punch_gain", it) },
+                    valueRange = -6f..9f, enabled = bassEnabled,
+                    colors = SliderDefaults.colors(thumbColor = MusicBlue, activeTrackColor = MusicBlue))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(modifier = Modifier.weight(1f), onClick = { applyBassPreset(4f, 2f, 4f) }) {
+                        Text("SCHRANZ", color = MusicBlue, fontSize = 10.sp)
+                    }
+                    OutlinedButton(modifier = Modifier.weight(1f), onClick = { applyBassPreset(3f, 2f, 3f) }) {
+                        Text("HARD TECHNO", color = MusicBlue, fontSize = 10.sp)
+                    }
+                    OutlinedButton(modifier = Modifier.weight(1f), onClick = { applyBassPreset(0f, 0f, 0f) }) {
+                        Text("NEUTRAL", color = MusicBlue, fontSize = 10.sp)
+                    }
+                }
+                Text("Sub Bass = Tiefbass-Fundament · Bass Body = Fülle · Kick Punch = Betonung des Kick-Bereichs. Die Regler arbeiten unabhängig vom normalen EQ-Bass.",
+                    color = MusicMuted, style = MaterialTheme.typography.bodySmall)
             }
         }
 
