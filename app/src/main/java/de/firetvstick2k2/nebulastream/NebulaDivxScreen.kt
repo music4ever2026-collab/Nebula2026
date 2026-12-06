@@ -8,7 +8,6 @@ import android.net.Uri
 import android.media.AudioManager
 import android.view.GestureDetector
 import android.view.MotionEvent
-import android.media.AudioManager
 import android.os.Build
 import android.view.View
 import android.provider.MediaStore
@@ -86,8 +85,6 @@ fun NebulaDivxScreen() {
     var error by remember { mutableStateOf<String?>(null) }
     var selectedFolderPath by remember { mutableStateOf<String?>(null) }
     var selectedVideo by remember { mutableStateOf<DivxVideo?>(null) }
-    var playerQueue by remember { mutableStateOf<List<DivxVideo>>(emptyList()) }
-    var playerQueueIndex by remember { mutableIntStateOf(0) }
     var playerQueue by remember { mutableStateOf<List<DivxVideo>>(emptyList()) }
     var refreshToken by remember { mutableIntStateOf(0) }
 
@@ -174,7 +171,8 @@ fun NebulaDivxScreen() {
             DivxFullscreenPlayer(
                 video = selectedVideo!!,
                 queue = playerQueue,
-                onSelectVideo = { selectedVideo = it },
+                queueIndex = playerQueue.indexOf(selectedVideo).coerceAtLeast(0),
+                onVideoChange = { index -> selectedVideo = playerQueue.getOrNull(index) },
                 onClose = { selectedVideo = null }
             )
         }
