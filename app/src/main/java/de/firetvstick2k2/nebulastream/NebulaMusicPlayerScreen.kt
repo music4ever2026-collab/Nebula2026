@@ -130,11 +130,13 @@ fun NebulaMusicPlayerScreen(
     var duration by remember { mutableLongStateOf(0L) }
     var shuffleEnabled by remember { mutableStateOf(false) }
     var repeatMode by remember { mutableIntStateOf(Player.REPEAT_MODE_OFF) }
+    var currentQueueIndex by remember { mutableIntStateOf(-1) }
     fun syncPlayerState(controller: Player) {
         currentTitle = controller.currentMediaItem?.mediaMetadata?.title?.toString() ?: "Noch kein Titel ausgewählt"
         currentArtist = controller.currentMediaItem?.mediaMetadata?.artist?.toString() ?: "Wähle Musik aus deiner Kartei"
         currentArtworkUri = controller.currentMediaItem?.mediaMetadata?.artworkUri
         currentMediaId = controller.currentMediaItem?.mediaId
+        currentQueueIndex = controller.currentMediaItemIndex
         isPlaying = controller.isPlaying
         duration = controller.duration.takeIf { it > 0 } ?: 0L
         shuffleEnabled = controller.shuffleModeEnabled
@@ -146,6 +148,7 @@ fun NebulaMusicPlayerScreen(
         val listener = object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) = syncPlayerState(controller)
             override fun onMediaMetadataChanged(mediaMetadata: androidx.media3.common.MediaMetadata) = syncPlayerState(controller)
+            override fun onEvents(player: Player, events: Player.Events) = syncPlayerState(controller)
             override fun onIsPlayingChanged(playing: Boolean) = syncPlayerState(controller)
             override fun onPlaybackStateChanged(playbackState: Int) = syncPlayerState(controller)
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = syncPlayerState(controller)
@@ -453,7 +456,7 @@ fun NebulaMusicPlayerScreen(
                     LazyColumn(Modifier.heightIn(max = 360.dp)) {
                         itemsIndexed((0 until count).toList()) { index, _ ->
                             val item = controller.getMediaItemAt(index)
-                            val active = index == controller.currentMediaItemIndex
+                            val active = index == currentQueueIndex
                             Row(
                                 Modifier.fillMaxWidth()
                                     .clickable { controller.seekToDefaultPosition(index); controller.play() }
