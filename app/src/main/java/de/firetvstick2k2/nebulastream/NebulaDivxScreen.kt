@@ -2,6 +2,8 @@ package de.firetvstick2k2.nebulastream
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -32,13 +34,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
@@ -49,6 +47,12 @@ import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
+
+private fun Context.findDivxActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findDivxActivity()
+    else -> null
+}
 
 private val DivxBlue = Color(0xFF00A8FF)
 private val DivxPanel = Color(0xFF080B12)
@@ -164,19 +168,14 @@ fun NebulaDivxScreen() {
     }
 
     if (selectedVideo != null) {
-        Dialog(
-            onDismissRequest = { selectedVideo = null },
-            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
-        ) {
-            DivxFullscreenPlayer(
-                video = selectedVideo!!,
-                queue = playerQueue,
-                queueIndex = playerQueue.indexOf(selectedVideo).coerceAtLeast(0),
-                onVideoChange = { index -> selectedVideo = playerQueue.getOrNull(index) },
-                onClose = { selectedVideo = null }
-            )
-        }
         BackHandler { selectedVideo = null }
+        DivxFullscreenPlayer(
+            video = selectedVideo!!,
+            queue = playerQueue,
+            queueIndex = playerQueue.indexOf(selectedVideo).coerceAtLeast(0),
+            onVideoChange = { index -> selectedVideo = playerQueue.getOrNull(index) },
+            onClose = { selectedVideo = null }
+        )
     } else {
         Column(Modifier.fillMaxSize().background(Color.Black)) {
             Row(
@@ -335,7 +334,7 @@ private fun DivxFullscreenPlayer(
     onClose: () -> Unit
 ) {
     val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = remember(context) { context.findDivxActivity() }
     val pipActivity = activity as? MainActivity
     val inPipMode = pipActivity?.isInPipMode == true
     DisposableEffect(pipActivity, video.uri) {
@@ -349,12 +348,11 @@ private fun DivxFullscreenPlayer(
             if (previousOrientation != null) activity?.requestedOrientation = previousOrientation
         }
     }
-    val composeView = LocalView.current
-    val dialogWindow = (composeView.parent as? DialogWindowProvider)?.window
-    DisposableEffect(dialogWindow) {
-        val decorView = dialogWindow?.decorView
+    val playerWindow = activity?.window
+    DisposableEffect(playerWindow) {
+        val decorView = playerWindow?.decorView
         val previousVisibility = decorView?.systemUiVisibility ?: 0
-        val previousBrightness = dialogWindow?.attributes?.screenBrightness ?: -1f
+        val previousBrightness = playerWindow?.attributes?.screenBrightness ?: -1f
         val immersiveFlags = (
             View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
@@ -363,7 +361,7 @@ private fun DivxFullscreenPlayer(
         decorView?.systemUiVisibility = immersiveFlags
         onDispose {
             decorView?.systemUiVisibility = previousVisibility
-            dialogWindow?.let { window ->
+            playerWindow?.let { window ->
                 val attrs = window.attributes
                 attrs.screenBrightness = previousBrightness
                 window.attributes = attrs
@@ -434,10 +432,10 @@ private fun DivxFullscreenPlayer(
                         ): Boolean {
                             val start = e1 ?: return false
                             if (start.x < width * 0.18f) {
-                                val attrs = dialogWindow?.attributes ?: return false
+                                val attrs = playerWindow?.attributes ?: return false
                                 val current = if (attrs.screenBrightness < 0f) 0.5f else attrs.screenBrightness
                                 attrs.screenBrightness = (current - distanceY / height.coerceAtLeast(1)).coerceIn(0.05f, 1f)
-                                dialogWindow.attributes = attrs
+                                playerWindow.attributes = attrs
                                 gestureOverlay = "Helligkeit ${(attrs.screenBrightness * 100).toInt()}%"
                                 return true
                             }
