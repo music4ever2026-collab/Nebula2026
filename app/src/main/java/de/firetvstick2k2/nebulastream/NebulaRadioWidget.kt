@@ -9,12 +9,15 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.widget.RemoteViews
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
+import android.widget.RemoteViews
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.atomic.AtomicBoolean
 
 private const val RADIO_WIDGET_ACTION = "de.firetvstick2k2.nebulastream.RADIO_WIDGET_ACTION"
 private const val RADIO_WIDGET_PICK = "pick"
@@ -47,6 +50,7 @@ private fun readRadioWidgetFavorites(context: Context): List<RadioWidgetFavorite
 
 class NebulaRadioWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        NebulaWidgetLog.write(context, "RADIO_WIDGET", "provider onUpdate widgetCount=${ids.size}")
         ids.forEach { id -> updateWidget(context, manager, id) }
     }
 
@@ -112,8 +116,6 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
         }
 
         private fun attachActions(context: Context, views: RemoteViews, id: Int) {
-            // Make the complete station-selection area open the in-widget favorites dialog.
-            // Tapping the title/subtitle/logo must behave exactly like tapping the search icon.
             val chooseFavorite = pending(context, RADIO_WIDGET_PICK, id * 10 + 1)
             views.setOnClickPendingIntent(R.id.radio_widget_choose, chooseFavorite)
             views.setOnClickPendingIntent(R.id.radio_widget_title, chooseFavorite)
@@ -134,43 +136,88 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
 
 class NebulaRadioWidgetActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.getStringExtra("command")) {
-            RADIO_WIDGET_PICK -> context.startActivity(
-                Intent(context, NebulaRadioFavoritePickerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
+        val command = intent.getStringExtra("command") ?: "unknown"
+        val appContext = context.applicationContext
+        NebulaWidgetLog.write(appContext, "RADIO_WIDGET", "tap command=$command")
+        when (command) {
+            RADIO_WIDGET_PICK -> {
+                NebulaWidgetLog.write(appContext, "RADIO_WIDGET", "opening favorite picker")
+                appContext.startActivity(Intent(appContext, NebulaRadioFavoritePickerActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
             RADIO_WIDGET_STOP, RADIO_WIDGET_TOGGLE -> {
                 val pending = goAsync()
+                val completed = AtomicBoolean(false)
+                val startedAt = SystemClock.elapsedRealtime()
+                val timeoutHandler = Handler(Looper.getMainLooper())
+                NebulaWidgetLog.write(appContext, "RADIO_WIDGET",
+                    "connecting MediaController; context=application; timeoutMs=10000")
                 val future = MediaController.Builder(
-                    context, SessionToken(context, ComponentName(context, NebulaRadioService::class.java))
+                    appContext,
+                    SessionToken(appContext, ComponentName(appContext, NebulaRadioService::class.java))
                 ).buildAsync()
+                val timeout = Runnable {
+                    if (completed.compareAndSet(false, true)) {
+                        NebulaWidgetLog.write(appContext, "RADIO_WIDGET",
+                            "CONTROLLER CONNECTION TIMEOUT afterMs=${SystemClock.elapsedRealtime() - startedAt}; futureDone=${future.isDone}; futureCancelled=${future.isCancelled}; command=$command")
+                        future.cancel(false)
+                        MediaController.releaseFuture(future)
+                        NebulaRadioWidgetProvider.refreshAll(appContext)
+                        pending.finish()
+                    }
+                }
+                timeoutHandler.postDelayed(timeout, 10_000L)
                 future.addListener({
+                    if (!completed.compareAndSet(false, true)) {
+                        NebulaWidgetLog.write(appContext, "RADIO_WIDGET",
+                            "controller callback arrived after receiver timeout; futureDone=${future.isDone}")
+                        MediaController.releaseFuture(future)
+                        return@addListener
+                    }
+                    timeoutHandler.removeCallbacks(timeout)
                     try {
                         val controller = future.get()
-                        when (intent.getStringExtra("command")) {
-                            RADIO_WIDGET_STOP -> controller.stop()
+                        NebulaWidgetLog.write(appContext, "RADIO_WIDGET",
+                            "controller connected afterMs=${SystemClock.elapsedRealtime() - startedAt}; isPlaying=${controller.isPlaying}; state=${controller.playbackState}; hasItem=${controller.currentMediaItem != null}; title=${controller.mediaMetadata.title}")
+                        when (command) {
+                            RADIO_WIDGET_STOP -> {
+                                NebulaWidgetLog.write(appContext, "RADIO_WIDGET", "stop requested")
+                                controller.stop()
+                            }
                             RADIO_WIDGET_TOGGLE -> {
                                 if (controller.currentMediaItem == null) {
-                                    context.startActivity(
-                                        Intent(context, NebulaRadioFavoritePickerActivity::class.java)
-                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    )
-                                } else if (controller.isPlaying) controller.pause() else controller.play()
+                                    NebulaWidgetLog.write(appContext, "RADIO_WIDGET", "no current media item; opening favorite picker")
+                                    appContext.startActivity(Intent(appContext, NebulaRadioFavoritePickerActivity::class.java)
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                } else if (controller.isPlaying) {
+                                    NebulaWidgetLog.write(appContext, "RADIO_WIDGET", "pause requested")
+                                    controller.pause()
+                                } else {
+                                    NebulaWidgetLog.write(appContext, "RADIO_WIDGET", "play requested")
+                                    controller.play()
+                                }
                             }
                         }
+                        NebulaWidgetLog.write(appContext, "RADIO_WIDGET",
+                            "command dispatched; isPlaying=${controller.isPlaying}; state=${controller.playbackState}; hasItem=${controller.currentMediaItem != null}")
                         NebulaRadioWidgetProvider.refreshAll(
-                            context,
+                            appContext,
                             controller.mediaMetadata.title?.toString(),
                             controller.mediaMetadata.artist?.toString(),
                             controller.isPlaying
                         )
-                    } catch (_: Exception) {
-                        NebulaRadioWidgetProvider.refreshAll(context)
+                    } catch (error: Exception) {
+                        NebulaWidgetLog.write(appContext, "RADIO_WIDGET",
+                            "controller/action FAILED: ${error.javaClass.name}: ${error.message}\n${android.util.Log.getStackTraceString(error)}")
+                        NebulaRadioWidgetProvider.refreshAll(appContext)
                     } finally {
                         MediaController.releaseFuture(future)
+                        NebulaWidgetLog.write(appContext, "RADIO_WIDGET", "controller future released; receiver finished")
                         pending.finish()
                     }
-                }, context.mainExecutor)
+                }, java.util.concurrent.Executor { runnable -> runnable.run() })
             }
+            else -> NebulaWidgetLog.write(appContext, "RADIO_WIDGET", "unknown command=$command")
         }
     }
 }
@@ -179,6 +226,7 @@ class NebulaRadioFavoritePickerActivity : Activity() {
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         val favorites = readRadioWidgetFavorites(this)
+        NebulaWidgetLog.write(this, "RADIO_PICKER", "opened favoritesCount=${favorites.size}")
         if (favorites.isEmpty()) {
             AlertDialog.Builder(this).setTitle("NEBULA RADIO")
                 .setMessage("Es sind noch keine Radio-Favoriten gespeichert. Öffne NEBULA Radio und markiere Sender mit dem Herz.")
@@ -189,6 +237,8 @@ class NebulaRadioFavoritePickerActivity : Activity() {
         AlertDialog.Builder(this).setTitle("RADIO-FAVORIT AUSWÄHLEN")
             .setItems(favorites.map { it.name }.toTypedArray()) { _, which ->
                 val station = favorites[which]
+                NebulaWidgetLog.write(this, "RADIO_PICKER",
+                    "station selected name=${station.name}; url=${station.url}")
                 NebulaRadioService.play(this, station.url, station.name,
                     listOf(station.tags, station.country).filter { it.isNotBlank() }.joinToString(" · "),
                     station.favicon)
@@ -196,7 +246,14 @@ class NebulaRadioFavoritePickerActivity : Activity() {
                     listOf(station.country, station.tags).filter { it.isNotBlank() }.joinToString(" · "), true)
                 finish()
             }
-            .setNegativeButton("Abbrechen") { _, _ -> finish() }
-            .setOnCancelListener { finish() }.show()
+            .setNegativeButton("Abbrechen") { _, _ ->
+                NebulaWidgetLog.write(this, "RADIO_PICKER", "selection cancelled")
+                finish()
+            }
+            .setOnCancelListener {
+                NebulaWidgetLog.write(this, "RADIO_PICKER", "picker dismissed")
+                finish()
+            }
+            .show()
     }
 }
