@@ -596,21 +596,26 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                             Text("Import")
                         }
                     }
-                    playlists.forEach { playlist ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f).clickable {
-                                selectedPlaylist = playlist.name; folderFilter = null
-                                libraryMode = "Titel"; showFavorites = false; addingToPlaylist = false
-                                selectedIds = emptySet(); showPlaylistManager = false
-                            }.padding(vertical = 6.dp)) {
-                                Text(playlist.name, color = Color.White, fontSize = 13.sp)
-                                Text("${playlist.trackIds.size} Titel", color = LibraryMuted, fontSize = 10.sp)
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
+                        contentPadding = PaddingValues(vertical = 4.dp)
+                    ) {
+                        items(playlists.sortedBy { it.name.lowercase() }, key = { it.name }) { playlist ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f).clickable {
+                                    selectedPlaylist = playlist.name; folderFilter = null
+                                    libraryMode = "Titel"; showFavorites = false; addingToPlaylist = false
+                                    selectedIds = emptySet(); showPlaylistManager = false
+                                }.padding(vertical = 6.dp)) {
+                                    Text(playlist.name, color = Color.White, fontSize = 13.sp)
+                                    Text("${playlist.trackIds.size} Titel", color = LibraryMuted, fontSize = 10.sp)
+                                }
+                                TextButton(onClick = {
+                                    playlists = playlists.filterNot { it.name == playlist.name }
+                                    if (selectedPlaylist == playlist.name) selectedPlaylist = null
+                                    saveLibraryPlaylists(context, playlists)
+                                }) { Text("Löschen", color = Color(0xFFFF7185), fontSize = 10.sp) }
                             }
-                            TextButton(onClick = {
-                                playlists = playlists.filterNot { it.name == playlist.name }
-                                if (selectedPlaylist == playlist.name) selectedPlaylist = null
-                                saveLibraryPlaylists(context, playlists)
-                            }) { Text("Löschen", color = Color(0xFFFF7185), fontSize = 10.sp) }
                         }
                     }
                 }
@@ -625,7 +630,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
         AlertDialog(onDismissRequest = { showAddTo = false }, containerColor = Color(0xFF0A1428),
             title = { Text("Zur Playlist hinzufügen", color = Color.White) },
             text = { Column {
-                playlists.forEach { playlist ->
+                playlists.sortedBy { it.name.lowercase() }.forEach { playlist ->
                     TextButton(onClick = {
                         playlists = playlists.map { p ->
                             if (p.name == playlist.name) p.copy(trackIds = (p.trackIds + selectedIds).distinct()) else p
