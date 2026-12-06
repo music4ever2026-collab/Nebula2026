@@ -46,7 +46,7 @@ private val LibraryMuted = Color(0xFF94A3B8)
 
 private data class LibraryTrack(
     val id: Long, val title: String, val artist: String, val album: String,
-    val folder: String, val relativePath: String, val uri: String, val duration: Long, val albumId: Long
+    val folder: String, val relativePath: String, val fileName: String, val uri: String, val duration: Long, val albumId: Long
 )
 private data class LibraryPlaylist(val name: String, val trackIds: List<Long>)
 
@@ -83,6 +83,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
     var selectedPlaylist by remember { mutableStateOf<String?>(null) }
     var addingToPlaylist by remember { mutableStateOf(false) }
     var playlistFolderPath by remember { mutableStateOf("") }
+    var playlistFileSearch by remember { mutableStateOf("") }
     var showFolderBrowser by remember { mutableStateOf(false) }
     var folderBrowserPath by remember { mutableStateOf("") }
     var createName by remember { mutableStateOf("") }
@@ -147,7 +148,8 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     result += LibraryTrack(id, cursor.getString(titleCol) ?: "Unbekannter Titel",
                         cursor.getString(artistCol)?.takeUnless { it == "<unknown>" } ?: "Unbekannter Interpret",
                         cursor.getString(albumCol).orEmpty(), folder.substringAfterLast('/'),
-                        relativePath, ContentUris.withAppendedId(collection, id).toString(), cursor.getLong(durationCol), cursor.getLong(albumIdCol))
+                        relativePath, path.substringAfterLast('/').ifBlank { cursor.getString(titleCol).orEmpty() },
+                        ContentUris.withAppendedId(collection, id).toString(), cursor.getLong(durationCol), cursor.getLong(albumIdCol))
                 }
             }
             tracks = result
@@ -405,7 +407,12 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
             if (!relative.startsWith(prefix)) null else relative.removePrefix(prefix).substringBefore('/').takeIf { it.isNotBlank() }
         }.distinct().sortedBy { it.lowercase() }
         val folderTracks = tracks.filter { it.relativePath.trim('/') == path.trim('/') }
-        Dialog(onDismissRequest = { showFolderBrowser = false; addingToPlaylist = false; selectedIds = emptySet() },
+        val filenameMatches = if (playlistPicker && playlistFileSearch.isNotBlank()) {
+            val term = playlistFileSearch.trim()
+            tracks.filter { it.fileName.contains(term, ignoreCase = true) }
+                .sortedBy { it.fileName.lowercase() }
+        } else emptyList()
+        Dialog(onDismissRequest = { showFolderBrowser = false; addingToPlaylist = false; selectedIds = emptySet(); playlistFileSearch = "" },
             properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Surface(Modifier.fillMaxSize(), color = LibraryBg) {
                 Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
@@ -424,12 +431,56 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                         selectedIds = emptySet()
                     }) { Icon(Icons.Default.ArrowBack, null, tint = LibraryBlue); Text("Übergeordneter Ordner", color = LibraryBlue) }
                     HorizontalDivider(color = LibraryBlue.copy(alpha = .4f))
-                    if (playlistPicker) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    if (playlistPicker) {
+                        OutlinedTextField(
+                            value = playlistFileSearch,
+                            onValueChange = { playlistFileSearch = it },
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp),
+                            singleLine = true,
+                            placeholder = { Text("Dateiname suchen …", color = LibraryMuted, fontSize = 14.sp) },
+                            trailingIcon = {
+                                if (playlistFileSearch.isNotEmpty()) TextButton(onClick = { playlistFileSearch = "" }) {
+                                    Text("Löschen", color = LibraryBlue)
+                                }
+                            },
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = LibraryBlue,
+                                unfocusedBorderColor = LibraryMuted.copy(alpha = .4f),
+                                focusedTextColor = Color.White,
+                                unfocusedTextColor = Color.White,
+                                cursorColor = LibraryBlue
+                            )
+                        )
+                    }
+                    if (playlistPicker && playlistFileSearch.isNotBlank()) {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("${filenameMatches.size} Dateitreffer", color = LibraryBlue, fontSize = 11.sp)
+                            Spacer(Modifier.weight(1f))
+                            TextButton(onClick = {
+                                val matchIds = filenameMatches.map { it.id }.toSet()
+                                selectedIds = if (matchIds.all { it in selectedIds }) selectedIds - matchIds else selectedIds + matchIds
+                            }) { Text("Treffer markieren", color = LibraryBlue, fontSize = 11.sp) }
+                        }
+                    } else if (playlistPicker) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("ORDNER", color = LibraryBlue, fontSize = 10.sp)
                         Spacer(Modifier.weight(1f))
                         TextButton(onClick = { selectedIds = if (folderTracks.isNotEmpty() && folderTracks.all { it.id in selectedIds }) selectedIds - folderTracks.map { it.id }.toSet() else selectedIds + folderTracks.map { it.id } }) { Text("Alle Titel markieren", color = LibraryBlue) }
                     }
                     LazyColumn(Modifier.weight(1f)) {
+                        if (playlistPicker && playlistFileSearch.isNotBlank()) {
+                            items(filenameMatches, key = { "search-track-" + it.id }) { track ->
+                                Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(checked = track.id in selectedIds,
+                                        onCheckedChange = { checked -> selectedIds = if (checked) selectedIds + track.id else selectedIds - track.id },
+                                        colors = CheckboxDefaults.colors(checkedColor = LibraryBlue))
+                                    Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                                        Text(track.fileName, color = Color.White, fontSize = 13.sp, maxLines = 2)
+                                        Text("${track.title} · ${track.folder}", color = LibraryMuted, fontSize = 10.sp, maxLines = 1)
+                                    }
+                                }
+                                HorizontalDivider(color = Color.White.copy(alpha = .06f))
+                            }
+                        } else {
                         items(childFolders, key = { "folder-" + it }) { child ->
                             val childPath = prefix + child
                             val folderIds = tracks.filter { it.relativePath.trim('/') == childPath || it.relativePath.trim('/').startsWith(childPath + "/") }.map { it.id }.toSet()
@@ -460,11 +511,12 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                             }
                             HorizontalDivider(color = Color.White.copy(alpha = .05f))
                         }
+                        }
                     }
                     if (playlistPicker) Button(onClick = {
                         playlists = playlists.map { playlist -> if (playlist.name == selectedPlaylist) playlist.copy(trackIds = (playlist.trackIds + selectedIds).distinct()) else playlist }
                         saveLibraryPlaylists(context, playlists)
-                        addingToPlaylist = false; selectedIds = emptySet(); playlistFolderPath = ""
+                        addingToPlaylist = false; selectedIds = emptySet(); playlistFolderPath = ""; playlistFileSearch = ""
                     }, enabled = selectedIds.isNotEmpty(), modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = LibraryBlue)) {
                         Text("${selectedIds.size} Titel in Playlist übernehmen")
                     }
