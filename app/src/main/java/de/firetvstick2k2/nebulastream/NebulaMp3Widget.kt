@@ -9,14 +9,17 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.provider.MediaStore
 import android.widget.RemoteViews
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import org.json.JSONArray
+import java.util.concurrent.TimeUnit
 
 private const val MP3_WIDGET_ACTION = "de.firetvstick2k2.nebulastream.MP3_WIDGET_ACTION"
 private const val MP3_WIDGET_PLAY_PAUSE = "play_pause"
@@ -32,11 +35,55 @@ class NebulaMp3WidgetProvider : AppWidgetProvider() {
     companion object {
         fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_nebula_mp3)
+            attachActions(context, views, id)
+            manager.updateAppWidget(id, views)
+        }
+
+        fun refreshAll(context: Context, player: Player) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, NebulaMp3WidgetProvider::class.java))
+            ids.forEach { id ->
+                val views = RemoteViews(context.packageName, R.layout.widget_nebula_mp3)
+                val metadata = player.mediaMetadata
+                views.setTextViewText(R.id.mp3_widget_title, metadata.title?.toString() ?: "NEBULA MP3")
+                views.setTextViewText(R.id.mp3_widget_artist, metadata.artist?.toString() ?: "Bereit für Musik")
+                views.setImageViewResource(
+                    R.id.mp3_widget_play_pause,
+                    if (player.isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
+                )
+                val artwork = metadata.artworkData
+                if (artwork != null) {
+                    runCatching {
+                        BitmapFactory.decodeByteArray(artwork, 0, artwork.size)
+                    }.getOrNull()?.let { views.setImageViewBitmap(R.id.mp3_widget_cover, it) }
+                } else {
+                    views.setImageViewResource(R.id.mp3_widget_cover, R.mipmap.ic_launcher)
+                }
+                val duration = player.duration.takeIf { it > 0L } ?: 0L
+                val position = player.currentPosition.coerceAtLeast(0L)
+                views.setTextViewText(R.id.mp3_widget_elapsed, formatTime(position))
+                views.setTextViewText(R.id.mp3_widget_duration, formatTime(duration))
+                views.setProgressBar(
+                    R.id.mp3_widget_progress,
+                    1000,
+                    if (duration > 0L) ((position * 1000L) / duration).toInt().coerceIn(0, 1000) else 0,
+                    false
+                )
+                attachActions(context, views, id)
+                manager.updateAppWidget(id, views)
+            }
+        }
+
+        private fun formatTime(milliseconds: Long): String {
+            val totalSeconds = TimeUnit.MILLISECONDS.toSeconds(milliseconds)
+            return String.format("%02d:%02d", totalSeconds / 60, totalSeconds % 60)
+        }
+
+        private fun attachActions(context: Context, views: RemoteViews, id: Int) {
             views.setOnClickPendingIntent(R.id.mp3_widget_previous, actionIntent(context, MP3_WIDGET_PREVIOUS, 10 + id))
             views.setOnClickPendingIntent(R.id.mp3_widget_play_pause, actionIntent(context, MP3_WIDGET_PLAY_PAUSE, 20 + id))
             views.setOnClickPendingIntent(R.id.mp3_widget_next, actionIntent(context, MP3_WIDGET_NEXT, 30 + id))
             views.setOnClickPendingIntent(R.id.mp3_widget_playlist, actionIntent(context, MP3_WIDGET_PLAYLISTS, 40 + id))
-            manager.updateAppWidget(id, views)
         }
 
         private fun actionIntent(context: Context, action: String, requestCode: Int): PendingIntent {
@@ -66,6 +113,7 @@ class NebulaMp3WidgetActionReceiver : android.content.BroadcastReceiver() {
                             MP3_WIDGET_PREVIOUS -> controller.seekToPreviousMediaItem()
                             MP3_WIDGET_NEXT -> controller.seekToNextMediaItem()
                         }
+                        NebulaMp3WidgetProvider.refreshAll(context, controller)
                     } catch (_: Exception) {
                     } finally {
                         MediaController.releaseFuture(future)
