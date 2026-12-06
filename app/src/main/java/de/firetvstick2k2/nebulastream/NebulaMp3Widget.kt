@@ -11,6 +11,8 @@ import android.content.Intent
 import android.net.Uri
 import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.widget.RemoteViews
@@ -21,6 +23,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import org.json.JSONArray
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 private const val MP3_WIDGET_ACTION = "de.firetvstick2k2.nebulastream.MP3_WIDGET_ACTION"
 private const val MP3_WIDGET_PLAY_PAUSE = "play_pause"
@@ -143,36 +146,57 @@ class NebulaMp3WidgetActionReceiver : android.content.BroadcastReceiver() {
             }
             else -> {
                 val pending = goAsync()
-                NebulaWidgetLog.write(context, "MP3_WIDGET", "connecting MediaController")
-                val future = MediaController.Builder(context,
-                    SessionToken(context, ComponentName(context, NebulaMusicService::class.java))).buildAsync()
+                val appContext = context.applicationContext
+                val completed = AtomicBoolean(false)
+                val startedAt = SystemClock.elapsedRealtime()
+                val timeoutHandler = Handler(Looper.getMainLooper())
+                NebulaWidgetLog.write(appContext, "MP3_WIDGET", "connecting MediaController; context=application; timeoutMs=10000")
+                val future = MediaController.Builder(appContext,
+                    SessionToken(appContext, ComponentName(appContext, NebulaMusicService::class.java))).buildAsync()
+                val timeout = Runnable {
+                    if (completed.compareAndSet(false, true)) {
+                        NebulaWidgetLog.write(appContext, "MP3_WIDGET",
+                            "CONTROLLER CONNECTION TIMEOUT afterMs=${SystemClock.elapsedRealtime() - startedAt}; futureDone=${future.isDone}; futureCancelled=${future.isCancelled}")
+                        future.cancel(false)
+                        MediaController.releaseFuture(future)
+                        pending.finish()
+                    }
+                }
+                timeoutHandler.postDelayed(timeout, 10_000L)
                 future.addListener({
+                    if (!completed.compareAndSet(false, true)) {
+                        NebulaWidgetLog.write(appContext, "MP3_WIDGET",
+                            "controller callback arrived after receiver timeout; futureDone=${future.isDone}")
+                        MediaController.releaseFuture(future)
+                        return@addListener
+                    }
+                    timeoutHandler.removeCallbacks(timeout)
                     try {
                         val controller = future.get()
-                        NebulaWidgetLog.write(context, "MP3_WIDGET",
-                            "controller connected; isPlaying=${controller.isPlaying}; state=${controller.playbackState}; items=${controller.mediaItemCount}; currentIndex=${controller.currentMediaItemIndex}")
+                        NebulaWidgetLog.write(appContext, "MP3_WIDGET",
+                            "controller connected afterMs=${SystemClock.elapsedRealtime() - startedAt}; isPlaying=${controller.isPlaying}; state=${controller.playbackState}; items=${controller.mediaItemCount}; currentIndex=${controller.currentMediaItemIndex}")
                         when (command) {
                             MP3_WIDGET_PLAY_PAUSE -> {
                                 val wasPlaying = controller.isPlaying
-                                NebulaWidgetLog.write(context, "MP3_WIDGET", "toggle requested; wasPlaying=$wasPlaying")
+                                NebulaWidgetLog.write(appContext, "MP3_WIDGET", "toggle requested; wasPlaying=$wasPlaying")
                                 if (wasPlaying) controller.pause() else controller.play()
                             }
-                            MP3_WIDGET_PREVIOUS -> { NebulaWidgetLog.write(context, "MP3_WIDGET", "previous requested"); controller.seekToPreviousMediaItem() }
-                            MP3_WIDGET_NEXT -> { NebulaWidgetLog.write(context, "MP3_WIDGET", "next requested"); controller.seekToNextMediaItem() }
-                            else -> NebulaWidgetLog.write(context, "MP3_WIDGET", "unknown command=$command")
+                            MP3_WIDGET_PREVIOUS -> { NebulaWidgetLog.write(appContext, "MP3_WIDGET", "previous requested"); controller.seekToPreviousMediaItem() }
+                            MP3_WIDGET_NEXT -> { NebulaWidgetLog.write(appContext, "MP3_WIDGET", "next requested"); controller.seekToNextMediaItem() }
+                            else -> NebulaWidgetLog.write(appContext, "MP3_WIDGET", "unknown command=$command")
                         }
-                        NebulaWidgetLog.write(context, "MP3_WIDGET",
+                        NebulaWidgetLog.write(appContext, "MP3_WIDGET",
                             "command dispatched; isPlaying=${controller.isPlaying}; state=${controller.playbackState}; currentIndex=${controller.currentMediaItemIndex}")
-                        NebulaMp3WidgetProvider.refreshAll(context, controller)
+                        NebulaMp3WidgetProvider.refreshAll(appContext, controller)
                     } catch (error: Exception) {
-                        NebulaWidgetLog.write(context, "MP3_WIDGET",
+                        NebulaWidgetLog.write(appContext, "MP3_WIDGET",
                             "controller/action FAILED: ${error.javaClass.name}: ${error.message}\n${android.util.Log.getStackTraceString(error)}")
                     } finally {
                         MediaController.releaseFuture(future)
-                        NebulaWidgetLog.write(context, "MP3_WIDGET", "controller future released; receiver finished")
+                        NebulaWidgetLog.write(appContext, "MP3_WIDGET", "controller future released; receiver finished")
                         pending.finish()
                     }
-                }, context.mainExecutor)
+                }, java.util.concurrent.Executor { runnable -> runnable.run() })
             }
         }
     }
