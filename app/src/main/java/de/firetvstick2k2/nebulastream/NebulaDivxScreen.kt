@@ -84,18 +84,23 @@ fun NebulaDivxScreen() {
             error = null
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val collection = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+                    val collection = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                    val pathColumn = if (Build.VERSION.SDK_INT >= 29) {
+                        MediaStore.Video.Media.RELATIVE_PATH
+                    } else {
+                        MediaStore.Video.Media.DATA
+                    }
                     val projection = arrayOf(
                         MediaStore.Video.Media._ID,
                         MediaStore.Video.Media.DISPLAY_NAME,
-                        MediaStore.Video.Media.RELATIVE_PATH,
+                        pathColumn,
                         MediaStore.Video.Media.SIZE,
                         MediaStore.Video.Media.DATE_MODIFIED
                     )
                     val found = mutableListOf<DivxVideo>()
                     context.contentResolver.query(
                         collection, projection, null, null,
-                        "${MediaStore.Video.Media.RELATIVE_PATH} COLLATE NOCASE ASC, ${MediaStore.Video.Media.DISPLAY_NAME} COLLATE NOCASE ASC"
+                        "${MediaStore.Video.Media.DISPLAY_NAME} COLLATE NOCASE ASC"
                     )?.use { cursor ->
                         val idCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
                         val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME)
@@ -104,8 +109,12 @@ fun NebulaDivxScreen() {
                         val dateCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DATE_MODIFIED)
                         while (cursor.moveToNext()) {
                             val id = cursor.getLong(idCol)
-                            val relative = cursor.getString(pathCol).orEmpty().trimEnd('/')
-                            val folder = relative.substringAfterLast('/').ifBlank { "Interner Speicher" }
+                            val mediaPath = cursor.getString(pathCol).orEmpty().trimEnd('/')
+                            val folder = if (Build.VERSION.SDK_INT >= 29) {
+                                mediaPath.substringAfterLast('/').ifBlank { "Interner Speicher" }
+                            } else {
+                                mediaPath.substringAfterLast('/').ifBlank { "Interner Speicher" }
+                            }
                             val uri = Uri.withAppendedPath(collection, id.toString())
                             found += DivxVideo(id, cursor.getString(nameCol).orEmpty(), folder, uri,
                                 cursor.getLong(sizeCol), cursor.getLong(dateCol))
