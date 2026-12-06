@@ -174,7 +174,7 @@ fun NebulaMusicPlayerScreen(
     Column(
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(Color(0xFF02050B), Color(0xFF08142B), Color(0xFF080F20)))
-        ).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp),
+        ).padding(horizontal = 18.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
