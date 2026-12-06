@@ -6,6 +6,9 @@ import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.media.AudioManager
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.media.AudioManager
 import android.os.Build
 import android.view.View
 import android.provider.MediaStore
@@ -83,6 +86,8 @@ fun NebulaDivxScreen() {
     var error by remember { mutableStateOf<String?>(null) }
     var selectedFolderPath by remember { mutableStateOf<String?>(null) }
     var selectedVideo by remember { mutableStateOf<DivxVideo?>(null) }
+    var playerQueue by remember { mutableStateOf<List<DivxVideo>>(emptyList()) }
+    var playerQueueIndex by remember { mutableIntStateOf(0) }
     var playerQueue by remember { mutableStateOf<List<DivxVideo>>(emptyList()) }
     var refreshToken by remember { mutableIntStateOf(0) }
 
@@ -327,7 +332,8 @@ private fun EmptyDivx(message: String) {
 private fun DivxFullscreenPlayer(
     video: DivxVideo,
     queue: List<DivxVideo>,
-    onSelectVideo: (DivxVideo) -> Unit,
+    queueIndex: Int,
+    onVideoChange: (Int) -> Unit,
     onClose: () -> Unit
 ) {
     val context = LocalContext.current
@@ -353,63 +359,97 @@ private fun DivxFullscreenPlayer(
         onDispose { decorView?.systemUiVisibility = previousVisibility }
     }
 
-    val preferences = remember(context) {
-        context.getSharedPreferences("nebula_divx_playback", android.content.Context.MODE_PRIVATE)
-    }
+    val prefs = remember(context) { context.getSharedPreferences("nebula_divx_resume", Activity.MODE_PRIVATE) }
+    val resumeKey = remember(video.uri) { "position_${video.uri}" }
     val player = remember(video.uri) {
         ExoPlayer.Builder(context).build().apply {
-            val resumePosition = preferences.getLong("position_${video.id}", 0L)
             setMediaItem(MediaItem.fromUri(video.uri))
-            if (resumePosition > 5_000L) seekTo(resumePosition)
             prepare()
+            val savedPosition = prefs.getLong(resumeKey, 0L)
+            if (savedPosition > 5_000L) seekTo(savedPosition)
             playWhenReady = true
         }
     }
-    DisposableEffect(player, video.id) {
+    DisposableEffect(player, resumeKey) {
         onDispose {
             val position = player.currentPosition
-            if (position > 5_000L) {
-                preferences.edit().putLong("position_${video.id}", position).apply()
+            if (position > 5_000L && player.duration > 0L && position < player.duration - 10_000L) {
+                prefs.edit().putLong(resumeKey, position).apply()
+            } else {
+                prefs.edit().remove(resumeKey).apply()
             }
             player.release()
         }
     }
 
     var controlsVisible by remember { mutableStateOf(false) }
+    var gestureMessage by remember { mutableStateOf<String?>(null) }
+    var aspectModeIndex by remember(video.uri) { mutableIntStateOf(0) }
+    val aspectModes = listOf(
+        "Anpassen" to AspectRatioFrameLayout.RESIZE_MODE_FIT,
+        "Füllen" to AspectRatioFrameLayout.RESIZE_MODE_FILL,
+        "Zoom" to AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+    )
     val playbackSpeeds = listOf(0.75f, 1.0f, 1.25f, 1.5f, 2.0f)
     var playbackSpeedIndex by remember(video.uri) { mutableIntStateOf(1) }
-    val aspectModes = listOf(
-        "FIT" to AspectRatioFrameLayout.RESIZE_MODE_FIT,
-        "FILL" to AspectRatioFrameLayout.RESIZE_MODE_FILL,
-        "ZOOM" to AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-    )
-    var aspectIndex by remember(video.uri) { mutableIntStateOf(0) }
-    var playerView by remember { mutableStateOf<PlayerView?>(null) }
-    val queueIndex = queue.indexOfFirst { it.id == video.id }
-    val canGoPrevious = queueIndex > 0
-    val canGoNext = queueIndex >= 0 && queueIndex < queue.lastIndex
+    val audioManager = remember(context) { context.getSystemService(Activity.AUDIO_SERVICE) as AudioManager }
+    var gestureOverlay by remember { mutableStateOf<String?>(null) }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { viewContext ->
                 PlayerView(viewContext).apply {
-                    playerView = this
                     this.player = player
                     useController = true
-                    resizeMode = aspectModes[aspectIndex].second
+                    resizeMode = aspectModes[aspectModeIndex].second
                     setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                     setControllerVisibilityListener(
                         PlayerView.ControllerVisibilityListener { visibility ->
                             controlsVisible = visibility == View.VISIBLE
                         }
                     )
+                    val detector = GestureDetector(viewContext, object : GestureDetector.SimpleOnGestureListener() {
+                        override fun onDoubleTap(e: MotionEvent): Boolean {
+                            val delta = if (e.x < width / 2f) -10_000L else 10_000L
+                            player.seekTo((player.currentPosition + delta).coerceAtLeast(0L))
+                            gestureOverlay = if (delta < 0) "−10 Sekunden" else "+10 Sekunden"
+                            return true
+                        }
+
+                        override fun onScroll(
+                            e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float
+                        ): Boolean {
+                            val start = e1 ?: return false
+                            if (start.x < width * 0.18f) {
+                                val attrs = dialogWindow?.attributes ?: return false
+                                val current = if (attrs.screenBrightness < 0f) 0.5f else attrs.screenBrightness
+                                attrs.screenBrightness = (current - distanceY / height.coerceAtLeast(1)).coerceIn(0.05f, 1f)
+                                dialogWindow.attributes = attrs
+                                gestureOverlay = "Helligkeit ${(attrs.screenBrightness * 100).toInt()}%"
+                                return true
+                            }
+                            if (start.x > width * 0.82f) {
+                                val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                                val current = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+                                val step = if (distanceY < 0) 1 else -1
+                                val next = (current + step).coerceIn(0, max)
+                                audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, next, 0)
+                                gestureOverlay = "Lautstärke ${(next * 100 / max.coerceAtLeast(1))}%"
+                                return true
+                            }
+                            return false
+                        }
+                    })
+                    setOnTouchListener { _, event ->
+                        detector.onTouchEvent(event)
+                        false
+                    }
                 }
             },
             update = { view ->
-                playerView = view
                 view.player = player
-                view.resizeMode = aspectModes[aspectIndex].second
+                view.resizeMode = aspectModes[aspectModeIndex].second
                 view.setControllerVisibilityListener(
                     PlayerView.ControllerVisibilityListener { visibility ->
                         controlsVisible = visibility == View.VISIBLE
@@ -417,11 +457,26 @@ private fun DivxFullscreenPlayer(
                 )
             }
         )
+
+        gestureOverlay?.let { message ->
+            LaunchedEffect(message) {
+                kotlinx.coroutines.delay(850)
+                if (gestureOverlay == message) gestureOverlay = null
+            }
+            Surface(
+                modifier = Modifier.align(Alignment.Center),
+                color = Color(0xCC080B12),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Text(message, color = Color.White, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+            }
+        }
+
         if (controlsVisible) {
             Row(
-                modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Surface(
                     modifier = Modifier.clickable {
@@ -430,48 +485,42 @@ private fun DivxFullscreenPlayer(
                     },
                     color = Color(0xCC080B12), shape = RoundedCornerShape(20.dp)
                 ) {
-                    Text(
-                        text = "${playbackSpeeds[playbackSpeedIndex]}×",
-                        color = Color.White, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp)
-                    )
+                    Text("${playbackSpeeds[playbackSpeedIndex]}×", color = Color.White,
+                        fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp))
                 }
                 Surface(
                     modifier = Modifier.clickable {
-                        aspectIndex = (aspectIndex + 1) % aspectModes.size
-                        playerView?.resizeMode = aspectModes[aspectIndex].second
+                        aspectModeIndex = (aspectModeIndex + 1) % aspectModes.size
                     },
                     color = Color(0xCC080B12), shape = RoundedCornerShape(20.dp)
                 ) {
-                    Text(
-                        text = aspectModes[aspectIndex].first,
-                        color = Color.White, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp)
-                    )
+                    Text(aspectModes[aspectModeIndex].first, color = Color.White,
+                        fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp))
                 }
             }
             Row(
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 74.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.align(Alignment.TopEnd).padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                if (canGoPrevious) {
-                    FilledTonalButton(onClick = { onSelectVideo(queue[queueIndex - 1]) }) {
-                        Text("⏮ Vorheriges")
+                if (queueIndex > 0) {
+                    IconButton(onClick = { onVideoChange(queueIndex - 1) },
+                        modifier = Modifier.background(Color(0x99080B12), RoundedCornerShape(50))) {
+                        Icon(Icons.Default.ArrowBack, "Vorheriges Video", tint = Color.White)
                     }
                 }
-                if (canGoNext) {
-                    FilledTonalButton(onClick = { onSelectVideo(queue[queueIndex + 1]) }) {
-                        Text("Nächstes ⏭")
+                if (queueIndex < queue.lastIndex) {
+                    IconButton(onClick = { onVideoChange(queueIndex + 1) },
+                        modifier = Modifier.background(Color(0x99080B12), RoundedCornerShape(50))) {
+                        Icon(Icons.Default.ArrowBack, "Nächstes Video", tint = Color.White,
+                            modifier = Modifier.offset(x = 1.dp))
                     }
                 }
-            }
-            IconButton(
-                onClick = onClose,
-                modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
-                    .background(Color(0x99080B12), RoundedCornerShape(50))
-            ) {
-                Icon(Icons.Default.Close, contentDescription = "Wiedergabe schließen", tint = Color.White)
+                IconButton(
+                    onClick = onClose,
+                    modifier = Modifier.background(Color(0x99080B12), RoundedCornerShape(50))
+                ) {
+                    Icon(Icons.Default.Close, contentDescription = "Wiedergabe schließen", tint = Color.White)
+                }
             }
         }
     }
