@@ -434,7 +434,7 @@ fun NebulaRadioScreen() {
             audioSessionId = radioAudioSessionId,
             onPlayPause = {
                 if (current != null) {
-                    if (player.isPlaying) player.pause() else player.play()
+                    if (player?.isPlaying == true) player?.pause() else player?.play()
                 }
             },
             onStop = { player?.stop(); playing = false },
@@ -472,7 +472,7 @@ fun NebulaRadioScreen() {
     }
 
     if (showOwnStream) AlertDialog(
-        onDismissRequest = { showOwnStream = false; player.stop(); playing = false },
+        onDismissRequest = { showOwnStream = false; player?.stop(); playing = false },
         containerColor = RadioPanel,
         title = { Text("Eigenen Stream hinzufügen", color = RadioBlue) },
         text = {
