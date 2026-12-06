@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.view.View
 import android.provider.MediaStore
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -26,11 +27,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
@@ -312,6 +315,24 @@ private fun EmptyDivx(message: String) {
 @Composable
 private fun DivxFullscreenPlayer(video: DivxVideo, onClose: () -> Unit) {
     val context = LocalContext.current
+    val composeView = LocalView.current
+    val dialogWindow = (composeView.parent as? DialogWindowProvider)?.window
+    DisposableEffect(dialogWindow) {
+        val decorView = dialogWindow?.decorView
+        val previousVisibility = decorView?.systemUiVisibility ?: 0
+        val immersiveFlags = (
+            View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            )
+        decorView?.systemUiVisibility = immersiveFlags
+        onDispose {
+            decorView?.systemUiVisibility = previousVisibility
+        }
+    }
     val player = remember(video.uri) {
         ExoPlayer.Builder(context).build().apply {
             setMediaItem(MediaItem.fromUri(video.uri))
@@ -335,7 +356,7 @@ private fun DivxFullscreenPlayer(video: DivxVideo, onClose: () -> Unit) {
         )
         IconButton(
             onClick = onClose,
-            modifier = Modifier.align(Alignment.TopStart).padding(10.dp)
+            modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
                 .background(Color(0x99080B12), RoundedCornerShape(50))
         ) {
             Icon(Icons.Default.Close, contentDescription = "Wiedergabe schließen", tint = Color.White)
