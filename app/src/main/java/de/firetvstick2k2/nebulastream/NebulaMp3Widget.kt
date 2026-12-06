@@ -1,0 +1,170 @@
+package de.firetvstick2k2.nebulastream
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.provider.MediaStore
+import android.widget.RemoteViews
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import org.json.JSONArray
+
+private const val MP3_WIDGET_ACTION = "de.firetvstick2k2.nebulastream.MP3_WIDGET_ACTION"
+private const val MP3_WIDGET_PLAY_PAUSE = "play_pause"
+private const val MP3_WIDGET_PREVIOUS = "previous"
+private const val MP3_WIDGET_NEXT = "next"
+private const val MP3_WIDGET_PLAYLISTS = "playlists"
+
+class NebulaMp3WidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        ids.forEach { id -> updateWidget(context, manager, id) }
+    }
+
+    companion object {
+        fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
+            val views = RemoteViews(context.packageName, R.layout.widget_nebula_mp3)
+            views.setOnClickPendingIntent(R.id.mp3_widget_previous, actionIntent(context, MP3_WIDGET_PREVIOUS, 10 + id))
+            views.setOnClickPendingIntent(R.id.mp3_widget_play_pause, actionIntent(context, MP3_WIDGET_PLAY_PAUSE, 20 + id))
+            views.setOnClickPendingIntent(R.id.mp3_widget_next, actionIntent(context, MP3_WIDGET_NEXT, 30 + id))
+            views.setOnClickPendingIntent(R.id.mp3_widget_playlist, actionIntent(context, MP3_WIDGET_PLAYLISTS, 40 + id))
+            manager.updateAppWidget(id, views)
+        }
+
+        private fun actionIntent(context: Context, action: String, requestCode: Int): PendingIntent {
+            val intent = Intent(context, NebulaMp3WidgetActionReceiver::class.java).setAction(MP3_WIDGET_ACTION)
+                .putExtra("command", action)
+            return PendingIntent.getBroadcast(context, requestCode, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
+    }
+}
+
+class NebulaMp3WidgetActionReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.getStringExtra("command")) {
+            MP3_WIDGET_PLAYLISTS -> context.startActivity(
+                Intent(context, NebulaMp3PlaylistPickerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            else -> {
+                val pending = goAsync()
+                val future = MediaController.Builder(context,
+                    SessionToken(context, ComponentName(context, NebulaMusicService::class.java))).buildAsync()
+                future.addListener({
+                    try {
+                        val controller = future.get()
+                        when (intent.getStringExtra("command")) {
+                            MP3_WIDGET_PLAY_PAUSE -> if (controller.isPlaying) controller.pause() else controller.play()
+                            MP3_WIDGET_PREVIOUS -> controller.seekToPreviousMediaItem()
+                            MP3_WIDGET_NEXT -> controller.seekToNextMediaItem()
+                        }
+                    } catch (_: Exception) {
+                    } finally {
+                        MediaController.releaseFuture(future)
+                        pending.finish()
+                    }
+                }, context.mainExecutor)
+            }
+        }
+    }
+}
+
+class NebulaMp3PlaylistPickerActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val playlists = runCatching {
+            val raw = getSharedPreferences("nebula_music_library", MODE_PRIVATE).getString("playlists", "[]") ?: "[]"
+            val array = JSONArray(raw)
+            (0 until array.length()).map { index ->
+                val item = array.getJSONObject(index)
+                val ids = item.getJSONArray("ids")
+                item.getString("name") to (0 until ids.length()).map { ids.getLong(it) }
+            }
+        }.getOrDefault(emptyList())
+
+        if (playlists.isEmpty()) {
+            AlertDialog.Builder(this).setTitle("NEBULA · MP3")
+                .setMessage("Es sind noch keine Playlists gespeichert.")
+                .setPositiveButton("OK") { _, _ -> finish() }.setOnCancelListener { finish() }.show()
+            return
+        }
+
+        AlertDialog.Builder(this).setTitle("PLAYLIST AUSWÄHLEN")
+            .setItems(playlists.map { it.first }.toTypedArray()) { _, which ->
+                playPlaylist(playlists[which].second)
+            }
+            .setNegativeButton("Abbrechen") { _, _ -> finish() }
+            .setOnCancelListener { finish() }
+            .show()
+    }
+
+    private fun playPlaylist(ids: List<Long>) {
+        if (ids.isEmpty()) {
+            finish()
+            return
+        }
+        val tracks = mutableListOf<MediaItem>()
+        val projection = arrayOf(
+            MediaStore.Audio.Media._ID,
+            MediaStore.Audio.Media.TITLE,
+            MediaStore.Audio.Media.ARTIST,
+            MediaStore.Audio.Media.ALBUM,
+            MediaStore.Audio.Media.ALBUM_ID
+        )
+        val selection = "${MediaStore.Audio.Media._ID} IN (${ids.joinToString(",") { "?" }})"
+        val args = ids.map(Long::toString).toTypedArray()
+        val found = mutableMapOf<Long, MediaItem>()
+        try {
+            contentResolver.query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, projection, selection, args, null)?.use { cursor ->
+                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+                val titleColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+                val artistColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+                val albumColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
+                val albumIdColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+                while (cursor.moveToNext()) {
+                    val id = cursor.getLong(idColumn)
+                    val uri = Uri.withAppendedPath(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id.toString())
+                    val metadata = MediaMetadata.Builder()
+                        .setTitle(cursor.getString(titleColumn))
+                        .setArtist(cursor.getString(artistColumn))
+                        .setAlbumTitle(cursor.getString(albumColumn))
+                        .setArtworkUri(Uri.parse("content://media/external/audio/albumart/" + cursor.getLong(albumIdColumn)))
+                        .build()
+                    found[id] = MediaItem.Builder().setMediaId(id.toString()).setUri(uri).setMediaMetadata(metadata).build()
+                }
+            }
+        } catch (_: SecurityException) {
+            finish()
+            return
+        }
+        ids.forEach { id -> found[id]?.let(tracks::add) }
+        if (tracks.isEmpty()) {
+            AlertDialog.Builder(this).setTitle("Playlist nicht verfügbar")
+                .setMessage("Die Titel konnten nicht aus der Medienbibliothek gelesen werden.")
+                .setPositiveButton("OK") { _, _ -> finish() }.show()
+            return
+        }
+        val future = MediaController.Builder(this,
+            SessionToken(this, ComponentName(this, NebulaMusicService::class.java))).buildAsync()
+        future.addListener({
+            try {
+                val controller = future.get()
+                controller.setMediaItems(tracks, 0, 0L)
+                controller.prepare()
+                controller.play()
+            } catch (_: Exception) {
+            } finally {
+                MediaController.releaseFuture(future)
+                finish()
+            }
+        }, mainExecutor)
+    }
+}
