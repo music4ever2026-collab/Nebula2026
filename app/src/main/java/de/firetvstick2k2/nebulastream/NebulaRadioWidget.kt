@@ -189,11 +189,23 @@ class NebulaRadioWidgetActionReceiver : BroadcastReceiver() {
                                     NebulaWidgetLog.write(appContext, "RADIO_WIDGET", "no current media item; opening favorite picker")
                                     appContext.startActivity(Intent(appContext, NebulaRadioFavoritePickerActivity::class.java)
                                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                } else if (controller.isPlaying) {
-                                    NebulaWidgetLog.write(appContext, "RADIO_WIDGET", "pause requested")
+                                } else if (controller.playWhenReady) {
+                                    // Use the user's playback intent, not isPlaying (which is also false while buffering).
+                                    NebulaWidgetLog.write(appContext, "RADIO_WIDGET",
+                                        "pause requested; playWhenReady=true; state=${controller.playbackState}")
                                     controller.pause()
                                 } else {
-                                    NebulaWidgetLog.write(appContext, "RADIO_WIDGET", "play requested")
+                                    // A paused live stream normally remains READY. Recover explicitly if the
+                                    // service has returned to IDLE/ENDED before asking it to play again.
+                                    val stateBeforePlay = controller.playbackState
+                                    NebulaWidgetLog.write(appContext, "RADIO_WIDGET",
+                                        "play requested; playWhenReady=false; state=$stateBeforePlay")
+                                    if (stateBeforePlay == androidx.media3.common.Player.STATE_IDLE ||
+                                        stateBeforePlay == androidx.media3.common.Player.STATE_ENDED) {
+                                        NebulaWidgetLog.write(appContext, "RADIO_WIDGET",
+                                            "player needs prepare before resume; state=$stateBeforePlay")
+                                        controller.prepare()
+                                    }
                                     controller.play()
                                 }
                             }
