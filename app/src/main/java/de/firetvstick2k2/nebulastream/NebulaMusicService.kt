@@ -25,6 +25,9 @@ class NebulaMusicService : MediaSessionService() {
     private var sleepTimerRunnable: Runnable? = null
     private lateinit var eqProcessor: NebulaParametricEqProcessor
     private lateinit var eqPreferences: SharedPreferences
+    private lateinit var bassPreferences: SharedPreferences
+    private val bassPreferenceListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> loadEqSettings() }
 
     private val eqPreferenceListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> loadEqSettings() }
@@ -44,6 +47,8 @@ class NebulaMusicService : MediaSessionService() {
         eqProcessor = NebulaParametricEqProcessor()
         loadEqSettings()
         eqPreferences.registerOnSharedPreferenceChangeListener(eqPreferenceListener)
+        bassPreferences = getSharedPreferences("nebula_music_bass", MODE_PRIVATE)
+        bassPreferences.registerOnSharedPreferenceChangeListener(bassPreferenceListener)
 
         controlPreferences = getSharedPreferences("nebula_music_player_controls", MODE_PRIVATE)
         boostPercent = controlPreferences.getInt("boost_percent", 100).coerceIn(0, 200)
@@ -86,7 +91,13 @@ class NebulaMusicService : MediaSessionService() {
         eqProcessor.updateSettings(
             NebulaParametricEqProcessor.Settings(
                 enabled = eqPreferences.getBoolean("enabled", true),
-                bands = bands
+                bands = bands,
+                bassEnabled = bassPreferences.getBoolean("enabled", true),
+                bassBands = listOf(
+                    NebulaParametricEqProcessor.Band(32f, bassPreferences.getFloat("sub_gain", 0f), 0.85f),
+                    NebulaParametricEqProcessor.Band(72f, bassPreferences.getFloat("body_gain", 0f), 0.95f),
+                    NebulaParametricEqProcessor.Band(115f, bassPreferences.getFloat("punch_gain", 0f), 1.10f)
+                )
             )
         )
     }
@@ -132,6 +143,9 @@ class NebulaMusicService : MediaSessionService() {
     override fun onDestroy() {
         if (::eqPreferences.isInitialized) {
             eqPreferences.unregisterOnSharedPreferenceChangeListener(eqPreferenceListener)
+        }
+        if (::bassPreferences.isInitialized) {
+            bassPreferences.unregisterOnSharedPreferenceChangeListener(bassPreferenceListener)
         }
         if (::controlPreferences.isInitialized) {
             controlPreferences.unregisterOnSharedPreferenceChangeListener(controlPreferenceListener)
