@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -151,26 +152,50 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                         bassPrefs.edit().putBoolean("enabled", it).apply()
                     })
                 }
-                Text("SUB BASS  ·  \${"%.1f".format(java.util.Locale.US, subGain)} dB", color = Color.White)
+                Text("SUB BASS  ·  ${"%.1f".format(java.util.Locale.US, subGain)} dB", color = Color.White)
                 Slider(value = subGain, onValueChange = { updateBass("sub_gain", it) },
                     valueRange = -6f..9f, enabled = bassEnabled,
                     colors = SliderDefaults.colors(thumbColor = MusicBlue, activeTrackColor = MusicBlue))
-                Text("BASS BODY  ·  \${"%.1f".format(java.util.Locale.US, bodyGain)} dB", color = Color.White)
+                Text("BASS BODY  ·  ${"%.1f".format(java.util.Locale.US, bodyGain)} dB", color = Color.White)
                 Slider(value = bodyGain, onValueChange = { updateBass("body_gain", it) },
                     valueRange = -6f..9f, enabled = bassEnabled,
                     colors = SliderDefaults.colors(thumbColor = MusicBlue, activeTrackColor = MusicBlue))
-                Text("KICK PUNCH  ·  \${"%.1f".format(java.util.Locale.US, punchGain)} dB", color = Color.White)
+                Text("KICK PUNCH  ·  ${"%.1f".format(java.util.Locale.US, punchGain)} dB", color = Color.White)
                 Slider(value = punchGain, onValueChange = { updateBass("punch_gain", it) },
                     valueRange = -6f..9f, enabled = bassEnabled,
                     colors = SliderDefaults.colors(thumbColor = MusicBlue, activeTrackColor = MusicBlue))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(modifier = Modifier.weight(1f), onClick = { applyBassPreset(4f, 2f, 4f) }) {
+                Text("MUSIKPROFILE", color = MusicBlue, fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelMedium)
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(onClick = { applyBassPreset(4f, 2f, 4f) }) {
                         Text("SCHRANZ", color = MusicBlue, fontSize = 10.sp)
                     }
-                    OutlinedButton(modifier = Modifier.weight(1f), onClick = { applyBassPreset(3f, 2f, 3f) }) {
+                    OutlinedButton(onClick = { applyBassPreset(3f, 2f, 3f) }) {
                         Text("HARD TECHNO", color = MusicBlue, fontSize = 10.sp)
                     }
-                    OutlinedButton(modifier = Modifier.weight(1f), onClick = { applyBassPreset(0f, 0f, 0f) }) {
+                    OutlinedButton(onClick = { applyBassPreset(3f, 1.5f, 2.5f) }) {
+                        Text("EDM", color = MusicBlue, fontSize = 10.sp)
+                    }
+                    OutlinedButton(onClick = { applyBassPreset(2.5f, 1.5f, 2f) }) {
+                        Text("HIP-HOP", color = MusicBlue, fontSize = 10.sp)
+                    }
+                    OutlinedButton(onClick = { applyBassPreset(1f, 1.5f, 1.5f) }) {
+                        Text("POP", color = MusicBlue, fontSize = 10.sp)
+                    }
+                    OutlinedButton(onClick = { applyBassPreset(1f, 1f, 2f) }) {
+                        Text("ROCK", color = MusicBlue, fontSize = 10.sp)
+                    }
+                    OutlinedButton(onClick = { applyBassPreset(1f, 0.5f, 2f) }) {
+                        Text("METAL", color = MusicBlue, fontSize = 10.sp)
+                    }
+                    OutlinedButton(onClick = { applyBassPreset(0f, 1f, 0.5f) }) {
+                        Text("JAZZ", color = MusicBlue, fontSize = 10.sp)
+                    }
+                    OutlinedButton(onClick = { applyBassPreset(0.5f, 1f, 0.5f) }) {
+                        Text("CLASSICAL", color = MusicBlue, fontSize = 10.sp)
+                    }
+                    OutlinedButton(onClick = { applyBassPreset(0f, 0f, 0f) }) {
                         Text("NEUTRAL", color = MusicBlue, fontSize = 10.sp)
                     }
                 }
