@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="widget_mp3_name">NEBULA · MP3 Player</string>
+    <string name="widget_radio_name">NEBULA · Internet Radio</string>
     <string name="menu_title">Menü</string>
     <string name="menu_close">Schließen</string>
     <string name="menu_back">Zurück</string>
