@@ -1,6 +1,8 @@
 package de.firetvstick2k2.nebulastream
 
 import android.Manifest
+import android.app.Activity
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -315,6 +317,16 @@ private fun EmptyDivx(message: String) {
 @Composable
 private fun DivxFullscreenPlayer(video: DivxVideo, onClose: () -> Unit) {
     val context = LocalContext.current
+    val activity = context as? Activity
+    DisposableEffect(activity) {
+        val previousOrientation = activity?.requestedOrientation
+        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        onDispose {
+            if (previousOrientation != null) {
+                activity?.requestedOrientation = previousOrientation
+            }
+        }
+    }
     val composeView = LocalView.current
     val dialogWindow = (composeView.parent as? DialogWindowProvider)?.window
     DisposableEffect(dialogWindow) {
