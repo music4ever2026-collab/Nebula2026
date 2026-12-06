@@ -34,6 +34,23 @@
         <receiver
             android:name=".NebulaMp3WidgetActionReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".NebulaRadioWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nebula_radio_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".NebulaRadioWidgetActionReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".NebulaRadioFavoritePickerActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.Dialog.Alert" />
         <activity
             android:name=".NebulaMp3PlaylistPickerActivity"
             android:exported="false"
