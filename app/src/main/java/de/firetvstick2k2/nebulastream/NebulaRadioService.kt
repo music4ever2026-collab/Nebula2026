@@ -27,6 +27,8 @@ class NebulaRadioService : MediaSessionService() {
             playWhenReady = false
         }
         player = exoPlayer
+        getSharedPreferences("nebula_radio_runtime", MODE_PRIVATE).edit()
+            .putInt("audio_session_id", exoPlayer.audioSessionId).apply()
         mediaSession = MediaSession.Builder(this, exoPlayer).build()
     }
 
