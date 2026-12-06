@@ -69,8 +69,9 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
                 if (!logoUri.isNullOrBlank()) {
                     NebulaWidgetArtwork.load(context, logoUri) { bitmap ->
                         if (bitmap != null) {
-                            views.setImageViewBitmap(R.id.radio_widget_logo, bitmap)
-                            manager.updateAppWidget(id, views)
+                            val artworkUpdate = RemoteViews(context.packageName, R.layout.widget_nebula_radio)
+                            artworkUpdate.setImageViewBitmap(R.id.radio_widget_logo, bitmap)
+                            manager.partiallyUpdateAppWidget(id, artworkUpdate)
                         }
                     }
                 } else {
@@ -95,8 +96,9 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
             if (!favorite?.favicon.isNullOrBlank()) {
                 NebulaWidgetArtwork.load(context, favorite?.favicon) { bitmap ->
                     if (bitmap != null) {
-                        views.setImageViewBitmap(R.id.radio_widget_logo, bitmap)
-                        manager.updateAppWidget(id, views)
+                        val artworkUpdate = RemoteViews(context.packageName, R.layout.widget_nebula_radio)
+                        artworkUpdate.setImageViewBitmap(R.id.radio_widget_logo, bitmap)
+                        manager.partiallyUpdateAppWidget(id, artworkUpdate)
                     }
                 }
             }
