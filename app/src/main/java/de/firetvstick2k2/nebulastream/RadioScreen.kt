@@ -508,7 +508,7 @@ fun NebulaRadioScreen() {
                 }
             ) { Text("♡ Zu Favoriten", color = RadioBlue) }
         },
-        dismissButton = { TextButton(onClick = { showOwnStream = false; player.stop(); playing = false }) { Text("Abbrechen", color = RadioMuted) } }
+        dismissButton = { TextButton(onClick = { showOwnStream = false; player?.stop(); playing = false }) { Text("Abbrechen", color = RadioMuted) } }
     )
 
     playbackError?.let { error ->
