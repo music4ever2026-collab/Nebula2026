@@ -17,9 +17,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.awaitEachGesture
-import androidx.compose.ui.input.pointer.awaitFirstDown
-import androidx.compose.ui.input.pointer.consume
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -72,6 +71,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
     var eqEnabled by remember { mutableStateOf(prefs.getBoolean("enabled", true)) }
     var preampMode by remember { mutableStateOf(prefs.getString("preamp_mode", "auto") ?: "auto") }
     var manualPreampDb by remember { mutableFloatStateOf(prefs.getFloat("manual_preamp_db", 0f)) }
+    var limiterMode by remember { mutableStateOf(prefs.getString("limiter_mode", "auto") ?: "auto") }
     val bassPrefs = remember { context.getSharedPreferences("nebula_music_bass", android.content.Context.MODE_PRIVATE) }
     var bassEnabled by remember { mutableStateOf(bassPrefs.getBoolean("enabled", true)) }
     var subGain by remember { mutableFloatStateOf(bassPrefs.getFloat("sub_gain", 0f)) }
@@ -135,7 +135,12 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                         prefs.edit().putBoolean("enabled", it).apply()
                     })
                 }
-                EqCurve(bands = bands, enabled = eqEnabled, onBandChange = ::updateBand, modifier = Modifier.fillMaxWidth().height(220.dp))
+                EqCurve(
+                    bands = bands,
+                    enabled = eqEnabled,
+                    onBandChange = { index, updated -> selectedBand = index; updateBand(index, updated) },
+                    modifier = Modifier.fillMaxWidth().height(220.dp)
+                )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("10 Hz", color = MusicMuted, style = MaterialTheme.typography.labelSmall)
                     Text("20 Hz", color = MusicBlue, style = MaterialTheme.typography.labelSmall)
@@ -181,6 +186,39 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                         else "Preamp deaktiviert · kein zusätzlicher Eingangspegelabzug.",
                         color = MusicMuted, style = MaterialTheme.typography.bodySmall)
                 }
+            }
+        }
+
+        Card(colors = CardDefaults.cardColors(containerColor = MusicPanel),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MusicBlue.copy(alpha = 0.65f))) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("LIMITER / CLIPPING PROTECTION", color = MusicBlue, fontWeight = FontWeight.Bold)
+                Text("Signalspitzenkontrolle hinter dem Booster · Stereo-gekoppelt",
+                    color = MusicMuted, style = MaterialTheme.typography.labelSmall)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("auto" to "AUTO", "on" to "AN", "off" to "AUS").forEach { (mode, label) ->
+                        FilterChip(
+                            selected = limiterMode == mode,
+                            onClick = {
+                                limiterMode = mode
+                                prefs.edit().putString("limiter_mode", mode).apply()
+                            },
+                            label = { Text(label) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MusicBlue.copy(alpha = 0.22f),
+                                selectedLabelColor = MusicBlue
+                            )
+                        )
+                    }
+                }
+                Text(
+                    when (limiterMode) {
+                        "on" -> "AN: Fester Peak-Limiter mit schneller Attack-Zeit und kontrollierter Release-Zeit."
+                        "off" -> "AUS: Keine dynamische Begrenzung. Die PCM16-Ausgabe muss Werte weiterhin technisch begrenzen."
+                        else -> "AUTO: Transparente, automatische Peak-Kontrolle bei ungefähr −1 dBFS."
+                    },
+                    color = MusicMuted, style = MaterialTheme.typography.bodySmall
+                )
             }
         }
 
@@ -353,7 +391,9 @@ private fun EqCurve(
     onBandChange: (Int, EqBand) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val touchModifier = Modifier.pointerInput(bands, enabled, onBandChange) {
+    val currentBands by rememberUpdatedState(bands)
+    val currentOnBandChange by rememberUpdatedState(onBandChange)
+    val touchModifier = Modifier.pointerInput(enabled) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             down.consume()
@@ -363,16 +403,18 @@ private fun EqCurve(
             val bottom = size.height - 12.dp.toPx()
             val mid = (top + bottom) / 2f
             val amplitude = (bottom - top) / 2.4f
-            val index = bands.indices.minByOrNull { bandIndex ->
-                val markerX = left + (right - left) * positionFromFrequency(bands[bandIndex].frequency)
+            val startBands = currentBands
+            val index = startBands.indices.minByOrNull { bandIndex ->
+                val markerX = left + (right - left) * positionFromFrequency(startBands[bandIndex].frequency)
                 abs(markerX - down.position.x)
             } ?: return@awaitEachGesture
             var change = down
             while (change.pressed) {
                 val normalizedX = ((change.position.x - left) / (right - left)).coerceIn(0f, 1f)
                 val frequency = frequencyFromPosition(normalizedX)
-                val gain = (((mid - change.position.y) / amplitude) * 18f).coerceIn(-12f, 12f)
-                onBandChange(index, bands[index].copy(frequency = frequency, gain = gain))
+                val gain = (((mid - change.position.y) / amplitude) * 12f).coerceIn(-12f, 12f)
+                val latestBand = currentBands[index]
+                currentOnBandChange(index, latestBand.copy(frequency = frequency, gain = gain))
                 change.consume()
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 change = event.changes.firstOrNull { it.id == down.id } ?: break
@@ -414,7 +456,7 @@ private fun EqCurve(
         drawPath(path, MusicBlue, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()))
         bands.forEach { item ->
             val x = left + (right - left) * positionFromFrequency(item.frequency)
-            val y = mid - (if (enabled && item.enabled) item.gain / 18f else 0f) * amplitude
+            val y = mid - (if (enabled && item.enabled) item.gain / 12f else 0f) * amplitude
             drawCircle(if (enabled && item.enabled) MusicBlue else MusicMuted,
                 radius = 4.dp.toPx(), center = Offset(x, y))
         }

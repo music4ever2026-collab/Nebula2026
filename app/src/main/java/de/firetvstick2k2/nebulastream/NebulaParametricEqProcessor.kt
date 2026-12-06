@@ -9,6 +9,8 @@ import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -35,7 +37,8 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         val bassEnabled: Boolean = true,
         val bassBands: List<Band> = DEFAULT_BASS_BANDS,
         val preampMode: String = "auto",
-        val manualPreampDb: Float = 0f
+        val manualPreampDb: Float = 0f,
+        val limiterMode: String = "auto"
     )
 
     private data class Coefficients(
@@ -55,6 +58,7 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
     private var eqStates: Array<Array<State>> = emptyArray()
     private var bassStates: Array<Array<State>> = emptyArray()
     private var preampLinear: Double = 1.0
+    private var limiterGain: Double = 1.0
     private var channelCount = 0
     private var sampleRate = 0
     private var lastBuiltSettings: Settings? = null
@@ -76,6 +80,7 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
 
     override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
         resetStates()
+        limiterGain = 1.0
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
@@ -88,17 +93,50 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         rebuildFilters(snapshot)
 
         val outputGain = outputGainPercent.get() / 100.0
-        while (input.remaining() >= 2) {
-            val channel = if (channelCount > 0) {
-                ((input.position() / 2) % channelCount)
-            } else 0
+        val channels = channelCount.coerceAtLeast(1)
+        val sampleCount = input.remaining() / 2
+        val frameCount = (sampleCount + channels - 1) / channels
+        val processed = DoubleArray(sampleCount)
+
+        // PREAMP -> BASS LAB -> EQ -> BOOSTER. Limit after all channels are processed.
+        for (sampleIndex in 0 until sampleCount) {
+            val channel = sampleIndex % channels
             var sample = input.short.toDouble() / 32768.0
             sample *= preampLinear
             if (snapshot.bassEnabled) sample = processFilters(sample, bassFilters, bassStates, channel)
             if (snapshot.enabled) sample = processFilters(sample, eqFilters, eqStates, channel)
-            sample *= outputGain
-            val pcm = (sample.coerceIn(-1.0, 0.999969482421875) * 32768.0).toInt()
-            output.putShort(pcm.toShort())
+            processed[sampleIndex] = sample * outputGain
+        }
+
+        val limiterMode = snapshot.limiterMode.lowercase()
+        val limiterEnabled = limiterMode != "off"
+        val ceiling = when (limiterMode) {
+            "on" -> 10.0.pow(-0.5 / 20.0)
+            else -> 10.0.pow(-1.0 / 20.0)
+        }
+        val releaseSeconds = if (limiterMode == "on") 0.075 else 0.18
+        val releaseCoefficient = exp(-1.0 / (sampleRate.coerceAtLeast(1) * releaseSeconds))
+
+        for (frame in 0 until frameCount) {
+            val start = frame * channels
+            val end = minOf(start + channels, sampleCount)
+            var linkedPeak = 0.0
+            for (index in start until end) linkedPeak = maxOf(linkedPeak, abs(processed[index]))
+
+            val targetGain = if (limiterEnabled && linkedPeak > ceiling) ceiling / linkedPeak else 1.0
+            if (!limiterEnabled) {
+                limiterGain = 1.0
+            } else if (targetGain < limiterGain) {
+                limiterGain = targetGain
+            } else {
+                limiterGain = targetGain + (limiterGain - targetGain) * releaseCoefficient
+            }
+
+            for (index in start until end) {
+                val limited = processed[index] * limiterGain
+                val pcm = (limited.coerceIn(-1.0, 0.999969482421875) * 32768.0).toInt()
+                output.putShort(pcm.toShort())
+            }
         }
         inputBuffer.position(inputBuffer.limit())
         output.flip()

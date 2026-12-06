@@ -99,7 +99,8 @@ class NebulaMusicService : MediaSessionService() {
                     NebulaParametricEqProcessor.Band(115f, bassPreferences.getFloat("punch_gain", 0f), 1.10f)
                 ),
                 preampMode = eqPreferences.getString("preamp_mode", "auto") ?: "auto",
-                manualPreampDb = eqPreferences.getFloat("manual_preamp_db", 0f)
+                manualPreampDb = eqPreferences.getFloat("manual_preamp_db", 0f),
+                limiterMode = eqPreferences.getString("limiter_mode", "auto") ?: "auto"
             )
         )
     }
