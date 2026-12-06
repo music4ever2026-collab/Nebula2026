@@ -759,7 +759,7 @@ private fun NebulaRadioLandscapeCockpit(
                             .border(1.dp, RadioBlue.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
                             .background(Color(0xB5080B12), RoundedCornerShape(18.dp))
                     ) {
-                        NebulaSleepTimerPanel(Modifier.fillMaxWidth())
+                        NebulaSleepTimerPanel(Modifier.fillMaxWidth(), onClose = { selectedPage = RadioCockpitPage.DAB_SPACE })
                     }
                 }
                 RadioCockpitPage.ALARM -> {
