@@ -357,8 +357,9 @@ fun EpgSettingsScreen(onClose: () -> Unit) {
 }
 
 @Composable
-fun EpgScreen(onClose: () -> Unit) {
+fun EpgScreen(onClose: () -> Unit, onChooseLogo: (TvChannel) -> Unit = {}) {
     val context = LocalContext.current
+    LaunchedEffect(Unit) { NebulaDiagnosticLogger.writeAsync(context, "EPG", "EPG screen opened") }
     val config = LocalConfiguration.current
     val landscape = config.screenWidthDp > config.screenHeightDp
     val channels = remember { loadSelectedOrder(context) }
@@ -422,7 +423,8 @@ fun EpgScreen(onClose: () -> Unit) {
                             if (channel != null) {
                                 TvChannelLogo(
                                     channel = TvChannel(name = channel.displayName, streamUrl = "", tvgId = channel.id),
-                                    size = 36.dp
+                                    size = 36.dp,
+                                    onClick = { onChooseLogo(TvChannel(name = channel.displayName, streamUrl = "", tvgId = channel.id)) }
                                 )
                             } else {
                                 Text(id.take(9), color = EpgBlueSoft,

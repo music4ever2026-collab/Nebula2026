@@ -14,7 +14,8 @@ import java.util.Locale
 
 /** Detailed, shareable LibVLC trace in Downloads/NEBULA. */
 internal class NebulaVlcDiagnosticLog(context: Context, sourceUri: Uri) {
-    private val resolver = context.applicationContext.contentResolver
+    private val appContext = context.applicationContext
+    private val resolver = appContext.contentResolver
     private val outputUri: Uri?
     private val outputStream: OutputStream?
     val displayName: String
@@ -49,12 +50,19 @@ internal class NebulaVlcDiagnosticLog(context: Context, sourceUri: Uri) {
 
     @Synchronized
     fun write(tag: String, message: String) {
-        val line = "${SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())} [$tag] $message\n"
+        val safeMessage = NebulaDiagnosticLogger.sanitize(message)
+        val line = "${SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())} [$tag] $safeMessage\n"
         runCatching {
             outputStream?.write(line.toByteArray(Charsets.UTF_8))
             outputStream?.flush()
         }.onFailure { android.util.Log.e("NebulaVLCLog", "Log write failed: $tag", it) }
-        android.util.Log.i("NebulaVLC", "$tag: $message")
+        android.util.Log.i("NebulaVLC", "$tag: $safeMessage")
+        NebulaDiagnosticLogger.writeAsync(
+            appContext,
+            "VLC_" + tag,
+            safeMessage,
+            if (tag.contains("ERROR", true) || tag.contains("EXCEPTION", true)) "ERROR" else "INFO"
+        )
     }
 
     @Synchronized

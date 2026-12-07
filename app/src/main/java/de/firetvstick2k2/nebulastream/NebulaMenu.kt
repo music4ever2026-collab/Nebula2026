@@ -67,6 +67,7 @@ fun NebulaMenuDialog(
                         Text(
                             when (page) {
                                 "settings" -> stringResource(R.string.menu_settings)
+                                "diagnostics" -> "Diagnose & Protokolle"
                                 "alarm" -> "Radio-Wecker"
                                 "timer" -> "Radio-Sleeptimer"
                                 "languages" -> stringResource(R.string.menu_language)
@@ -104,6 +105,7 @@ fun NebulaMenuDialog(
                         }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
                         MenuEntry("TV-Zeitung – Sender verwalten", icon = "🗓️") { onOpenEpgSettings() }
+                        MenuEntry("Diagnose & Protokolle", icon = "🧰") { page = "diagnostics" }
                         MenuEntry("Backup & Wiederherstellung", icon = "💾") { onOpenBackup() }
                         MenuEntry("Radio-Wecker einstellen", icon = "⏰") { page = "alarm" }
                         MenuEntry("Radio-Sleeptimer einstellen", icon = "◷") { page = "timer" }
@@ -155,6 +157,7 @@ fun NebulaMenuDialog(
                         }
                     }
                     "program" -> MenuEntry(stringResource(R.string.menu_open_epg), icon = "🗓️") { onOpenEpg() }
+                    "diagnostics" -> NebulaDiagnosticsScreen(modifier = Modifier.fillMaxWidth())
                     "alarm" -> NebulaAlarmSettingsPanel(modifier = Modifier.fillMaxWidth())
                     "timer" -> NebulaSleepTimerPanel(modifier = Modifier.fillMaxWidth().weight(1f), onClose = { page = "home" })
                     "license" -> {

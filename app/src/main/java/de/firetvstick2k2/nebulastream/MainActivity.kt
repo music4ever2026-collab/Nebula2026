@@ -137,6 +137,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         NebulaWidgetLog.installCrashHandler(this)
         NebulaWidgetLog.writeAsync(this, "APP_LIFECYCLE", "onCreate savedInstanceState=${savedInstanceState != null}")
+        NebulaDiagnosticLogger.writeAsync(this, "SYSTEM", "Device=" + Build.MANUFACTURER + " " + Build.MODEL + "; Android=" + Build.VERSION.RELEASE + "; SDK=" + Build.VERSION.SDK_INT)
         val localePrefs = getSharedPreferences("nebula_settings", MODE_PRIVATE)
         val savedLocale = localePrefs.getString("app_language", null)
         if (savedLocale == null) {
@@ -244,6 +245,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun loadNebulaLiveTv(onResult: (Result<List<TvChannel>>) -> Unit) {
+        NebulaDiagnosticLogger.writeAsync(this, "NETWORK", "Live-TV refresh started")
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 val sources = listOf(
@@ -337,6 +339,8 @@ class MainActivity : ComponentActivity() {
                     ))
                 }
             }
+            result.onSuccess { NebulaDiagnosticLogger.writeAsync(this@MainActivity, "NETWORK", "Live-TV refresh completed; channels=" + it.size) }
+                .onFailure { NebulaDiagnosticLogger.writeAsync(this@MainActivity, "NETWORK", "Live-TV refresh failed: " + (it.message ?: "unknown"), "ERROR") }
             onResult(result)
         }
     }
@@ -355,6 +359,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun importFromUrl(address: String, onResult: (Result<List<TvChannel>>) -> Unit) {
+        NebulaDiagnosticLogger.writeAsync(this, "PLAYLIST", "Playlist URL import started")
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
@@ -512,11 +517,20 @@ private fun NebulaHome(
     var showEpg by remember { mutableStateOf(false) }
     var showEpgSettings by remember { mutableStateOf(false) }
     var showBackup by remember { mutableStateOf(false) }
+    var logoGalleryChannel by remember { mutableStateOf<TvChannel?>(null) }
     var showBrowser by remember { mutableStateOf(false) }
     var showDiscovery by remember { mutableStateOf(false) }
     var selectedSection by remember { mutableStateOf("TV") }
     LaunchedEffect(selectedSection) {
         NebulaWidgetLog.writeAsync(context, "MENU", "section selected=$selectedSection")
+        val module = when (selectedSection) {
+            "Browser" -> "BROWSER"
+            "Radio" -> "INTERNET_RADIO"
+            "DivX" -> "AUDIO_VIDEO"
+            "Aktuell" -> "EPG"
+            else -> "APP"
+        }
+        NebulaDiagnosticLogger.writeAsync(context, module, "Section opened: " + selectedSection)
     }
     var deletePlaylistId by remember { mutableStateOf<String?>(null) }
     var selectedChannel by remember { mutableStateOf<TvChannel?>(null) }
@@ -541,6 +555,7 @@ private fun NebulaHome(
     val activePlaylist = playlists.firstOrNull { it.id == activeId } ?: playlists.firstOrNull()
     val channels = if (isNebulaLiveTv) liveChannels else activePlaylist?.channels.orEmpty()
     fun persist(updated: List<TvPlaylist>, selected: String?) {
+        NebulaDiagnosticLogger.writeAsync(context, "PLAYLIST", "Playlist library changed; playlists=" + updated.size)
         playlists.clear(); playlists.addAll(updated); activeId = selected
         onPlaylistsChanged(updated, selected)
     }
@@ -801,14 +816,17 @@ private fun NebulaHome(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(visibleChannels) { channel ->
                                     Card(
-                                        modifier = Modifier.fillMaxWidth().clickable { selectedChannel = channel; playerFullscreen = false },
+                                        modifier = Modifier.fillMaxWidth().clickable {
+                                            NebulaDiagnosticLogger.writeAsync(context, "LIVE_TV", "Channel selected: " + channel.name)
+                                            selectedChannel = channel; playerFullscreen = false
+                                        },
                                         colors = CardDefaults.cardColors(containerColor = NebulaPanel),
                                         border = BorderStroke(1.dp, if (selectedChannel?.streamUrl == channel.streamUrl) NeonBlue else NeonBlue.copy(alpha = 0.35f)),
                                         shape = RoundedCornerShape(12.dp)
                                     ) {
                                         Row(Modifier.fillMaxWidth().padding(13.dp),
                                             verticalAlignment = Alignment.CenterVertically) {
-                                            TvChannelLogo(channel)
+                                            TvChannelLogo(channel, onClick = { logoGalleryChannel = channel })
                                             Spacer(Modifier.width(12.dp))
                                             Column(Modifier.weight(1f)) {
                                                 Text(channel.name, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -830,7 +848,7 @@ private fun NebulaHome(
                     }
                 }
                 "Aktuell" -> Box(Modifier.weight(1f).fillMaxWidth()) {
-                    EpgScreen(onClose = { selectedSection = "TV" })
+                    EpgScreen(onClose = { selectedSection = "TV" }, onChooseLogo = { logoGalleryChannel = it })
                 }
                 "Radio" -> Box(Modifier.weight(1f).fillMaxWidth()) {
                     NebulaRadioScreen()
@@ -939,7 +957,10 @@ private fun NebulaHome(
                 onImportUrl = { showMainMenu = false; showUrlDialog = true },
                 onOpenEpg = { showMainMenu = false; selectedSection = "Aktuell" },
                 onOpenEpgSettings = { showMainMenu = false; showEpgSettings = true },
-                onOpenBackup = { showMainMenu = false; showBackup = true },
+                onOpenBackup = {
+                    NebulaDiagnosticLogger.writeAsync(context, "BACKUP", "Backup screen opened")
+                    showMainMenu = false; showBackup = true
+                },
                 onSelectGroup = { selectedGroup = it; selectedSection = "TV"; showMainMenu = false },
                 onOpenBrowser = { showMainMenu = false; selectedSection = "Browser" },
                 onOpenDiscovery = { showMainMenu = false; selectedSection = "Discovery" },
@@ -975,12 +996,20 @@ private fun NebulaHome(
 
     if (showBackup) NebulaBackupDialog(onDismiss = { showBackup = false })
 
+    logoGalleryChannel?.let { channel ->
+        TvLogoGalleryDialog(
+            channel = channel,
+            onDismiss = { logoGalleryChannel = null },
+            onChanged = { NebulaDiagnosticLogger.writeAsync(context, "LIVE_TV_LOGO", "Logo assignment updated for " + channel.name) }
+        )
+    }
+
     if (showEpgSettings) Dialog(onDismissRequest = { showEpgSettings = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize(), color = NebulaBlack) { EpgSettingsScreen(onClose = { showEpgSettings = false }) }
     }
 
     if (showEpg) Dialog(onDismissRequest = { showEpg = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = NebulaBlack) { EpgScreen(onClose = { showEpg = false }) }
+        Surface(Modifier.fillMaxSize(), color = NebulaBlack) { EpgScreen(onClose = { showEpg = false }, onChooseLogo = { logoGalleryChannel = it }) }
     }
 
     if (showUrlDialog) AlertDialog(
