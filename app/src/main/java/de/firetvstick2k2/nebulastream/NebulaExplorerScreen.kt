@@ -379,7 +379,7 @@ fun NebulaExplorerScreen() {
         AlertDialog(
             onDismissRequest = { dialog = null },
             containerColor = ExplorerPanel,
-            title = { Text("ZIP-Archiv", color = Color.White) },
+            title = { Text("Archive verwalten", color = Color.White) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Auswahl packen", color = ExplorerBlue, fontWeight = FontWeight.Bold)
@@ -394,11 +394,10 @@ fun NebulaExplorerScreen() {
                     OutlinedTextField(value = archiveName, onValueChange = { archiveName = it }, singleLine = true, label = { Text("Archivname") })
                     Text("Packstufe: $compressionLevel · " + when (compressionLevel) { 0 -> "Nur speichern"; 1, 2 -> "Schnell"; 3, 4, 5, 6 -> "Normal"; 7, 8 -> "Hoch"; else -> "Maximum" }, color = ExplorerMuted, fontSize = 12.sp)
                     Slider(value = compressionLevel.toFloat(), onValueChange = { compressionLevel = it.toInt().coerceIn(0, 9) }, valueRange = 0f..9f, steps = 8)
+                    OutlinedTextField(value = archivePassword, onValueChange = { archivePassword = it }, singleLine = true, label = { Text("Passwort (optional)") })
+                    if (archiveFormat == "7Z") Text("7z-Verschlüsselung beim Erstellen wird von der verwendeten Bibliothek nicht unterstützt.", color = ExplorerMuted, fontSize = 10.sp)
                     if (selectedArchive != null) {
                         Divider(color = ExplorerBlue.copy(alpha = .25f))
-                        if (selectedArchive != null) {
-                            OutlinedTextField(value = archivePassword, onValueChange = { archivePassword = it }, singleLine = true, label = { Text("Archiv-Passwort (falls nötig)") })
-                        }
                         TextButton(onClick = {
                             dialog = null
                             runOperation("Archiv entpacken") {
