@@ -62,6 +62,7 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
     private var channelCount = 0
     private var sampleRate = 0
     private var lastBuiltSettings: Settings? = null
+    private var bassLowPassStates = DoubleArray(0)
 
     fun updateSettings(value: Settings) {
         settings.set(value.copy(bands = value.bands.take(6), bassBands = value.bassBands.take(3)))
@@ -73,6 +74,7 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         }
         sampleRate = inputAudioFormat.sampleRate
         channelCount = inputAudioFormat.channelCount
+        bassLowPassStates = DoubleArray(channelCount.coerceAtLeast(1))
         lastBuiltSettings = null
         rebuildFilters()
         return inputAudioFormat
@@ -97,15 +99,29 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         val sampleCount = input.remaining() / 2
         val frameCount = (sampleCount + channels - 1) / channels
         val processed = DoubleArray(sampleCount)
+        val bassAlpha = 1.0 - exp(-2.0 * PI * 150.0 / sampleRate.coerceAtLeast(1))
+        var bassSquareSum = 0.0
+        var bassSampleCount = 0
 
+        // Measure the source's low-frequency envelope before EQ/boost/limiting.
+        // This is analysis only and never changes the PCM sent to the player.
         // PREAMP -> BASS LAB -> EQ -> BOOSTER. Limit after all channels are processed.
         for (sampleIndex in 0 until sampleCount) {
             val channel = sampleIndex % channels
-            var sample = input.short.toDouble() / 32768.0
+            val rawSample = input.short.toDouble() / 32768.0
+            val lowPass = bassLowPassStates[channel] +
+                bassAlpha * (rawSample - bassLowPassStates[channel])
+            bassLowPassStates[channel] = lowPass
+            bassSquareSum += lowPass * lowPass
+            bassSampleCount++
+            var sample = rawSample
             sample *= preampLinear
             if (snapshot.bassEnabled) sample = processFilters(sample, bassFilters, bassStates, channel)
             if (snapshot.enabled) sample = processFilters(sample, eqFilters, eqStates, channel)
             processed[sampleIndex] = sample * outputGain
+        }
+        if (bassSampleCount > 0) {
+            NebulaBassMeter.publishPcmRms((bassSquareSum / bassSampleCount).toFloat())
         }
 
         val limiterMode = snapshot.limiterMode.lowercase()
