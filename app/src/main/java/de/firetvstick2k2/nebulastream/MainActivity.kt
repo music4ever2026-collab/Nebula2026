@@ -90,7 +90,28 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        NebulaWidgetLog.writeAsync(this, "APP_LIFECYCLE", "onStart")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        NebulaWidgetLog.writeAsync(this, "APP_LIFECYCLE", "onResume")
+    }
+
+    override fun onPause() {
+        NebulaWidgetLog.writeAsync(this, "APP_LIFECYCLE", "onPause")
+        super.onPause()
+    }
+
+    override fun onStop() {
+        NebulaWidgetLog.writeAsync(this, "APP_LIFECYCLE", "onStop")
+        super.onStop()
+    }
+
     override fun onUserLeaveHint() {
+        NebulaWidgetLog.writeAsync(this, "APP_LIFECYCLE", "onUserLeaveHint")
         super.onUserLeaveHint()
         if (videoPipActive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
@@ -114,6 +135,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        NebulaWidgetLog.installCrashHandler(this)
+        NebulaWidgetLog.writeAsync(this, "APP_LIFECYCLE", "onCreate savedInstanceState=${savedInstanceState != null}")
         val localePrefs = getSharedPreferences("nebula_settings", MODE_PRIVATE)
         val savedLocale = localePrefs.getString("app_language", null)
         if (savedLocale == null) {
@@ -490,6 +513,9 @@ private fun NebulaHome(
     var showBrowser by remember { mutableStateOf(false) }
     var showDiscovery by remember { mutableStateOf(false) }
     var selectedSection by remember { mutableStateOf("TV") }
+    LaunchedEffect(selectedSection) {
+        NebulaWidgetLog.writeAsync(context, "MENU", "section selected=$selectedSection")
+    }
     var deletePlaylistId by remember { mutableStateOf<String?>(null) }
     var selectedChannel by remember { mutableStateOf<TvChannel?>(null) }
     var playerFullscreen by remember { mutableStateOf(false) }
@@ -863,7 +889,11 @@ private fun NebulaHome(
                                 Modifier.weight(1f).fillMaxHeight()
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(if (selected) Color(0xFF071A28) else Color.Transparent)
-                                    .clickable { selectedSection = label }
+                                    .clickable {
+                                        NebulaWidgetLog.writeAsync(context, "MENU",
+                                            "tap from=$selectedSection to=$label")
+                                        selectedSection = label
+                                    }
                                     .padding(vertical = 1.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
