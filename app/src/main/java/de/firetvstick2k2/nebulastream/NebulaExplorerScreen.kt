@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -33,6 +36,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
+import coil.compose.AsyncImage
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -94,6 +98,11 @@ fun NebulaExplorerScreen() {
     var query by rememberSaveable { mutableStateOf("") }
     var sortMode by rememberSaveable { mutableStateOf("Name") }
     var descending by rememberSaveable { mutableStateOf(false) }
+    var foldersFirst by rememberSaveable { mutableStateOf(true) }
+    var gridView by rememberSaveable { mutableStateOf(false) }
+    var showSortMenu by remember { mutableStateOf(false) }
+    var sortOnlyThisTab by rememberSaveable { mutableStateOf(false) }
+    var sortOnlyThisFolder by rememberSaveable { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<String?>(null) }
     var nameValue by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
@@ -227,11 +236,36 @@ fun NebulaExplorerScreen() {
                 }
             }
             Spacer(Modifier.width(7.dp))
-            TextButton(onClick = { sortMode = if (sortMode == "Name") "Größe" else if (sortMode == "Größe") "Datum" else "Name" }) {
-                Text("Sort: $sortMode", color = ExplorerBlue, fontSize = 11.sp)
+            TextButton(onClick = { gridView = !gridView }) {
+                Text(if (gridView) "Liste" else "Kacheln", color = ExplorerBlue, fontSize = 11.sp)
             }
-            IconButton(onClick = { descending = !descending; selectedIds = emptySet() }) {
-                Icon(Icons.Default.MoreVert, "Sortierreihenfolge", tint = ExplorerMuted)
+            Box {
+                IconButton(onClick = { showSortMenu = true }) {
+                    Icon(Icons.Default.MoreVert, "Sortieroptionen", tint = ExplorerMuted)
+                }
+                DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false },
+                    modifier = Modifier.background(ExplorerPanel)) {
+                    Text("Sortierreihenfolge", color = Color.White, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+                    listOf("Name", "Datum", "Größe", "Typ").forEach { option ->
+                        DropdownMenuItem(text = { Text(option, color = if (sortMode == option) ExplorerBlue else Color.White) },
+                            onClick = { sortMode = option; descending = false; selectedIds = emptySet(); showSortMenu = false })
+                    }
+                    HorizontalDivider(color = ExplorerBlue.copy(alpha = .25f))
+                    DropdownMenuItem(text = { Text("Absteigend", color = Color.White) },
+                        trailingIcon = { Checkbox(checked = descending, onCheckedChange = { descending = it }, colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue)) },
+                        onClick = { descending = !descending })
+                    DropdownMenuItem(text = { Text("Ordner zuerst", color = Color.White) },
+                        trailingIcon = { Checkbox(checked = foldersFirst, onCheckedChange = { foldersFirst = it }, colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue)) },
+                        onClick = { foldersFirst = !foldersFirst })
+                    HorizontalDivider(color = ExplorerBlue.copy(alpha = .25f))
+                    DropdownMenuItem(text = { Text("Nur dieses Fenster", color = Color.White) },
+                        trailingIcon = { Checkbox(checked = sortOnlyThisTab, onCheckedChange = { sortOnlyThisTab = it }, colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue)) },
+                        onClick = { sortOnlyThisTab = !sortOnlyThisTab })
+                    DropdownMenuItem(text = { Text("Nur dieser Ordner", color = Color.White) },
+                        trailingIcon = { Checkbox(checked = sortOnlyThisFolder, onCheckedChange = { sortOnlyThisFolder = it }, colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue)) },
+                        onClick = { sortOnlyThisFolder = !sortOnlyThisFolder })
+                }
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -240,7 +274,7 @@ fun NebulaExplorerScreen() {
                 ExplorerPane(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                     title = "FENSTER 1", pane = left, items = leftItems, loading = leftLoading,
-                    active = activePane == 0, selected = selectedIds, query = query, sortMode = sortMode, descending = descending,
+                    active = activePane == 0, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                     onActivate = { activePane = 0; selectedIds = emptySet() },
                     onOpen = { entry -> if (entry.isDirectory) {
                         val next = openExplorerFolder(left, entry)
@@ -257,7 +291,7 @@ fun NebulaExplorerScreen() {
                 ExplorerPane(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                     title = "FENSTER 2", pane = right, items = rightItems, loading = rightLoading,
-                    active = activePane == 1, selected = selectedIds, query = query, sortMode = sortMode, descending = descending,
+                    active = activePane == 1, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                     onActivate = { activePane = 1; selectedIds = emptySet() },
                     onOpen = { entry -> if (entry.isDirectory) {
                         val next = openExplorerFolder(right, entry)
@@ -277,7 +311,7 @@ fun NebulaExplorerScreen() {
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 title = if (activePane == 0) "FENSTER 1" else "FENSTER 2",
                 pane = active, items = activeItems, loading = activeLoading, active = true,
-                selected = selectedIds, query = query, sortMode = sortMode, descending = descending,
+                selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                 onActivate = {}, onOpen = { entry -> if (entry.isDirectory) {
                     val next = openExplorerFolder(active, entry)
                     setPane(activePane, next); refreshPane(activePane, next)
@@ -452,6 +486,8 @@ private fun ExplorerPane(
     query: String,
     sortMode: String,
     descending: Boolean,
+    foldersFirst: Boolean,
+    gridView: Boolean,
     onActivate: () -> Unit,
     onOpen: (ExplorerEntry) -> Unit,
     onBack: () -> Unit,
@@ -463,9 +499,11 @@ private fun ExplorerPane(
         val sorted = when (sortMode) {
             "Größe" -> list.sortedBy { it.size }
             "Datum" -> list.sortedBy { it.modified }
-            else -> list.sortedWith(compareBy<ExplorerEntry> { !it.isDirectory }.thenBy { it.name.lowercase() })
+            "Typ" -> list.sortedBy { it.mimeType.substringBefore('/').lowercase() + "/" + it.name.substringAfterLast('.', "").lowercase() }
+            else -> list.sortedBy { it.name.lowercase() }
         }
-        if (descending) sorted.reversed() else sorted
+        val grouped = if (foldersFirst) sorted.sortedBy { !it.isDirectory } else sorted
+        if (descending) grouped.reversed() else grouped
     }
     Column(modifier.clip(RoundedCornerShape(12.dp)).background(ExplorerPanel)
         .border(BorderStroke(if (active) 1.5.dp else 1.dp, if (active) ExplorerBlue else ExplorerBlue.copy(alpha = .22f)), RoundedCornerShape(12.dp))
@@ -496,9 +534,21 @@ private fun ExplorerPane(
             visible.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(if (query.isBlank()) "Dieser Ordner ist leer" else "Keine Treffer", color = ExplorerMuted, fontSize = 12.sp)
             }
-            else -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(5.dp), contentPadding = PaddingValues(vertical = 5.dp)) {
-                items(visible, key = { it.id }) { entry ->
-                    ExplorerEntryCard(entry, selected = entry.id in selected, onOpen = { onOpen(entry) }, onSelect = { onSelect(entry.id) })
+            else -> if (gridView) {
+                LazyVerticalGrid(columns = GridCells.Adaptive(112.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp),
+                    contentPadding = PaddingValues(vertical = 6.dp)) {
+                    gridItems(visible, key = { it.id }) { entry ->
+                        ExplorerEntryCard(entry, selected = entry.id in selected, grid = true,
+                            onOpen = { onOpen(entry) }, onSelect = { onSelect(entry.id) })
+                    }
+                }
+            } else {
+                LazyColumn(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(5.dp), contentPadding = PaddingValues(vertical = 5.dp)) {
+                    items(visible, key = { it.id }) { entry ->
+                        ExplorerEntryCard(entry, selected = entry.id in selected, grid = false,
+                            onOpen = { onOpen(entry) }, onSelect = { onSelect(entry.id) })
+                    }
                 }
             }
         }
@@ -510,22 +560,48 @@ private fun ExplorerPane(
 }
 
 @Composable
-private fun ExplorerEntryCard(entry: ExplorerEntry, selected: Boolean, onOpen: () -> Unit, onSelect: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
-            .background(if (selected) Color(0xFF10263A) else ExplorerCard)
-            .clickable(onClick = onOpen).padding(horizontal = 9.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(if (entry.isDirectory) Icons.Default.Folder else Icons.Default.InsertDriveFile, null,
-            tint = if (entry.isDirectory) ExplorerBlue else ExplorerMuted, modifier = Modifier.size(27.dp))
-        Spacer(Modifier.width(9.dp))
-        Column(Modifier.weight(1f)) {
-            Text(entry.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (entry.isDirectory) "Ordner" else Formatter.formatFileSize(androidx.compose.ui.platform.LocalContext.current, entry.size),
+private fun ExplorerEntryCard(entry: ExplorerEntry, selected: Boolean, grid: Boolean, onOpen: () -> Unit, onSelect: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val isImage = !entry.isDirectory && (entry.mimeType.startsWith("image/") ||
+        entry.name.substringAfterLast('.', "").lowercase() in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic"))
+    if (grid) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                .background(if (selected) Color(0xFF10263A) else ExplorerCard)
+                .clickable(onClick = onOpen).padding(7.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (isImage) AsyncImage(model = entry.uri, contentDescription = entry.name,
+                modifier = Modifier.fillMaxWidth().height(86.dp).clip(RoundedCornerShape(7.dp)))
+            else Icon(if (entry.isDirectory) Icons.Default.Folder else Icons.Default.InsertDriveFile, null,
+                tint = if (entry.isDirectory) ExplorerBlue else ExplorerMuted, modifier = Modifier.size(54.dp).padding(8.dp))
+            Text(entry.name, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(if (entry.isDirectory) "Ordner" else Formatter.formatFileSize(context, entry.size),
                 color = ExplorerMuted, fontSize = 9.sp)
+            Checkbox(checked = selected, onCheckedChange = { onSelect() },
+                colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue, uncheckedColor = ExplorerMuted))
         }
-        Checkbox(checked = selected, onCheckedChange = { onSelect() }, colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue, uncheckedColor = ExplorerMuted))
+    } else {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
+                .background(if (selected) Color(0xFF10263A) else ExplorerCard)
+                .clickable(onClick = onOpen).padding(horizontal = 9.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (isImage) AsyncImage(model = entry.uri, contentDescription = entry.name,
+                modifier = Modifier.size(42.dp).clip(RoundedCornerShape(6.dp)))
+            else Icon(if (entry.isDirectory) Icons.Default.Folder else Icons.Default.InsertDriveFile, null,
+                tint = if (entry.isDirectory) ExplorerBlue else ExplorerMuted, modifier = Modifier.size(27.dp))
+            Spacer(Modifier.width(9.dp))
+            Column(Modifier.weight(1f)) {
+                Text(entry.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(if (entry.isDirectory) "Ordner" else Formatter.formatFileSize(context, entry.size),
+                    color = ExplorerMuted, fontSize = 9.sp)
+            }
+            Checkbox(checked = selected, onCheckedChange = { onSelect() },
+                colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue, uncheckedColor = ExplorerMuted))
+        }
     }
 }
 
