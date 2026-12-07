@@ -818,6 +818,9 @@ private fun NebulaHome(
                 "DivX" -> Box(Modifier.weight(1f).fillMaxWidth()) {
                     NebulaDivxScreen(onFullscreenChanged = { divxFullscreenActive = it })
                 }
+                "Explorer" -> Box(Modifier.weight(1f).fillMaxWidth()) {
+                    NebulaExplorerScreen()
+                }
                 "MP3" -> Box(Modifier.weight(1f).fillMaxSize()) {
                     var showMusicEqualizer by remember { mutableStateOf(false) }
                     var showMusicLibrary by remember { mutableStateOf(false) }
