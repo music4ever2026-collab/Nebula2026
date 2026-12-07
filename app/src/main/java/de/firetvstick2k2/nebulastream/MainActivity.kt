@@ -841,43 +841,50 @@ private fun NebulaHome(
                         .height(43.dp)
                         .background(NebulaPanel)
                         .padding(horizontal = 3.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    listOf(
-                        "TV" to "📺",
-                        "Aktuell" to "📰",
-                        "Radio" to "📻",
-                        "Browser" to "🌐",
-                        "Discovery" to "✨",
-                        "DivX" to "▶",
-                        "MP3" to "♫"
-                    ).forEach { (label, glyph) ->
-                        val selected = selectedSection == label
-                        Column(
-                            Modifier.width(50.dp).fillMaxHeight()
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (selected) Color(0xFF071A28) else Color.Transparent)
-                                .clickable { selectedSection = label }
-                                .padding(vertical = 1.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            when (label) {
-                                "DivX" -> Icon(Icons.Filled.PlayArrow, contentDescription = "DivX",
-                                    tint = if (selected) NeonBlue else MutedText, modifier = Modifier.size(19.dp))
-                                "MP3" -> Icon(Icons.Filled.MusicNote, contentDescription = "MP3",
-                                    tint = if (selected) NeonBlue else MutedText, modifier = Modifier.size(19.dp))
-                                else -> Text(glyph, fontSize = 16.sp, lineHeight = 17.sp)
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        listOf(
+                            "TV" to "📺",
+                            "Aktuell" to "📰",
+                            "Radio" to "📻",
+                            "Browser" to "🌐",
+                            "Discovery" to "✨",
+                            "DivX" to "▶",
+                            "MP3" to "♫",
+                            "Explorer" to "📁"
+                        ).forEach { (label, glyph) ->
+                            val selected = selectedSection == label
+                            Column(
+                                Modifier.width(54.dp).fillMaxHeight()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(if (selected) Color(0xFF071A28) else Color.Transparent)
+                                    .clickable { selectedSection = label }
+                                    .padding(vertical = 1.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                when (label) {
+                                    "DivX" -> Icon(Icons.Filled.PlayArrow, contentDescription = "DivX",
+                                        tint = if (selected) NeonBlue else MutedText, modifier = Modifier.size(19.dp))
+                                    "MP3" -> Icon(Icons.Filled.MusicNote, contentDescription = "MP3",
+                                        tint = if (selected) NeonBlue else MutedText, modifier = Modifier.size(19.dp))
+                                    else -> Text(glyph, fontSize = 16.sp, lineHeight = 17.sp,
+                                        color = if (selected) NeonBlue else MutedText)
+                                }
+                                Text(
+                                    label,
+                                    maxLines = 1,
+                                    fontSize = 8.sp,
+                                    lineHeight = 9.sp,
+                                    color = if (selected) NeonBlue else MutedText,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                                )
                             }
-                            Text(
-                                label,
-                                maxLines = 1,
-                                fontSize = 8.sp,
-                                lineHeight = 9.sp,
-                                color = if (selected) NeonBlue else MutedText,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-                            )
                         }
                     }
                 }
