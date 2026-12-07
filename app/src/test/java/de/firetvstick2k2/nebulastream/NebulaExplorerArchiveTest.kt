@@ -52,6 +52,31 @@ class NebulaExplorerArchiveTest {
     }
 
     @Test
+    fun sevenZipRoundTripSupportsLzma2Preset() {
+        val temp = java.nio.file.Files.createTempDirectory("nebula-7z-test").toFile()
+        try {
+            val archive = ByteArrayOutputStream()
+            NebulaExplorerArchive.createSevenZip(
+                archive, temp,
+                sequenceOf(NebulaExplorerArchive.Source("docs/readme.txt", false) {
+                    ByteArrayInputStream("NEBULA 7Z".toByteArray())
+                }),
+                preset = 1
+            )
+            val files = linkedMapOf<String, ByteArray>()
+            NebulaExplorerArchive.extractSevenZip(
+                ByteArrayInputStream(archive.toByteArray()), temp,
+                createDirectory = {},
+                openOutput = { path -> object : ByteArrayOutputStream() {
+                    override fun close() { files[path] = toByteArray() }
+                } }
+            )
+            assertEquals("NEBULA 7Z", String(files.getValue("docs/readme.txt")))
+        } finally {
+            temp.deleteRecursively()
+        }
+    }
+    @Test
     fun supportsStoreOnlyCompressionLevel() {
         val archive = ByteArrayOutputStream()
         NebulaExplorerArchive.createZip(
