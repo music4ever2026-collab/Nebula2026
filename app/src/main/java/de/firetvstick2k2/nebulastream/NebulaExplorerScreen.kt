@@ -1097,14 +1097,19 @@ private fun copyExplorerEntryBetween(
     entry: ExplorerEntry,
     targetPane: ExplorerPaneState
 ) {
-    if (sourcePane.filePath.isNotBlank() && targetPane.filePath.isNotBlank()) {
+    val sameBackendFile = sourcePane.filePath.isNotBlank() && targetPane.filePath.isNotBlank()
+    val sameBackendAdb = sourcePane.adbPath.isNotBlank() && targetPane.adbPath.isNotBlank()
+    if (sameBackendFile) {
         val source = File(entry.id)
         val target = File(targetPane.filePath, entry.name)
-        if (source.isDirectory) source.copyRecursively(target, overwrite = false)
-        else source.copyTo(target, overwrite = false)
+        if (source.isDirectory) {
+            check(source.copyRecursively(target, overwrite = false)) { "Kopieren fehlgeschlagen: ${entry.name}" }
+        } else {
+            source.copyTo(target, overwrite = false)
+        }
         return
     }
-    if (sourcePane.adbPath.isNotBlank() && targetPane.adbPath.isNotBlank()) {
+    if (sameBackendAdb) {
         check(NebulaIadbBridge.copy(entry.id, File(targetPane.adbPath, entry.name).absolutePath)) {
             "Kopieren fehlgeschlagen: ${entry.name}"
         }
