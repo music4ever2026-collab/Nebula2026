@@ -99,9 +99,12 @@ object NebulaIadbBridge {
     private fun openIadbApp() {
         val context = appContext ?: return
         runCatching {
-            context.packageManager.getLaunchIntentForPackage("com.iadb.helper")?.let {
-                it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(it)
+            val launch = context.packageManager.getLaunchIntentForPackage("com.iadb.helper")
+            if (launch != null) {
+                launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(launch)
+            } else {
+                mutableStatus.value = "iAdb-App fehlt · bitte installieren und Wireless Debugging aktivieren"
             }
         }
     }
