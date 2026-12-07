@@ -96,12 +96,12 @@ internal object NebulaExplorerArchive {
             }
             val archiveFile = File(work, "archive.zip")
             val parameters = ZipParameters().apply {
-                compressionMethod = if (level == 0) CompressionMethod.STORE else CompressionMethod.DEFLATE
-                compressionLevel = CompressionLevel.values()[level]
+                setCompressionMethod(if (level == 0) CompressionMethod.STORE else CompressionMethod.DEFLATE)
+                setCompressionLevel(CompressionLevel.values()[level])
                 if (!password.isNullOrEmpty()) {
-                    isEncryptFiles = true
-                    encryptionMethod = EncryptionMethod.AES
-                    aesKeyStrength = AesKeyStrength.KEY_STRENGTH_256
+                    setEncryptFiles(true)
+                    setEncryptionMethod(EncryptionMethod.AES)
+                    setAesKeyStrength(AesKeyStrength.KEY_STRENGTH_256)
                 }
             }
             val zip = if (password.isNullOrEmpty()) ZipFile(archiveFile) else ZipFile(archiveFile, password)
