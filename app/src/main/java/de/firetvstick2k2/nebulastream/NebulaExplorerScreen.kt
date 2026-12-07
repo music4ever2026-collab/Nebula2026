@@ -770,7 +770,8 @@ private fun extractExplorerZip(context: Context, pane: ExplorerPaneState, archiv
         return child
     }
     openExplorerSourceInput(context, pane, archive).use { input ->
-        NebulaExplorerArchive.extractZip(input,
+        NebulaExplorerArchive.extractZipArchive(
+            input, context.cacheDir, password,
             createDirectory = { path -> ensureFolder(path) },
             openOutput = { path ->
                 val parentPath = path.substringBeforeLast("/", "")
