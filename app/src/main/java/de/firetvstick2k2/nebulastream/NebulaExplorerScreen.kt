@@ -371,6 +371,33 @@ fun NebulaExplorerScreen() {
             dismissButton = { TextButton(onClick = { dialog = null }) { Text("Abbrechen", color = ExplorerMuted) } }
         )
     }
+    if (dialog == "archive") {
+        val selected = activeItems.filter { it.id in selectedIds }
+        val singleZip = selected.singleOrNull()?.takeIf { !it.isDirectory && it.name.endsWith(".zip", true) }
+        AlertDialog(
+            onDismissRequest = { dialog = null },
+            containerColor = ExplorerPanel,
+            title = { Text("ZIP-Archiv", color = Color.White) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Auswahl als ZIP packen", color = ExplorerBlue, fontWeight = FontWeight.Bold)
+                    OutlinedTextField(value = archiveName, onValueChange = { archiveName = it }, singleLine = true, label = { Text("Archivname") })
+                    Text("Packstufe: $compressionLevel · " + when (compressionLevel) { 0 -> "Nur speichern"; 1, 2 -> "Schnell"; 3, 4, 5, 6 -> "Normal"; 7, 8 -> "Hoch"; else -> "Maximum" }, color = ExplorerMuted, fontSize = 12.sp)
+                    Slider(value = compressionLevel.toFloat(), onValueChange = { compressionLevel = it.toInt().coerceIn(0, 9) }, valueRange = 0f..9f, steps = 8)
+                    if (singleZip != null) {
+                        Divider(color = ExplorerBlue.copy(alpha = .25f))
+                        TextButton(onClick = { dialog = null; runOperation("ZIP entpacken") { extractExplorerZip(context, active, singleZip) } }) { Text("Ausgewähltes ZIP hier entpacken", color = ExplorerBlue) }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = {
+                val name = archiveName.trim().removeSuffix(".zip").ifBlank { "NEBULA_Archiv" } + ".zip"
+                dialog = null
+                runOperation("ZIP packen") { createExplorerZip(context, active, selected, name, compressionLevel) }
+            }) { Text("Packen", color = ExplorerBlue) } },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Schließen", color = ExplorerMuted) } }
+        )
+    }
     if (dialog == "delete") {
         AlertDialog(
             onDismissRequest = { dialog = null }, containerColor = ExplorerPanel,
