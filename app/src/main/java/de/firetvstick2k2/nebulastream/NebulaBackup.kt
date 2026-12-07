@@ -57,6 +57,7 @@ private object NebulaBackupStore {
         context.contentResolver.openOutputStream(uri, "wt")?.use { out ->
             out.write(bytes); out.flush()
         } ?: error("Die Backup-Datei konnte nicht angelegt werden.")
+        validate(context, uri)
     }
 
     fun validate(context: Context, uri: Uri): JSONObject {
