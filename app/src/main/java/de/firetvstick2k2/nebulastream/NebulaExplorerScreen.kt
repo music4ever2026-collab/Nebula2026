@@ -491,7 +491,9 @@ fun NebulaExplorerScreen() {
                         TextButton(enabled = !editorPreview, onClick = {
                             val content = editorText
                             runOperation("Speichern", onSuccess = { editorEntry = null; editorPane = null }) {
-                                if (currentPane.adbPath.isNotBlank()) {
+                                if (currentPane.filePath.isNotBlank()) {
+                                    File(currentEntry.id).outputStream().use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                                } else if (currentPane.adbPath.isNotBlank()) {
                                     val descriptor = NebulaIadbBridge.openFile(currentEntry.id,
                                         ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE)
                                         ?: error("Datei kann nicht zum Schreiben geöffnet werden.")
@@ -1061,7 +1063,11 @@ private fun extractExplorerZip(context: Context, pane: ExplorerPaneState, archiv
         val parentPath = relative.substringBeforeLast("/", "")
         val folderName = relative.substringAfterLast("/")
         val parent = ensureFolder(parentPath)
-        val child = if (parent.adbPath.isNotBlank()) {
+        val child = if (parent.filePath.isNotBlank()) {
+            val path = File(parent.filePath, folderName)
+            check(path.mkdir()) { "Ordner konnte nicht angelegt werden: ${path.absolutePath}" }
+            parent.copy(documentId = path.absolutePath, filePath = path.absolutePath, rootName = folderName)
+        } else if (parent.adbPath.isNotBlank()) {
             val path = File(parent.adbPath, folderName).absolutePath
             check(NebulaIadbBridge.createDirectory(path) || File(path).isDirectory) { "Ordner konnte nicht angelegt werden: $path" }
             parent.copy(documentId = path, adbPath = path, rootName = folderName)
