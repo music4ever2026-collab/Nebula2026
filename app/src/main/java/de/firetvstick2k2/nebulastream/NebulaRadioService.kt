@@ -30,6 +30,13 @@ class NebulaRadioService : MediaSessionService() {
         }
         player = exoPlayer
         exoPlayer.addListener(object : Player.Listener {
+            override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                getSharedPreferences("nebula_radio_runtime", MODE_PRIVATE).edit()
+                    .putInt("audio_session_id", audioSessionId).apply()
+                NebulaWidgetLog.write(this@NebulaRadioService, "RADIO_SERVICE",
+                    "audioSessionIdChanged=$audioSessionId")
+            }
+
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 NebulaWidgetLog.write(this@NebulaRadioService, "RADIO_SERVICE",
                     "isPlayingChanged=$isPlaying; state=${exoPlayer.playbackState}; title=${exoPlayer.mediaMetadata.title}")
