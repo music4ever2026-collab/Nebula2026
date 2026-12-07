@@ -100,6 +100,8 @@ fun NebulaExplorerScreen() {
     var busy by remember { mutableStateOf(false) }
     var showAdbRoots by remember { mutableStateOf(false) }
     var adbRoots by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var archiveName by rememberSaveable { mutableStateOf("NEBULA_Archiv") }
+    var compressionLevel by rememberSaveable { mutableIntStateOf(6) }
     val iadbStatus by NebulaIadbBridge.status.collectAsState()
     val scope = rememberCoroutineScope()
     val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
@@ -313,6 +315,10 @@ fun NebulaExplorerScreen() {
                 }
             }
             ExplorerAction("Löschen", Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
+            ExplorerAction("Archiv", Icons.Default.Folder, enabled = selectedIds.isNotEmpty() && !busy) {
+                archiveName = activeItems.firstOrNull { it.id in selectedIds }?.name?.substringBeforeLast('.')?.ifBlank { "NEBULA_Archiv" } ?: "NEBULA_Archiv"
+                dialog = "archive"
+            }
         }
         if (busy) {
             Spacer(Modifier.height(4.dp))
