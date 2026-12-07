@@ -29,7 +29,7 @@ internal class NebulaVlcDiagnosticLog(context: Context, sourceUri: Uri) {
                 val values = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
                     put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, "\${Environment.DIRECTORY_DOWNLOADS}/NEBULA")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/NEBULA")
                     put(MediaStore.MediaColumns.IS_PENDING, 0)
                 }
                 createdUri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
@@ -43,13 +43,13 @@ internal class NebulaVlcDiagnosticLog(context: Context, sourceUri: Uri) {
         }.onFailure { android.util.Log.e("NebulaVLCLog", "Could not create Downloads log", it) }
         outputUri = createdUri
         outputStream = stream
-        write("LOG_START", "file=$displayName; sourceUri=$sourceUri; android=\${Build.VERSION.RELEASE}; sdk=\${Build.VERSION.SDK_INT}")
+        write("LOG_START", "file=$displayName; sourceUri=$sourceUri; android=${Build.VERSION.RELEASE}; sdk=${Build.VERSION.SDK_INT}")
         if (outputStream == null) write("LOG_ERROR", "Logfile creation failed. Check Android Downloads access.")
     }
 
     @Synchronized
     fun write(tag: String, message: String) {
-        val line = "\${SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())} [$tag] $message\n"
+        val line = "${SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())} [$tag] $message\n"
         runCatching {
             outputStream?.write(line.toByteArray(Charsets.UTF_8))
             outputStream?.flush()
