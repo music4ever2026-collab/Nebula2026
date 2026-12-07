@@ -2,3 +2,140 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-sdk tools:overrideLibrary="com.iadb.aidl,com.iadb.api" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Launcher artwork is provided by the custom NEBULA adaptive icon resources. -->
+    <application
+        android:localeConfig="@xml/locales_config"
+        android:allowBackup="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:label="Nebula Stream"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <provider
+            android:name="com.iadb.IadbProvider"
+            android:authorities="${applicationId}.iadb"
+            android:directBootAware="true"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <receiver
+            android:name=".NebulaMp3WidgetProvider"
+            android:label="@string/widget_mp3_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nebula_mp3_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".NebulaMp3WidgetActionReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".NebulaRadioWidgetProvider"
+            android:label="@string/widget_radio_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nebula_radio_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".NebulaRadioWidgetActionReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".NebulaRadioFavoritePickerActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.Dialog.Alert" />
+        <activity
+            android:name=".NebulaMp3PlaylistPickerActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.Dialog.Alert" />
+        <service
+            android:name=".NebulaAlarmService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".NebulaRadioService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".NebulaMusicService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+        <activity
+            android:name=".NebulaWidgetSleepTimerActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.Dialog.Alert" />
+        <receiver
+            android:name=".NebulaWidgetSleepTimerReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".NebulaSleepTimerReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".NebulaAlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".NebulaAlarmStopReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".NebulaAlarmBootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <activity
+            android:name=".NebulaAlarmActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+        <activity
+            android:name=".PrivateSpaceActivity"
+            android:process=":private"
+            android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout|uiMode"
+            android:exported="false" />
+        <activity
+            android:name=".MainActivity"
+            android:supportsPictureInPicture="true"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|keyboardHidden"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
