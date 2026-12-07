@@ -17,6 +17,7 @@ import net.lingala.zip4j.ZipFile
 import net.lingala.zip4j.model.ZipParameters
 import net.lingala.zip4j.model.enums.AesKeyStrength
 import net.lingala.zip4j.model.enums.CompressionMethod
+import net.lingala.zip4j.model.enums.CompressionLevel
 import net.lingala.zip4j.model.enums.EncryptionMethod
 
 /**
@@ -96,7 +97,7 @@ internal object NebulaExplorerArchive {
             val archiveFile = File(work, "archive.zip")
             val parameters = ZipParameters().apply {
                 compressionMethod = if (level == 0) CompressionMethod.STORE else CompressionMethod.DEFLATE
-                compressionLevel = level
+                compressionLevel = CompressionLevel.values()[level]
                 if (!password.isNullOrEmpty()) {
                     isEncryptFiles = true
                     encryptionMethod = EncryptionMethod.AES
