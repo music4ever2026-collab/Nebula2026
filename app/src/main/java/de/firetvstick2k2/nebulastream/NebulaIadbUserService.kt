@@ -38,6 +38,31 @@ class NebulaIadbUserService() : IUserService.Stub() {
         return result.toString()
     }
 
+    override fun listAccessibleRootsJson(): String {
+        val candidates = listOf(
+            "Interner Speicher" to "/storage/emulated/0",
+            "Android / data" to "/storage/emulated/0/Android/data",
+            "Android / obb" to "/storage/emulated/0/Android/obb",
+            "Speicher und SD / USB" to "/storage",
+            "Eingebundene Medien" to "/mnt/media_rw",
+            "ADB temporäre Dateien" to "/data/local/tmp",
+            "System" to "/system",
+            "Vendor" to "/vendor",
+            "Produkt" to "/product",
+            "APEX" to "/apex",
+            "ODM" to "/odm"
+        )
+        val result = JSONArray()
+        candidates.forEach { (label, path) ->
+            val folder = File(path)
+            if (folder.isDirectory && folder.canRead() && folder.listFiles() != null) {
+                result.put(JSONObject().put("name", label).put("path", folder.absolutePath)
+                    .put("writable", folder.canWrite()))
+            }
+        }
+        return result.toString()
+    }
+
     override fun createDirectory(path: String?): Boolean =
         path != null && File(path).mkdirs()
 
