@@ -410,9 +410,13 @@ fun NebulaExplorerScreen() {
                 }
             },
             confirmButton = { TextButton(onClick = {
-                val name = archiveName.trim().removeSuffix(".zip").ifBlank { "NEBULA_Archiv" } + ".zip"
+                val extension = if (archiveFormat == "7Z") ".7z" else ".zip"
+                val name = archiveName.trim().removeSuffix(".zip").removeSuffix(".7z").ifBlank { "NEBULA_Archiv" } + extension
                 dialog = null
-                runOperation("ZIP packen") { createExplorerZip(context, active, selected, name, compressionLevel) }
+                runOperation("$archiveFormat packen") {
+                    if (archiveFormat == "7Z") createExplorerSevenZip(context, active, selected, name, compressionLevel)
+                    else createExplorerZip(context, active, selected, name, compressionLevel)
+                }
             }) { Text("Packen", color = ExplorerBlue) } },
             dismissButton = { TextButton(onClick = { dialog = null }) { Text("Schließen", color = ExplorerMuted) } }
         )
