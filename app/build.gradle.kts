@@ -86,6 +86,9 @@ android {
 dependencies {
     implementation(files(iadbAarFiles))
     implementation("androidx.annotation:annotation:1.9.1")
+    // Legal archive support: Apache Commons Compress (7z) and XZ for Java (LZMA2).
+    implementation("org.apache.commons:commons-compress:1.28.0")
+    implementation("org.tukaani:xz:1.11")
     // Published stable Compose set compatible with Android API 36.
     implementation(platform("androidx.compose:compose-bom:2025.12.01"))
     implementation("androidx.activity:activity-compose:1.12.2")
