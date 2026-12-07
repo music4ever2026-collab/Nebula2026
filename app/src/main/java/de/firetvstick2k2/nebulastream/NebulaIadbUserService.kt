@@ -24,7 +24,8 @@ class NebulaIadbUserService() : IUserService.Stub() {
     }
 
     override fun listFilesJson(path: String?): String {
-        val folder = path?.let(::File) ?: return "[]"
+        val requestedPath = path?.takeIf { it.isNotBlank() } ?: return "[]"
+        val folder = File(requestedPath).canonicalFile
         if (!folder.isDirectory) throw IOException("Kein Ordner oder nicht erreichbar: $path")
         val children = folder.listFiles() ?: throw IOException("Zugriff verweigert oder Ordner nicht lesbar: $path")
         val result = JSONArray()
@@ -46,12 +47,7 @@ class NebulaIadbUserService() : IUserService.Stub() {
             "Android / obb" to "/storage/emulated/0/Android/obb",
             "Speicher und SD / USB" to "/storage",
             "Eingebundene Medien" to "/mnt/media_rw",
-            "ADB temporäre Dateien" to "/data/local/tmp",
-            "System" to "/system",
-            "Vendor" to "/vendor",
-            "Produkt" to "/product",
-            "APEX" to "/apex",
-            "ODM" to "/odm"
+            "ADB temporäre Dateien" to "/data/local/tmp"
         )
         val result = JSONArray()
         candidates.forEach { (label, path) ->
@@ -64,13 +60,18 @@ class NebulaIadbUserService() : IUserService.Stub() {
         return result.toString()
     }
 
-    override fun createDirectory(path: String?): Boolean =
-        path != null && File(path).mkdirs()
+    override fun createDirectory(path: String?): Boolean {
+        if (path.isNullOrBlank()) return false
+        val target = File(path).canonicalFile
+        return runCatching { target.mkdirs() }.getOrDefault(false)
+    }
 
     override fun rename(path: String?, newName: String?): Boolean {
         if (path == null || newName.isNullOrBlank() || newName.contains('/') || newName.contains('\\')) return false
-        val source = File(path)
-        return source.renameTo(File(source.parentFile, newName))
+        val source = File(path).canonicalFile
+        val target = File(source.parentFile, newName).canonicalFile
+        if (source == target || target.exists()) return false
+        return source.renameTo(target)
     }
 
     override fun delete(path: String?): Boolean {
