@@ -54,13 +54,17 @@ class NebulaIadbUserService() : IUserService.Stub() {
 
     override fun copy(source: String?, target: String?): Boolean {
         if (source == null || target == null) return false
-        return runCatching { copyRecursively(File(source), File(target)); true }.getOrDefault(false)
+        val from = File(source).canonicalFile
+        val to = File(target).canonicalFile
+        if (to.exists() || from == to || (from.isDirectory && to.toPath().startsWith(from.toPath()))) return false
+        return runCatching { copyRecursively(from, to); true }.getOrDefault(false)
     }
 
     override fun move(source: String?, target: String?): Boolean {
         if (source == null || target == null) return false
-        val from = File(source)
-        val to = File(target)
+        val from = File(source).canonicalFile
+        val to = File(target).canonicalFile
+        if (to.exists() || from == to || (from.isDirectory && to.toPath().startsWith(from.toPath()))) return false
         if (from.renameTo(to)) return true
         return runCatching {
             copyRecursively(from, to)
