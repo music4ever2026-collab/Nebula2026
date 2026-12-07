@@ -11,6 +11,8 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Widget diagnostics shared by MP3 and Internet Radio.
@@ -24,6 +26,32 @@ internal object NebulaWidgetLog {
     private const val URI_KEY = "log_uri"
     private const val FILE_NAME = "NEBULA_Widget_Log.txt"
     private val lock = Any()
+    private val ioQueue = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "Nebula-Diagnostics").apply { isDaemon = true }
+    }
+    private val crashHandlerInstalled = AtomicBoolean(false)
+
+    /** Queue diagnostic writes off the UI and playback callback threads. */
+    fun writeAsync(context: Context, area: String, message: String) {
+        val appContext = context.applicationContext
+        runCatching {
+            ioQueue.execute { write(appContext, area, message) }
+        }.onFailure { Log.e(TAG, "Could not queue diagnostic entry", it) }
+    }
+
+    /** Persist the fatal exception before handing it to Android's previous crash handler. */
+    fun installCrashHandler(context: Context) {
+        if (!crashHandlerInstalled.compareAndSet(false, true)) return
+        val appContext = context.applicationContext
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching {
+                write(appContext, "APP_CRASH",
+                    "uncaughtException thread=${thread.name}; ${Log.getStackTraceString(error)}")
+            }
+            previous?.uncaughtException(thread, error)
+        }
+    }
 
     fun write(context: Context, area: String, message: String) {
         synchronized(lock) {
