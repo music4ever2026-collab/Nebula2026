@@ -1,0 +1,97 @@
+package de.firetvstick2k2.nebulastream
+
+import android.content.Context
+import android.os.ParcelFileDescriptor
+import androidx.annotation.Keep
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
+import kotlin.system.exitProcess
+
+class NebulaIadbUserService() : IUserService.Stub() {
+    @Keep
+    constructor(context: Context) : this()
+
+    override fun destroy() {
+        exitProcess(0)
+    }
+
+    override fun exit() {
+        destroy()
+    }
+
+    override fun listFilesJson(path: String?): String {
+        val folder = path?.let(::File) ?: return "[]"
+        val children = folder.listFiles() ?: return "[]"
+        val result = JSONArray()
+        children.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }).forEach { file ->
+            result.put(JSONObject()
+                .put("path", file.absolutePath)
+                .put("name", file.name)
+                .put("directory", file.isDirectory)
+                .put("size", if (file.isFile) file.length() else 0L)
+                .put("modified", file.lastModified()))
+        }
+        return result.toString()
+    }
+
+    override fun createDirectory(path: String?): Boolean =
+        path != null && File(path).mkdirs()
+
+    override fun rename(path: String?, newName: String?): Boolean {
+        if (path == null || newName.isNullOrBlank() || newName.contains('/') || newName.contains('\\')) return false
+        val source = File(path)
+        return source.renameTo(File(source.parentFile, newName))
+    }
+
+    override fun delete(path: String?): Boolean {
+        if (path == null) return false
+        return deleteRecursively(File(path))
+    }
+
+    override fun copy(source: String?, target: String?): Boolean {
+        if (source == null || target == null) return false
+        return runCatching { copyRecursively(File(source), File(target)); true }.getOrDefault(false)
+    }
+
+    override fun move(source: String?, target: String?): Boolean {
+        if (source == null || target == null) return false
+        val from = File(source)
+        val to = File(target)
+        if (from.renameTo(to)) return true
+        return runCatching {
+            copyRecursively(from, to)
+            if (!deleteRecursively(from)) throw IOException("Quelle konnte nach dem Kopieren nicht gelöscht werden")
+            true
+        }.getOrDefault(false)
+    }
+
+    override fun openFile(path: String?, mode: Int): ParcelFileDescriptor? {
+        if (path == null) return null
+        return runCatching { ParcelFileDescriptor.open(File(path), mode) }.getOrNull()
+    }
+
+    private fun copyRecursively(source: File, target: File) {
+        if (source.isDirectory) {
+            if (!target.exists() && !target.mkdirs()) throw IOException("Ordner konnte nicht angelegt werden: $target")
+            source.listFiles()?.forEach { child -> copyRecursively(child, File(target, child.name)) }
+                ?: throw IOException("Ordner kann nicht gelesen werden: $source")
+        } else {
+            target.parentFile?.let { if (!it.exists() && !it.mkdirs()) throw IOException("Zielordner nicht verfügbar: $it") }
+            FileInputStream(source).use { input ->
+                FileOutputStream(target).use { output -> input.copyTo(output) }
+            }
+        }
+    }
+
+    private fun deleteRecursively(file: File): Boolean {
+        if (file.isDirectory) {
+            val children = file.listFiles() ?: return false
+            if (children.any { !deleteRecursively(it) }) return false
+        }
+        return file.delete()
+    }
+}
