@@ -276,16 +276,22 @@ fun NebulaExplorerScreen() {
             ExplorerAction("Umben.", Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
                 nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
             }
-            ExplorerAction("Kopieren", Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
+            ExplorerAction("Kopieren", Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && destination.ready && (active.adbPath.isNotBlank() == destination.adbPath.isNotBlank()) && !busy) {
                 runOperation("Kopieren") {
-                    activeItems.filter { it.id in selectedIds }.forEach { copyExplorerEntry(context, active.treeUri!!, it, destination.treeUri!!, destination.documentId) }
+                    activeItems.filter { it.id in selectedIds }.forEach {
+                        if (active.adbPath.isNotBlank()) check(NebulaIadbBridge.copy(it.id, File(destination.adbPath, it.name).absolutePath)) { "Kopieren fehlgeschlagen: ${it.name}" }
+                        else copyExplorerEntry(context, active.treeUri!!, it, destination.treeUri!!, destination.documentId)
+                    }
                 }
             }
-            ExplorerAction("Verschieb.", Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
+            ExplorerAction("Verschieb.", Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && (active.adbPath.isNotBlank() == destination.adbPath.isNotBlank()) && !busy) {
                 runOperation("Verschieben") {
                     activeItems.filter { it.id in selectedIds }.forEach {
-                        copyExplorerEntry(context, active.treeUri!!, it, destination.treeUri!!, destination.documentId)
-                        deleteExplorerEntry(context, active.treeUri!!, it)
+                        if (active.adbPath.isNotBlank()) check(NebulaIadbBridge.move(it.id, File(destination.adbPath, it.name).absolutePath)) { "Verschieben fehlgeschlagen: ${it.name}" }
+                        else {
+                            copyExplorerEntry(context, active.treeUri!!, it, destination.treeUri!!, destination.documentId)
+                            deleteExplorerEntry(context, active.treeUri!!, it)
+                        }
                     }
                 }
             }
@@ -324,11 +330,13 @@ fun NebulaExplorerScreen() {
                     dialog = null
                     if (value.isNotBlank()) runOperation(if (action == "new") "Ordner anlegen" else "Umbenennen") {
                         if (action == "new") {
-                            DocumentsContract.createDocument(context.contentResolver, explorerParentUri(active), DocumentsContract.Document.MIME_TYPE_DIR, value)
+                            if (active.adbPath.isNotBlank()) check(NebulaIadbBridge.createDirectory(File(active.adbPath, value).absolutePath)) { "Ordner konnte nicht angelegt werden" }
+                            else DocumentsContract.createDocument(context.contentResolver, explorerParentUri(active), DocumentsContract.Document.MIME_TYPE_DIR, value)
                                 ?: error("Ordner konnte nicht angelegt werden")
                         } else {
                             val entry = activeItems.firstOrNull { it.id in selectedIds } ?: error("Keine Datei ausgewählt")
-                            DocumentsContract.renameDocument(context.contentResolver, entry.uri, value)
+                            if (active.adbPath.isNotBlank()) check(NebulaIadbBridge.rename(entry.id, value)) { "Umbenennen fehlgeschlagen" }
+                            else DocumentsContract.renameDocument(context.contentResolver, entry.uri, value)
                                 ?: error("Umbenennen wurde vom Speicheranbieter abgelehnt")
                         }
                     }
@@ -345,7 +353,7 @@ fun NebulaExplorerScreen() {
             confirmButton = { TextButton(onClick = {
                 dialog = null
                 runOperation("Löschen") {
-                    activeItems.filter { it.id in selectedIds }.forEach { deleteExplorerEntry(context, active.treeUri!!, it) }
+                    activeItems.filter { it.id in selectedIds }.forEach { if (active.adbPath.isNotBlank()) check(NebulaIadbBridge.delete(it.id)) { "Löschen fehlgeschlagen: ${it.name}" } else deleteExplorerEntry(context, active.treeUri!!, it) }
                 }
             }) { Text("Löschen", color = Color(0xFFFF6B6B)) } },
             dismissButton = { TextButton(onClick = { dialog = null }) { Text("Abbrechen", color = ExplorerMuted) } }
