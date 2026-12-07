@@ -91,6 +91,8 @@ dependencies {
     implementation("org.tukaani:xz:1.11")
     // UnRAR-licensed, extraction-only RAR support (RAR 1.4 through RAR 7).
     implementation("com.github.junrar:junrar:8.1.2")
+    // Zip4j adds AES-256 ZIP encryption and password-protected stream extraction.
+    implementation("net.lingala.zip4j:zip4j:2.11.6")
     // Published stable Compose set compatible with Android API 36.
     implementation(platform("androidx.compose:compose-bom:2025.12.01"))
     implementation("androidx.activity:activity-compose:1.12.2")
