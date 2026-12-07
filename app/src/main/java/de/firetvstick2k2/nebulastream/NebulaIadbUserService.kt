@@ -25,7 +25,8 @@ class NebulaIadbUserService() : IUserService.Stub() {
 
     override fun listFilesJson(path: String?): String {
         val folder = path?.let(::File) ?: return "[]"
-        val children = folder.listFiles() ?: return "[]"
+        if (!folder.isDirectory) throw IOException("Kein Ordner oder nicht erreichbar: $path")
+        val children = folder.listFiles() ?: throw IOException("Zugriff verweigert oder Ordner nicht lesbar: $path")
         val result = JSONArray()
         children.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }).forEach { file ->
             result.put(JSONObject()
