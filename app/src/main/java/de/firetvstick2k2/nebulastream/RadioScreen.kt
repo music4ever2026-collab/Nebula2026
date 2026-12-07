@@ -631,6 +631,7 @@ private fun NebulaRadioLandscapeCockpit(
             }.onFailure { spectrum = FloatArray(24) }
         } else {
             spectrum = FloatArray(24)
+            NebulaBassMeter.reset()
         }
         onDispose {
             runCatching { visualizer?.enabled = false }
