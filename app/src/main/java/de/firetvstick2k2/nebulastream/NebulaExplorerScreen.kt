@@ -3,6 +3,10 @@ package de.firetvstick2k2.nebulastream
 import android.content.Context
 import android.os.Environment
 import android.content.Intent
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.content.Intent
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
@@ -125,12 +129,42 @@ fun NebulaExplorerScreen() {
     var imageEntry by remember { mutableStateOf<ExplorerEntry?>(null) }
     var infoEntry by remember { mutableStateOf<ExplorerEntry?>(null) }
     val iadbStatus by NebulaIadbBridge.status.collectAsState()
+    var storagePermissionGranted by remember { mutableStateOf(hasExplorerStorageAccess(context)) }
     val scope = rememberCoroutineScope()
     val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
     val active = if (activePane == 0) left else right
     val activeItems = if (activePane == 0) leftItems else rightItems
     val destination = if (activePane == 0) right else left
     val activeLoading = if (activePane == 0) leftLoading else rightLoading
+
+    val requestManageStorage = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        storagePermissionGranted = hasExplorerStorageAccess(context)
+        status = if (storagePermissionGranted) "Erweiterter Speicherzugriff freigegeben."
+            else "Kein erweiterter Zugriff. Bitte Ordner über SAF auswählen oder Berechtigung erteilen."
+        if (storagePermissionGranted) {
+            val root = defaultExplorerInternalPane()
+            setPane(activePane, root)
+            refreshPane(activePane, root)
+        }
+    }
+
+    fun requestAllFilesAccessOrSaf() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            val intent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                Uri.parse("package:" + context.packageName))
+            runCatching { requestManageStorage.launch(intent) }
+                .onFailure {
+                    status = "Android-Einstellungsdialog nicht verfügbar. Ordnerfreigabe über SAF verwenden."
+                    treePicker.launch(active.treeUri)
+                }
+        } else {
+            storagePermissionGranted = hasExplorerStorageAccess(context)
+            val root = defaultExplorerInternalPane()
+            setPane(activePane, root)
+            refreshPane(activePane, root)
+            if (!storagePermissionGranted) status = "Für vollständigen Dateizugriff bitte Android-Speicherzugriff freigeben oder SAF verwenden."
+        }
+    }
 
     fun savePane(key: String, pane: ExplorerPaneState) {
         prefs.edit().putString("${key}_tree", pane.tree)
@@ -233,11 +267,7 @@ fun NebulaExplorerScreen() {
             Column(horizontalAlignment = Alignment.End) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Surface(color = ExplorerPanel, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, ExplorerBlue.copy(alpha = .45f))) {
-                        Row(Modifier.clickable {
-                            val root = defaultExplorerInternalPane()
-                            setPane(activePane, root)
-                            refreshPane(activePane, root)
-                        }.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.clickable { requestAllFilesAccessOrSaf() }.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Storage, null, tint = ExplorerBlue, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(5.dp))
                             Text("Speicher", color = Color.White, fontSize = 11.sp)
@@ -770,6 +800,12 @@ private fun RowScope.ExplorerAction(label: String, icon: androidx.compose.ui.gra
         Icon(icon, null, tint = if (enabled) ExplorerBlue else ExplorerMuted.copy(alpha = .4f), modifier = Modifier.size(18.dp))
         Text(label, color = if (enabled) Color.White else ExplorerMuted.copy(alpha = .4f), fontSize = 8.sp, maxLines = 1)
     }
+}
+
+private fun hasExplorerStorageAccess(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return Environment.isExternalStorageManager()
+    return Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
+        context.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 }
 
 private fun defaultExplorerInternalPane(): ExplorerPaneState {
