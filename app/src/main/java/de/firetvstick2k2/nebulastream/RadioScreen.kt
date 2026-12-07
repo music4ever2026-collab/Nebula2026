@@ -563,6 +563,19 @@ private fun NebulaRadioLandscapeCockpit(
         }
     }
 
+    LaunchedEffect(playing) {
+        if (playing) {
+            val runtimePrefs = context.getSharedPreferences("nebula_radio_runtime", Context.MODE_PRIVATE)
+            while (true) {
+                val latestSessionId = runtimePrefs.getInt("audio_session_id", 0)
+                if (latestSessionId != radioAudioSessionId) {
+                    radioAudioSessionId = latestSessionId
+                }
+                kotlinx.coroutines.delay(300)
+            }
+        }
+    }
+
     DisposableEffect(audioSessionId, playing) {
         var visualizer: Visualizer? = null
         if (playing && audioSessionId > 0) {
