@@ -2,6 +2,8 @@ package de.firetvstick2k2.nebulastream
 
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.Media
 import org.videolan.libvlc.MediaPlayer
@@ -31,8 +33,10 @@ class NebulaLibVlcSession(
         // The layout must already be attached to the window before attachViews().
         mediaPlayer.setEventListener { event ->
             when (event.type) {
-                MediaPlayer.Event.Playing -> onPlaying()
-                MediaPlayer.Event.EncounteredError -> onError()
+                MediaPlayer.Event.Playing -> Handler(Looper.getMainLooper()).post { onPlaying() }
+                MediaPlayer.Event.EncounteredError -> Handler(Looper.getMainLooper()).post {
+                    onError("LibVLC Event.EncounteredError (eventType=\${event.type})")
+                }
             }
         }
         mediaPlayer.attachViews(videoLayout, null, false, false)
