@@ -402,7 +402,7 @@ fun NebulaExplorerScreen() {
         Spacer(Modifier.height(7.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
             ExplorerAction("Neu", Icons.Default.CreateNewFolder, enabled = active.ready && !busy) { nameValue = ""; dialog = "new" }
-            ExplorerAction("Umben.", Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
+            ExplorerAction("Umbenennen", Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
                 nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
             }
             ExplorerAction("Kopieren", Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
@@ -412,7 +412,7 @@ fun NebulaExplorerScreen() {
                     }
                 }
             }
-            ExplorerAction("Verschieb.", Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
+            ExplorerAction("Verschieben", Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
                 runOperation("Verschieben") {
                     activeItems.filter { it.id in selectedIds }.forEach {
                         copyExplorerEntryBetween(context, active, it, destination)
@@ -536,7 +536,7 @@ fun NebulaExplorerScreen() {
                     Text("Typ: ${if (entry.isDirectory) "Ordner" else entry.mimeType}", color = ExplorerMuted)
                     Text("Größe: ${Formatter.formatFileSize(context, entry.size)}", color = ExplorerMuted)
                     Text("Geändert: ${if (entry.modified > 0) java.text.DateFormat.getDateTimeInstance().format(java.util.Date(entry.modified)) else "Unbekannt"}", color = ExplorerMuted)
-                    Text("Pfad: ${active.adbPath.ifBlank { active.pathNames.joinToString("/") }}", color = ExplorerMuted, fontSize = 10.sp)
+                    Text("Pfad: ${active.filePath.ifBlank { active.adbPath.ifBlank { active.pathNames.joinToString("/") } }}", color = ExplorerMuted, fontSize = 10.sp)
                 }
             },
             confirmButton = { TextButton(onClick = { infoEntry = null }) { Text("Schließen", color = ExplorerBlue) } }
@@ -797,7 +797,7 @@ private fun RowScope.ExplorerAction(label: String, icon: androidx.compose.ui.gra
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(icon, null, tint = if (enabled) ExplorerBlue else ExplorerMuted.copy(alpha = .4f), modifier = Modifier.size(18.dp))
-        Text(label, color = if (enabled) Color.White else ExplorerMuted.copy(alpha = .4f), fontSize = 8.sp, maxLines = 1)
+        Text(label, color = if (enabled) Color.White else ExplorerMuted.copy(alpha = .4f), fontSize = 7.sp, lineHeight = 8.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -902,8 +902,11 @@ private fun parentExplorerFolder(pane: ExplorerPaneState): ExplorerPaneState =
         if (pane.filePath == root || !parent.startsWith(root + File.separator)) pane
         else pane.copy(documentId = parent, filePath = parent, pathNames = pane.pathNames.dropLast(1))
     } else if (pane.adbPath.isNotBlank()) {
-        val parent = File(pane.adbPath).parentFile?.absolutePath ?: pane.adbPath
-        pane.copy(documentId = parent, adbPath = parent, pathNames = pane.pathNames.dropLast(1))
+        if (pane.pathNames.isEmpty()) pane
+        else {
+            val parent = File(pane.adbPath).parentFile?.absolutePath ?: pane.adbPath
+            pane.copy(documentId = parent, adbPath = parent, pathNames = pane.pathNames.dropLast(1))
+        }
     } else {
         val ids = pane.documentIds.dropLast(1)
         val parentId = ids.lastOrNull() ?: pane.documentId
