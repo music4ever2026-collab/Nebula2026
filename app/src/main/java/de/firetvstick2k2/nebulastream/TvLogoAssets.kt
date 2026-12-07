@@ -13,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -30,16 +31,22 @@ private object TvLogoAssets {
             .replace("&", " and ")
             .replace(Regex("[^a-z0-9]+"), "-")
             .trim('-')
+        fun variants(raw: String): List<String> {
+            val cleaned = raw.trim()
+                .replace(Regex("(?i)^\\s*(de\\s*[-:]\\s*|de\\s+)"), "")
+                .replace(Regex("(?i)^\\s*(de|germany)[._-]+"), "")
+                .trim()
+            val base = slug(cleaned)
+            if (base.isBlank()) return emptyList()
+            val withoutHd = base.replace(Regex("(?i)(-hd)+$"), "")
+            return listOf(base, withoutHd).distinct()
+        }
         val ids = listOf(channel.tvgId, channel.tvgId.substringBefore('.'), channel.name)
             .filter { it.isNotBlank() }
         val candidates = linkedSetOf<String>()
-        ids.forEach { raw ->
-            val base = slug(raw)
-            if (base.isNotBlank()) {
-                candidates += "$base.png"
-                candidates += "$base-hd.png"
-                candidates += base.replace("-hd", "") + ".png"
-            }
+        ids.flatMap(::variants).forEach { base ->
+            candidates += "$base.png"
+            candidates += "$base-hd.png"
         }
         val match = candidates.firstOrNull { it in names } ?: return null
         return "file:///android_asset/tvlogos/$match"
@@ -47,19 +54,19 @@ private object TvLogoAssets {
 }
 
 @Composable
-fun TvChannelLogo(channel: TvChannel, modifier: Modifier = Modifier) {
+fun TvChannelLogo(channel: TvChannel, modifier: Modifier = Modifier, size: Dp = 44.dp) {
     val context = LocalContext.current
     val uri = remember(channel.name, channel.tvgId) { TvLogoAssets.resolve(context, channel) }
     if (uri != null) {
         AsyncImage(
             model = uri,
             contentDescription = channel.name,
-            modifier = modifier.size(44.dp),
+            modifier = modifier.size(size),
             contentScale = ContentScale.Fit
         )
     } else {
         Box(
-            modifier = modifier.size(44.dp).clip(RoundedCornerShape(8.dp))
+            modifier = modifier.size(size).clip(RoundedCornerShape(8.dp))
                 .background(Color(0xFF101A26)),
             contentAlignment = Alignment.Center
         ) {
