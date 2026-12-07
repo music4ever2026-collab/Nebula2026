@@ -442,6 +442,10 @@ private fun DivxFullscreenPlayer(
     var playbackEngine by remember(video.uri) { mutableStateOf("Media3") }
     var vlcErrorMessage by remember(video.uri) { mutableStateOf<String?>(null) }
     var vlcSession by remember(video.uri) { mutableStateOf<NebulaLibVlcSession?>(null) }
+    var controlsVisible by remember { mutableStateOf(false) }
+    var vlcPositionMs by remember(video.uri) { mutableLongStateOf(0L) }
+    var vlcDurationMs by remember(video.uri) { mutableLongStateOf(0L) }
+    var vlcIsPlaying by remember(video.uri) { mutableStateOf(false) }
     val latestVlcSession by rememberUpdatedState(vlcSession)
     LaunchedEffect(playbackEngine, player) {
         if (playbackEngine == "Media3") {
@@ -484,10 +488,6 @@ private fun DivxFullscreenPlayer(
         }
     }
 
-    var controlsVisible by remember { mutableStateOf(false) }
-    var vlcPositionMs by remember(video.uri) { mutableLongStateOf(0L) }
-    var vlcDurationMs by remember(video.uri) { mutableLongStateOf(0L) }
-    var vlcIsPlaying by remember(video.uri) { mutableStateOf(false) }
     var gestureMessage by remember { mutableStateOf<String?>(null) }
     var aspectModeIndex by remember(video.uri) { mutableIntStateOf(0) }
     val aspectModes = listOf(
