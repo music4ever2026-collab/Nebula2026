@@ -62,6 +62,9 @@ dependencies {
     implementation("androidx.media3:media3-session:1.9.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.9.1")
     implementation("androidx.media3:media3-ui:1.9.1")
+
+    // Independent fallback engine; Media3 remains the default player.
+    implementation("org.videolan.android:libvlc-all:3.7.8")
     implementation("androidx.room:room-runtime:2.8.1")
     implementation("io.coil-kt:coil-compose:2.7.0")
 

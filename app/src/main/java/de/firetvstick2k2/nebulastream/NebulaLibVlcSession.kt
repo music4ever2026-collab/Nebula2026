@@ -1,0 +1,68 @@
+package de.firetvstick2k2.nebulastream
+
+import android.content.Context
+import android.net.Uri
+import org.videolan.libvlc.LibVLC
+import org.videolan.libvlc.Media
+import org.videolan.libvlc.MediaPlayer
+import org.videolan.libvlc.util.VLCVideoLayout
+
+/**
+ * Small independent LibVLC playback session.
+ *
+ * The existing Media3 player remains the default. This controller is intended
+ * for an explicit fallback path after the LibVLC engine has been validated.
+ * The caller owns the VLCVideoLayout and must call release() when finished.
+ */
+class NebulaLibVlcSession(
+    context: Context,
+    private val videoLayout: VLCVideoLayout,
+    mediaUri: Uri,
+    options: List<String> = emptyList()
+) {
+    private val libVlc = LibVLC(context.applicationContext, ArrayList(options))
+    private val mediaPlayer = MediaPlayer(libVlc)
+    private var released = false
+
+    init {
+        mediaPlayer.attachViews(videoLayout, null, false, false)
+        val media = Media(libVlc, mediaUri)
+        try {
+            mediaPlayer.media = media
+        } finally {
+            media.release()
+        }
+        mediaPlayer.play()
+    }
+
+    fun play() {
+        if (!released) mediaPlayer.play()
+    }
+
+    fun pause() {
+        if (!released) mediaPlayer.pause()
+    }
+
+    fun seekTo(positionMs: Long) {
+        if (!released && mediaPlayer.isSeekable) {
+            mediaPlayer.time = positionMs.coerceAtLeast(0L)
+        }
+    }
+
+    fun currentPositionMs(): Long =
+        if (released) 0L else mediaPlayer.time.coerceAtLeast(0L)
+
+    fun durationMs(): Long =
+        if (released) 0L else mediaPlayer.length.coerceAtLeast(0L)
+
+    fun isPlaying(): Boolean = !released && mediaPlayer.isPlaying
+
+    fun release() {
+        if (released) return
+        released = true
+        mediaPlayer.stop()
+        mediaPlayer.detachViews()
+        mediaPlayer.release()
+        libVlc.release()
+    }
+}
