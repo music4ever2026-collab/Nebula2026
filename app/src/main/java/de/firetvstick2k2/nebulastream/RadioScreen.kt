@@ -416,6 +416,19 @@ fun NebulaRadioScreen() {
         }
     }
 
+    LaunchedEffect(playing) {
+        if (playing) {
+            val runtimePrefs = context.getSharedPreferences("nebula_radio_runtime", Context.MODE_PRIVATE)
+            while (true) {
+                val latestSessionId = runtimePrefs.getInt("audio_session_id", 0)
+                if (latestSessionId != radioAudioSessionId) {
+                    radioAudioSessionId = latestSessionId
+                }
+                kotlinx.coroutines.delay(300)
+            }
+        }
+    }
+
     BackHandler(enabled = showLandscapeCockpit) {
         showLandscapeCockpit = false
         hostActivity?.requestedOrientation = previousRadioOrientation
@@ -560,19 +573,6 @@ private fun NebulaRadioLandscapeCockpit(
         onDispose {
             view.keepScreenOn = false
             controller?.show(WindowInsetsCompat.Type.systemBars())
-        }
-    }
-
-    LaunchedEffect(playing) {
-        if (playing) {
-            val runtimePrefs = context.getSharedPreferences("nebula_radio_runtime", Context.MODE_PRIVATE)
-            while (true) {
-                val latestSessionId = runtimePrefs.getInt("audio_session_id", 0)
-                if (latestSessionId != radioAudioSessionId) {
-                    radioAudioSessionId = latestSessionId
-                }
-                kotlinx.coroutines.delay(300)
-            }
         }
     }
 
