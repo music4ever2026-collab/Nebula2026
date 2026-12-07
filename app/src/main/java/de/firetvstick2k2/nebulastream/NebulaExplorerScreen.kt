@@ -639,6 +639,54 @@ private fun deleteExplorerEntry(context: Context, tree: Uri, entry: ExplorerEntr
     DocumentsContract.deleteDocument(context.contentResolver, entry.uri)
 }
 
+private fun createExplorerSevenZip(context: Context, pane: ExplorerPaneState, selected: List<ExplorerEntry>, archiveName: String, preset: Int) {
+    require(selected.isNotEmpty()) { "Keine Dateien ausgewählt." }
+    val sources = mutableListOf<NebulaExplorerArchive.Source>()
+    fun add(entry: ExplorerEntry, sourcePane: ExplorerPaneState, prefix: String) {
+        val path = if (prefix.isEmpty()) entry.name else "$prefix/${entry.name}"
+        if (entry.isDirectory) {
+            sources += NebulaExplorerArchive.Source(path, true)
+            val childPane = openExplorerFolder(sourcePane, entry)
+            listExplorerChildren(context, childPane).forEach { child -> add(child, childPane, path) }
+        } else {
+            sources += NebulaExplorerArchive.Source(path, false) { openExplorerSourceInput(context, sourcePane, entry) }
+        }
+    }
+    selected.forEach { add(it, pane, "") }
+    openExplorerTargetOutput(context, pane, archiveName, "application/x-7z-compressed").use { output ->
+        NebulaExplorerArchive.createSevenZip(output, context.cacheDir, sources.asSequence(), preset)
+    }
+}
+
+private fun extractExplorerSevenZip(context: Context, pane: ExplorerPaneState, archive: ExplorerEntry, password: CharArray?) {
+    val folders = mutableMapOf("" to pane)
+    fun ensureFolder(relative: String): ExplorerPaneState {
+        folders[relative]?.let { return it }
+        val parentPath = relative.substringBeforeLast("/", "")
+        val folderName = relative.substringAfterLast("/")
+        val parent = ensureFolder(parentPath)
+        val child = if (parent.adbPath.isNotBlank()) {
+            val path = File(parent.adbPath, folderName).absolutePath
+            check(NebulaIadbBridge.createDirectory(path) || File(path).isDirectory) { "Ordner konnte nicht angelegt werden: $path" }
+            parent.copy(documentId = path, adbPath = path, rootName = folderName)
+        } else {
+            val created = DocumentsContract.createDocument(context.contentResolver, explorerParentUri(parent), DocumentsContract.Document.MIME_TYPE_DIR, folderName)
+                ?: error("Ordner konnte nicht angelegt werden: $folderName")
+            parent.copy(documentId = DocumentsContract.getDocumentId(created), rootName = folderName)
+        }
+        folders[relative] = child
+        return child
+    }
+    NebulaExplorerArchive.extractSevenZip(
+        openExplorerSourceInput(context, pane, archive), context.cacheDir, password,
+        createDirectory = { path -> ensureFolder(path) },
+        openOutput = { path ->
+            val parentPath = path.substringBeforeLast("/", "")
+            val fileName = path.substringAfterLast("/")
+            openExplorerTargetOutput(context, ensureFolder(parentPath), fileName, "application/octet-stream")
+        }
+    )
+}
 private fun createExplorerZip(context: Context, pane: ExplorerPaneState, selected: List<ExplorerEntry>, archiveName: String, compressionLevel: Int) {
     require(selected.isNotEmpty()) { "Keine Dateien ausgewählt." }
     val sources = mutableListOf<NebulaExplorerArchive.Source>()
