@@ -854,8 +854,8 @@ private fun NebulaHome(
                             "Radio" to "📻",
                             "Browser" to "🌐",
                             "Discovery" to "✨",
-                            "DivX" to "▶",
-                            "MP3" to "♫",
+                            "DivX" to "🎬",
+                            "MP3" to "🎵",
                             "Explorer" to "📁"
                         ).forEach { (label, glyph) ->
                             val selected = selectedSection == label
@@ -868,14 +868,8 @@ private fun NebulaHome(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                when (label) {
-                                    "DivX" -> Icon(Icons.Filled.PlayArrow, contentDescription = "DivX",
-                                        tint = if (selected) NeonBlue else MutedText, modifier = Modifier.size(19.dp))
-                                    "MP3" -> Icon(Icons.Filled.MusicNote, contentDescription = "MP3",
-                                        tint = if (selected) NeonBlue else MutedText, modifier = Modifier.size(19.dp))
-                                    else -> Text(glyph, fontSize = 16.sp, lineHeight = 17.sp,
-                                        color = if (selected) NeonBlue else MutedText)
-                                }
+                                Text(glyph, fontSize = 16.sp, lineHeight = 17.sp,
+                                    color = if (selected) NeonBlue else MutedText)
                                 Text(
                                     label,
                                     maxLines = 1,
