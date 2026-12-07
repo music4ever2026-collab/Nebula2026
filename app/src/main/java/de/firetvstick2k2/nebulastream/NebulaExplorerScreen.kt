@@ -98,6 +98,7 @@ fun NebulaExplorerScreen() {
     var status by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var showAdbRoots by remember { mutableStateOf(false) }
+    var adbRoots by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     val iadbStatus by NebulaIadbBridge.status.collectAsState()
     val scope = rememberCoroutineScope()
     val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
@@ -182,7 +183,24 @@ fun NebulaExplorerScreen() {
                         }
                     }
                     Surface(color = ExplorerPanel, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, ExplorerBlue.copy(alpha = .45f))) {
-                        Row(Modifier.clickable { if (NebulaIadbBridge.isConnected()) showAdbRoots = true else NebulaIadbBridge.connect(context) }.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.clickable {
+                            if (NebulaIadbBridge.isConnected()) {
+                                showAdbRoots = true
+                                scope.launch {
+                                    val roots = withContext(Dispatchers.IO) {
+                                        runCatching {
+                                            val array = JSONArray(NebulaIadbBridge.listAccessibleRootsJson())
+                                            (0 until array.length()).mapNotNull { index ->
+                                                val item = array.optJSONObject(index) ?: return@mapNotNull null
+                                                item.optString("name") to item.optString("path")
+                                            }
+                                        }
+                                    }
+                                    adbRoots = roots.getOrDefault(emptyList())
+                                    roots.exceptionOrNull()?.let { status = "ADB-Speicher konnten nicht ermittelt werden: ${it.message}" }
+                                }
+                            } else NebulaIadbBridge.connect(context)
+                        }.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Folder, null, tint = ExplorerBlue, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(5.dp))
                             Text("iAdb", color = Color.White, fontSize = 11.sp)
@@ -312,9 +330,12 @@ fun NebulaExplorerScreen() {
     if (showAdbRoots) {
         AlertDialog(onDismissRequest = { showAdbRoots = false }, containerColor = ExplorerPanel,
             title = { Text("ADB-Speicher öffnen", color = Color.White) },
-            text = { Column { listOf("Interner Speicher" to "/storage/emulated/0", "Android / data" to "/storage/emulated/0/Android/data", "Android / obb" to "/storage/emulated/0/Android/obb", "Speicherübersicht" to "/storage").forEach { (label, path) ->
-                TextButton(onClick = { showAdbRoots = false; val root = ExplorerPaneState(documentId = path, rootName = label, adbPath = path); setPane(activePane, root); refreshPane(activePane, root) }) { Text(label, color = ExplorerBlue) }
-            } } },
+            text = { Column {
+                if (adbRoots.isEmpty()) Text("Keine zusätzlichen ADB-Verzeichnisse erreichbar. Prüfe iAdb-Freigabe und Wireless Debugging.", color = ExplorerMuted)
+                adbRoots.forEach { (label, path) ->
+                    TextButton(onClick = { showAdbRoots = false; val root = ExplorerPaneState(documentId = path, rootName = label, adbPath = path); setPane(activePane, root); refreshPane(activePane, root) }) { Text(label, color = ExplorerBlue) }
+                }
+            } },
             confirmButton = { TextButton(onClick = { showAdbRoots = false }) { Text("Schließen", color = ExplorerMuted) } })
     }
 
