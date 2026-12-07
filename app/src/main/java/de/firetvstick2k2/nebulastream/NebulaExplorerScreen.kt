@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import android.content.Context
+import android.os.Environment
 import android.content.Intent
 import android.net.Uri
 import android.os.ParcelFileDescriptor
@@ -81,9 +82,10 @@ private data class ExplorerPaneState(
     val pathNames: List<String> = emptyList(),
     val documentIds: List<String> = emptyList(),
     val rootName: String = "",
-    val adbPath: String = ""
+    val adbPath: String = "",
+    val filePath: String = ""
 ) {
-    val ready: Boolean get() = adbPath.isNotBlank() || (tree.isNotBlank() && documentId.isNotBlank())
+    val ready: Boolean get() = filePath.isNotBlank() || adbPath.isNotBlank() || (tree.isNotBlank() && documentId.isNotBlank())
     val treeUri: Uri? get() = tree.takeIf { it.isNotBlank() }?.let(Uri::parse)
 }
 
@@ -91,8 +93,9 @@ private data class ExplorerPaneState(
 fun NebulaExplorerScreen() {
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("nebula_explorer", Context.MODE_PRIVATE) }
-    var left by remember { mutableStateOf(loadExplorerPane(prefs, "left")) }
-    var right by remember { mutableStateOf(loadExplorerPane(prefs, "right")) }
+    val defaultInternalPane = remember(context) { defaultExplorerInternalPane() }
+    var left by remember { mutableStateOf(loadExplorerPane(prefs, "left").takeIf { it.ready } ?: defaultInternalPane) }
+    var right by remember { mutableStateOf(loadExplorerPane(prefs, "right").takeIf { it.ready } ?: defaultInternalPane) }
     var activePane by rememberSaveable { mutableIntStateOf(0) }
     var leftItems by remember { mutableStateOf<List<ExplorerEntry>>(emptyList()) }
     var rightItems by remember { mutableStateOf<List<ExplorerEntry>>(emptyList()) }
@@ -135,7 +138,8 @@ fun NebulaExplorerScreen() {
             .putString("${key}_names", JSONArray(pane.pathNames).toString())
             .putString("${key}_ids", JSONArray(pane.documentIds).toString())
             .putString("${key}_root", pane.rootName)
-            .putString("${key}_adb", pane.adbPath).apply()
+            .putString("${key}_adb", pane.adbPath)
+            .putString("${key}_file", pane.filePath).apply()
     }
     fun setPane(index: Int, pane: ExplorerPaneState) {
         if (index == 0) left = pane else right = pane
@@ -173,8 +177,8 @@ fun NebulaExplorerScreen() {
         }
     }
 
-    LaunchedEffect(left.tree, left.documentId, left.adbPath) { refreshPane(0, left) }
-    LaunchedEffect(right.tree, right.documentId, right.adbPath) { refreshPane(1, right) }
+    LaunchedEffect(left.tree, left.documentId, left.adbPath, left.filePath) { refreshPane(0, left) }
+    LaunchedEffect(right.tree, right.documentId, right.adbPath, right.filePath) { refreshPane(1, right) }
 
     fun runOperation(label: String, onSuccess: () -> Unit = {}, block: suspend () -> Unit) {
         if (busy) return
@@ -229,7 +233,11 @@ fun NebulaExplorerScreen() {
             Column(horizontalAlignment = Alignment.End) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Surface(color = ExplorerPanel, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, ExplorerBlue.copy(alpha = .45f))) {
-                        Row(Modifier.clickable { treePicker.launch(active.treeUri) }.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.clickable {
+                            val root = defaultExplorerInternalPane()
+                            setPane(activePane, root)
+                            refreshPane(activePane, root)
+                        }.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Storage, null, tint = ExplorerBlue, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(5.dp))
                             Text("Speicher", color = Color.White, fontSize = 11.sp)
@@ -458,6 +466,8 @@ fun NebulaExplorerScreen() {
                                         ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE)
                                         ?: error("Datei kann nicht zum Schreiben geöffnet werden.")
                                     ParcelFileDescriptor.AutoCloseOutputStream(descriptor).use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                                } else if (currentPane.filePath.isNotBlank()) {
+                                    File(currentEntry.id).outputStream().use { it.write(content.toByteArray(Charsets.UTF_8)) }
                                 } else {
                                     context.contentResolver.openOutputStream(currentEntry.uri, "wt")?.use {
                                         it.write(content.toByteArray(Charsets.UTF_8))
@@ -530,14 +540,20 @@ fun NebulaExplorerScreen() {
                     dialog = null
                     if (value.isNotBlank()) runOperation(if (action == "new") "Ordner anlegen" else "Umbenennen") {
                         if (action == "new") {
-                            if (active.adbPath.isNotBlank()) check(NebulaIadbBridge.createDirectory(File(active.adbPath, value).absolutePath)) { "Ordner konnte nicht angelegt werden" }
-                            else DocumentsContract.createDocument(context.contentResolver, explorerParentUri(active), DocumentsContract.Document.MIME_TYPE_DIR, value)
-                                ?: error("Ordner konnte nicht angelegt werden")
+                            when {
+                                active.filePath.isNotBlank() -> check(File(active.filePath, value).mkdirs()) { "Ordner konnte nicht angelegt werden" }
+                                active.adbPath.isNotBlank() -> check(NebulaIadbBridge.createDirectory(File(active.adbPath, value).absolutePath)) { "Ordner konnte nicht angelegt werden" }
+                                else -> DocumentsContract.createDocument(context.contentResolver, explorerParentUri(active), DocumentsContract.Document.MIME_TYPE_DIR, value)
+                                    ?: error("Ordner konnte nicht angelegt werden")
+                            }
                         } else {
                             val entry = activeItems.firstOrNull { it.id in selectedIds } ?: error("Keine Datei ausgewählt")
-                            if (active.adbPath.isNotBlank()) check(NebulaIadbBridge.rename(entry.id, value)) { "Umbenennen fehlgeschlagen" }
-                            else DocumentsContract.renameDocument(context.contentResolver, entry.uri, value)
-                                ?: error("Umbenennen wurde vom Speicheranbieter abgelehnt")
+                            when {
+                                active.filePath.isNotBlank() -> check(File(entry.id).renameTo(File(File(entry.id).parentFile, value))) { "Umbenennen fehlgeschlagen" }
+                                active.adbPath.isNotBlank() -> check(NebulaIadbBridge.rename(entry.id, value)) { "Umbenennen fehlgeschlagen" }
+                                else -> DocumentsContract.renameDocument(context.contentResolver, entry.uri, value)
+                                    ?: error("Umbenennen wurde vom Speicheranbieter abgelehnt")
+                            }
                         }
                     }
                 }) { Text("Speichern", color = ExplorerBlue) }
@@ -604,7 +620,7 @@ fun NebulaExplorerScreen() {
             confirmButton = { TextButton(onClick = {
                 dialog = null
                 runOperation("Löschen") {
-                    activeItems.filter { it.id in selectedIds }.forEach { if (active.adbPath.isNotBlank()) check(NebulaIadbBridge.delete(it.id)) { "Löschen fehlgeschlagen: ${it.name}" } else deleteExplorerEntry(context, active.treeUri!!, it) }
+                    activeItems.filter { it.id in selectedIds }.forEach { deleteExplorerEntryFromPane(context, active, it) }
                 }
             }) { Text("Löschen", color = Color(0xFFFF6B6B)) } },
             dismissButton = { TextButton(onClick = { dialog = null }) { Text("Abbrechen", color = ExplorerMuted) } }
@@ -756,6 +772,17 @@ private fun RowScope.ExplorerAction(label: String, icon: androidx.compose.ui.gra
     }
 }
 
+private fun defaultExplorerInternalPane(): ExplorerPaneState {
+    val root = runCatching { Environment.getExternalStorageDirectory().canonicalFile }
+        .getOrElse { File("/storage/emulated/0") }
+    return ExplorerPaneState(
+        documentId = root.absolutePath,
+        documentIds = listOf(root.absolutePath),
+        rootName = "Interner Speicher",
+        filePath = root.absolutePath
+    )
+}
+
 private fun loadExplorerPane(prefs: android.content.SharedPreferences, key: String): ExplorerPaneState {
     val names = runCatching {
         val array = JSONArray(prefs.getString("${key}_names", "[]"))
@@ -767,11 +794,23 @@ private fun loadExplorerPane(prefs: android.content.SharedPreferences, key: Stri
         pathNames = names,
         documentIds = runCatching { val ids = JSONArray(prefs.getString("${key}_ids", "[]")); (0 until ids.length()).map { ids.getString(it) } }.getOrDefault(emptyList()),
         rootName = prefs.getString("${key}_root", "").orEmpty(),
-        adbPath = prefs.getString("${key}_adb", "").orEmpty()
+        adbPath = prefs.getString("${key}_adb", "").orEmpty(),
+        filePath = prefs.getString("${key}_file", "").orEmpty()
     )
 }
 
 private fun listExplorerChildren(context: Context, pane: ExplorerPaneState): List<ExplorerEntry> {
+    if (pane.filePath.isNotBlank()) {
+        val folder = File(pane.filePath)
+        check(folder.isDirectory) { "Kein Ordner oder nicht erreichbar: ${pane.filePath}" }
+        val children = folder.listFiles() ?: error("Ordner kann nicht gelesen werden: ${pane.filePath}")
+        return children.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }).map { file ->
+            val mime = if (file.isDirectory) DocumentsContract.Document.MIME_TYPE_DIR
+                else java.net.URLConnection.guessContentTypeFromName(file.name) ?: "application/octet-stream"
+            ExplorerEntry(file.absolutePath, file.name, Uri.fromFile(file), file.isDirectory, mime,
+                if (file.isFile) file.length() else 0L, file.lastModified())
+        }
+    }
     if (pane.adbPath.isNotBlank()) {
         val array = JSONArray(NebulaIadbBridge.listFilesJson(pane.adbPath))
         return (0 until array.length()).mapNotNull { index ->
@@ -815,11 +854,19 @@ private fun explorerParentUri(pane: ExplorerPaneState): Uri =
     DocumentsContract.buildDocumentUriUsingTree(pane.treeUri!!, pane.documentId)
 
 private fun openExplorerFolder(pane: ExplorerPaneState, entry: ExplorerEntry): ExplorerPaneState =
-    if (pane.adbPath.isNotBlank()) pane.copy(documentId = entry.id, adbPath = entry.id, pathNames = pane.pathNames + entry.name)
-    else pane.copy(documentId = entry.id, pathNames = pane.pathNames + entry.name, documentIds = pane.documentIds + entry.id)
+    when {
+        pane.filePath.isNotBlank() -> pane.copy(documentId = entry.id, filePath = entry.id, pathNames = pane.pathNames + entry.name)
+        pane.adbPath.isNotBlank() -> pane.copy(documentId = entry.id, adbPath = entry.id, pathNames = pane.pathNames + entry.name)
+        else -> pane.copy(documentId = entry.id, pathNames = pane.pathNames + entry.name, documentIds = pane.documentIds + entry.id)
+    }
 
 private fun parentExplorerFolder(pane: ExplorerPaneState): ExplorerPaneState =
-    if (pane.adbPath.isNotBlank()) {
+    if (pane.filePath.isNotBlank()) {
+        val parent = File(pane.filePath).parentFile?.absolutePath ?: pane.filePath
+        val root = pane.documentIds.firstOrNull() ?: pane.filePath
+        if (pane.filePath == root) pane
+        else pane.copy(documentId = parent, filePath = parent, pathNames = pane.pathNames.dropLast(1))
+    } else if (pane.adbPath.isNotBlank()) {
         val parent = File(pane.adbPath).parentFile?.absolutePath ?: pane.adbPath
         pane.copy(documentId = parent, adbPath = parent, pathNames = pane.pathNames.dropLast(1))
     } else {
@@ -1000,6 +1047,13 @@ private fun copyExplorerEntryBetween(
     entry: ExplorerEntry,
     targetPane: ExplorerPaneState
 ) {
+    if (sourcePane.filePath.isNotBlank() && targetPane.filePath.isNotBlank()) {
+        val source = File(entry.id)
+        val target = File(targetPane.filePath, entry.name)
+        if (source.isDirectory) source.copyRecursively(target, overwrite = false)
+        else source.copyTo(target, overwrite = false)
+        return
+    }
     if (sourcePane.adbPath.isNotBlank() && targetPane.adbPath.isNotBlank()) {
         check(NebulaIadbBridge.copy(entry.id, File(targetPane.adbPath, entry.name).absolutePath)) {
             "Kopieren fehlgeschlagen: ${entry.name}"
@@ -1007,7 +1061,11 @@ private fun copyExplorerEntryBetween(
         return
     }
     if (entry.isDirectory) {
-        val targetChild = if (targetPane.adbPath.isNotBlank()) {
+        val targetChild = if (targetPane.filePath.isNotBlank()) {
+            val path = File(targetPane.filePath, entry.name)
+            check(path.mkdir()) { "Zielordner konnte nicht angelegt werden: ${path.absolutePath}" }
+            targetPane.copy(documentId = path.absolutePath, filePath = path.absolutePath, rootName = entry.name)
+        } else if (targetPane.adbPath.isNotBlank()) {
             val path = File(targetPane.adbPath, entry.name).absolutePath
             check(NebulaIadbBridge.createDirectory(path)) { "Zielordner konnte nicht angelegt werden: $path" }
             targetPane.copy(documentId = path, adbPath = path, rootName = entry.name)
@@ -1031,6 +1089,7 @@ private fun copyExplorerEntryBetween(
 }
 
 private fun openExplorerSourceInput(context: Context, pane: ExplorerPaneState, entry: ExplorerEntry): java.io.InputStream {
+    if (pane.filePath.isNotBlank()) return File(entry.id).inputStream()
     if (pane.adbPath.isNotBlank()) {
         val descriptor = NebulaIadbBridge.openFile(entry.id, ParcelFileDescriptor.MODE_READ_ONLY)
             ?: error("Datei kann nicht geöffnet werden: ${entry.name}")
@@ -1046,6 +1105,11 @@ private fun openExplorerTargetOutput(
     fileName: String,
     mimeType: String
 ): java.io.OutputStream {
+    if (pane.filePath.isNotBlank()) {
+        val target = File(pane.filePath, fileName)
+        check(!target.exists()) { "Zieldatei existiert bereits: $fileName" }
+        return target.outputStream()
+    }
     if (pane.adbPath.isNotBlank()) {
         val target = File(pane.adbPath, fileName).absolutePath
         check(!File(target).exists()) { "Zieldatei existiert bereits: $fileName" }
@@ -1063,8 +1127,12 @@ private fun openExplorerTargetOutput(
 }
 
 private fun deleteExplorerEntryFromPane(context: Context, pane: ExplorerPaneState, entry: ExplorerEntry) {
-    if (pane.adbPath.isNotBlank()) {
+    if (pane.filePath.isNotBlank()) {
+        check(File(entry.id).deleteRecursively()) { "Löschen fehlgeschlagen: ${entry.name}" }
+    } else if (pane.adbPath.isNotBlank()) {
         check(NebulaIadbBridge.delete(entry.id)) { "Löschen fehlgeschlagen: ${entry.name}" }
+    } else if (pane.filePath.isNotBlank()) {
+        check(File(entry.id).deleteRecursively()) { "Löschen fehlgeschlagen: ${entry.name}" }
     } else {
         deleteExplorerEntry(context, pane.treeUri!!, entry)
     }
