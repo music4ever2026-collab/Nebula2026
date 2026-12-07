@@ -351,10 +351,10 @@ fun NebulaExplorerScreen() {
                         val next = openExplorerFolder(left, entry)
                         setPane(0, next); refreshPane(0, next)
                     } else openEntry(entry, left) },
-                    onBack = { if (left.pathNames.isNotEmpty()) {
+                    onBack = {
                         val next = parentExplorerFolder(left)
-                        setPane(0, next); refreshPane(0, next)
-                    } },
+                        if (next != left) { setPane(0, next); refreshPane(0, next) }
+                    },
                     onSelect = { id -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
                     onRefresh = { refreshPane(0, left) },
                     onPickRoot = { activePane = 0; treePicker.launch(left.treeUri) }
@@ -368,10 +368,10 @@ fun NebulaExplorerScreen() {
                         val next = openExplorerFolder(right, entry)
                         setPane(1, next); refreshPane(1, next)
                     } else openEntry(entry, right) },
-                    onBack = { if (right.pathNames.isNotEmpty()) {
+                    onBack = {
                         val next = parentExplorerFolder(right)
-                        setPane(1, next); refreshPane(1, next)
-                    } },
+                        if (next != right) { setPane(1, next); refreshPane(1, next) }
+                    },
                     onSelect = { id -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
                     onRefresh = { refreshPane(1, right) },
                     onPickRoot = { activePane = 1; treePicker.launch(right.treeUri) }
@@ -387,10 +387,10 @@ fun NebulaExplorerScreen() {
                     val next = openExplorerFolder(active, entry)
                     setPane(activePane, next); refreshPane(activePane, next)
                 } else openEntry(entry, active) },
-                onBack = { if (active.pathNames.isNotEmpty()) {
+                onBack = {
                     val next = parentExplorerFolder(active)
-                    setPane(activePane, next); refreshPane(activePane, next)
-                } },
+                    if (next != active) { setPane(activePane, next); refreshPane(activePane, next) }
+                },
                 onSelect = { id -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
                 onRefresh = { refreshPane(activePane, active) },
                 onPickRoot = { treePicker.launch(active.treeUri) }
