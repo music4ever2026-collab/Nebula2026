@@ -98,7 +98,7 @@ internal object NebulaExplorerArchive {
             val parameters = ZipParameters().apply {
                 setCompressionMethod(if (level == 0) CompressionMethod.STORE else CompressionMethod.DEFLATE)
                 setCompressionLevel(CompressionLevel.values()[level])
-                if (!password.isNullOrEmpty()) {
+                if (!(password == null || password.isEmpty())) {
                     setEncryptFiles(true)
                     setEncryptionMethod(EncryptionMethod.AES)
                     setAesKeyStrength(AesKeyStrength.KEY_STRENGTH_256)
@@ -283,7 +283,7 @@ internal object NebulaExplorerArchive {
     }
 
     private fun normalizeArchivePath(raw: String): String {
-        val replaced = raw.replace('\\\\', '/')
+        val replaced = raw.replace('\\', '/')
         require(!replaced.startsWith('/') && !Regex("^[A-Za-z]:").containsMatchIn(replaced)) {
             "Absolute Pfade sind in Archiven nicht erlaubt: $raw"
         }
