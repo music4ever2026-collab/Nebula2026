@@ -382,13 +382,30 @@ fun NebulaExplorerScreen() {
             title = { Text("ZIP-Archiv", color = Color.White) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Auswahl als ZIP packen", color = ExplorerBlue, fontWeight = FontWeight.Bold)
+                    Text("Auswahl packen", color = ExplorerBlue, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        listOf("ZIP", "7Z").forEach { format ->
+                            Row(Modifier.clickable { archiveFormat = format }.padding(end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = archiveFormat == format, onClick = { archiveFormat = format }, colors = RadioButtonDefaults.colors(selectedColor = ExplorerBlue))
+                                Text(format, color = Color.White)
+                            }
+                        }
+                    }
                     OutlinedTextField(value = archiveName, onValueChange = { archiveName = it }, singleLine = true, label = { Text("Archivname") })
                     Text("Packstufe: $compressionLevel · " + when (compressionLevel) { 0 -> "Nur speichern"; 1, 2 -> "Schnell"; 3, 4, 5, 6 -> "Normal"; 7, 8 -> "Hoch"; else -> "Maximum" }, color = ExplorerMuted, fontSize = 12.sp)
                     Slider(value = compressionLevel.toFloat(), onValueChange = { compressionLevel = it.toInt().coerceIn(0, 9) }, valueRange = 0f..9f, steps = 8)
-                    if (singleZip != null) {
+                    if (selectedArchive != null) {
                         Divider(color = ExplorerBlue.copy(alpha = .25f))
-                        TextButton(onClick = { dialog = null; runOperation("ZIP entpacken") { extractExplorerZip(context, active, singleZip) } }) { Text("Ausgewähltes ZIP hier entpacken", color = ExplorerBlue) }
+                        if (selectedArchive.name.endsWith(".7z", true)) {
+                            OutlinedTextField(value = archivePassword, onValueChange = { archivePassword = it }, singleLine = true, label = { Text("7z-Passwort (falls nötig)") })
+                        }
+                        TextButton(onClick = {
+                            dialog = null
+                            runOperation("Archiv entpacken") {
+                                if (selectedArchive.name.endsWith(".7z", true)) extractExplorerSevenZip(context, active, selectedArchive, archivePassword.takeIf { it.isNotEmpty() }?.toCharArray())
+                                else extractExplorerZip(context, active, selectedArchive)
+                            }
+                        }) { Text("Ausgewähltes Archiv hier entpacken", color = ExplorerBlue) }
                     }
                 }
             },
