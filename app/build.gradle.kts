@@ -1,3 +1,6 @@
+import java.net.URL
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -21,16 +24,15 @@ val downloadIadbAars = tasks.register("downloadIadbAars") {
         iadbArtifacts.forEach { (name, expectedGitSha) ->
             val output = outputDir.resolve(name)
             fun gitBlobSha(bytes: ByteArray): String {
-                val digest = java.security.MessageDigest.getInstance("SHA-1")
+                val digest = MessageDigest.getInstance("SHA-1")
                 digest.update("blob ${bytes.size}\u0000".toByteArray(Charsets.UTF_8))
-                return digest.digest(bytes).joinToString("") { "%02x".format(it) }
+                return digest.digest(bytes).joinToString("") { byte -> byte.toUByte().toString(16).padStart(2, '0') }
             }
             if (!output.exists() || gitBlobSha(output.readBytes()) != expectedGitSha) {
-                val url = java.net.URL("https://raw.githubusercontent.com/FileContainer/iAdb-api/$iadbRevision/release/$name")
-                val connection = url.openConnection().apply {
-                    connectTimeout = 20000
-                    readTimeout = 30000
-                }
+                val url = URL("https://raw.githubusercontent.com/FileContainer/iAdb-api/$iadbRevision/release/$name")
+                val connection = url.openConnection()
+                connection.connectTimeout = 20000
+                connection.readTimeout = 30000
                 val bytes = connection.getInputStream().use { it.readBytes() }
                 check(gitBlobSha(bytes) == expectedGitSha) { "iAdb-Datei $name hat eine unerwartete Prüfsumme" }
                 output.writeBytes(bytes)
