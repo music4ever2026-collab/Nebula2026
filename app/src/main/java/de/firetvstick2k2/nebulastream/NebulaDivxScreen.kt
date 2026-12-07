@@ -522,7 +522,7 @@ private fun DivxFullscreenPlayer(
                                             }
                                         )
                                     }.getOrElse { failure ->
-                                        vlcErrorMessage = "LibVLC konnte nicht gestartet werden.\n\${failure.javaClass.simpleName}: \${failure.message ?: "Keine Fehlerbeschreibung"}"
+                                        vlcErrorMessage = "LibVLC konnte nicht gestartet werden.\n${failure.javaClass.simpleName}: ${failure.message ?: "Keine Fehlerbeschreibung"}"
                                         null
                                     }
                                 }
