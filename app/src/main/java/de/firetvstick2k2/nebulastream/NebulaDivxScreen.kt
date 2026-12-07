@@ -492,6 +492,7 @@ private fun DivxFullscreenPlayer(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Der Wechsel zu LibVLC wurde nicht erfolgreich abgeschlossen.", color = Color.White)
                     Text(message, color = Color(0xFFFFD6A0), fontSize = 12.sp)
+                    Text("Zusätzliches Protokoll: Downloads/NEBULA/NEBULA_LibVLC_*.txt", color = DivxBlue, fontSize = 11.sp)
                     Text("Diese Meldung verschwindet nach 15 Sekunden. Du kannst sie vorher schließen.", color = DivxMuted, fontSize = 11.sp)
                 }
             },
