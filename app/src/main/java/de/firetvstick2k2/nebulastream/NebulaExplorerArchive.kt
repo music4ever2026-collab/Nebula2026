@@ -108,7 +108,11 @@ internal object NebulaExplorerArchive {
             content.listFiles()?.forEach { file ->
                 if (file.isDirectory) zip.addFolder(file, parameters) else zip.addFile(file, parameters)
             }
-            FileInputStream(archiveFile).use { it.copyTo(output) }
+            check(archiveFile.isFile && archiveFile.length() > 32L) {
+                "7z-Archiv wurde nicht korrekt erzeugt (Datei leer oder unvollständig)."
+            }
+            FileInputStream(archiveFile).buffered().use { it.copyTo(output) }
+            output.flush()
         } finally {
             work.deleteRecursively()
         }
@@ -180,7 +184,16 @@ internal object NebulaExplorerArchive {
                 staged.forEach { (file, archivePath) ->
                     val entry = seven.createArchiveEntry(file, archivePath)
                     seven.putArchiveEntry(entry)
-                    if (file.isFile) FileInputStream(file).use { seven.write(it) }
+                    if (file.isFile) {
+                        FileInputStream(file).buffered().use { input ->
+                            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                if (count > 0) seven.write(buffer, 0, count)
+                            }
+                        }
+                    }
                     seven.closeArchiveEntry()
                 }
                 seven.finish()
