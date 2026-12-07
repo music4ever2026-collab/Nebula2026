@@ -808,6 +808,8 @@ private fun NebulaHome(
                                     ) {
                                         Row(Modifier.fillMaxWidth().padding(13.dp),
                                             verticalAlignment = Alignment.CenterVertically) {
+                                            TvChannelLogo(channel)
+                                            Spacer(Modifier.width(12.dp))
                                             Column(Modifier.weight(1f)) {
                                                 Text(channel.name, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                                 Text(
