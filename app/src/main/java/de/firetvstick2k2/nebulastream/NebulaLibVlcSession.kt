@@ -35,7 +35,7 @@ class NebulaLibVlcSession(
             when (event.type) {
                 MediaPlayer.Event.Playing -> Handler(Looper.getMainLooper()).post { onPlaying() }
                 MediaPlayer.Event.EncounteredError -> Handler(Looper.getMainLooper()).post {
-                    onError("LibVLC Event.EncounteredError (eventType=\${event.type})")
+                    onError("LibVLC Event.EncounteredError (eventType=${event.type})")
                 }
             }
         }
