@@ -441,11 +441,18 @@ private fun DivxFullscreenPlayer(
     }
     var playbackEngine by remember(video.uri) { mutableStateOf("Media3") }
     var vlcSession by remember(video.uri) { mutableStateOf<NebulaLibVlcSession?>(null) }
+    val latestVlcSession by rememberUpdatedState(vlcSession)
     LaunchedEffect(playbackEngine, player) {
-        if (playbackEngine == "Media3") player.play() else player.pause()
+        if (playbackEngine == "Media3") {
+            vlcSession?.release()
+            vlcSession = null
+            player.play()
+        } else {
+            player.pause()
+        }
     }
     DisposableEffect(video.uri) {
-        onDispose { vlcSession?.release(); vlcSession = null }
+        onDispose { latestVlcSession?.release() }
     }
     DisposableEffect(player, resumeKey) {
         onDispose {
