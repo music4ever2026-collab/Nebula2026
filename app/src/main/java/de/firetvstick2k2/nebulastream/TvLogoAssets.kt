@@ -39,7 +39,17 @@ private object TvLogoAssets {
             val base = slug(cleaned)
             if (base.isBlank()) return emptyList()
             val withoutHd = base.replace(Regex("(?i)(-hd)+$"), "")
-            return listOf(base, withoutHd).distinct()
+            val aliases = listOf(
+                withoutHd,
+                withoutHd.replace("prosieben", "pro7").replace("pro-sieben", "pro7"),
+                withoutHd.replace("pro-7", "pro7"),
+                withoutHd.replace("sat-1", "sat.1"),
+                withoutHd.replace("rtl-2", "rtl2"),
+                withoutHd.replace("tagesschau-24", "tagesschau24"),
+                withoutHd.replace("zdf-info", "zdfinfo"),
+                withoutHd.replace("zdf-neo", "zdfneo")
+            )
+            return (listOf(base, withoutHd) + aliases).distinct()
         }
         val ids = listOf(channel.tvgId, channel.tvgId.substringBefore('.'), channel.name)
             .filter { it.isNotBlank() }
