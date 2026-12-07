@@ -9,8 +9,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -77,8 +79,8 @@ private data class ExplorerPaneState(
 fun NebulaExplorerScreen() {
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("nebula_explorer", Context.MODE_PRIVATE) }
-    var left by rememberSaveable { mutableStateOf(loadExplorerPane(prefs, "left")) }
-    var right by rememberSaveable { mutableStateOf(loadExplorerPane(prefs, "right")) }
+    var left by remember { mutableStateOf(loadExplorerPane(prefs, "left")) }
+    var right by remember { mutableStateOf(loadExplorerPane(prefs, "right")) }
     var activePane by rememberSaveable { mutableIntStateOf(0) }
     var leftItems by remember { mutableStateOf<List<ExplorerEntry>>(emptyList()) }
     var rightItems by remember { mutableStateOf<List<ExplorerEntry>>(emptyList()) }
@@ -353,8 +355,7 @@ private fun ExplorerPane(
         if (descending) sorted.reversed() else sorted
     }
     Column(modifier.clip(RoundedCornerShape(12.dp)).background(ExplorerPanel)
-        .then(if (active) Modifier.padding(1.dp) else Modifier),
-        border = BorderStroke(if (active) 1.5.dp else 1.dp, if (active) ExplorerBlue else ExplorerBlue.copy(alpha = .22f))
+        .border(BorderStroke(if (active) 1.5.dp else 1.dp, if (active) ExplorerBlue else ExplorerBlue.copy(alpha = .22f)), RoundedCornerShape(12.dp))
     ) {
         Row(Modifier.fillMaxWidth().background(ExplorerCard).clickable { onActivate() }.padding(horizontal = 9.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -416,7 +417,7 @@ private fun ExplorerEntryCard(entry: ExplorerEntry, selected: Boolean, onOpen: (
 }
 
 @Composable
-private fun ExplorerAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, enabled: Boolean, onClick: () -> Unit) {
+private fun RowScope.ExplorerAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, enabled: Boolean, onClick: () -> Unit) {
     Column(
         Modifier.weight(1f).clip(RoundedCornerShape(9.dp))
             .background(if (enabled) ExplorerCard else ExplorerPanel)
