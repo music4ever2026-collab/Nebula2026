@@ -306,7 +306,7 @@ fun NebulaExplorerScreen() {
                     }
                 }
             }
-            ExplorerAction("Verschieb.", Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && (active.adbPath.isNotBlank() == destination.adbPath.isNotBlank()) && !busy) {
+            ExplorerAction("Verschieb.", Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
                 runOperation("Verschieben") {
                     activeItems.filter { it.id in selectedIds }.forEach {
                         copyExplorerEntryBetween(context, active, it, destination)
