@@ -105,6 +105,9 @@ object NebulaIadbBridge {
     fun listFilesJson(path: String): String =
         requireService().listFilesJson(path)
 
+    fun listAccessibleRootsJson(): String =
+        requireService().listAccessibleRootsJson()
+
     fun createDirectory(path: String): Boolean =
         requireService().createDirectory(path)
 
