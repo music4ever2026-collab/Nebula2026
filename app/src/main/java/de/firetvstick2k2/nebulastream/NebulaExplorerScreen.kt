@@ -3,6 +3,7 @@ package de.firetvstick2k2.nebulastream
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -296,22 +297,18 @@ fun NebulaExplorerScreen() {
             ExplorerAction("Umben.", Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
                 nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
             }
-            ExplorerAction("Kopieren", Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && destination.ready && (active.adbPath.isNotBlank() == destination.adbPath.isNotBlank()) && !busy) {
+            ExplorerAction("Kopieren", Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
                 runOperation("Kopieren") {
                     activeItems.filter { it.id in selectedIds }.forEach {
-                        if (active.adbPath.isNotBlank()) check(NebulaIadbBridge.copy(it.id, File(destination.adbPath, it.name).absolutePath)) { "Kopieren fehlgeschlagen: ${it.name}" }
-                        else copyExplorerEntry(context, active.treeUri!!, it, destination.treeUri!!, destination.documentId)
+                        copyExplorerEntryBetween(context, active, it, destination)
                     }
                 }
             }
             ExplorerAction("Verschieb.", Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && (active.adbPath.isNotBlank() == destination.adbPath.isNotBlank()) && !busy) {
                 runOperation("Verschieben") {
                     activeItems.filter { it.id in selectedIds }.forEach {
-                        if (active.adbPath.isNotBlank()) check(NebulaIadbBridge.move(it.id, File(destination.adbPath, it.name).absolutePath)) { "Verschieben fehlgeschlagen: ${it.name}" }
-                        else {
-                            copyExplorerEntry(context, active.treeUri!!, it, destination.treeUri!!, destination.documentId)
-                            deleteExplorerEntry(context, active.treeUri!!, it)
-                        }
+                        copyExplorerEntryBetween(context, active, it, destination)
+                        deleteExplorerEntryFromPane(context, active, it)
                     }
                 }
             }
@@ -584,4 +581,79 @@ private fun deleteExplorerEntry(context: Context, tree: Uri, entry: ExplorerEntr
         listExplorerChildren(context, pane).forEach { child -> deleteExplorerEntry(context, tree, child) }
     }
     DocumentsContract.deleteDocument(context.contentResolver, entry.uri)
+}
+
+private fun copyExplorerEntryBetween(
+    context: Context,
+    sourcePane: ExplorerPaneState,
+    entry: ExplorerEntry,
+    targetPane: ExplorerPaneState
+) {
+    if (sourcePane.adbPath.isNotBlank() && targetPane.adbPath.isNotBlank()) {
+        check(NebulaIadbBridge.copy(entry.id, File(targetPane.adbPath, entry.name).absolutePath)) {
+            "Kopieren fehlgeschlagen: \${entry.name}"
+        }
+        return
+    }
+    if (entry.isDirectory) {
+        val targetChild = if (targetPane.adbPath.isNotBlank()) {
+            val path = File(targetPane.adbPath, entry.name).absolutePath
+            check(NebulaIadbBridge.createDirectory(path)) { "Zielordner konnte nicht angelegt werden: $path" }
+            targetPane.copy(documentId = path, adbPath = path, rootName = entry.name)
+        } else {
+            val parent = explorerParentUri(targetPane)
+            val created = DocumentsContract.createDocument(
+                context.contentResolver, parent, DocumentsContract.Document.MIME_TYPE_DIR, entry.name
+            ) ?: error("Zielordner konnte nicht angelegt werden: \${entry.name}")
+            targetPane.copy(documentId = DocumentsContract.getDocumentId(created), rootName = entry.name)
+        }
+        val sourceChild = openExplorerFolder(sourcePane, entry)
+        listExplorerChildren(context, sourceChild).forEach { child ->
+            copyExplorerEntryBetween(context, sourceChild, child, targetChild)
+        }
+    } else {
+        val output = openExplorerTargetOutput(context, targetPane, entry.name, entry.mimeType)
+        output.use { destination ->
+            openExplorerSourceInput(context, sourcePane, entry).use { source -> source.copyTo(destination) }
+        }
+    }
+}
+
+private fun openExplorerSourceInput(context: Context, pane: ExplorerPaneState, entry: ExplorerEntry): java.io.InputStream {
+    if (pane.adbPath.isNotBlank()) {
+        val descriptor = NebulaIadbBridge.openFile(entry.id, ParcelFileDescriptor.MODE_READ_ONLY)
+            ?: error("Datei kann nicht geöffnet werden: \${entry.name}")
+        return ParcelFileDescriptor.AutoCloseInputStream(descriptor)
+    }
+    return context.contentResolver.openInputStream(entry.uri)
+        ?: error("Datei kann nicht gelesen werden: \${entry.name}")
+}
+
+private fun openExplorerTargetOutput(
+    context: Context,
+    pane: ExplorerPaneState,
+    fileName: String,
+    mimeType: String
+): java.io.OutputStream {
+    if (pane.adbPath.isNotBlank()) {
+        val target = File(pane.adbPath, fileName).absolutePath
+        val descriptor = NebulaIadbBridge.openFile(
+            target,
+            ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE
+        ) ?: error("Zieldatei kann nicht angelegt werden: $target")
+        return ParcelFileDescriptor.AutoCloseOutputStream(descriptor)
+    }
+    val created = DocumentsContract.createDocument(
+        context.contentResolver, explorerParentUri(pane), mimeType, fileName
+    ) ?: error("Zieldatei kann nicht angelegt werden: $fileName")
+    return context.contentResolver.openOutputStream(created, "w")
+        ?: error("Zieldatei kann nicht beschrieben werden: $fileName")
+}
+
+private fun deleteExplorerEntryFromPane(context: Context, pane: ExplorerPaneState, entry: ExplorerEntry) {
+    if (pane.adbPath.isNotBlank()) {
+        check(NebulaIadbBridge.delete(entry.id)) { "Löschen fehlgeschlagen: \${entry.name}" }
+    } else {
+        deleteExplorerEntry(context, pane.treeUri!!, entry)
+    }
 }
