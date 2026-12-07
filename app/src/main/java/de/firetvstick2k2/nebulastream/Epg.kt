@@ -50,7 +50,7 @@ private val EpgBlue = Color(0xFF087BFF)
 private val EpgBlueSoft = Color(0xFF69C9FF)
 private val EpgMuted = Color(0xFF9AA9B8)
 
-data class EpgChannel(val id: String, val displayName: String, val logoUrl: String = "")
+data class EpgChannel(val id: String, val displayName: String)
 data class EpgProgramme(
     val channelId: String,
     val title: String,
@@ -167,30 +167,27 @@ private fun saveProgrammes(context: Context, programmes: List<EpgProgramme>) {
 private fun readChannelCatalogue(context: Context): List<EpgChannel> {
     val file = epgCacheFile(context)
     require(file.exists() && file.length() > 0L) { "Bitte zuerst FreeEPG aktualisieren." }
-    val result = linkedMapOf<String, Pair<String, String>>()
+    val result = linkedMapOf<String, String>()
     GZIPInputStream(FileInputStream(file)).buffered().use { input ->
         val parser = Xml.newPullParser()
         parser.setInput(input, "UTF-8")
         var event = parser.eventType
         var id: String? = null
         var name = ""
-        var logo = ""
         while (event != XmlPullParser.END_DOCUMENT) {
             if (event == XmlPullParser.START_TAG) {
                 when (parser.name) {
-                    "channel" -> { id = parser.getAttributeValue(null, "id"); name = ""; logo = "" }
+                    "channel" -> { id = parser.getAttributeValue(null, "id"); name = "" }
                     "display-name" -> if (!id.isNullOrBlank() && name.isBlank()) name = parser.nextText().trim()
-                    "icon" -> if (!id.isNullOrBlank()) logo = parser.getAttributeValue(null, "src").orEmpty()
                 }
             } else if (event == XmlPullParser.END_TAG && parser.name == "channel") {
-                if (!id.isNullOrBlank() && name.isNotBlank()) result[id!!] = name to logo
+                if (!id.isNullOrBlank() && name.isNotBlank()) result[id!!] = name
                 id = null
             }
             event = parser.next()
         }
     }
-    return result.map { EpgChannel(it.key, it.value.first, it.value.second) }
-        .sortedBy { it.displayName.lowercase(Locale.getDefault()) }
+    return result.map { EpgChannel(it.key, it.value) }        .sortedBy { it.displayName.lowercase(Locale.getDefault()) }
 }
 
 private fun parseSelectedProgrammes(context: Context, selectedIds: Set<String>): List<EpgProgramme> {
@@ -422,11 +419,13 @@ fun EpgScreen(onClose: () -> Unit) {
                     Row(Modifier.fillMaxWidth().height(if (landscape) 46.dp else 52.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.width(68.dp).padding(end = 4.dp), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center) {
-                            if (!channel?.logoUrl.isNullOrBlank()) {
-                                AsyncImage(model = channel?.logoUrl, contentDescription = channel?.displayName,
-                                    modifier = Modifier.size(width = 48.dp, height = 27.dp), contentScale = ContentScale.Fit)
+                            if (channel != null) {
+                                TvChannelLogo(
+                                    channel = TvChannel(name = channel.displayName, streamUrl = "", tvgId = channel.id),
+                                    size = 36.dp
+                                )
                             } else {
-                                Text((channel?.displayName ?: id).take(9), color = EpgBlueSoft,
+                                Text(id.take(9), color = EpgBlueSoft,
                                     fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 2)
                             }
                         }
