@@ -375,7 +375,7 @@ fun NebulaExplorerScreen() {
     }
     if (dialog == "archive") {
         val selected = activeItems.filter { it.id in selectedIds }
-        val selectedArchive = selected.singleOrNull()?.takeIf { !it.isDirectory && (it.name.endsWith(".zip", true) || it.name.endsWith(".7z", true)) }
+        val selectedArchive = selected.singleOrNull()?.takeIf { !it.isDirectory && (it.name.endsWith(".zip", true) || it.name.endsWith(".7z", true) || it.name.endsWith(".rar", true)) }
         AlertDialog(
             onDismissRequest = { dialog = null },
             containerColor = ExplorerPanel,
@@ -396,14 +396,18 @@ fun NebulaExplorerScreen() {
                     Slider(value = compressionLevel.toFloat(), onValueChange = { compressionLevel = it.toInt().coerceIn(0, 9) }, valueRange = 0f..9f, steps = 8)
                     if (selectedArchive != null) {
                         Divider(color = ExplorerBlue.copy(alpha = .25f))
-                        if (selectedArchive.name.endsWith(".7z", true)) {
-                            OutlinedTextField(value = archivePassword, onValueChange = { archivePassword = it }, singleLine = true, label = { Text("7z-Passwort (falls nötig)") })
+                        if (!selectedArchive.name.endsWith(".zip", true)) {
+                            OutlinedTextField(value = archivePassword, onValueChange = { archivePassword = it }, singleLine = true, label = { Text("Archiv-Passwort (falls nötig)") })
                         }
                         TextButton(onClick = {
                             dialog = null
                             runOperation("Archiv entpacken") {
-                                if (selectedArchive.name.endsWith(".7z", true)) extractExplorerSevenZip(context, active, selectedArchive, archivePassword.takeIf { it.isNotEmpty() }?.toCharArray())
-                                else extractExplorerZip(context, active, selectedArchive)
+                                val password = archivePassword.takeIf { it.isNotEmpty() }
+                                when {
+                                    selectedArchive.name.endsWith(".7z", true) -> extractExplorerSevenZip(context, active, selectedArchive, password?.toCharArray())
+                                    selectedArchive.name.endsWith(".rar", true) -> extractExplorerRar(context, active, selectedArchive, password)
+                                    else -> extractExplorerZip(context, active, selectedArchive)
+                                }
                             }
                         }) { Text("Ausgewähltes Archiv hier entpacken", color = ExplorerBlue) }
                     }
