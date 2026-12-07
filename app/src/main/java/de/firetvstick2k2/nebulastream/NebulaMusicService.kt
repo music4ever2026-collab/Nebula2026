@@ -37,6 +37,7 @@ class NebulaMusicService : MediaSessionService() {
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (!isPlaying) NebulaBassMeter.reset()
             NebulaWidgetLog.write(this@NebulaMusicService, "MP3_PLAYER",
                 "isPlayingChanged=$isPlaying; playbackState=${player?.playbackState}; currentIndex=${player?.currentMediaItemIndex}; positionMs=${player?.currentPosition}")
             timerHandler.removeCallbacks(widgetUpdateRunnable)
