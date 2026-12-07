@@ -48,6 +48,7 @@ fun TvLogoGalleryDialog(
     val logos = remember { TvLogoAssets.available(context) }
     var query by remember { mutableStateOf("") }
     val current = TvLogoAssets.manualFor(context, channel)
+    var selected by remember(channel.name, channel.tvgId) { mutableStateOf(current) }
     val filtered = remember(logos, query) {
         logos.filter { it.substringBeforeLast('.').contains(query.trim(), ignoreCase = true) }
     }
@@ -110,12 +111,10 @@ fun TvLogoGalleryDialog(
                         items(filtered, key = { it }) { filename ->
                             Card(
                                 modifier = Modifier.fillMaxWidth().clickable {
-                                    TvLogoAssets.assignManual(context, channel, filename)
-                                    onChanged()
-                                    onDismiss()
+                                    selected = filename
                                 },
                                 colors = CardDefaults.cardColors(
-                                    containerColor = if (filename == current) Color(0xFF08233B) else Color(0xFF0B111A)
+                                    containerColor = if (filename == selected) Color(0xFF08233B) else Color(0xFF0B111A)
                                 ),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
@@ -131,14 +130,33 @@ fun TvLogoGalleryDialog(
                                     )
                                     Text(
                                         filename.substringBeforeLast('.'),
-                                        color = if (filename == current) Color(0xFF69C9FF) else Color.White,
+                                        color = if (filename == selected) Color(0xFF69C9FF) else Color.White,
                                         fontSize = 10.sp, maxLines = 2,
-                                        fontWeight = if (filename == current) FontWeight.Bold else FontWeight.Normal
+                                        fontWeight = if (filename == selected) FontWeight.Bold else FontWeight.Normal
                                     )
                                 }
                             }
                         }
                     }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text("Abbrechen", color = Color(0xFF9AA9B8))
+                    }
+                    Button(
+                        enabled = selected != null,
+                        onClick = {
+                            selected?.let { filename ->
+                                TvLogoAssets.assignManual(context, channel, filename)
+                                onChanged()
+                                onDismiss()
+                            }
+                        }
+                    ) { Text("OK") }
                 }
             }
         }
