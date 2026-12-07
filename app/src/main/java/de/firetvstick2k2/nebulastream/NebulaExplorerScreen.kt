@@ -128,6 +128,9 @@ fun NebulaExplorerScreen() {
     var editorPreview by remember { mutableStateOf(false) }
     var imageEntry by remember { mutableStateOf<ExplorerEntry?>(null) }
     var infoEntry by remember { mutableStateOf<ExplorerEntry?>(null) }
+    var infoPane by remember { mutableStateOf<ExplorerPaneState?>(null) }
+    var infoDirectorySize by remember { mutableStateOf<Long?>(null) }
+    var infoSizeLoading by remember { mutableStateOf(false) }
     val iadbStatus by NebulaIadbBridge.status.collectAsState()
     var storagePermissionGranted by remember { mutableStateOf(hasExplorerStorageAccess(context)) }
     val scope = rememberCoroutineScope()
@@ -426,6 +429,8 @@ fun NebulaExplorerScreen() {
                 }
             }
             ExplorerAction("Info", Icons.Default.InsertDriveFile, enabled = selectedIds.size == 1) {
+                infoPane = active
+                infoDirectorySize = null
                 infoEntry = activeItems.firstOrNull { it.id in selectedIds }
             }
             ExplorerAction("Löschen", Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
@@ -530,21 +535,50 @@ fun NebulaExplorerScreen() {
         }
     }
 
+    LaunchedEffect(infoEntry?.id, infoPane) {
+        val entry = infoEntry
+        val pane = infoPane
+        if (entry?.isDirectory == true && pane != null) {
+            infoSizeLoading = true
+            infoDirectorySize = null
+            val result = withContext(Dispatchers.IO) {
+                runCatching { explorerEntryTotalSize(context, pane, entry) }
+            }
+            infoDirectorySize = result.getOrNull()
+            infoSizeLoading = false
+            result.exceptionOrNull()?.let { status = "Ordnergröße konnte nicht vollständig ermittelt werden: ${it.message}" }
+        } else {
+            infoDirectorySize = entry?.size
+            infoSizeLoading = false
+        }
+    }
+
     infoEntry?.let { entry ->
+        val displaySize = if (entry.isDirectory) infoDirectorySize else entry.size
+        val infoPath = infoPane?.let { pane ->
+            pane.filePath.ifBlank { pane.adbPath.ifBlank { pane.pathNames.joinToString("/") } }
+        }.orEmpty()
         AlertDialog(
-            onDismissRequest = { infoEntry = null },
+            onDismissRequest = { infoEntry = null; infoPane = null },
             containerColor = ExplorerPanel,
             title = { Text("Dateiinformation", color = ExplorerBlue) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(entry.name, color = Color.White, fontWeight = FontWeight.Bold)
                     Text("Typ: ${if (entry.isDirectory) "Ordner" else entry.mimeType}", color = ExplorerMuted)
-                    Text("Größe: ${Formatter.formatFileSize(context, entry.size)}", color = ExplorerMuted)
+                    Text(
+                        "Größe: " + when {
+                            infoSizeLoading -> "wird berechnet …"
+                            displaySize != null -> Formatter.formatFileSize(context, displaySize)
+                            else -> "nicht verfügbar"
+                        },
+                        color = ExplorerMuted
+                    )
                     Text("Geändert: ${if (entry.modified > 0) java.text.DateFormat.getDateTimeInstance().format(java.util.Date(entry.modified)) else "Unbekannt"}", color = ExplorerMuted)
-                    Text("Pfad: ${active.filePath.ifBlank { active.adbPath.ifBlank { active.pathNames.joinToString("/") } }}", color = ExplorerMuted, fontSize = 10.sp)
+                    Text("Pfad: $infoPath", color = ExplorerMuted, fontSize = 10.sp)
                 }
             },
-            confirmButton = { TextButton(onClick = { infoEntry = null }) { Text("Schließen", color = ExplorerBlue) } }
+            confirmButton = { TextButton(onClick = { infoEntry = null; infoPane = null }) { Text("Schließen", color = ExplorerBlue) } }
         )
     }
 
@@ -888,6 +922,20 @@ private fun listExplorerChildren(context: Context, pane: ExplorerPaneState): Lis
         }
     }
     return result
+}
+
+private fun explorerEntryTotalSize(context: Context, pane: ExplorerPaneState, entry: ExplorerEntry): Long {
+    if (!entry.isDirectory) return entry.size
+
+    val childPane = when {
+        pane.filePath.isNotBlank() -> pane.copy(documentId = entry.id, filePath = entry.id)
+        pane.adbPath.isNotBlank() -> pane.copy(documentId = entry.id, adbPath = entry.id)
+        else -> pane.copy(documentId = entry.id)
+    }
+
+    return listExplorerChildren(context, childPane).sumOf { child ->
+        if (child.isDirectory) explorerEntryTotalSize(context, childPane, child) else child.size
+    }
 }
 
 private fun explorerParentUri(pane: ExplorerPaneState): Uri =
