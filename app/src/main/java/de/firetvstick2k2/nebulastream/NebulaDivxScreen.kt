@@ -445,9 +445,9 @@ private fun DivxFullscreenPlayer(
             vlcSession?.release()
             vlcSession = null
             player.play()
-        } else {
-            player.pause()
         }
+        // Keep Media3 alive until LibVLC reports Playing; this avoids a dead
+        // hand-off if the LibVLC surface has not attached or startup fails.
     }
     DisposableEffect(video.uri) {
         onDispose { latestVlcSession?.release() }
@@ -483,8 +483,28 @@ private fun DivxFullscreenPlayer(
                 modifier = Modifier.fillMaxSize(),
                 factory = { viewContext ->
                     VLCVideoLayout(viewContext).also { layout ->
-                        vlcSession?.release()
-                        vlcSession = NebulaLibVlcSession(viewContext, layout, video.uri)
+                        layout.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                            override fun onViewAttachedToWindow(view: View) {
+                                if (vlcSession == null) {
+                                    vlcSession = runCatching {
+                                        NebulaLibVlcSession(
+                                            viewContext, layout, video.uri,
+                                            initialPositionMs = player.currentPosition,
+                                            onPlaying = { player.pause() },
+                                            onError = { playbackEngine = "Media3" }
+                                        )
+                                    }.getOrElse {
+                                        playbackEngine = "Media3"
+                                        player.play()
+                                        null
+                                    }
+                                }
+                            }
+                            override fun onViewDetachedFromWindow(view: View) {
+                                vlcSession?.release()
+                                vlcSession = null
+                            }
+                        })
                     }
                 },
                 update = { }
