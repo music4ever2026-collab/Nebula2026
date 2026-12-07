@@ -900,7 +900,7 @@ private fun parentExplorerFolder(pane: ExplorerPaneState): ExplorerPaneState =
     if (pane.filePath.isNotBlank()) {
         val parent = File(pane.filePath).parentFile?.absolutePath ?: pane.filePath
         val root = pane.documentIds.firstOrNull() ?: pane.filePath
-        if (pane.filePath == root) pane
+        if (pane.filePath == root || !parent.startsWith(root + File.separator)) pane
         else pane.copy(documentId = parent, filePath = parent, pathNames = pane.pathNames.dropLast(1))
     } else if (pane.adbPath.isNotBlank()) {
         val parent = File(pane.adbPath).parentFile?.absolutePath ?: pane.adbPath
@@ -955,7 +955,11 @@ private fun extractExplorerRar(context: Context, pane: ExplorerPaneState, archiv
             require(canonicalFile.startsWith(canonicalRoot)) { "RAR-Eintrag liegt außerhalb des Entpackordners." }
             require(!java.nio.file.Files.isSymbolicLink(file.toPath())) { "Symbolische Links werden aus RAR-Archiven nicht übernommen." }
             if (file.isDirectory) {
-                val childPane = if (targetPane.adbPath.isNotBlank()) {
+                val childPane = if (targetPane.filePath.isNotBlank()) {
+                    val path = File(targetPane.filePath, file.name)
+                    check(path.mkdir()) { "Ordner konnte nicht angelegt werden: ${path.absolutePath}" }
+                    targetPane.copy(documentId = path.absolutePath, filePath = path.absolutePath, rootName = file.name)
+                } else if (targetPane.adbPath.isNotBlank()) {
                     val path = File(targetPane.adbPath, file.name).absolutePath
                     check(NebulaIadbBridge.createDirectory(path) || File(path).isDirectory) { "Ordner konnte nicht angelegt werden: $path" }
                     targetPane.copy(documentId = path, adbPath = path, rootName = file.name)
@@ -1004,7 +1008,11 @@ private fun extractExplorerSevenZip(context: Context, pane: ExplorerPaneState, a
         val parentPath = relative.substringBeforeLast("/", "")
         val folderName = relative.substringAfterLast("/")
         val parent = ensureFolder(parentPath)
-        val child = if (parent.adbPath.isNotBlank()) {
+        val child = if (parent.filePath.isNotBlank()) {
+            val path = File(parent.filePath, folderName)
+            check(path.mkdir()) { "Ordner konnte nicht angelegt werden: ${path.absolutePath}" }
+            parent.copy(documentId = path.absolutePath, filePath = path.absolutePath, rootName = folderName)
+        } else if (parent.adbPath.isNotBlank()) {
             val path = File(parent.adbPath, folderName).absolutePath
             check(NebulaIadbBridge.createDirectory(path) || File(path).isDirectory) { "Ordner konnte nicht angelegt werden: $path" }
             parent.copy(documentId = path, adbPath = path, rootName = folderName)
