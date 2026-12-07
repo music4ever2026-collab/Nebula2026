@@ -3,6 +3,43 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+
+// iAdb API is fetched from a pinned upstream revision and verified against Git object hashes.
+val iadbRevision = "10e7456a012dbba02f67f429643542d7d3c8c620"
+val iadbArtifacts = mapOf(
+    "aidl-release.aar" to "7f0432e01d923f6e8fbf97d10868f02cdfd48b97",
+    "api-release.aar" to "a792964cb3721b2f0fcee40e3e3a224c88b69ce1",
+    "provider-release.aar" to "52bb19cb3fd474a39da56521f3bf9a970575fb9d",
+    "shared-release.aar" to "ed706142fdc03e279b816e481fddda490b69a9d1"
+)
+val iadbAarFiles = iadbArtifacts.keys.map { layout.buildDirectory.file("iadb-libs/$it") }
+val downloadIadbAars = tasks.register("downloadIadbAars") {
+    outputs.files(iadbAarFiles)
+    doLast {
+        val outputDir = layout.buildDirectory.dir("iadb-libs").get().asFile
+        outputDir.mkdirs()
+        iadbArtifacts.forEach { (name, expectedGitSha) ->
+            val output = outputDir.resolve(name)
+            fun gitBlobSha(bytes: ByteArray): String {
+                val digest = java.security.MessageDigest.getInstance("SHA-1")
+                digest.update("blob ${bytes.size}\u0000".toByteArray(Charsets.UTF_8))
+                return digest.digest(bytes).joinToString("") { "%02x".format(it) }
+            }
+            if (!output.exists() || gitBlobSha(output.readBytes()) != expectedGitSha) {
+                val url = java.net.URL("https://raw.githubusercontent.com/FileContainer/iAdb-api/$iadbRevision/release/$name")
+                val connection = url.openConnection().apply {
+                    connectTimeout = 20000
+                    readTimeout = 30000
+                }
+                val bytes = connection.getInputStream().use { it.readBytes() }
+                check(gitBlobSha(bytes) == expectedGitSha) { "iAdb-Datei $name hat eine unerwartete Prüfsumme" }
+                output.writeBytes(bytes)
+            }
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn(downloadIadbAars) }
+
 android {
     namespace = "de.firetvstick2k2.nebulastream"
     compileSdk = 36
@@ -47,6 +84,8 @@ android {
 }
 
 dependencies {
+    implementation(files(iadbAarFiles))
+    implementation("androidx.annotation:annotation:1.9.1")
     // Published stable Compose set compatible with Android API 36.
     implementation(platform("androidx.compose:compose-bom:2025.12.01"))
     implementation("androidx.activity:activity-compose:1.12.2")
