@@ -48,6 +48,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 
 private val ExplorerBlack = Color(0xFF000000)
 private val ExplorerPanel = Color(0xFF080B12)
@@ -69,9 +70,10 @@ private data class ExplorerPaneState(
     val tree: String = "",
     val documentId: String = "",
     val pathNames: List<String> = emptyList(),
-    val rootName: String = ""
+    val rootName: String = "",
+    val adbPath: String = ""
 ) {
-    val ready: Boolean get() = tree.isNotBlank() && documentId.isNotBlank()
+    val ready: Boolean get() = adbPath.isNotBlank() || (tree.isNotBlank() && documentId.isNotBlank())
     val treeUri: Uri? get() = tree.takeIf { it.isNotBlank() }?.let(Uri::parse)
 }
 
@@ -94,6 +96,8 @@ fun NebulaExplorerScreen() {
     var nameValue by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var showAdbRoots by remember { mutableStateOf(false) }
+    val iadbStatus by NebulaIadbBridge.status.collectAsState()
     val scope = rememberCoroutineScope()
     val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
     val active = if (activePane == 0) left else right
@@ -105,7 +109,8 @@ fun NebulaExplorerScreen() {
         prefs.edit().putString("${key}_tree", pane.tree)
             .putString("${key}_doc", pane.documentId)
             .putString("${key}_names", JSONArray(pane.pathNames).toString())
-            .putString("${key}_root", pane.rootName).apply()
+            .putString("${key}_root", pane.rootName)
+            .putString("${key}_adb", pane.adbPath).apply()
     }
     fun setPane(index: Int, pane: ExplorerPaneState) {
         if (index == 0) left = pane else right = pane
@@ -143,8 +148,8 @@ fun NebulaExplorerScreen() {
         }
     }
 
-    LaunchedEffect(left.tree, left.documentId) { refreshPane(0, left) }
-    LaunchedEffect(right.tree, right.documentId) { refreshPane(1, right) }
+    LaunchedEffect(left.tree, left.documentId, left.adbPath) { refreshPane(0, left) }
+    LaunchedEffect(right.tree, right.documentId, right.adbPath) { refreshPane(1, right) }
 
     fun runOperation(label: String, block: suspend () -> Unit) {
         if (busy) return
@@ -165,12 +170,24 @@ fun NebulaExplorerScreen() {
                 Text("EXPLORER", color = ExplorerBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                 Text("Dateiverwaltung", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
             }
-            Surface(color = ExplorerPanel, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, ExplorerBlue.copy(alpha = .45f))) {
-                Row(Modifier.clickable { treePicker.launch(active.treeUri) }.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Storage, null, tint = ExplorerBlue, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Speicher wählen", color = Color.White, fontSize = 12.sp)
+            Column(horizontalAlignment = Alignment.End) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Surface(color = ExplorerPanel, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, ExplorerBlue.copy(alpha = .45f))) {
+                        Row(Modifier.clickable { treePicker.launch(active.treeUri) }.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Storage, null, tint = ExplorerBlue, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text("Speicher", color = Color.White, fontSize = 11.sp)
+                        }
+                    }
+                    Surface(color = ExplorerPanel, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, ExplorerBlue.copy(alpha = .45f))) {
+                        Row(Modifier.clickable { if (NebulaIadbBridge.isConnected()) showAdbRoots = true else NebulaIadbBridge.connect(context) }.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Folder, null, tint = ExplorerBlue, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text("iAdb", color = Color.White, fontSize = 11.sp)
+                        }
+                    }
                 }
+                Text(iadbStatus, color = ExplorerMuted, fontSize = 8.sp, maxLines = 1)
             }
         }
         Spacer(Modifier.height(9.dp))
@@ -282,6 +299,15 @@ fun NebulaExplorerScreen() {
             Text(it, color = ExplorerMuted, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth().padding(top = 5.dp).clickable { status = null })
         }
+    }
+
+    if (showAdbRoots) {
+        AlertDialog(onDismissRequest = { showAdbRoots = false }, containerColor = ExplorerPanel,
+            title = { Text("ADB-Speicher öffnen", color = Color.White) },
+            text = { Column { listOf("Interner Speicher" to "/storage/emulated/0", "Android / data" to "/storage/emulated/0/Android/data", "Android / obb" to "/storage/emulated/0/Android/obb", "Speicherübersicht" to "/storage").forEach { (label, path) ->
+                TextButton(onClick = { showAdbRoots = false; status = "iAdb ist verbunden. ADB-Ordnernavigation wird im nächsten Explorer-Baustein aktiviert." }) { Text(label, color = ExplorerBlue) }
+            } } },
+            confirmButton = { TextButton(onClick = { showAdbRoots = false }) { Text("Schließen", color = ExplorerMuted) } })
     }
 
     if (dialog == "new" || dialog == "rename") {
