@@ -101,8 +101,6 @@ fun NebulaExplorerScreen() {
     var foldersFirst by rememberSaveable { mutableStateOf(true) }
     var gridView by rememberSaveable { mutableStateOf(false) }
     var showSortMenu by remember { mutableStateOf(false) }
-    var sortOnlyThisTab by rememberSaveable { mutableStateOf(false) }
-    var sortOnlyThisFolder by rememberSaveable { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<String?>(null) }
     var nameValue by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
@@ -258,13 +256,7 @@ fun NebulaExplorerScreen() {
                     DropdownMenuItem(text = { Text("Ordner zuerst", color = Color.White) },
                         trailingIcon = { Checkbox(checked = foldersFirst, onCheckedChange = { foldersFirst = it }, colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue)) },
                         onClick = { foldersFirst = !foldersFirst })
-                    HorizontalDivider(color = ExplorerBlue.copy(alpha = .25f))
-                    DropdownMenuItem(text = { Text("Nur dieses Fenster", color = Color.White) },
-                        trailingIcon = { Checkbox(checked = sortOnlyThisTab, onCheckedChange = { sortOnlyThisTab = it }, colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue)) },
-                        onClick = { sortOnlyThisTab = !sortOnlyThisTab })
-                    DropdownMenuItem(text = { Text("Nur dieser Ordner", color = Color.White) },
-                        trailingIcon = { Checkbox(checked = sortOnlyThisFolder, onCheckedChange = { sortOnlyThisFolder = it }, colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue)) },
-                        onClick = { sortOnlyThisFolder = !sortOnlyThisFolder })
+
                 }
             }
         }
