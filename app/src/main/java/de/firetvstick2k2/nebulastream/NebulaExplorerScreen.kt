@@ -543,7 +543,7 @@ private fun copyExplorerEntry(context: Context, sourceTree: Uri, entry: Explorer
         val created = DocumentsContract.createDocument(context.contentResolver, targetParent,
             DocumentsContract.Document.MIME_TYPE_DIR, entry.name) ?: error("Zielordner konnte nicht angelegt werden: ${entry.name}")
         val newId = DocumentsContract.getDocumentId(created)
-        val childPane = ExplorerPaneState(sourceTree.toString(), entry.id, emptyList(), entry.name)
+        val childPane = ExplorerPaneState(tree = sourceTree.toString(), documentId = entry.id, rootName = entry.name)
         listExplorerChildren(context, childPane).forEach { child ->
             copyExplorerEntry(context, sourceTree, child, targetTree, newId)
         }
@@ -559,7 +559,7 @@ private fun copyExplorerEntry(context: Context, sourceTree: Uri, entry: Explorer
 
 private fun deleteExplorerEntry(context: Context, tree: Uri, entry: ExplorerEntry) {
     if (entry.isDirectory) {
-        val pane = ExplorerPaneState(tree.toString(), entry.id, emptyList(), entry.name)
+        val pane = ExplorerPaneState(tree = tree.toString(), documentId = entry.id, rootName = entry.name)
         listExplorerChildren(context, pane).forEach { child -> deleteExplorerEntry(context, tree, child) }
     }
     DocumentsContract.deleteDocument(context.contentResolver, entry.uri)
