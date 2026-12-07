@@ -22,7 +22,7 @@ class NebulaLibVlcSession(
     mediaUri: Uri,
     initialPositionMs: Long = 0L,
     onPlaying: () -> Unit = {},
-    onError: () -> Unit = {},
+    onError: (String) -> Unit = {},
     options: List<String> = emptyList()
 ) {
     private val libVlc = LibVLC(context.applicationContext, ArrayList(options))
