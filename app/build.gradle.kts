@@ -72,7 +72,7 @@ android {
     }
 
     sourceSets {
-        getByName("main").assets.srcDir(rootProject.file("vendor/tvlogos"))
+        getByName("main").assets.srcDir(rootProject.file("vendor"))
     }
 
     buildFeatures {
