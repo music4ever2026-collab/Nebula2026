@@ -501,6 +501,7 @@ private fun NebulaHome(
     onLoadLiveTv: ((Result<List<TvChannel>>) -> Unit) -> Unit,
     onPlaylistsChanged: (List<TvPlaylist>, String?) -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val playlists = remember { mutableStateListOf<TvPlaylist>().apply { addAll(initialPlaylists) } }
     var activeId by remember { mutableStateOf(initialActiveId ?: initialPlaylists.firstOrNull()?.id) }
     var showUrlDialog by remember { mutableStateOf(false) }
