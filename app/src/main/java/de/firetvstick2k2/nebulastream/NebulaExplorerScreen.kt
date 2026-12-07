@@ -498,8 +498,6 @@ fun NebulaExplorerScreen() {
                                         ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE)
                                         ?: error("Datei kann nicht zum Schreiben geöffnet werden.")
                                     ParcelFileDescriptor.AutoCloseOutputStream(descriptor).use { it.write(content.toByteArray(Charsets.UTF_8)) }
-                                } else if (currentPane.filePath.isNotBlank()) {
-                                    File(currentEntry.id).outputStream().use { it.write(content.toByteArray(Charsets.UTF_8)) }
                                 } else {
                                     context.contentResolver.openOutputStream(currentEntry.uri, "wt")?.use {
                                         it.write(content.toByteArray(Charsets.UTF_8))
@@ -938,7 +936,9 @@ private fun deleteExplorerEntry(context: Context, tree: Uri, entry: ExplorerEntr
         val pane = ExplorerPaneState(tree = tree.toString(), documentId = entry.id, rootName = entry.name)
         listExplorerChildren(context, pane).forEach { child -> deleteExplorerEntry(context, tree, child) }
     }
-    DocumentsContract.deleteDocument(context.contentResolver, entry.uri)
+    check(DocumentsContract.deleteDocument(context.contentResolver, entry.uri)) {
+        "Löschen fehlgeschlagen: ${entry.name}"
+    }
 }
 
 private fun extractExplorerRar(context: Context, pane: ExplorerPaneState, archive: ExplorerEntry, password: String?) {
@@ -1193,8 +1193,6 @@ private fun deleteExplorerEntryFromPane(context: Context, pane: ExplorerPaneStat
         check(File(entry.id).deleteRecursively()) { "Löschen fehlgeschlagen: ${entry.name}" }
     } else if (pane.adbPath.isNotBlank()) {
         check(NebulaIadbBridge.delete(entry.id)) { "Löschen fehlgeschlagen: ${entry.name}" }
-    } else if (pane.filePath.isNotBlank()) {
-        check(File(entry.id).deleteRecursively()) { "Löschen fehlgeschlagen: ${entry.name}" }
     } else {
         deleteExplorerEntry(context, pane.treeUri!!, entry)
     }
