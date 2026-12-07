@@ -104,7 +104,7 @@ internal object NebulaExplorerArchive {
                     setAesKeyStrength(AesKeyStrength.KEY_STRENGTH_256)
                 }
             }
-            val zip = if (password.isNullOrEmpty()) ZipFile(archiveFile) else ZipFile(archiveFile, password)
+            val zip = if ((password == null || password.size == 0)) ZipFile(archiveFile) else ZipFile(archiveFile, password)
             content.listFiles()?.forEach { file ->
                 if (file.isDirectory) zip.addFolder(file, parameters) else zip.addFile(file, parameters)
             }
@@ -123,7 +123,7 @@ internal object NebulaExplorerArchive {
         try {
             val archiveFile = File(work, "input.zip")
             input.use { source -> FileOutputStream(archiveFile).use { source.copyTo(it) } }
-            val zip = if (password.isNullOrEmpty()) ZipFile(archiveFile) else ZipFile(archiveFile, password)
+            val zip = if ((password == null || password.size == 0)) ZipFile(archiveFile) else ZipFile(archiveFile, password)
             val seen = HashSet<String>()
             zip.fileHeaders.forEach { header ->
                 val safePath = normalizeArchivePath(header.fileName)
