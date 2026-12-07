@@ -13,6 +13,11 @@ import org.tukaani.xz.LZMA2Options
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+import net.lingala.zip4j.ZipFile
+import net.lingala.zip4j.model.ZipParameters
+import net.lingala.zip4j.model.enums.AesKeyStrength
+import net.lingala.zip4j.model.enums.CompressionMethod
+import net.lingala.zip4j.model.enums.EncryptionMethod
 
 /**
  * Stream-based ZIP engine for the Explorer.
@@ -67,6 +72,73 @@ internal object NebulaExplorerArchive {
         }
     }
 
+    /**
+     * ZIP4J staging adapter adds AES-256 encryption while keeping the Explorer
+     * storage layer stream-based. All archive paths are validated before use.
+     */
+    fun createZipArchive(output: OutputStream, tempDirectory: File, sources: Sequence<Source>, level: Int, password: CharArray?) {
+        require(level in 0..9) { "ZIP-Packstufe muss zwischen 0 und 9 liegen." }
+        val work = File(tempDirectory, "nebula-zip-${System.nanoTime()}")
+        check(work.mkdirs()) { "Temporärer ZIP-Arbeitsordner konnte nicht angelegt werden." }
+        try {
+            val content = File(work, "content").apply { mkdirs() }
+            sources.forEach { source ->
+                val safeName = normalizeArchivePath(source.archivePath)
+                require(safeName.isNotEmpty()) { "Leerer Archivdateiname." }
+                val staged = File(content, safeName)
+                if (source.directory) check(staged.mkdirs() || staged.isDirectory) { "Ordner konnte nicht vorbereitet werden: $safeName" }
+                else {
+                    staged.parentFile?.let { check(it.mkdirs() || it.isDirectory) { "Ordner konnte nicht vorbereitet werden: $it" } }
+                    val opener = source.open ?: error("Quelldatei kann nicht geöffnet werden: $safeName")
+                    opener().use { input -> FileOutputStream(staged).use { input.copyTo(it) } }
+                }
+            }
+            val archiveFile = File(work, "archive.zip")
+            val parameters = ZipParameters().apply {
+                compressionMethod = if (level == 0) CompressionMethod.STORE else CompressionMethod.DEFLATE
+                compressionLevel = level
+                if (!password.isNullOrEmpty()) {
+                    isEncryptFiles = true
+                    encryptionMethod = EncryptionMethod.AES
+                    aesKeyStrength = AesKeyStrength.KEY_STRENGTH_256
+                }
+            }
+            val zip = if (password.isNullOrEmpty()) ZipFile(archiveFile) else ZipFile(archiveFile, password)
+            content.listFiles()?.forEach { file ->
+                if (file.isDirectory) zip.addFolder(file, parameters) else zip.addFile(file, parameters)
+            }
+            FileInputStream(archiveFile).use { it.copyTo(output) }
+        } finally {
+            work.deleteRecursively()
+        }
+    }
+
+    fun extractZipArchive(
+        input: InputStream, tempDirectory: File, password: CharArray?,
+        createDirectory: (String) -> Unit, openOutput: (String) -> OutputStream
+    ) {
+        val work = File(tempDirectory, "nebula-zip-in-${System.nanoTime()}")
+        check(work.mkdirs()) { "Temporärer ZIP-Arbeitsordner konnte nicht angelegt werden." }
+        try {
+            val archiveFile = File(work, "input.zip")
+            input.use { source -> FileOutputStream(archiveFile).use { source.copyTo(it) } }
+            val zip = if (password.isNullOrEmpty()) ZipFile(archiveFile) else ZipFile(archiveFile, password)
+            val seen = HashSet<String>()
+            zip.fileHeaders.forEach { header ->
+                val safePath = normalizeArchivePath(header.fileName)
+                require(safePath.isNotEmpty()) { "Ungültiger Archivpfad." }
+                require(seen.add(safePath)) { "Doppelter Archiveintrag: $safePath" }
+                if (header.isDirectory) createDirectory(safePath)
+                else {
+                    openOutput(safePath).buffered().use { destination ->
+                        zip.getInputStream(header).use { source -> source.copyTo(destination) }
+                    }
+                }
+            }
+        } finally {
+            work.deleteRecursively()
+        }
+    }
     /**
      * 7z needs random-access files. Sources and the finished archive are staged
      * in the app cache, then streamed to the selected SAF/iAdb destination.
