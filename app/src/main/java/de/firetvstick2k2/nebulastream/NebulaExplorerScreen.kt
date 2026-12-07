@@ -1091,6 +1091,27 @@ private fun extractExplorerZip(context: Context, pane: ExplorerPaneState, archiv
         )
     }
 }
+private fun createExplorerChildFolder(context: Context, parent: ExplorerPaneState, name: String): ExplorerPaneState {
+    return when {
+        parent.filePath.isNotBlank() -> {
+            val path = File(parent.filePath, name)
+            check(path.mkdir()) { "Zielordner konnte nicht angelegt werden: ${path.absolutePath}" }
+            parent.copy(documentId = path.absolutePath, filePath = path.absolutePath, rootName = name)
+        }
+        parent.adbPath.isNotBlank() -> {
+            val path = File(parent.adbPath, name).absolutePath
+            check(NebulaIadbBridge.createDirectory(path)) { "Zielordner konnte nicht angelegt werden: $path" }
+            parent.copy(documentId = path, adbPath = path, rootName = name)
+        }
+        else -> {
+            val created = DocumentsContract.createDocument(
+                context.contentResolver, explorerParentUri(parent), DocumentsContract.Document.MIME_TYPE_DIR, name
+            ) ?: error("Zielordner konnte nicht angelegt werden: $name")
+            parent.copy(documentId = DocumentsContract.getDocumentId(created), rootName = name)
+        }
+    }
+}
+
 private fun copyExplorerEntryBetween(
     context: Context,
     sourcePane: ExplorerPaneState,
@@ -1116,21 +1137,7 @@ private fun copyExplorerEntryBetween(
         return
     }
     if (entry.isDirectory) {
-        val targetChild = if (targetPane.filePath.isNotBlank()) {
-            val path = File(targetPane.filePath, entry.name)
-            check(path.mkdir()) { "Zielordner konnte nicht angelegt werden: ${path.absolutePath}" }
-            targetPane.copy(documentId = path.absolutePath, filePath = path.absolutePath, rootName = entry.name)
-        } else if (targetPane.adbPath.isNotBlank()) {
-            val path = File(targetPane.adbPath, entry.name).absolutePath
-            check(NebulaIadbBridge.createDirectory(path)) { "Zielordner konnte nicht angelegt werden: $path" }
-            targetPane.copy(documentId = path, adbPath = path, rootName = entry.name)
-        } else {
-            val parent = explorerParentUri(targetPane)
-            val created = DocumentsContract.createDocument(
-                context.contentResolver, parent, DocumentsContract.Document.MIME_TYPE_DIR, entry.name
-            ) ?: error("Zielordner konnte nicht angelegt werden: ${entry.name}")
-            targetPane.copy(documentId = DocumentsContract.getDocumentId(created), rootName = entry.name)
-        }
+        val targetChild = createExplorerChildFolder(context, targetPane, entry.name)
         val sourceChild = openExplorerFolder(sourcePane, entry)
         listExplorerChildren(context, sourceChild).forEach { child ->
             copyExplorerEntryBetween(context, sourceChild, child, targetChild)
