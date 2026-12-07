@@ -834,6 +834,7 @@ private fun openExplorerTargetOutput(
 ): java.io.OutputStream {
     if (pane.adbPath.isNotBlank()) {
         val target = File(pane.adbPath, fileName).absolutePath
+        check(!File(target).exists()) { "Zieldatei existiert bereits: $fileName" }
         val descriptor = NebulaIadbBridge.openFile(
             target,
             ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE
