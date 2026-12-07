@@ -89,6 +89,8 @@ dependencies {
     // Legal archive support: Apache Commons Compress (7z) and XZ for Java (LZMA2).
     implementation("org.apache.commons:commons-compress:1.28.0")
     implementation("org.tukaani:xz:1.11")
+    // UnRAR-licensed, extraction-only RAR support (RAR 1.4 through RAR 7).
+    implementation("com.github.junrar:junrar:8.1.2")
     // Published stable Compose set compatible with Android API 36.
     implementation(platform("androidx.compose:compose-bom:2025.12.01"))
     implementation("androidx.activity:activity-compose:1.12.2")
