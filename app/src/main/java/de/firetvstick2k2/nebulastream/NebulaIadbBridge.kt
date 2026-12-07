@@ -37,7 +37,7 @@ object NebulaIadbBridge {
 
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-            userService = binder?.takeIf { it.pingBinder() }?.let(IUserService.Stub::asInterface)
+            userService = binder?.takeIf { it.pingBinder() }?.let { IUserService.Stub.asInterface(it) }
             mutableStatus.value = if (userService != null) "iAdb verbunden · Sonderordner verfügbar" else "iAdb-Dienst nicht erreichbar"
         }
 
