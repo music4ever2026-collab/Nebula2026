@@ -396,7 +396,7 @@ fun NebulaExplorerScreen() {
                     Slider(value = compressionLevel.toFloat(), onValueChange = { compressionLevel = it.toInt().coerceIn(0, 9) }, valueRange = 0f..9f, steps = 8)
                     if (selectedArchive != null) {
                         Divider(color = ExplorerBlue.copy(alpha = .25f))
-                        if (!selectedArchive.name.endsWith(".zip", true)) {
+                        if (selectedArchive != null) {
                             OutlinedTextField(value = archivePassword, onValueChange = { archivePassword = it }, singleLine = true, label = { Text("Archiv-Passwort (falls nötig)") })
                         }
                         TextButton(onClick = {
@@ -406,7 +406,7 @@ fun NebulaExplorerScreen() {
                                 when {
                                     selectedArchive.name.endsWith(".7z", true) -> extractExplorerSevenZip(context, active, selectedArchive, password?.toCharArray())
                                     selectedArchive.name.endsWith(".rar", true) -> extractExplorerRar(context, active, selectedArchive, password)
-                                    else -> extractExplorerZip(context, active, selectedArchive)
+                                    else -> extractExplorerZip(context, active, selectedArchive, password?.toCharArray())
                                 }
                             }
                         }) { Text("Ausgewähltes Archiv hier entpacken", color = ExplorerBlue) }
@@ -419,7 +419,7 @@ fun NebulaExplorerScreen() {
                 dialog = null
                 runOperation("$archiveFormat packen") {
                     if (archiveFormat == "7Z") createExplorerSevenZip(context, active, selected, name, compressionLevel)
-                    else createExplorerZip(context, active, selected, name, compressionLevel)
+                    else createExplorerZip(context, active, selected, name, compressionLevel, archivePassword.takeIf { it.isNotEmpty() }?.toCharArray())
                 }
             }) { Text("Packen", color = ExplorerBlue) } },
             dismissButton = { TextButton(onClick = { dialog = null }) { Text("Schließen", color = ExplorerMuted) } }
@@ -730,7 +730,7 @@ private fun extractExplorerSevenZip(context: Context, pane: ExplorerPaneState, a
         }
     )
 }
-private fun createExplorerZip(context: Context, pane: ExplorerPaneState, selected: List<ExplorerEntry>, archiveName: String, compressionLevel: Int) {
+private fun createExplorerZip(context: Context, pane: ExplorerPaneState, selected: List<ExplorerEntry>, archiveName: String, compressionLevel: Int, password: CharArray?) {
     require(selected.isNotEmpty()) { "Keine Dateien ausgewählt." }
     val sources = mutableListOf<NebulaExplorerArchive.Source>()
     fun add(entry: ExplorerEntry, sourcePane: ExplorerPaneState, prefix: String) {
@@ -745,11 +745,11 @@ private fun createExplorerZip(context: Context, pane: ExplorerPaneState, selecte
     }
     selected.forEach { add(it, pane, "") }
     openExplorerTargetOutput(context, pane, archiveName, "application/zip").use { output ->
-        NebulaExplorerArchive.createZip(output, sources.asSequence(), compressionLevel)
+        NebulaExplorerArchive.createZipArchive(output, context.cacheDir, sources.asSequence(), compressionLevel, password)
     }
 }
 
-private fun extractExplorerZip(context: Context, pane: ExplorerPaneState, archive: ExplorerEntry) {
+private fun extractExplorerZip(context: Context, pane: ExplorerPaneState, archive: ExplorerEntry, password: CharArray?) {
     require(!archive.isDirectory && archive.name.endsWith(".zip", true)) { "Bitte ein ZIP-Archiv auswählen." }
     val folders = mutableMapOf("" to pane)
     fun ensureFolder(relative: String): ExplorerPaneState {
