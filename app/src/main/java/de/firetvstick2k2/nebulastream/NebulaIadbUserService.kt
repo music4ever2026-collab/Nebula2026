@@ -73,10 +73,12 @@ class NebulaIadbUserService() : IUserService.Stub() {
         }.getOrDefault(false)
     }
 
-    override fun openFile(path: String?, mode: Int): ParcelFileDescriptor? {
+    override fun getFD(path: String?, mode: Int): ParcelFileDescriptor? {
         if (path == null) return null
         return runCatching { ParcelFileDescriptor.open(File(path), mode) }.getOrNull()
     }
+
+    override fun openFile(path: String?, mode: Int): ParcelFileDescriptor? = getFD(path, mode)
 
     private fun copyRecursively(source: File, target: File) {
         if (source.isDirectory) {
