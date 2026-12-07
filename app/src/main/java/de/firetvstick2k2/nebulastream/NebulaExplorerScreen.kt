@@ -49,7 +49,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.io.File
 
 private val ExplorerBlack = Color(0xFF000000)
 private val ExplorerPanel = Color(0xFF080B12)
@@ -71,6 +70,7 @@ private data class ExplorerPaneState(
     val tree: String = "",
     val documentId: String = "",
     val pathNames: List<String> = emptyList(),
+    val documentIds: List<String> = emptyList(),
     val rootName: String = "",
     val adbPath: String = ""
 ) {
@@ -110,6 +110,7 @@ fun NebulaExplorerScreen() {
         prefs.edit().putString("${key}_tree", pane.tree)
             .putString("${key}_doc", pane.documentId)
             .putString("${key}_names", JSONArray(pane.pathNames).toString())
+            .putString("${key}_ids", JSONArray(pane.documentIds).toString())
             .putString("${key}_root", pane.rootName)
             .putString("${key}_adb", pane.adbPath).apply()
     }
@@ -143,7 +144,7 @@ fun NebulaExplorerScreen() {
                 context.contentResolver.takePersistableUriPermission(uri, flags)
             }
             val rootId = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrDefault("")
-            val root = ExplorerPaneState(uri.toString(), rootId, emptyList(), uri.lastPathSegment?.substringAfterLast(':') ?: "Speicher")
+            val root = ExplorerPaneState(tree = uri.toString(), documentId = rootId, documentIds = listOf(rootId), rootName = uri.lastPathSegment?.substringAfterLast(':') ?: "Speicher")
             setPane(activePane, root)
             refreshPane(activePane, root)
         }
@@ -473,6 +474,7 @@ private fun loadExplorerPane(prefs: android.content.SharedPreferences, key: Stri
         tree = prefs.getString("${key}_tree", "").orEmpty(),
         documentId = prefs.getString("${key}_doc", "").orEmpty(),
         pathNames = names,
+        documentIds = runCatching { val ids = JSONArray(prefs.getString("${key}_ids", "[]")); (0 until ids.length()).map { ids.getString(it) } }.getOrDefault(emptyList()),
         rootName = prefs.getString("${key}_root", "").orEmpty(),
         adbPath = prefs.getString("${key}_adb", "").orEmpty()
     )
@@ -521,18 +523,19 @@ private fun listExplorerChildren(context: Context, pane: ExplorerPaneState): Lis
 private fun explorerParentUri(pane: ExplorerPaneState): Uri =
     DocumentsContract.buildDocumentUriUsingTree(pane.treeUri!!, pane.documentId)
 
-private fun parentDocumentId(documentId: String): String =
-    documentId.substringBeforeLast('/', documentId)
-
 private fun openExplorerFolder(pane: ExplorerPaneState, entry: ExplorerEntry): ExplorerPaneState =
     if (pane.adbPath.isNotBlank()) pane.copy(documentId = entry.id, adbPath = entry.id, pathNames = pane.pathNames + entry.name)
-    else pane.copy(documentId = entry.id, pathNames = pane.pathNames + entry.name)
+    else pane.copy(documentId = entry.id, pathNames = pane.pathNames + entry.name, documentIds = pane.documentIds + entry.id)
 
 private fun parentExplorerFolder(pane: ExplorerPaneState): ExplorerPaneState =
     if (pane.adbPath.isNotBlank()) {
         val parent = File(pane.adbPath).parentFile?.absolutePath ?: pane.adbPath
         pane.copy(documentId = parent, adbPath = parent, pathNames = pane.pathNames.dropLast(1))
-    } else pane.copy(documentId = parentDocumentId(pane.documentId), pathNames = pane.pathNames.dropLast(1))
+    } else {
+        val ids = pane.documentIds.dropLast(1)
+        val parentId = ids.lastOrNull() ?: pane.documentId
+        pane.copy(documentId = parentId, pathNames = pane.pathNames.dropLast(1), documentIds = ids)
+    }
 
 private fun copyExplorerEntry(context: Context, sourceTree: Uri, entry: ExplorerEntry, targetTree: Uri, targetParentId: String) {
     val targetParent = DocumentsContract.buildDocumentUriUsingTree(targetTree, targetParentId)
