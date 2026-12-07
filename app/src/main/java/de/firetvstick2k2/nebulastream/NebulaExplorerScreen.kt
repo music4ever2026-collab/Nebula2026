@@ -218,11 +218,11 @@ fun NebulaExplorerScreen() {
                     active = activePane == 0, selected = selectedIds, query = query, sortMode = sortMode, descending = descending,
                     onActivate = { activePane = 0; selectedIds = emptySet() },
                     onOpen = { entry -> if (entry.isDirectory) {
-                        val next = left.copy(documentId = entry.id, pathNames = left.pathNames + entry.name)
+                        val next = openExplorerFolder(left, entry)
                         setPane(0, next); refreshPane(0, next)
                     } else status = "Datei ausgewählt: ${entry.name}" },
                     onBack = { if (left.pathNames.isNotEmpty()) {
-                        val next = left.copy(documentId = parentDocumentId(left.documentId), pathNames = left.pathNames.dropLast(1))
+                        val next = parentExplorerFolder(left)
                         setPane(0, next); refreshPane(0, next)
                     } },
                     onSelect = { id -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
@@ -235,11 +235,11 @@ fun NebulaExplorerScreen() {
                     active = activePane == 1, selected = selectedIds, query = query, sortMode = sortMode, descending = descending,
                     onActivate = { activePane = 1; selectedIds = emptySet() },
                     onOpen = { entry -> if (entry.isDirectory) {
-                        val next = right.copy(documentId = entry.id, pathNames = right.pathNames + entry.name)
+                        val next = openExplorerFolder(right, entry)
                         setPane(1, next); refreshPane(1, next)
                     } else status = "Datei ausgewählt: ${entry.name}" },
                     onBack = { if (right.pathNames.isNotEmpty()) {
-                        val next = right.copy(documentId = parentDocumentId(right.documentId), pathNames = right.pathNames.dropLast(1))
+                        val next = parentExplorerFolder(right)
                         setPane(1, next); refreshPane(1, next)
                     } },
                     onSelect = { id -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
@@ -254,11 +254,11 @@ fun NebulaExplorerScreen() {
                 pane = active, items = activeItems, loading = activeLoading, active = true,
                 selected = selectedIds, query = query, sortMode = sortMode, descending = descending,
                 onActivate = {}, onOpen = { entry -> if (entry.isDirectory) {
-                    val next = active.copy(documentId = entry.id, pathNames = active.pathNames + entry.name)
+                    val next = openExplorerFolder(active, entry)
                     setPane(activePane, next); refreshPane(activePane, next)
                 } else status = "Datei ausgewählt: ${entry.name}" },
                 onBack = { if (active.pathNames.isNotEmpty()) {
-                    val next = active.copy(documentId = parentDocumentId(active.documentId), pathNames = active.pathNames.dropLast(1))
+                    val next = parentExplorerFolder(active)
                     setPane(activePane, next); refreshPane(activePane, next)
                 } },
                 onSelect = { id -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
@@ -305,7 +305,7 @@ fun NebulaExplorerScreen() {
         AlertDialog(onDismissRequest = { showAdbRoots = false }, containerColor = ExplorerPanel,
             title = { Text("ADB-Speicher öffnen", color = Color.White) },
             text = { Column { listOf("Interner Speicher" to "/storage/emulated/0", "Android / data" to "/storage/emulated/0/Android/data", "Android / obb" to "/storage/emulated/0/Android/obb", "Speicherübersicht" to "/storage").forEach { (label, path) ->
-                TextButton(onClick = { showAdbRoots = false; status = "iAdb ist verbunden. ADB-Ordnernavigation wird im nächsten Explorer-Baustein aktiviert." }) { Text(label, color = ExplorerBlue) }
+                TextButton(onClick = { showAdbRoots = false; val root = ExplorerPaneState(documentId = path, rootName = label, adbPath = path); setPane(activePane, root); refreshPane(activePane, root) }) { Text(label, color = ExplorerBlue) }
             } } },
             confirmButton = { TextButton(onClick = { showAdbRoots = false }) { Text("Schließen", color = ExplorerMuted) } })
     }
@@ -464,11 +464,22 @@ private fun loadExplorerPane(prefs: android.content.SharedPreferences, key: Stri
         tree = prefs.getString("${key}_tree", "").orEmpty(),
         documentId = prefs.getString("${key}_doc", "").orEmpty(),
         pathNames = names,
-        rootName = prefs.getString("${key}_root", "").orEmpty()
+        rootName = prefs.getString("${key}_root", "").orEmpty(),
+        adbPath = prefs.getString("${key}_adb", "").orEmpty()
     )
 }
 
 private fun listExplorerChildren(context: Context, pane: ExplorerPaneState): List<ExplorerEntry> {
+    if (pane.adbPath.isNotBlank()) {
+        val array = JSONArray(NebulaIadbBridge.listFilesJson(pane.adbPath))
+        return (0 until array.length()).mapNotNull { index ->
+            val item = array.optJSONObject(index) ?: return@mapNotNull null
+            val path = item.optString("path")
+            ExplorerEntry(path, item.optString("name", File(path).name), Uri.fromFile(File(path)), item.optBoolean("directory"),
+                if (item.optBoolean("directory")) DocumentsContract.Document.MIME_TYPE_DIR else "application/octet-stream",
+                item.optLong("size"), item.optLong("modified"))
+        }
+    }
     val tree = pane.treeUri ?: return emptyList()
     val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, pane.documentId)
     val projection = arrayOf(
@@ -503,6 +514,16 @@ private fun explorerParentUri(pane: ExplorerPaneState): Uri =
 
 private fun parentDocumentId(documentId: String): String =
     documentId.substringBeforeLast('/', documentId)
+
+private fun openExplorerFolder(pane: ExplorerPaneState, entry: ExplorerEntry): ExplorerPaneState =
+    if (pane.adbPath.isNotBlank()) pane.copy(documentId = entry.id, adbPath = entry.id, pathNames = pane.pathNames + entry.name)
+    else pane.copy(documentId = entry.id, pathNames = pane.pathNames + entry.name)
+
+private fun parentExplorerFolder(pane: ExplorerPaneState): ExplorerPaneState =
+    if (pane.adbPath.isNotBlank()) {
+        val parent = File(pane.adbPath).parentFile?.absolutePath ?: pane.adbPath
+        pane.copy(documentId = parent, adbPath = parent, pathNames = pane.pathNames.dropLast(1))
+    } else pane.copy(documentId = parentDocumentId(pane.documentId), pathNames = pane.pathNames.dropLast(1))
 
 private fun copyExplorerEntry(context: Context, sourceTree: Uri, entry: ExplorerEntry, targetTree: Uri, targetParentId: String) {
     val targetParent = DocumentsContract.buildDocumentUriUsingTree(targetTree, targetParentId)
