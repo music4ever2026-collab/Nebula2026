@@ -18,6 +18,9 @@ class NebulaLibVlcSession(
     context: Context,
     private val videoLayout: VLCVideoLayout,
     mediaUri: Uri,
+    initialPositionMs: Long = 0L,
+    onPlaying: () -> Unit = {},
+    onError: () -> Unit = {},
     options: List<String> = emptyList()
 ) {
     private val libVlc = LibVLC(context.applicationContext, ArrayList(options))
@@ -25,6 +28,13 @@ class NebulaLibVlcSession(
     private var released = false
 
     init {
+        // The layout must already be attached to the window before attachViews().
+        mediaPlayer.setEventListener { event ->
+            when (event.type) {
+                MediaPlayer.Event.Playing -> onPlaying()
+                MediaPlayer.Event.EncounteredError -> onError()
+            }
+        }
         mediaPlayer.attachViews(videoLayout, null, false, false)
         val media = Media(libVlc, mediaUri)
         try {
@@ -32,6 +42,7 @@ class NebulaLibVlcSession(
         } finally {
             media.release()
         }
+        if (initialPositionMs > 0L) mediaPlayer.time = initialPositionMs
         mediaPlayer.play()
     }
 
