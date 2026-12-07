@@ -723,19 +723,17 @@ private fun DivxFullscreenPlayer(
                         Text(formatVlcTime(vlcPositionMs), color = Color.White, fontSize = 12.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(onClick = { vlcSession?.seekTo(vlcPositionMs - 10_000L) }) {
-                                Icon(Icons.Default.Replay10, "10 Sekunden zurück", tint = Color.White)
+                                Text("−10", color = Color.White, fontWeight = FontWeight.Bold)
                             }
                             IconButton(onClick = {
                                 if (vlcIsPlaying) vlcSession?.pause() else vlcSession?.play()
                                 vlcIsPlaying = !vlcIsPlaying
                                 controlsVisible = true
                             }) {
-                                Icon(if (vlcIsPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                    if (vlcIsPlaying) "Pause" else "Abspielen", tint = DivxBlue,
-                                    modifier = Modifier.size(34.dp))
+                                Text(if (vlcIsPlaying) "Ⅱ" else "▶", color = DivxBlue, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(onClick = { vlcSession?.seekTo(vlcPositionMs + 10_000L) }) {
-                                Icon(Icons.Default.Forward10, "10 Sekunden vor", tint = Color.White)
+                                Text("+10", color = Color.White, fontWeight = FontWeight.Bold)
                             }
                         }
                         Text(formatVlcTime(vlcDurationMs), color = Color.White, fontSize = 12.sp)
