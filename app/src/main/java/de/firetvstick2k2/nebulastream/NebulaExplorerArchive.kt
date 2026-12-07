@@ -2,6 +2,14 @@ package de.firetvstick2k2.nebulastream
 
 import java.io.InputStream
 import java.io.OutputStream
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import org.apache.commons.compress.archivers.sevenz.SevenZFile
+import org.apache.commons.compress.archivers.sevenz.SevenZMethod
+import org.apache.commons.compress.archivers.sevenz.SevenZMethodConfiguration
+import org.apache.commons.compress.archivers.sevenz.SevenZOutputFile
+import org.tukaani.xz.LZMA2Options
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -56,6 +64,105 @@ internal object NebulaExplorerArchive {
                 zip.closeEntry()
             }
             zip.finish()
+        }
+    }
+
+    /**
+     * 7z needs random-access files. Sources and the finished archive are staged
+     * in the app cache, then streamed to the selected SAF/iAdb destination.
+     * Preset 0 stores files; presets 1..9 use LZMA2.
+     */
+    fun createSevenZip(
+        output: OutputStream,
+        tempDirectory: File,
+        sources: Sequence<Source>,
+        preset: Int
+    ) {
+        require(preset in 0..9) { "7z-Packstufe muss zwischen 0 und 9 liegen." }
+        val work = File(tempDirectory, "nebula-7z-${System.nanoTime()}")
+        check(work.mkdirs()) { "Temporärer 7z-Arbeitsordner konnte nicht angelegt werden." }
+        try {
+            val archiveFile = File(work, "archive.7z")
+            val staged = mutableListOf<Pair<File, String>>()
+            sources.forEachIndexed { index, source ->
+                val safeName = normalizeArchivePath(source.archivePath)
+                require(safeName.isNotEmpty()) { "Leerer Archivdateiname." }
+                val stagedFile = File(work, "entry-$index")
+                if (source.directory) {
+                    check(stagedFile.mkdirs()) { "Temporärer Ordner konnte nicht angelegt werden." }
+                } else {
+                    val opener = source.open ?: error("Quelldatei kann nicht geöffnet werden: $safeName")
+                    opener().use { input -> FileOutputStream(stagedFile).use { input.copyTo(it) } }
+                }
+                staged += stagedFile to safeName
+            }
+            SevenZOutputFile(archiveFile).use { seven ->
+                if (preset == 0) {
+                    seven.setContentCompression(SevenZMethod.COPY)
+                } else {
+                    seven.setContentMethods(listOf(
+                        SevenZMethodConfiguration(SevenZMethod.LZMA2, LZMA2Options(preset))
+                    ))
+                }
+                staged.forEach { (file, archivePath) ->
+                    val entry = seven.createArchiveEntry(file, archivePath)
+                    seven.putArchiveEntry(entry)
+                    if (file.isFile) FileInputStream(file).use { seven.write(it) }
+                    seven.closeArchiveEntry()
+                }
+                seven.finish()
+            }
+            FileInputStream(archiveFile).use { it.copyTo(output) }
+        } finally {
+            work.deleteRecursively()
+        }
+    }
+
+    /**
+     * Extracts 7z via a bounded temporary file because SevenZFile requires
+     * random access. Encrypted archives can be read with a supplied password;
+     * this implementation deliberately does not create encrypted 7z files.
+     */
+    fun extractSevenZip(
+        input: InputStream,
+        tempDirectory: File,
+        password: CharArray? = null,
+        createDirectory: (String) -> Unit,
+        openOutput: (String) -> OutputStream,
+        onProgress: (ExtractedEntry) -> Unit = {}
+    ) {
+        val work = File(tempDirectory, "nebula-7z-in-${System.nanoTime()}")
+        check(work.mkdirs()) { "Temporärer 7z-Arbeitsordner konnte nicht angelegt werden." }
+        try {
+            val archiveFile = File(work, "input.7z")
+            input.use { source -> FileOutputStream(archiveFile).use { source.copyTo(it) } }
+            val seen = HashSet<String>()
+            SevenZFile(archiveFile, password).use { seven ->
+                while (true) {
+                    val entry = seven.nextEntry ?: break
+                    val safePath = normalizeArchivePath(entry.name ?: error("7z-Eintrag ohne Namen."))
+                    require(safePath.isNotEmpty()) { "Ungültiger 7z-Archivpfad." }
+                    require(seen.add(safePath)) { "Doppelter Archiveintrag: $safePath" }
+                    if (entry.isDirectory) {
+                        createDirectory(safePath)
+                        onProgress(ExtractedEntry(safePath, true, 0L))
+                    } else {
+                        var written = 0L
+                        openOutput(safePath).buffered().use { destination ->
+                            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                            while (true) {
+                                val count = seven.read(buffer)
+                                if (count < 0) break
+                                destination.write(buffer, 0, count)
+                                written += count
+                            }
+                        }
+                        onProgress(ExtractedEntry(safePath, false, written))
+                    }
+                }
+            }
+        } finally {
+            work.deleteRecursively()
         }
     }
 
