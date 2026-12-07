@@ -52,6 +52,12 @@ fun NebulaMusicPlayerScreen(
     val controlPreferences = remember(context) {
         context.getSharedPreferences("nebula_music_player_controls", android.content.Context.MODE_PRIVATE)
     }
+    var showSkullBass by remember {
+        mutableStateOf(controlPreferences.getBoolean("skull_bass_enabled", false))
+    }
+    LaunchedEffect(showSkullBass) {
+        controlPreferences.edit().putBoolean("skull_bass_enabled", showSkullBass).apply()
+    }
     var boost by remember { mutableIntStateOf(controlPreferences.getInt("boost_percent", 100).coerceIn(100, 200)) }
     val audioManager = remember(context) {
         context.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
@@ -190,6 +196,15 @@ fun NebulaMusicPlayerScreen(
                     fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                 Text("MP3 PLAYER", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             }
+            OutlinedButton(
+                onClick = { showSkullBass = !showSkullBass },
+                modifier = Modifier.height(34.dp),
+                contentPadding = PaddingValues(horizontal = 9.dp, vertical = 0.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, PlayerCyan.copy(alpha = 0.75f)),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = PlayerCyan)
+            ) {
+                Text(if (showSkullBass) "COVER" else "SKULL BASS", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
             IconButton(onClick = onOpenLibrary) {
                 Icon(Icons.Default.FolderOpen, contentDescription = "Musik-Kartei",
                     tint = PlayerCyan, modifier = Modifier.size(25.dp))
@@ -203,7 +218,9 @@ fun NebulaMusicPlayerScreen(
                 .border(1.dp, PlayerBlue.copy(alpha = .55f), RoundedCornerShape(18.dp)),
             contentAlignment = Alignment.Center
         ) {
-            if (currentArtworkUri != null) {
+            if (showSkullBass) {
+                NebulaSkullBassSkin(Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)))
+            } else if (currentArtworkUri != null) {
                 AsyncImage(
                     model = currentArtworkUri,
                     contentDescription = "Albumcover",
