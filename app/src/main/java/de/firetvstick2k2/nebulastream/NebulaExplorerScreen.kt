@@ -44,6 +44,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -111,6 +114,11 @@ fun NebulaExplorerScreen() {
     var compressionLevel by rememberSaveable { mutableIntStateOf(6) }
     var archiveFormat by rememberSaveable { mutableStateOf("ZIP") }
     var archivePassword by remember { mutableStateOf("") }
+    var editorEntry by remember { mutableStateOf<ExplorerEntry?>(null) }
+    var editorPane by remember { mutableStateOf<ExplorerPaneState?>(null) }
+    var editorText by remember { mutableStateOf("") }
+    var editorPreview by remember { mutableStateOf(false) }
+    var imageEntry by remember { mutableStateOf<ExplorerEntry?>(null) }
     val iadbStatus by NebulaIadbBridge.status.collectAsState()
     val scope = rememberCoroutineScope()
     val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
@@ -176,6 +184,36 @@ fun NebulaExplorerScreen() {
             refreshPane(activePane, active)
             if (destination.ready) refreshPane(1 - activePane, destination)
             selectedIds = emptySet()
+        }
+    }
+
+    fun openEntry(entry: ExplorerEntry, pane: ExplorerPaneState) {
+        if (entry.isDirectory) return
+        val extension = entry.name.substringAfterLast('.', "").lowercase()
+        val isImage = entry.mimeType.startsWith("image/") || extension in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic")
+        val isText = entry.mimeType.startsWith("text/") || extension in setOf(
+            "txt", "log", "ini", "cfg", "conf", "xml", "json", "csv", "md", "html", "htm",
+            "css", "js", "kt", "java", "cpp", "h", "c", "py", "sh", "yaml", "yml", "properties"
+        )
+        when {
+            isImage -> imageEntry = entry
+            isText -> scope.launch {
+                val result = withContext(Dispatchers.IO) {
+                    runCatching {
+                        require(entry.size <= 2L * 1024L * 1024L || entry.size == 0L) {
+                            "Datei ist größer als 2 MB. Große Dateien werden zum Schutz des Arbeitsspeichers nicht im Editor geöffnet."
+                        }
+                        openExplorerSourceInput(context, pane, entry).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    }
+                }
+                result.onSuccess {
+                    editorEntry = entry
+                    editorPane = pane
+                    editorText = it
+                    editorPreview = false
+                }.onFailure { status = "Datei konnte nicht geöffnet werden: ${it.message}" }
+            }
+            else -> status = "Für diesen Dateityp ist noch keine integrierte Vorschau verfügbar: ${entry.name}"
         }
     }
 
@@ -271,7 +309,7 @@ fun NebulaExplorerScreen() {
                     onOpen = { entry -> if (entry.isDirectory) {
                         val next = openExplorerFolder(left, entry)
                         setPane(0, next); refreshPane(0, next)
-                    } else status = "Datei ausgewählt: ${entry.name}" },
+                    } else openEntry(entry, left) },
                     onBack = { if (left.pathNames.isNotEmpty()) {
                         val next = parentExplorerFolder(left)
                         setPane(0, next); refreshPane(0, next)
@@ -288,7 +326,7 @@ fun NebulaExplorerScreen() {
                     onOpen = { entry -> if (entry.isDirectory) {
                         val next = openExplorerFolder(right, entry)
                         setPane(1, next); refreshPane(1, next)
-                    } else status = "Datei ausgewählt: ${entry.name}" },
+                    } else openEntry(entry, right) },
                     onBack = { if (right.pathNames.isNotEmpty()) {
                         val next = parentExplorerFolder(right)
                         setPane(1, next); refreshPane(1, next)
@@ -307,7 +345,7 @@ fun NebulaExplorerScreen() {
                 onActivate = {}, onOpen = { entry -> if (entry.isDirectory) {
                     val next = openExplorerFolder(active, entry)
                     setPane(activePane, next); refreshPane(activePane, next)
-                } else status = "Datei ausgewählt: ${entry.name}" },
+                } else openEntry(entry, active) },
                 onBack = { if (active.pathNames.isNotEmpty()) {
                     val next = parentExplorerFolder(active)
                     setPane(activePane, next); refreshPane(activePane, next)
@@ -355,6 +393,92 @@ fun NebulaExplorerScreen() {
         status?.let {
             Text(it, color = ExplorerMuted, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth().padding(top = 5.dp).clickable { status = null })
+        }
+    }
+
+    if (editorEntry != null && editorPane != null) {
+        val currentEntry = editorEntry!!
+        val currentPane = editorPane!!
+        val isHtml = currentEntry.name.endsWith(".html", true) || currentEntry.name.endsWith(".htm", true)
+        Dialog(onDismissRequest = { editorEntry = null; editorPane = null; editorPreview = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(Modifier.fillMaxSize().padding(10.dp), color = ExplorerBlack, shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, ExplorerBlue.copy(alpha = .55f))) {
+                Column(Modifier.fillMaxSize().padding(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(currentEntry.name, color = ExplorerBlue, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(if (editorPreview && isHtml) "HTML-Vorschau" else "Texteditor · UTF-8", color = ExplorerMuted, fontSize = 10.sp)
+                        }
+                        if (isHtml) TextButton(onClick = { editorPreview = !editorPreview }) {
+                            Text(if (editorPreview) "Quelltext" else "Vorschau", color = ExplorerBlue)
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    if (editorPreview && isHtml) {
+                        AndroidView(
+                            modifier = Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(8.dp)),
+                            factory = { viewContext ->
+                                WebView(viewContext).apply {
+                                    webViewClient = WebViewClient()
+                                    settings.javaScriptEnabled = false
+                                    settings.allowFileAccess = false
+                                    settings.allowContentAccess = false
+                                    settings.domStorageEnabled = false
+                                }
+                            },
+                            update = { web -> web.loadDataWithBaseURL(null, editorText, "text/html", "UTF-8", null) }
+                        )
+                    } else {
+                        BasicTextField(
+                            value = editorText,
+                            onValueChange = { editorText = it },
+                            modifier = Modifier.weight(1f).fillMaxWidth().background(ExplorerPanel, RoundedCornerShape(8.dp)).padding(10.dp),
+                            textStyle = androidx.compose.ui.text.TextStyle(color = Color(0xFFE5EDF5), fontSize = 13.sp,
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+                            decorationBox = { inner -> Box(Modifier.fillMaxSize()) { if (editorText.isEmpty()) Text("Dateiinhalt …", color = ExplorerMuted); inner() } }
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { editorEntry = null; editorPane = null; editorPreview = false }) {
+                            Text("Schließen", color = ExplorerMuted)
+                        }
+                        TextButton(enabled = !editorPreview, onClick = {
+                            val content = editorText
+                            runOperation("Speichern") {
+                                if (currentPane.adbPath.isNotBlank()) {
+                                    val descriptor = NebulaIadbBridge.openFile(currentEntry.id,
+                                        ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE)
+                                        ?: error("Datei kann nicht zum Schreiben geöffnet werden.")
+                                    ParcelFileDescriptor.AutoCloseOutputStream(descriptor).use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                                } else {
+                                    context.contentResolver.openOutputStream(currentEntry.uri, "wt")?.use {
+                                        it.write(content.toByteArray(Charsets.UTF_8))
+                                    } ?: error("Datei kann nicht gespeichert werden.")
+                                }
+                                editorEntry = null
+                                editorPane = null
+                            }
+                        }) { Text("Speichern", color = ExplorerBlue) }
+                    }
+                }
+            }
+        }
+    }
+
+    imageEntry?.let { entry ->
+        Dialog(onDismissRequest = { imageEntry = null }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(Modifier.fillMaxSize().background(Color.Black), color = Color.Black) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    AsyncImage(model = entry.uri, contentDescription = entry.name, modifier = Modifier.fillMaxSize())
+                    TextButton(onClick = { imageEntry = null }, modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)) {
+                        Text("Schließen", color = Color.White)
+                    }
+                    Text(entry.name, color = Color.White, fontSize = 11.sp,
+                        modifier = Modifier.align(Alignment.BottomCenter).background(Color.Black.copy(alpha = .65f)).fillMaxWidth().padding(10.dp))
+                }
+            }
         }
     }
 
