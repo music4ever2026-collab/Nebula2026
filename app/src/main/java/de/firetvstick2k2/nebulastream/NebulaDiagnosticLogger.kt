@@ -334,7 +334,7 @@ fun NebulaDiagnosticsScreen(modifier: Modifier = Modifier) {
     var status by remember { mutableStateOf<String?>(null) }
 
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()).padding(vertical = 4.dp),
+        modifier = modifier.padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text("ZENTRALES DIAGNOSE-SYSTEM", color = MaterialTheme.colorScheme.primary,
