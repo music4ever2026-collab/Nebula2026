@@ -105,6 +105,7 @@ fun NebulaExplorerScreen() {
     var leftLoading by remember { mutableStateOf(false) }
     var rightLoading by remember { mutableStateOf(false) }
     var selectedIds by rememberSaveable { mutableStateOf(setOf<String>()) }
+    var clipboardEntries by remember { mutableStateOf<List<Pair<ExplorerPaneState, ExplorerEntry>>>(emptyList()) }
     var query by rememberSaveable { mutableStateOf("") }
     var sortMode by rememberSaveable { mutableStateOf("Name") }
     var descending by rememberSaveable { mutableStateOf(false) }
@@ -405,10 +406,14 @@ fun NebulaExplorerScreen() {
             ExplorerAction("Umbenennen", Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
                 nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
             }
-            ExplorerAction("Kopieren", Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
-                runOperation("Kopieren") {
-                    activeItems.filter { it.id in selectedIds }.forEach {
-                        copyExplorerEntryBetween(context, active, it, destination)
+            ExplorerAction("Kopieren", Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && !busy) {
+                clipboardEntries = activeItems.filter { it.id in selectedIds }.map { active to it }
+                status = "${clipboardEntries.size} Element(e) in der Zwischenablage. Zielordner wählen und Einfügen drücken."
+            }
+            ExplorerAction("Einfügen", Icons.Default.ContentCopy, enabled = clipboardEntries.isNotEmpty() && active.ready && !busy) {
+                runOperation("Einfügen") {
+                    clipboardEntries.forEach { (sourcePane, entry) ->
+                        copyExplorerEntryBetween(context, sourcePane, entry, active)
                     }
                 }
             }
