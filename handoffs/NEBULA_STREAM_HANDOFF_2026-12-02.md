@@ -1121,3 +1121,47 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Bei Netzwerk-, Quellen- oder Iconprovider-Fehlern den letzten gültigen Inhalt und lokale Logos behalten; niemals vorhandene Daten durch leere/fehlerhafte Antworten ersetzen. Zeitpunkt der letzten erfolgreichen Aktualisierung sichtbar machen.
 - Performance-/Stabilitätspriorität: keine blockierenden Netzwerk-/Bildladevorgänge im UI-Thread; begrenzte parallele Downloads, Timeouts, Bildgrößen-/Cache-Limits und saubere Fehlerbehandlung. Bestehende MP3-/Radio-Wiedergabe und Visualizer nicht durch Logo-/Aktuell-Ladevorgänge beeinträchtigen.
 - Diese Anforderungen sind als geplante Umsetzung festgehalten, nicht als bereits implementierte oder getestete Funktion. Ausschließlich Branch `development`; `main`, Package-ID und Lizenzsystem bleiben unangetastet.
+
+## Vollbackup, Wiederherstellung und Senderlogos – verbindlicher nächster Arbeitsblock (2026-12-07)
+
+### Ausgangslage und Reihenfolge
+- Der Nutzer hat die aktuelle NEBULA-Version lediglich aktualisiert, keine Neuinstallation durchgeführt und keine App-Daten gelöscht.
+- Die aktuelle Version funktioniert nach dem Update vorerst wieder einschließlich Visualizer-Skins; bislang wurde kein weiterer Absturz beobachtet. Ein Berechtigungszusammenhang ist eine Vermutung, keine bestätigte Ursache.
+- **Vor einer sauberen Neuinstallation muss ein vollständiges Backup erstellt und dessen Wiederherstellung geprüft werden.** Bis dahin keine App-Daten löschen und keine bestehende Favoriten-/Playlist-Datenbestände überschreiben.
+- Alle Arbeiten ausschließlich auf `development`; `main`, Application ID `de.firetvstick2k2.nebulastream`, Lizenzsystem und geschützte Komponenten bleiben unangetastet.
+
+### Export-/Importumfang
+1. TV-Zeitung-Favoriten: Sender-IDs und die vom Nutzer festgelegte Reihenfolge exakt erhalten (insbesondere `nebula_tv_guide` / `selected_channel_order`; Legacy-`selected_channel_ids` berücksichtigen).
+2. TV-Playlisten / M3U: alle importierten Playlisten und Sender inklusive Namen, URLs, Gruppen, Logo-URLs, tvgId und Playlist-Auswahl exportieren und importieren.
+3. NEBULA Live TV: die gespeicherten Live-TV-Links bzw. deren vollständige M3U-Inhalte/Einträge exportieren; beim Restore wieder importierbar machen. Vorhandene Importfunktion beibehalten.
+4. Internetradio: Favoriten inklusive Sender-ID, Name, Stream-URL, Land, Sprache, Tags, Bitrate, Favicon und Reihenfolge exportieren/importieren.
+5. Browser: gespeicherte Favoriten inklusive Titel, URL und Reihenfolge exportieren/importieren.
+6. Berechtigungs-/App-Einstellungen nur dort sichern, wo sie sinnvoll und sicher portabel sind. Keine privaten Schlüssel, Lizenzgeheimnisse, Zugangstokens oder sonstige Secrets in ein Backup schreiben. Lizenzzustand nach bestehendem Lizenzvertrag behandeln und nicht durch Backup/Restore umgehen.
+
+### Backup-Vertrag und Bedienung
+- Ein gemeinsames, versioniertes NEBULA-Backup als Datei mit Manifest, Versionskennung, Erstellungszeitpunkt und getrennten Datenbereichen; optional zusätzlich bereichsweise Exportdateien.
+- Export/Import über Android Storage Access Framework (Dateiauswahl/Teilen), damit die Datei außerhalb des App-Speichers gespeichert werden kann und eine Neuinstallation überlebt.
+- Import zuerst validieren (Formatversion, JSON-Struktur, Pflichtfelder, URL-/Datengrößenlimits). Bei Fehlern keine Teilüberschreibung.
+- Vor Import klar anzeigen, welche Bereiche enthalten sind und ob zusammengeführt oder ersetzt wird. Standardmäßig sichere Wiederherstellung ohne stilles Löschen vorhandener Daten; Ersetzen nur nach ausdrücklicher Bestätigung.
+- Reihenfolgen und stabile IDs bewahren; Dubletten anhand stabiler IDs/URLs kontrolliert behandeln.
+- Backup nach Export erneut einlesen bzw. Strukturvalidierung durchführen; Restore in Tests gegen alle fünf Datenbereiche prüfen. Keine Meldung „Backup erfolgreich“, bevor Datei vollständig geschrieben und verifiziert wurde.
+- Große Live-TV-Listen effizient verarbeiten; UI nicht blockieren. Fehlerbehandlung und verständliche Statusmeldungen vorsehen.
+- Cache-/EPG-Programmdaten und große temporäre Dateien getrennt bewerten: Nutzerfavoriten und Zuordnungen müssen sicher erhalten bleiben; herunterladbare Programmdaten können optional separat/erneut abrufbar sein, ohne die Senderreihenfolge zu verlieren.
+
+### Senderlogos – direkt Teil desselben Arbeitsblocks
+- Vom Nutzer ausdrücklich ausgewählte Quelle: `cytec/tvlogos` auf GitHub.
+- Vor Übernahme die Repository-Lizenz sowie Rechte/Herkunft der Logos prüfen; keine ungeprüfte pauschale Übernahme.
+- Häufig verwendete Logos möglichst als lokale App-Ressourcen bereitstellen; fehlende Logos optional einmalig herunterladen und lokal cachen. Lokale Anzeige bevorzugen, Fallback-Icon bei fehlendem Logo.
+- Stabile Senderkennungen (z. B. tvgId) für die Logo-Zuordnung bevorzugen; kontrollierter Namens-Fallback nur, wenn nötig.
+- Logo-Zuordnungen und lokale, nutzerrelevante Logo-Dateien im Backup berücksichtigen bzw. nach Restore deterministisch wiederherstellen. Keine unnötig großen, reproduzierbaren Download-Caches in das Backup packen.
+- Keine wiederholten externen Iconprovider-Aufrufe beim Öffnen von Aktuell/TV/Senderlisten. Timeouts, Größenlimits, Hintergrundladen und Fehler-Fallback verwenden.
+- Logos dürfen Startzeit, Aktuell-Laden, Radio/MP3 oder Visualizer nicht beeinträchtigen.
+
+### Abnahme vor sauberer Neuinstallation
+- Exportdatei liegt außerhalb des App-Speichers.
+- Backup lässt sich validieren und importieren.
+- Alle fünf Bereiche sind nach Restore vorhanden; TV-Zeitungsfavoriten und Browser-/Radio-Favoriten behalten ihre Reihenfolge.
+- TV-M3U und NEBULA-Live-TV-Links sind wieder nutzbar.
+- Logo-Zuordnungen funktionieren lokal bzw. mit Fallback.
+- Erst nach bestätigter Sicherung und erfolgreichem Restore-Test darf der Nutzer die App-Daten löschen und sauber neu installieren.
+- Der Nutzer priorisiert ausdrücklich Stabilität auf seinem Samsung Android 16 vor zusätzlicher Funktionsmenge.
