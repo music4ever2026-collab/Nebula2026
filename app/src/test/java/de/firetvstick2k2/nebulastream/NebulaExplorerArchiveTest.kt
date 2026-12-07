@@ -26,15 +26,13 @@ class NebulaExplorerArchiveTest {
         NebulaExplorerArchive.extractZip(
             ByteArrayInputStream(archive.toByteArray()),
             createDirectory = { folders += it },
-            openOutput = { path -> ByteArrayOutputStream().also { files[path] = it.toByteArray() }.let { output ->
-                object : java.io.ByteArrayOutputStream() {
-                    override fun close() {
-                        files[path] = toByteArray()
-                    }
+            openOutput = { path ->
+                object : ByteArrayOutputStream() {
+                    override fun close() { files[path] = toByteArray() }
                 }
-            } }
+            }
         )
-        assertTrue("Music/" in folders)
+        assertTrue("Music" in folders)
         assertEquals("NEBULA", String(files.getValue("Music/test.txt")))
     }
 
