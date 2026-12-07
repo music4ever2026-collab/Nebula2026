@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
@@ -44,6 +45,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import org.videolan.libvlc.util.VLCVideoLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -91,6 +93,7 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
     var selectedVideo by remember { mutableStateOf<DivxVideo?>(null) }
     var playerQueue by remember { mutableStateOf<List<DivxVideo>>(emptyList()) }
     var refreshToken by remember { mutableIntStateOf(0) }
+    var showCodecInfo by remember { mutableStateOf(false) }
 
     DisposableEffect(selectedVideo != null) {
         onFullscreenChanged(selectedVideo != null)
@@ -196,6 +199,9 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
                     Text("NEBULA DIVX", color = DivxBlue, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                     Text(currentFolder?.name ?: "VIDEOORDNER", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 }
+                IconButton(onClick = { showCodecInfo = true }) {
+                    Icon(Icons.Default.Info, "Codec-Informationen", tint = DivxBlue)
+                }
                 IconButton(onClick = { refreshToken++ }, enabled = hasPermission && !scanning) {
                     Icon(Icons.Default.Refresh, "Aktualisieren", tint = DivxBlue)
                 }
@@ -271,6 +277,54 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
                 }
             }
         }
+    }
+}
+
+    if (showCodecInfo) {
+        CodecInfoDialog(onDismiss = { showCodecInfo = false })
+    }
+}
+
+@Composable
+private fun CodecInfoDialog(onDismiss: () -> Unit) {
+    val codecs = remember { NebulaCodecInventory.scan().filterNot { it.isEncoder } }
+    val video = remember(codecs) { codecs.filter { it.mimeType.startsWith("video/", true) } }
+    val audio = remember(codecs) { codecs.filter { it.mimeType.startsWith("audio/", true) } }
+    val hardwareCount = codecs.count { it.isHardwareAccelerated == true }
+    val softwareCount = codecs.count { it.isSoftwareOnly == true }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = DivxPanel,
+        title = { Text("GERÄTE-CODECS", color = DivxBlue, fontWeight = FontWeight.Black) },
+        text = {
+            Column(Modifier.fillMaxWidth()) {
+                Text("${video.size} Video-Einträge · ${audio.size} Audio-Einträge", color = Color.White)
+                Text("$hardwareCount Hardware-Decoder · $softwareCount Software-Decoder", color = DivxMuted, fontSize = 12.sp)
+                Spacer(Modifier.height(10.dp))
+                LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    item { Text("VIDEO", color = DivxBlue, fontWeight = FontWeight.Bold) }
+                    items(video, key = { "v:${it.codecName}:${it.mimeType}" }) { codec -> CodecInfoRow(codec) }
+                    item { Text("AUDIO", color = DivxBlue, fontWeight = FontWeight.Bold) }
+                    items(audio, key = { "a:${it.codecName}:${it.mimeType}" }) { codec -> CodecInfoRow(codec) }
+                }
+                Text("Die Liste zeigt Android-Decoder. Einzelne Profile und Dateien können trotzdem Einschränkungen haben.", color = DivxMuted, fontSize = 11.sp)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("SCHLIESSEN", color = DivxBlue) } }
+    )
+}
+
+@Composable
+private fun CodecInfoRow(codec: NebulaCodecEntry) {
+    Column(Modifier.fillMaxWidth().background(Color(0xFF111722), RoundedCornerShape(7.dp)).padding(8.dp)) {
+        Text(codec.mimeType, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+        Text(codec.codecName, color = DivxMuted, fontSize = 11.sp)
+        val kind = when {
+            codec.isHardwareAccelerated == true -> "Hardware"
+            codec.isSoftwareOnly == true -> "Software"
+            else -> "Nicht klassifiziert"
+        }
+        Text(kind, color = if (codec.isHardwareAccelerated == true) Color(0xFF65D68A) else DivxMuted, fontSize = 10.sp)
     }
 }
 
@@ -385,6 +439,14 @@ private fun DivxFullscreenPlayer(
             playWhenReady = true
         }
     }
+    var playbackEngine by remember(video.uri) { mutableStateOf("Media3") }
+    var vlcSession by remember(video.uri) { mutableStateOf<NebulaLibVlcSession?>(null) }
+    LaunchedEffect(playbackEngine, player) {
+        if (playbackEngine == "Media3") player.play() else player.pause()
+    }
+    DisposableEffect(video.uri) {
+        onDispose { vlcSession?.release(); vlcSession = null }
+    }
     DisposableEffect(player, resumeKey) {
         onDispose {
             val position = player.currentPosition
@@ -411,7 +473,18 @@ private fun DivxFullscreenPlayer(
     var gestureOverlay by remember { mutableStateOf<String?>(null) }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        AndroidView(
+        if (playbackEngine == "LibVLC") {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { viewContext ->
+                    VLCVideoLayout(viewContext).also { layout ->
+                        vlcSession?.release()
+                        vlcSession = NebulaLibVlcSession(viewContext, layout, video.uri)
+                    }
+                },
+                update = { }
+            )
+        } else AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { viewContext ->
                 PlayerView(viewContext).apply {
@@ -493,6 +566,15 @@ private fun DivxFullscreenPlayer(
                 modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Surface(
+                    modifier = Modifier.clickable {
+                        playbackEngine = if (playbackEngine == "Media3") "LibVLC" else "Media3"
+                    },
+                    color = Color(0xCC080B12), shape = RoundedCornerShape(20.dp)
+                ) {
+                    Text(playbackEngine, color = if (playbackEngine == "LibVLC") DivxBlue else Color.White,
+                        fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp))
+                }
                 Surface(
                     modifier = Modifier.clickable {
                         playbackSpeedIndex = (playbackSpeedIndex + 1) % playbackSpeeds.size
