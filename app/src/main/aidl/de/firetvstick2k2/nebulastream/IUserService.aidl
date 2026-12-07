@@ -15,3 +15,5 @@ interface IUserService {
     boolean move(String source, String target) = 9;
     ParcelFileDescriptor openFile(String path, int mode) = 10;
 }
+    String listAccessibleRootsJson() = 11;
+}
