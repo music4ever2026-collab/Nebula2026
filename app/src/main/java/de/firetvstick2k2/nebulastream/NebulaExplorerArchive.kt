@@ -173,6 +173,10 @@ internal object NebulaExplorerArchive {
                 }
                 staged += stagedFile to safeName
             }
+            require(staged.isNotEmpty()) { "Keine Einträge für das 7z-Archiv vorhanden." }
+            staged.filter { it.first.isFile }.forEach { (file, name) ->
+                check(file.length() > 0L) { "Quelldatei ist leer oder konnte nicht gelesen werden: $name" }
+            }
             SevenZOutputFile(archiveFile).use { seven ->
                 if (preset == 0) {
                     seven.setContentCompression(SevenZMethod.COPY)
@@ -186,7 +190,7 @@ internal object NebulaExplorerArchive {
                     seven.putArchiveEntry(entry)
                     if (file.isFile) {
                         FileInputStream(file).buffered().use { input ->
-                            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                            val buffer = ByteArray(64 * 1024)
                             while (true) {
                                 val count = input.read(buffer)
                                 if (count < 0) break
@@ -198,7 +202,25 @@ internal object NebulaExplorerArchive {
                 }
                 seven.finish()
             }
-            FileInputStream(archiveFile).use { it.copyTo(output) }
+            check(archiveFile.isFile && archiveFile.length() > 32L) {
+                "7z-Archiv wurde leer erzeugt. Bitte erneut versuchen; die Quelldaten wurden nicht verändert."
+            }
+            var written = 0L
+            FileInputStream(archiveFile).buffered().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    if (count > 0) {
+                        output.write(buffer, 0, count)
+                        written += count
+                    }
+                }
+            }
+            output.flush()
+            check(written == archiveFile.length()) {
+                "7z-Archiv konnte nicht vollständig in den Zielordner geschrieben werden ($written/${archiveFile.length()} Bytes)."
+            }
         } finally {
             work.deleteRecursively()
         }
