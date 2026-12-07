@@ -102,6 +102,8 @@ fun NebulaExplorerScreen() {
     var adbRoots by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var archiveName by rememberSaveable { mutableStateOf("NEBULA_Archiv") }
     var compressionLevel by rememberSaveable { mutableIntStateOf(6) }
+    var archiveFormat by rememberSaveable { mutableStateOf("ZIP") }
+    var archivePassword by rememberSaveable { mutableStateOf("") }
     val iadbStatus by NebulaIadbBridge.status.collectAsState()
     val scope = rememberCoroutineScope()
     val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
@@ -373,7 +375,7 @@ fun NebulaExplorerScreen() {
     }
     if (dialog == "archive") {
         val selected = activeItems.filter { it.id in selectedIds }
-        val singleZip = selected.singleOrNull()?.takeIf { !it.isDirectory && it.name.endsWith(".zip", true) }
+        val selectedArchive = selected.singleOrNull()?.takeIf { !it.isDirectory && (it.name.endsWith(".zip", true) || it.name.endsWith(".7z", true)) }
         AlertDialog(
             onDismissRequest = { dialog = null },
             containerColor = ExplorerPanel,
