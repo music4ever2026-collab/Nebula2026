@@ -71,6 +71,10 @@ android {
         }
     }
 
+    sourceSets {
+        getByName("main").assets.srcDir(rootProject.file("vendor/tvlogos"))
+    }
+
     buildFeatures {
         compose = true
         aidl = true
