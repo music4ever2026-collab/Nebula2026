@@ -137,7 +137,11 @@ internal object NebulaExplorerArchive {
             val archiveFile = File(work, "input.7z")
             input.use { source -> FileOutputStream(archiveFile).use { source.copyTo(it) } }
             val seen = HashSet<String>()
-            SevenZFile(archiveFile, password).use { seven ->
+            val builder = SevenZFile.builder()
+                .setFile(archiveFile)
+                .setMaxMemoryLimitKiB(256 * 1024)
+            if (password != null) builder.setPassword(password)
+            builder.get().use { seven ->
                 while (true) {
                     val entry = seven.nextEntry ?: break
                     val safePath = normalizeArchivePath(entry.name ?: error("7z-Eintrag ohne Namen."))
