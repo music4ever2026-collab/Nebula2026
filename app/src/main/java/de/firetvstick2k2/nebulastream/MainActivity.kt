@@ -511,6 +511,7 @@ private fun NebulaHome(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showEpg by remember { mutableStateOf(false) }
     var showEpgSettings by remember { mutableStateOf(false) }
+    var showBackup by remember { mutableStateOf(false) }
     var showBrowser by remember { mutableStateOf(false) }
     var showDiscovery by remember { mutableStateOf(false) }
     var selectedSection by remember { mutableStateOf("TV") }
@@ -936,6 +937,7 @@ private fun NebulaHome(
                 onImportUrl = { showMainMenu = false; showUrlDialog = true },
                 onOpenEpg = { showMainMenu = false; selectedSection = "Aktuell" },
                 onOpenEpgSettings = { showMainMenu = false; showEpgSettings = true },
+                onOpenBackup = { showMainMenu = false; showBackup = true },
                 onSelectGroup = { selectedGroup = it; selectedSection = "TV"; showMainMenu = false },
                 onOpenBrowser = { showMainMenu = false; selectedSection = "Browser" },
                 onOpenDiscovery = { showMainMenu = false; selectedSection = "Discovery" },
@@ -968,6 +970,8 @@ private fun NebulaHome(
             onSave = ::saveDiscoveryItem
         )
     }
+
+    if (showBackup) NebulaBackupDialog(onDismiss = { showBackup = false })
 
     if (showEpgSettings) Dialog(onDismissRequest = { showEpgSettings = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize(), color = NebulaBlack) { EpgSettingsScreen(onClose = { showEpgSettings = false }) }
