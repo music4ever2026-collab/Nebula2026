@@ -1,0 +1,506 @@
+package de.firetvstick2k2.nebulastream
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.DocumentsContract
+import android.text.format.Formatter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.CreateNewFolder
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DriveFileMove
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+
+private val ExplorerBlack = Color(0xFF000000)
+private val ExplorerPanel = Color(0xFF080B12)
+private val ExplorerBlue = Color(0xFF00A8FF)
+private val ExplorerMuted = Color(0xFF9AA9B8)
+private val ExplorerCard = Color(0xFF0B1420)
+
+private data class ExplorerEntry(
+    val id: String,
+    val name: String,
+    val uri: Uri,
+    val isDirectory: Boolean,
+    val mimeType: String,
+    val size: Long,
+    val modified: Long
+)
+
+private data class ExplorerPaneState(
+    val tree: String = "",
+    val documentId: String = "",
+    val pathNames: List<String> = emptyList(),
+    val rootName: String = ""
+) {
+    val ready: Boolean get() = tree.isNotBlank() && documentId.isNotBlank()
+    val treeUri: Uri? get() = tree.takeIf { it.isNotBlank() }?.let(Uri::parse)
+}
+
+@Composable
+fun NebulaExplorerScreen() {
+    val context = LocalContext.current
+    val prefs = remember(context) { context.getSharedPreferences("nebula_explorer", Context.MODE_PRIVATE) }
+    var left by rememberSaveable { mutableStateOf(loadExplorerPane(prefs, "left")) }
+    var right by rememberSaveable { mutableStateOf(loadExplorerPane(prefs, "right")) }
+    var activePane by rememberSaveable { mutableIntStateOf(0) }
+    var leftItems by remember { mutableStateOf<List<ExplorerEntry>>(emptyList()) }
+    var rightItems by remember { mutableStateOf<List<ExplorerEntry>>(emptyList()) }
+    var leftLoading by remember { mutableStateOf(false) }
+    var rightLoading by remember { mutableStateOf(false) }
+    var selectedIds by rememberSaveable { mutableStateOf(setOf<String>()) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var sortMode by rememberSaveable { mutableStateOf("Name") }
+    var descending by rememberSaveable { mutableStateOf(false) }
+    var dialog by remember { mutableStateOf<String?>(null) }
+    var nameValue by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
+    val active = if (activePane == 0) left else right
+    val activeItems = if (activePane == 0) leftItems else rightItems
+    val destination = if (activePane == 0) right else left
+    val activeLoading = if (activePane == 0) leftLoading else rightLoading
+
+    fun savePane(key: String, pane: ExplorerPaneState) {
+        prefs.edit().putString("${key}_tree", pane.tree)
+            .putString("${key}_doc", pane.documentId)
+            .putString("${key}_names", JSONArray(pane.pathNames).toString())
+            .putString("${key}_root", pane.rootName).apply()
+    }
+    fun setPane(index: Int, pane: ExplorerPaneState) {
+        if (index == 0) left = pane else right = pane
+        savePane(if (index == 0) "left" else "right", pane)
+        selectedIds = emptySet()
+    }
+    fun refreshPane(index: Int, pane: ExplorerPaneState) {
+        if (!pane.ready) return
+        if (index == 0) leftLoading = true else rightLoading = true
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { listExplorerChildren(context, pane) }
+            }
+            if (index == 0) {
+                leftItems = result.getOrDefault(emptyList())
+                leftLoading = false
+            } else {
+                rightItems = result.getOrDefault(emptyList())
+                rightLoading = false
+            }
+            result.exceptionOrNull()?.let { status = "Ordner konnte nicht gelesen werden: ${it.message}" }
+        }
+    }
+
+    val treePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching {
+                val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                context.contentResolver.takePersistableUriPermission(uri, flags)
+            }
+            val rootId = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrDefault("")
+            val root = ExplorerPaneState(uri.toString(), rootId, emptyList(), uri.lastPathSegment?.substringAfterLast(':') ?: "Speicher")
+            setPane(activePane, root)
+            refreshPane(activePane, root)
+        }
+    }
+
+    LaunchedEffect(left.tree, left.documentId) { refreshPane(0, left) }
+    LaunchedEffect(right.tree, right.documentId) { refreshPane(1, right) }
+
+    fun runOperation(label: String, block: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { block() } }
+            busy = false
+            status = result.fold({ "$label abgeschlossen." }, { "$label fehlgeschlagen: ${it.message ?: "Unbekannter Fehler"}" })
+            refreshPane(activePane, active)
+            if (destination.ready) refreshPane(1 - activePane, destination)
+            selectedIds = emptySet()
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(ExplorerBlack).padding(horizontal = 10.dp, vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("EXPLORER", color = ExplorerBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                Text("Dateiverwaltung", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            }
+            Surface(color = ExplorerPanel, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, ExplorerBlue.copy(alpha = .45f))) {
+                Row(Modifier.clickable { treePicker.launch(active.treeUri) }.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Storage, null, tint = ExplorerBlue, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Speicher wählen", color = Color.White, fontSize = 12.sp)
+                }
+            }
+        }
+        Spacer(Modifier.height(9.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Surface(Modifier.weight(1f), color = ExplorerPanel, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, ExplorerBlue.copy(alpha = .3f))) {
+                Row(Modifier.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Search, null, tint = ExplorerMuted, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(7.dp))
+                    BasicTextField(query, { query = it }, modifier = Modifier.weight(1f), singleLine = true,
+                        textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 13.sp),
+                        decorationBox = { inner -> if (query.isEmpty()) Text("Dateien suchen …", color = ExplorerMuted, fontSize = 13.sp); inner() })
+                }
+            }
+            Spacer(Modifier.width(7.dp))
+            TextButton(onClick = { sortMode = if (sortMode == "Name") "Größe" else if (sortMode == "Größe") "Datum" else "Name" }) {
+                Text("Sort: $sortMode", color = ExplorerBlue, fontSize = 11.sp)
+            }
+            IconButton(onClick = { descending = !descending; selectedIds = emptySet() }) {
+                Icon(Icons.Default.MoreVert, "Sortierreihenfolge", tint = ExplorerMuted)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        if (isLandscape) {
+            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ExplorerPane(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    title = "FENSTER 1", pane = left, items = leftItems, loading = leftLoading,
+                    active = activePane == 0, selected = selectedIds, query = query, sortMode = sortMode, descending = descending,
+                    onActivate = { activePane = 0; selectedIds = emptySet() },
+                    onOpen = { entry -> if (entry.isDirectory) {
+                        val next = left.copy(documentId = entry.id, pathNames = left.pathNames + entry.name)
+                        setPane(0, next); refreshPane(0, next)
+                    } else status = "Datei ausgewählt: ${entry.name}" },
+                    onBack = { if (left.pathNames.isNotEmpty()) {
+                        val next = left.copy(documentId = parentDocumentId(left.documentId), pathNames = left.pathNames.dropLast(1))
+                        setPane(0, next); refreshPane(0, next)
+                    } },
+                    onSelect = { id -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
+                    onRefresh = { refreshPane(0, left) },
+                    onPickRoot = { activePane = 0; treePicker.launch(left.treeUri) }
+                )
+                ExplorerPane(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    title = "FENSTER 2", pane = right, items = rightItems, loading = rightLoading,
+                    active = activePane == 1, selected = selectedIds, query = query, sortMode = sortMode, descending = descending,
+                    onActivate = { activePane = 1; selectedIds = emptySet() },
+                    onOpen = { entry -> if (entry.isDirectory) {
+                        val next = right.copy(documentId = entry.id, pathNames = right.pathNames + entry.name)
+                        setPane(1, next); refreshPane(1, next)
+                    } else status = "Datei ausgewählt: ${entry.name}" },
+                    onBack = { if (right.pathNames.isNotEmpty()) {
+                        val next = right.copy(documentId = parentDocumentId(right.documentId), pathNames = right.pathNames.dropLast(1))
+                        setPane(1, next); refreshPane(1, next)
+                    } },
+                    onSelect = { id -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
+                    onRefresh = { refreshPane(1, right) },
+                    onPickRoot = { activePane = 1; treePicker.launch(right.treeUri) }
+                )
+            }
+        } else {
+            ExplorerPane(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                title = if (activePane == 0) "FENSTER 1" else "FENSTER 2",
+                pane = active, items = activeItems, loading = activeLoading, active = true,
+                selected = selectedIds, query = query, sortMode = sortMode, descending = descending,
+                onActivate = {}, onOpen = { entry -> if (entry.isDirectory) {
+                    val next = active.copy(documentId = entry.id, pathNames = active.pathNames + entry.name)
+                    setPane(activePane, next); refreshPane(activePane, next)
+                } else status = "Datei ausgewählt: ${entry.name}" },
+                onBack = { if (active.pathNames.isNotEmpty()) {
+                    val next = active.copy(documentId = parentDocumentId(active.documentId), pathNames = active.pathNames.dropLast(1))
+                    setPane(activePane, next); refreshPane(activePane, next)
+                } },
+                onSelect = { id -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
+                onRefresh = { refreshPane(activePane, active) },
+                onPickRoot = { treePicker.launch(active.treeUri) }
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                TextButton(onClick = { activePane = 0; selectedIds = emptySet() }) { Text("Fenster 1", color = if (activePane == 0) ExplorerBlue else ExplorerMuted) }
+                TextButton(onClick = { activePane = 1; selectedIds = emptySet() }) { Text("Fenster 2", color = if (activePane == 1) ExplorerBlue else ExplorerMuted) }
+            }
+        }
+        Spacer(Modifier.height(7.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+            ExplorerAction("Neu", Icons.Default.CreateNewFolder, enabled = active.ready && !busy) { nameValue = ""; dialog = "new" }
+            ExplorerAction("Umben.", Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
+                nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
+            }
+            ExplorerAction("Kopieren", Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
+                runOperation("Kopieren") {
+                    activeItems.filter { it.id in selectedIds }.forEach { copyExplorerEntry(context, active.treeUri!!, it, destination.treeUri!!, destination.documentId) }
+                }
+            }
+            ExplorerAction("Verschieb.", Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
+                runOperation("Verschieben") {
+                    activeItems.filter { it.id in selectedIds }.forEach {
+                        copyExplorerEntry(context, active.treeUri!!, it, destination.treeUri!!, destination.documentId)
+                        deleteExplorerEntry(context, active.treeUri!!, it)
+                    }
+                }
+            }
+            ExplorerAction("Löschen", Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
+        }
+        if (busy) {
+            Spacer(Modifier.height(4.dp))
+            LinearProgressIndicator(Modifier.fillMaxWidth(), color = ExplorerBlue, trackColor = ExplorerPanel)
+        }
+        status?.let {
+            Text(it, color = ExplorerMuted, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth().padding(top = 5.dp).clickable { status = null })
+        }
+    }
+
+    if (dialog == "new" || dialog == "rename") {
+        AlertDialog(
+            onDismissRequest = { dialog = null },
+            containerColor = ExplorerPanel,
+            title = { Text(if (dialog == "new") "Neuer Ordner" else "Umbenennen", color = Color.White) },
+            text = { OutlinedTextField(value = nameValue, onValueChange = { nameValue = it }, singleLine = true,
+                label = { Text("Name") }, colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ExplorerBlue, focusedLabelColor = ExplorerBlue)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val action = dialog
+                    val value = nameValue.trim()
+                    dialog = null
+                    if (value.isNotBlank()) runOperation(if (action == "new") "Ordner anlegen" else "Umbenennen") {
+                        if (action == "new") {
+                            DocumentsContract.createDocument(context.contentResolver, explorerParentUri(active), DocumentsContract.Document.MIME_TYPE_DIR, value)
+                                ?: error("Ordner konnte nicht angelegt werden")
+                        } else {
+                            val entry = activeItems.firstOrNull { it.id in selectedIds } ?: error("Keine Datei ausgewählt")
+                            DocumentsContract.renameDocument(context.contentResolver, entry.uri, value)
+                                ?: error("Umbenennen wurde vom Speicheranbieter abgelehnt")
+                        }
+                    }
+                }) { Text("Speichern", color = ExplorerBlue) }
+            },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Abbrechen", color = ExplorerMuted) } }
+        )
+    }
+    if (dialog == "delete") {
+        AlertDialog(
+            onDismissRequest = { dialog = null }, containerColor = ExplorerPanel,
+            title = { Text("Ausgewählte Elemente löschen?", color = Color.White) },
+            text = { Text("${selectedIds.size} Element(e) werden gelöscht. Dieser Vorgang kann nicht rückgängig gemacht werden.", color = ExplorerMuted) },
+            confirmButton = { TextButton(onClick = {
+                dialog = null
+                runOperation("Löschen") {
+                    activeItems.filter { it.id in selectedIds }.forEach { deleteExplorerEntry(context, active.treeUri!!, it) }
+                }
+            }) { Text("Löschen", color = Color(0xFFFF6B6B)) } },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Abbrechen", color = ExplorerMuted) } }
+        )
+    }
+}
+
+@Composable
+private fun ExplorerPane(
+    modifier: Modifier,
+    title: String,
+    pane: ExplorerPaneState,
+    items: List<ExplorerEntry>,
+    loading: Boolean,
+    active: Boolean,
+    selected: Set<String>,
+    query: String,
+    sortMode: String,
+    descending: Boolean,
+    onActivate: () -> Unit,
+    onOpen: (ExplorerEntry) -> Unit,
+    onBack: () -> Unit,
+    onSelect: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onPickRoot: () -> Unit
+) {
+    val visible = items.filter { it.name.contains(query, true) }.let { list ->
+        val sorted = when (sortMode) {
+            "Größe" -> list.sortedBy { it.size }
+            "Datum" -> list.sortedBy { it.modified }
+            else -> list.sortedWith(compareBy<ExplorerEntry> { !it.isDirectory }.thenBy { it.name.lowercase() })
+        }
+        if (descending) sorted.reversed() else sorted
+    }
+    Column(modifier.clip(RoundedCornerShape(12.dp)).background(ExplorerPanel)
+        .then(if (active) Modifier.padding(1.dp) else Modifier),
+        border = BorderStroke(if (active) 1.5.dp else 1.dp, if (active) ExplorerBlue else ExplorerBlue.copy(alpha = .22f))
+    ) {
+        Row(Modifier.fillMaxWidth().background(ExplorerCard).clickable { onActivate() }.padding(horizontal = 9.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = ExplorerBlue, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = onBack, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.ArrowBack, "Zurück", tint = ExplorerMuted, modifier = Modifier.size(17.dp)) }
+            IconButton(onClick = onRefresh, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Refresh, "Aktualisieren", tint = ExplorerMuted, modifier = Modifier.size(17.dp)) }
+            IconButton(onClick = onPickRoot, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Storage, "Speicher wählen", tint = ExplorerBlue, modifier = Modifier.size(17.dp)) }
+        }
+        Text(
+            if (!pane.ready) "Noch kein Speicher ausgewählt" else listOf(pane.rootName).plus(pane.pathNames).filter { it.isNotBlank() }.joinToString("  ›  "),
+            color = ExplorerMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 7.dp)
+        )
+        when {
+            loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ExplorerBlue) }
+            !pane.ready -> Box(Modifier.fillMaxSize().clickable(onClick = onPickRoot), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.Storage, null, tint = ExplorerBlue, modifier = Modifier.size(42.dp))
+                    Spacer(Modifier.height(8.dp))
+                    Text("Speicher auswählen", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Intern · SD-Karte · USB (wenn verfügbar)", color = ExplorerMuted, fontSize = 10.sp)
+                }
+            }
+            visible.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(if (query.isBlank()) "Dieser Ordner ist leer" else "Keine Treffer", color = ExplorerMuted, fontSize = 12.sp)
+            }
+            else -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(5.dp), contentPadding = PaddingValues(vertical = 5.dp)) {
+                items(visible, key = { it.id }) { entry ->
+                    ExplorerEntryCard(entry, selected = entry.id in selected, onOpen = { onOpen(entry) }, onSelect = { onSelect(entry.id) })
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().background(ExplorerCard).padding(horizontal = 9.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("${visible.size} Elemente", color = ExplorerMuted, fontSize = 9.sp)
+            Text(Formatter.formatFileSize(androidx.compose.ui.platform.LocalContext.current, visible.sumOf { it.size }), color = ExplorerBlue, fontSize = 9.sp)
+        }
+    }
+}
+
+@Composable
+private fun ExplorerEntryCard(entry: ExplorerEntry, selected: Boolean, onOpen: () -> Unit, onSelect: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
+            .background(if (selected) Color(0xFF10263A) else ExplorerCard)
+            .clickable(onClick = onOpen).padding(horizontal = 9.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(if (entry.isDirectory) Icons.Default.Folder else Icons.Default.InsertDriveFile, null,
+            tint = if (entry.isDirectory) ExplorerBlue else ExplorerMuted, modifier = Modifier.size(27.dp))
+        Spacer(Modifier.width(9.dp))
+        Column(Modifier.weight(1f)) {
+            Text(entry.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (entry.isDirectory) "Ordner" else Formatter.formatFileSize(androidx.compose.ui.platform.LocalContext.current, entry.size),
+                color = ExplorerMuted, fontSize = 9.sp)
+        }
+        Checkbox(checked = selected, onCheckedChange = { onSelect() }, colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue, uncheckedColor = ExplorerMuted))
+    }
+}
+
+@Composable
+private fun ExplorerAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, enabled: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier.weight(1f).clip(RoundedCornerShape(9.dp))
+            .background(if (enabled) ExplorerCard else ExplorerPanel)
+            .clickable(enabled = enabled, onClick = onClick).padding(vertical = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(icon, null, tint = if (enabled) ExplorerBlue else ExplorerMuted.copy(alpha = .4f), modifier = Modifier.size(18.dp))
+        Text(label, color = if (enabled) Color.White else ExplorerMuted.copy(alpha = .4f), fontSize = 8.sp, maxLines = 1)
+    }
+}
+
+private fun loadExplorerPane(prefs: android.content.SharedPreferences, key: String): ExplorerPaneState {
+    val names = runCatching {
+        val array = JSONArray(prefs.getString("${key}_names", "[]"))
+        (0 until array.length()).map { array.getString(it) }
+    }.getOrDefault(emptyList())
+    return ExplorerPaneState(
+        tree = prefs.getString("${key}_tree", "").orEmpty(),
+        documentId = prefs.getString("${key}_doc", "").orEmpty(),
+        pathNames = names,
+        rootName = prefs.getString("${key}_root", "").orEmpty()
+    )
+}
+
+private fun listExplorerChildren(context: Context, pane: ExplorerPaneState): List<ExplorerEntry> {
+    val tree = pane.treeUri ?: return emptyList()
+    val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, pane.documentId)
+    val projection = arrayOf(
+        DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+        DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+        DocumentsContract.Document.COLUMN_MIME_TYPE,
+        DocumentsContract.Document.COLUMN_SIZE,
+        DocumentsContract.Document.COLUMN_LAST_MODIFIED
+    )
+    val result = mutableListOf<ExplorerEntry>()
+    context.contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
+        val idIndex = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+        val nameIndex = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+        val mimeIndex = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
+        val sizeIndex = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_SIZE)
+        val modifiedIndex = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+        while (cursor.moveToNext()) {
+            val id = cursor.getString(idIndex) ?: continue
+            val name = cursor.getString(nameIndex) ?: "(Unbenannt)"
+            val mime = cursor.getString(mimeIndex) ?: "application/octet-stream"
+            val uri = DocumentsContract.buildDocumentUriUsingTree(tree, id)
+            result += ExplorerEntry(id, name, uri, mime == DocumentsContract.Document.MIME_TYPE_DIR, mime,
+                if (cursor.isNull(sizeIndex)) 0L else cursor.getLong(sizeIndex),
+                if (cursor.isNull(modifiedIndex)) 0L else cursor.getLong(modifiedIndex))
+        }
+    }
+    return result
+}
+
+private fun explorerParentUri(pane: ExplorerPaneState): Uri =
+    DocumentsContract.buildDocumentUriUsingTree(pane.treeUri!!, pane.documentId)
+
+private fun parentDocumentId(documentId: String): String =
+    documentId.substringBeforeLast('/', documentId)
+
+private fun copyExplorerEntry(context: Context, sourceTree: Uri, entry: ExplorerEntry, targetTree: Uri, targetParentId: String) {
+    val targetParent = DocumentsContract.buildDocumentUriUsingTree(targetTree, targetParentId)
+    if (entry.isDirectory) {
+        val created = DocumentsContract.createDocument(context.contentResolver, targetParent,
+            DocumentsContract.Document.MIME_TYPE_DIR, entry.name) ?: error("Zielordner konnte nicht angelegt werden: ${entry.name}")
+        val newId = DocumentsContract.getDocumentId(created)
+        val childPane = ExplorerPaneState(sourceTree.toString(), entry.id, emptyList(), entry.name)
+        listExplorerChildren(context, childPane).forEach { child ->
+            copyExplorerEntry(context, sourceTree, child, targetTree, newId)
+        }
+    } else {
+        val created = DocumentsContract.createDocument(context.contentResolver, targetParent, entry.mimeType, entry.name)
+            ?: error("Zieldatei konnte nicht angelegt werden: ${entry.name}")
+        context.contentResolver.openInputStream(entry.uri)?.use { input ->
+            context.contentResolver.openOutputStream(created, "w")?.use { output -> input.copyTo(output) }
+                ?: error("Zieldatei kann nicht beschrieben werden: ${entry.name}")
+        } ?: error("Quelldatei kann nicht gelesen werden: ${entry.name}")
+    }
+}
+
+private fun deleteExplorerEntry(context: Context, tree: Uri, entry: ExplorerEntry) {
+    if (entry.isDirectory) {
+        val pane = ExplorerPaneState(tree.toString(), entry.id, emptyList(), entry.name)
+        listExplorerChildren(context, pane).forEach { child -> deleteExplorerEntry(context, tree, child) }
+    }
+    DocumentsContract.deleteDocument(context.contentResolver, entry.uri)
+}
