@@ -39,7 +39,8 @@ enum class RadioVisualizerSkin(val label: String) {
     NEBULA_MUSIC("NEBULA MUSIC"),
     DJANE("NEBULA DJANE"),
     NEBULA_VIKING("NEBULA VIKING"),
-    NEBULA_PULSE("NEBULA PULSE")
+    NEBULA_PULSE("NEBULA PULSE"),
+    SKULL_BASS("NEBULA SKULL BASS")
 }
 
 private val VisualizerBlue = Color(0xFF00A8FF)
@@ -71,6 +72,7 @@ fun NebulaRadioVisualization(
             landscape = landscape,
             modifier = modifier
         )
+        RadioVisualizerSkin.SKULL_BASS -> NebulaSkullBassSkin(modifier = modifier)
     }
 }
 
