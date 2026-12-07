@@ -39,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
@@ -443,15 +445,32 @@ private fun DivxFullscreenPlayer(
     val latestVlcSession by rememberUpdatedState(vlcSession)
     LaunchedEffect(playbackEngine, player) {
         if (playbackEngine == "Media3") {
+            vlcSession?.currentPositionMs()?.takeIf { it > 0L }?.let { player.seekTo(it) }
             vlcSession?.release()
             vlcSession = null
             player.play()
+        } else {
+            controlsVisible = true
         }
         // Keep Media3 alive until LibVLC reports Playing; this avoids a dead
         // hand-off if the LibVLC surface has not attached or startup fails.
     }
     DisposableEffect(video.uri) {
         onDispose { latestVlcSession?.release() }
+    }
+    LaunchedEffect(playbackEngine, vlcSession) {
+        while (playbackEngine == "LibVLC" && vlcSession != null) {
+            vlcPositionMs = vlcSession?.currentPositionMs() ?: 0L
+            vlcDurationMs = vlcSession?.durationMs() ?: 0L
+            vlcIsPlaying = vlcSession?.isPlaying() == true
+            kotlinx.coroutines.delay(300)
+        }
+    }
+    LaunchedEffect(controlsVisible, playbackEngine, vlcIsPlaying) {
+        if (controlsVisible && playbackEngine == "LibVLC" && vlcIsPlaying) {
+            kotlinx.coroutines.delay(4_000)
+            controlsVisible = false
+        }
     }
     DisposableEffect(player, resumeKey) {
         onDispose {
@@ -466,6 +485,9 @@ private fun DivxFullscreenPlayer(
     }
 
     var controlsVisible by remember { mutableStateOf(false) }
+    var vlcPositionMs by remember(video.uri) { mutableLongStateOf(0L) }
+    var vlcDurationMs by remember(video.uri) { mutableLongStateOf(0L) }
+    var vlcIsPlaying by remember(video.uri) { mutableStateOf(false) }
     var gestureMessage by remember { mutableStateOf<String?>(null) }
     var aspectModeIndex by remember(video.uri) { mutableIntStateOf(0) }
     val aspectModes = listOf(
@@ -599,6 +621,12 @@ private fun DivxFullscreenPlayer(
             }
         )
 
+        if (playbackEngine == "LibVLC") {
+            Box(Modifier.fillMaxSize().pointerInput(playbackEngine) {
+                detectTapGestures { controlsVisible = !controlsVisible }
+            })
+        }
+
         gestureOverlay?.let { message ->
             LaunchedEffect(message) {
                 kotlinx.coroutines.delay(850)
@@ -672,8 +700,59 @@ private fun DivxFullscreenPlayer(
                     Icon(Icons.Default.Close, contentDescription = "Wiedergabe schließen", tint = Color.White)
                 }
             }
+            if (playbackEngine == "LibVLC") {
+                Column(
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                        .background(Color(0xD9080B12)).padding(horizontal = 18.dp, vertical = 12.dp)
+                ) {
+                    Slider(
+                        value = if (vlcDurationMs > 0L) (vlcPositionMs.toFloat() / vlcDurationMs).coerceIn(0f, 1f) else 0f,
+                        onValueChange = { fraction ->
+                            if (vlcDurationMs > 0L) {
+                                vlcPositionMs = (fraction * vlcDurationMs).toLong()
+                                vlcSession?.seekTo(vlcPositionMs)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(formatVlcTime(vlcPositionMs), color = Color.White, fontSize = 12.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { vlcSession?.seekTo(vlcPositionMs - 10_000L) }) {
+                                Icon(Icons.Default.Replay10, "10 Sekunden zurück", tint = Color.White)
+                            }
+                            IconButton(onClick = {
+                                if (vlcIsPlaying) vlcSession?.pause() else vlcSession?.play()
+                                vlcIsPlaying = !vlcIsPlaying
+                                controlsVisible = true
+                            }) {
+                                Icon(if (vlcIsPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                    if (vlcIsPlaying) "Pause" else "Abspielen", tint = DivxBlue,
+                                    modifier = Modifier.size(34.dp))
+                            }
+                            IconButton(onClick = { vlcSession?.seekTo(vlcPositionMs + 10_000L) }) {
+                                Icon(Icons.Default.Forward10, "10 Sekunden vor", tint = Color.White)
+                            }
+                        }
+                        Text(formatVlcTime(vlcDurationMs), color = Color.White, fontSize = 12.sp)
+                    }
+                }
+            }
         }
     }
+}
+
+private fun formatVlcTime(ms: Long): String {
+    val totalSeconds = ms.coerceAtLeast(0L) / 1000L
+    val hours = totalSeconds / 3600L
+    val minutes = (totalSeconds % 3600L) / 60L
+    val seconds = totalSeconds % 60L
+    return if (hours > 0L) String.format(Locale.ROOT, "%d:%02d:%02d", hours, minutes, seconds)
+    else String.format(Locale.ROOT, "%02d:%02d", minutes, seconds)
 }
 
 private fun formatDivxSize(bytes: Long): String = when {
