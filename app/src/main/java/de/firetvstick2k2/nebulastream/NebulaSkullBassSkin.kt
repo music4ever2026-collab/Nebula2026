@@ -75,7 +75,7 @@ fun NebulaSkullBassSkin(modifier: Modifier = Modifier) {
                     scaleX = scale
                     scaleY = scale
                     translationY = -lift
-                    translationZ = depth
+                    // Compose graphicsLayer has no translationZ; scale and lift provide the depth cue.
                     rotationX = -bass * 2.4f
                     cameraDistance = 22f * density.density
                 }
