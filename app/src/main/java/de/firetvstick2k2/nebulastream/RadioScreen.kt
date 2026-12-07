@@ -541,6 +541,7 @@ private enum class RadioCockpitPage(val label: String) {
     DJANE("DJANE"),
     NEBULA_VIKING("NEBULA VIKING"),
     NEBULA_PULSE("NEBULA PULSE"),
+    NEBULA_SKULL_BASS("NEBULA SKULL BASS"),
     TIMER("Timer"),
     ALARM("Wecker")
 }
@@ -622,6 +623,7 @@ private fun NebulaRadioLandscapeCockpit(
                                 bins[i] = (kotlin.math.log10(1.0 + peak) * 92.0).toFloat().coerceIn(0f, 255f)
                             }
                             spectrum = bins
+                            NebulaBassMeter.publishSpectrum(bins)
                         }
                     }, Visualizer.getMaxCaptureRate() / 2, false, true)
                     enabled = true
@@ -784,12 +786,14 @@ private fun NebulaRadioLandscapeCockpit(
                 RadioCockpitPage.NEBULA_MUSIC,
                 RadioCockpitPage.DJANE,
                 RadioCockpitPage.NEBULA_VIKING,
-                RadioCockpitPage.NEBULA_PULSE -> {
+                RadioCockpitPage.NEBULA_PULSE,
+                RadioCockpitPage.NEBULA_SKULL_BASS -> {
                     val visualizerSkin = when (selectedPage) {
                         RadioCockpitPage.NEON_BARS -> RadioVisualizerSkin.NEON_BARS
                         RadioCockpitPage.NEBULA_MUSIC -> RadioVisualizerSkin.NEBULA_MUSIC
                         RadioCockpitPage.DJANE -> RadioVisualizerSkin.DJANE
                         RadioCockpitPage.NEBULA_VIKING -> RadioVisualizerSkin.NEBULA_VIKING
+                        RadioCockpitPage.NEBULA_SKULL_BASS -> RadioVisualizerSkin.SKULL_BASS
                         else -> RadioVisualizerSkin.NEBULA_PULSE
                     }
                     Box(Modifier.fillMaxWidth().weight(0.70f)) {
@@ -961,7 +965,8 @@ private fun NebulaRadioLandscapeCockpit(
                             RadioCockpitPage.NEBULA_MUSIC,
                             RadioCockpitPage.DJANE,
                             RadioCockpitPage.NEBULA_VIKING,
-                            RadioCockpitPage.NEBULA_PULSE
+                            RadioCockpitPage.NEBULA_PULSE,
+                            RadioCockpitPage.NEBULA_SKULL_BASS
                         ).forEach { page ->
                             DropdownMenuItem(
                                 text = {
