@@ -119,6 +119,7 @@ fun NebulaExplorerScreen() {
     var editorText by remember { mutableStateOf("") }
     var editorPreview by remember { mutableStateOf(false) }
     var imageEntry by remember { mutableStateOf<ExplorerEntry?>(null) }
+    var infoEntry by remember { mutableStateOf<ExplorerEntry?>(null) }
     val iadbStatus by NebulaIadbBridge.status.collectAsState()
     val scope = rememberCoroutineScope()
     val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
@@ -174,13 +175,14 @@ fun NebulaExplorerScreen() {
     LaunchedEffect(left.tree, left.documentId, left.adbPath) { refreshPane(0, left) }
     LaunchedEffect(right.tree, right.documentId, right.adbPath) { refreshPane(1, right) }
 
-    fun runOperation(label: String, block: suspend () -> Unit) {
+    fun runOperation(label: String, onSuccess: () -> Unit = {}, block: suspend () -> Unit) {
         if (busy) return
         busy = true
         scope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { block() } }
             busy = false
             status = result.fold({ "$label abgeschlossen." }, { "$label fehlgeschlagen: ${it.message ?: "Unbekannter Fehler"}" })
+            if (result.isSuccess) onSuccess()
             refreshPane(activePane, active)
             if (destination.ready) refreshPane(1 - activePane, destination)
             selectedIds = emptySet()
@@ -380,6 +382,9 @@ fun NebulaExplorerScreen() {
                     }
                 }
             }
+            ExplorerAction("Info", Icons.Default.InsertDriveFile, enabled = selectedIds.size == 1) {
+                infoEntry = activeItems.firstOrNull { it.id in selectedIds }
+            }
             ExplorerAction("Löschen", Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
             ExplorerAction("Archiv", Icons.Default.Folder, enabled = selectedIds.isNotEmpty() && !busy) {
                 archiveName = activeItems.firstOrNull { it.id in selectedIds }?.name?.substringBeforeLast('.')?.ifBlank { "NEBULA_Archiv" } ?: "NEBULA_Archiv"
@@ -446,7 +451,7 @@ fun NebulaExplorerScreen() {
                         }
                         TextButton(enabled = !editorPreview, onClick = {
                             val content = editorText
-                            runOperation("Speichern") {
+                            runOperation("Speichern", onSuccess = { editorEntry = null; editorPane = null }) {
                                 if (currentPane.adbPath.isNotBlank()) {
                                     val descriptor = NebulaIadbBridge.openFile(currentEntry.id,
                                         ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE)
@@ -457,8 +462,6 @@ fun NebulaExplorerScreen() {
                                         it.write(content.toByteArray(Charsets.UTF_8))
                                     } ?: error("Datei kann nicht gespeichert werden.")
                                 }
-                                editorEntry = null
-                                editorPane = null
                             }
                         }) { Text("Speichern", color = ExplorerBlue) }
                     }
@@ -480,6 +483,24 @@ fun NebulaExplorerScreen() {
                 }
             }
         }
+    }
+
+    infoEntry?.let { entry ->
+        AlertDialog(
+            onDismissRequest = { infoEntry = null },
+            containerColor = ExplorerPanel,
+            title = { Text("Dateiinformation", color = ExplorerBlue) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(entry.name, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Typ: ${if (entry.isDirectory) "Ordner" else entry.mimeType}", color = ExplorerMuted)
+                    Text("Größe: ${Formatter.formatFileSize(context, entry.size)}", color = ExplorerMuted)
+                    Text("Geändert: ${if (entry.modified > 0) java.text.DateFormat.getDateTimeInstance().format(java.util.Date(entry.modified)) else "Unbekannt"}", color = ExplorerMuted)
+                    Text("Pfad: ${active.adbPath.ifBlank { active.pathNames.joinToString("/") }}", color = ExplorerMuted, fontSize = 10.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { infoEntry = null }) { Text("Schließen", color = ExplorerBlue) } }
+        )
     }
 
     if (showAdbRoots) {
