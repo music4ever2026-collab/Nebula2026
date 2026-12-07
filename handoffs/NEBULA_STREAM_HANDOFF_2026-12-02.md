@@ -1110,3 +1110,14 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Commit auf `development`: `0a47823190232e918835a1b99f048c0b9bc85218`.
 - CI-Build und Gerätetest stehen noch aus. Auf dem Gerät prüfen: Android-Navigationsleiste überdeckt keine NEBULA-Buttons; alle sieben Kategorien sind erreichbar und die kompaktere Anordnung wirkt stimmig.
 - `main` wurde nicht verändert.
+
+
+## Persönliche Nutzung, lokale Senderlogos und Aktuell-/TV-Cache (2026-12-07)
+- **Verbindliche Nutzerentscheidung:** NEBULA ist ausschließlich für den privaten Eigengebrauch des Nutzers bestimmt. Stabilität und zuverlässiger Betrieb auf seinem Samsung-Smartphone (Android 16) haben Vorrang vor allgemeiner Geräte-/Massenmarktoptimierung.
+- **Senderlogo-Quelle ausgewählt:** Sammlung Nr. 3 aus der besprochenen Auswahl: `cytec/tvlogos` auf GitHub. Diese Auswahl ist verbindlich für die geplante lokale Senderlogo-Bibliothek; vor Übernahme Lizenz-/Nutzungsbedingungen und Herkunft der einzelnen Markenlogos prüfen.
+- Ziel: benötigte Senderlogos möglichst fest als App-Ressourcen mitliefern, damit sie ohne externen Iconprovider sofort und zuverlässig angezeigt werden. Fehlende Logos dürfen optional einmalig geladen und lokal gecacht werden; danach bevorzugt lokale Anzeige. Robustes neutrales Fallback-Icon, wenn kein Logo vorhanden ist.
+- Keine dauernden externen Iconprovider-Abfragen beim Öffnen von Aktuell, TV oder Senderlisten. Senderzuordnung bevorzugt über stabile Sender-/Kanal-IDs, kontrollierter Namensfallback nur bei Bedarf.
+- **Aktuell-/TV-Inhalte:** Nutzer wünscht eine konfigurierbare Aktualisierung nach 24 Stunden oder 7 Tagen sowie eine manuelle Aktualisierung. Bereits erfolgreich geladene Inhalte bleiben lokal gespeichert und werden beim Öffnen sofort aus dem Cache angezeigt. Aktualisierung läuft im Hintergrund, wenn das gewählte Intervall abgelaufen ist oder der Nutzer manuell aktualisiert.
+- Bei Netzwerk-, Quellen- oder Iconprovider-Fehlern den letzten gültigen Inhalt und lokale Logos behalten; niemals vorhandene Daten durch leere/fehlerhafte Antworten ersetzen. Zeitpunkt der letzten erfolgreichen Aktualisierung sichtbar machen.
+- Performance-/Stabilitätspriorität: keine blockierenden Netzwerk-/Bildladevorgänge im UI-Thread; begrenzte parallele Downloads, Timeouts, Bildgrößen-/Cache-Limits und saubere Fehlerbehandlung. Bestehende MP3-/Radio-Wiedergabe und Visualizer nicht durch Logo-/Aktuell-Ladevorgänge beeinträchtigen.
+- Diese Anforderungen sind als geplante Umsetzung festgehalten, nicht als bereits implementierte oder getestete Funktion. Ausschließlich Branch `development`; `main`, Package-ID und Lizenzsystem bleiben unangetastet.
