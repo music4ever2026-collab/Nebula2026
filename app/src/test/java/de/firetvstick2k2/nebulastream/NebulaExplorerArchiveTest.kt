@@ -52,6 +52,31 @@ class NebulaExplorerArchiveTest {
     }
 
     @Test
+    fun zip4jRoundTripSupportsAesPassword() {
+        val temp = java.nio.file.Files.createTempDirectory("nebula-zip-test").toFile()
+        try {
+            val archive = ByteArrayOutputStream()
+            NebulaExplorerArchive.createZipArchive(
+                archive, temp,
+                sequenceOf(NebulaExplorerArchive.Source("secure.txt", false, 6L) {
+                    ByteArrayInputStream("SECRET".toByteArray())
+                }),
+                level = 6, password = "nebula-pass".toCharArray()
+            )
+            val files = linkedMapOf<String, ByteArray>()
+            NebulaExplorerArchive.extractZipArchive(
+                ByteArrayInputStream(archive.toByteArray()), temp, "nebula-pass".toCharArray(),
+                createDirectory = {},
+                openOutput = { path -> object : ByteArrayOutputStream() {
+                    override fun close() { files[path] = toByteArray() }
+                } }
+            )
+            assertEquals("SECRET", String(files.getValue("secure.txt")))
+        } finally {
+            temp.deleteRecursively()
+        }
+    }
+    @Test
     fun sevenZipRoundTripSupportsLzma2Preset() {
         val temp = java.nio.file.Files.createTempDirectory("nebula-7z-test").toFile()
         try {
