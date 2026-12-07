@@ -2,6 +2,8 @@ package de.firetvstick2k2.nebulastream
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.Build
@@ -97,7 +99,24 @@ object NebulaIadbBridge {
     }
 
     private fun openIadbApp() {
-        mutableStatus.value = "Bitte iAdb öffnen, Wireless Debugging aktivieren und NEBULA freigeben"
+        val context = appContext ?: return
+        val packageName = "com.iadb.helper"
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(packageName)
+        if (launchIntent != null) {
+            mutableStatus.value = "iAdb wird geöffnet …"
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(launchIntent) }
+                .onFailure { mutableStatus.value = "iAdb konnte nicht geöffnet werden: ${it.message}" }
+        } else {
+            mutableStatus.value = "iAdb fehlt – Installationsseite wird geöffnet"
+            val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$packageName"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(market) }
+                .recoverCatching { context.startActivity(web) }
+                .onFailure { mutableStatus.value = "iAdb bitte aus dem Play Store installieren" }
+        }
     }
 
     fun isConnected(): Boolean = userService != null
