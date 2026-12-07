@@ -278,8 +278,6 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
             }
         }
     }
-}
-
     if (showCodecInfo) {
         CodecInfoDialog(onDismiss = { showCodecInfo = false })
     }
