@@ -904,7 +904,7 @@ private fun parentExplorerFolder(pane: ExplorerPaneState): ExplorerPaneState =
     if (pane.filePath.isNotBlank()) {
         val parent = File(pane.filePath).parentFile?.absolutePath ?: pane.filePath
         val root = pane.documentIds.firstOrNull() ?: pane.filePath
-        if (pane.filePath == root || !parent.startsWith(root + File.separator)) pane
+        if (pane.filePath == root || (parent != root && !parent.startsWith(root + File.separator))) pane
         else pane.copy(documentId = parent, filePath = parent, pathNames = pane.pathNames.dropLast(1))
     } else if (pane.adbPath.isNotBlank()) {
         if (pane.pathNames.isEmpty()) pane
