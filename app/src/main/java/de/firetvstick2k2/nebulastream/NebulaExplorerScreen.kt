@@ -2,7 +2,6 @@ package de.firetvstick2k2.nebulastream
 
 import android.content.Context
 import android.os.Environment
-import android.content.Intent
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -137,35 +136,6 @@ fun NebulaExplorerScreen() {
     val destination = if (activePane == 0) right else left
     val activeLoading = if (activePane == 0) leftLoading else rightLoading
 
-    val requestManageStorage = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        storagePermissionGranted = hasExplorerStorageAccess(context)
-        status = if (storagePermissionGranted) "Erweiterter Speicherzugriff freigegeben."
-            else "Kein erweiterter Zugriff. Bitte Ordner über SAF auswählen oder Berechtigung erteilen."
-        if (storagePermissionGranted) {
-            val root = defaultExplorerInternalPane()
-            setPane(activePane, root)
-            refreshPane(activePane, root)
-        }
-    }
-
-    fun requestAllFilesAccessOrSaf() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
-            val intent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                Uri.parse("package:" + context.packageName))
-            runCatching { requestManageStorage.launch(intent) }
-                .onFailure {
-                    status = "Android-Einstellungsdialog nicht verfügbar. Ordnerfreigabe über SAF verwenden."
-                    treePicker.launch(active.treeUri)
-                }
-        } else {
-            storagePermissionGranted = hasExplorerStorageAccess(context)
-            val root = defaultExplorerInternalPane()
-            setPane(activePane, root)
-            refreshPane(activePane, root)
-            if (!storagePermissionGranted) status = "Für vollständigen Dateizugriff bitte Android-Speicherzugriff freigeben oder SAF verwenden."
-        }
-    }
-
     fun savePane(key: String, pane: ExplorerPaneState) {
         prefs.edit().putString("${key}_tree", pane.tree)
             .putString("${key}_doc", pane.documentId)
@@ -208,6 +178,35 @@ fun NebulaExplorerScreen() {
             val root = ExplorerPaneState(tree = uri.toString(), documentId = rootId, documentIds = listOf(rootId), rootName = uri.lastPathSegment?.substringAfterLast(':') ?: "Speicher")
             setPane(activePane, root)
             refreshPane(activePane, root)
+        }
+    }
+
+    val requestManageStorage = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        storagePermissionGranted = hasExplorerStorageAccess(context)
+        status = if (storagePermissionGranted) "Erweiterter Speicherzugriff freigegeben."
+            else "Kein erweiterter Zugriff. Bitte Ordner über SAF auswählen oder Berechtigung erteilen."
+        if (storagePermissionGranted) {
+            val root = defaultExplorerInternalPane()
+            setPane(activePane, root)
+            refreshPane(activePane, root)
+        }
+    }
+
+    fun requestAllFilesAccessOrSaf() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            val intent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                Uri.parse("package:" + context.packageName))
+            runCatching { requestManageStorage.launch(intent) }
+                .onFailure {
+                    status = "Android-Einstellungsdialog nicht verfügbar. Ordnerfreigabe über SAF verwenden."
+                    treePicker.launch(active.treeUri)
+                }
+        } else {
+            storagePermissionGranted = hasExplorerStorageAccess(context)
+            val root = defaultExplorerInternalPane()
+            setPane(activePane, root)
+            refreshPane(activePane, root)
+            if (!storagePermissionGranted) status = "Für vollständigen Dateizugriff bitte Android-Speicherzugriff freigeben oder SAF verwenden."
         }
     }
 
