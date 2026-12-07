@@ -58,7 +58,7 @@ class NebulaExplorerArchiveTest {
             val archive = ByteArrayOutputStream()
             NebulaExplorerArchive.createZipArchive(
                 archive, temp,
-                sequenceOf(NebulaExplorerArchive.Source("secure.txt", false, 6L) {
+                sequenceOf(NebulaExplorerArchive.Source("secure.txt", false) {
                     ByteArrayInputStream("SECRET".toByteArray())
                 }),
                 level = 6, password = "nebula-pass".toCharArray()
