@@ -438,6 +438,7 @@ private fun DivxFullscreenPlayer(
         }
     }
     var playbackEngine by remember(video.uri) { mutableStateOf("Media3") }
+    var vlcErrorMessage by remember(video.uri) { mutableStateOf<String?>(null) }
     var vlcSession by remember(video.uri) { mutableStateOf<NebulaLibVlcSession?>(null) }
     val latestVlcSession by rememberUpdatedState(vlcSession)
     LaunchedEffect(playbackEngine, player) {
@@ -477,6 +478,31 @@ private fun DivxFullscreenPlayer(
     val audioManager = remember(context) { context.getSystemService(Activity.AUDIO_SERVICE) as AudioManager }
     var gestureOverlay by remember { mutableStateOf<String?>(null) }
 
+    vlcErrorMessage?.let { message ->
+        LaunchedEffect(message) {
+            // Keep the diagnostic visible long enough for a screenshot.
+            kotlinx.coroutines.delay(15_000)
+            if (vlcErrorMessage == message) vlcErrorMessage = null
+        }
+        AlertDialog(
+            onDismissRequest = { vlcErrorMessage = null },
+            containerColor = DivxPanel,
+            title = { Text("LIBVLC-FEHLERDIAGNOSE", color = Color(0xFFFFB74D), fontWeight = FontWeight.Black) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Der Wechsel zu LibVLC wurde nicht erfolgreich abgeschlossen.", color = Color.White)
+                    Text(message, color = Color(0xFFFFD6A0), fontSize = 12.sp)
+                    Text("Diese Meldung verschwindet nach 15 Sekunden. Du kannst sie vorher schließen.", color = DivxMuted, fontSize = 11.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { vlcErrorMessage = null }) {
+                    Text("OK", color = DivxBlue)
+                }
+            }
+        )
+    }
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (playbackEngine == "LibVLC") {
             AndroidView(
@@ -491,11 +517,12 @@ private fun DivxFullscreenPlayer(
                                             viewContext, layout, video.uri,
                                             initialPositionMs = player.currentPosition,
                                             onPlaying = { player.pause() },
-                                            onError = { playbackEngine = "Media3" }
+                                            onError = { message ->
+                                                vlcErrorMessage = "LibVLC meldet einen Wiedergabefehler.\n$message"
+                                            }
                                         )
-                                    }.getOrElse {
-                                        playbackEngine = "Media3"
-                                        player.play()
+                                    }.getOrElse { failure ->
+                                        vlcErrorMessage = "LibVLC konnte nicht gestartet werden.\n\${failure.javaClass.simpleName}: \${failure.message ?: "Keine Fehlerbeschreibung"}"
                                         null
                                     }
                                 }
