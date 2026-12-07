@@ -28,8 +28,8 @@ class NebulaLibVlcSession(
     private var released = false
 
     init {
-        diagnosticLog.write("SESSION_CREATE", "uri=$mediaUri; scheme=\${mediaUri.scheme}; authority=\${mediaUri.authority}; positionMs=$initialPositionMs")
-        diagnosticLog.write("DEVICE", "manufacturer=\${android.os.Build.MANUFACTURER}; model=\${android.os.Build.MODEL}; android=\${android.os.Build.VERSION.RELEASE}; sdk=\${android.os.Build.VERSION.SDK_INT}")
+        diagnosticLog.write("SESSION_CREATE", "uri=$mediaUri; scheme=${mediaUri.scheme}; authority=${mediaUri.authority}; positionMs=$initialPositionMs")
+        diagnosticLog.write("DEVICE", "manufacturer=${android.os.Build.MANUFACTURER}; model=${android.os.Build.MODEL}; android=${android.os.Build.VERSION.RELEASE}; sdk=${android.os.Build.VERSION.SDK_INT}")
         try {
             val mime = appContext.contentResolver.getType(mediaUri)
             diagnosticLog.write("CONTENT_TYPE", "mime=$mime")
@@ -41,14 +41,14 @@ class NebulaLibVlcSession(
                 if (cursor.moveToFirst()) {
                     val nameIndex = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
                     val sizeIndex = cursor.getColumnIndex(android.provider.OpenableColumns.SIZE)
-                    "name=\${if (nameIndex >= 0) cursor.getString(nameIndex) else "?"}; size=\${if (sizeIndex >= 0) cursor.getLong(sizeIndex) else -1L}"
+                    "name=${if (nameIndex >= 0) cursor.getString(nameIndex) else "?"}; size=${if (sizeIndex >= 0) cursor.getLong(sizeIndex) else -1L}"
                 } else "query returned no row"
             } ?: "query returned null cursor"
             diagnosticLog.write("CONTENT_METADATA", metadata)
 
             fileDescriptor = appContext.contentResolver.openFileDescriptor(mediaUri, "r")
                 ?: throw IllegalStateException("ContentResolver.openFileDescriptor returned null")
-            diagnosticLog.write("FD_OPEN", "fd=\${fileDescriptor!!.fd}; statSize=\${fileDescriptor!!.statSize}")
+            diagnosticLog.write("FD_OPEN", "fd=${fileDescriptor!!.fd}; statSize=${fileDescriptor!!.statSize}")
             val descriptor = fileDescriptor!!.fileDescriptor
 
             mediaPlayer.setEventListener { event ->
@@ -65,11 +65,11 @@ class NebulaLibVlcSession(
                     MediaPlayer.Event.Vout -> "Vout"
                     else -> "Unknown"
                 }
-                diagnosticLog.write("VLC_EVENT", "$eventName; type=\${event.type}; time=\${mediaPlayer.time}; length=\${mediaPlayer.length}; vout=\${mediaPlayer.voutCount}")
+                diagnosticLog.write("VLC_EVENT", "$eventName; type=${event.type}; time=${mediaPlayer.time}; length=${mediaPlayer.length}; vout=${if (event.type == MediaPlayer.Event.Vout) event.voutCount else "n/a"}")
                 when (event.type) {
                     MediaPlayer.Event.Playing -> Handler(Looper.getMainLooper()).post { onPlaying() }
                     MediaPlayer.Event.EncounteredError -> Handler(Looper.getMainLooper()).post {
-                        onError("LibVLC Event.EncounteredError (eventType=\${event.type}); Log=\${diagnosticLog.displayName}")
+                        onError("LibVLC Event.EncounteredError (eventType=${event.type}); Log=${diagnosticLog.displayName}")
                     }
                 }
             }
@@ -91,7 +91,7 @@ class NebulaLibVlcSession(
             diagnosticLog.write("PLAY_REQUEST", "Calling MediaPlayer.play()")
             mediaPlayer.play()
         } catch (failure: Throwable) {
-            diagnosticLog.write("INIT_EXCEPTION", "\${failure.javaClass.name}: \${failure.message}\n\${failure.stackTraceToString()}")
+            diagnosticLog.write("INIT_EXCEPTION", "${failure.javaClass.name}: ${failure.message}\n${failure.stackTraceToString()}")
             throw failure
         }
     }
@@ -123,7 +123,7 @@ class NebulaLibVlcSession(
 
     fun release() {
         if (released) return
-        diagnosticLog.write("SESSION_RELEASE", "time=\${mediaPlayer.time}; length=\${mediaPlayer.length}; playing=\${mediaPlayer.isPlaying}")
+        diagnosticLog.write("SESSION_RELEASE", "time=${mediaPlayer.time}; length=${mediaPlayer.length}; playing=${mediaPlayer.isPlaying}")
         released = true
         runCatching { mediaPlayer.stop() }.onFailure { diagnosticLog.write("STOP_EXCEPTION", it.toString()) }
         runCatching { mediaPlayer.detachViews() }.onFailure { diagnosticLog.write("DETACH_EXCEPTION", it.toString()) }
