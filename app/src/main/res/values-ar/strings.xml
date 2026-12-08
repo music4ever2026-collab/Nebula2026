@@ -184,4 +184,26 @@
     <string name="eq_less_details">تفاصيل أقل</string>
     <string name="eq_flat_reset">مسطح / إعادة ضبط</string>
     <string name="eq_neutral">محايد</string>
+
+    <string name="tv_update_off">التحديثات التلقائية: متوقفة</string>
+    <string name="tv_refresh_stations">تحديث قائمة المحطات</string>
+    <string name="tv_search_hint">ابحث عن محطة أو كلمة …</string>
+    <string name="tv_loading_live">جارٍ تحميل NEBULA Live TV …</string>
+    <string name="tv_loading_playlist">جارٍ قراءة قائمة التشغيل …</string>
+    <string name="tv_play">تشغيل  ›</string>
+    <string name="playlist_add_url">إضافة قائمة تشغيل عبر URL</string>
+    <string name="playlist_url_name">اسم قائمة التشغيل</string>
+    <string name="playlist_url_hint">https://…/playlist.m3u</string>
+    <string name="playlist_import">استيراد</string>
+    <string name="playlist_name_title">تسمية قائمة التشغيل</string>
+    <string name="playlist_rename_title">إعادة تسمية قائمة التشغيل</string>
+    <string name="playlist_new_name">اسم جديد</string>
+    <string name="playlist_delete_confirm">حذف قائمة التشغيل؟</string>
+    <string name="playlist_delete_final">حذف نهائي</string>
+    <string name="playlist_cancel">إلغاء</string>
+    <string name="playlist_save">حفظ</string>
+    <string name="playlist_import_error">فشل الاستيراد</string>
+    <string name="playlist_empty">لا توجد قائمة تشغيل</string>
+    <string name="playlist_update">تحديث</string>
+    <string name="playlist_update_auto">التحديثات التلقائية</string>
 </resources>
