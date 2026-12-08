@@ -192,4 +192,25 @@
     <string name="playlist_empty">ፕሌይሊስት የለም</string>
     <string name="playlist_update">አድስ</string>
     <string name="playlist_update_auto">ራስ-ሰር ማዘመን</string>
+
+    <string name="alarm_title">የሬዲዮ ማንቂያ</string>
+    <string name="alarm_subtitle">ለሁሉም NEBULA ቆዳዎች ብዙ ገለልተኛ ማንቂያዎች</string>
+    <string name="alarm_empty">ገና ማንቂያ የለም። “+ ማንቂያ ጨምር” ይጠቀሙ።</string>
+    <string name="alarm_edit">አርትዕ</string>
+    <string name="alarm_new">አዲስ ማንቂያ</string>
+    <string name="alarm_active">ማንቂያ ንቁ</string>
+    <string name="alarm_time">የማንቂያ ሰዓት</string>
+    <string name="alarm_repeat">ድግግሞሽ</string>
+    <string name="alarm_once">አንድ ጊዜ – ከደወለ በኋላ ይጠፋል።</string>
+    <string name="alarm_main_station">ዋና ጣቢያ</string>
+    <string name="alarm_choose_station">ከተወዳጆች የሬዲዮ ጣቢያ ምረጥ</string>
+    <string name="alarm_fallback">ስትሪም ከተቋረጠ ተተኪ ድምጽ</string>
+    <string name="alarm_exact_permission">ለትክክለኛ ማንቂያ Android Alarms &amp; reminders ፈቃድ ያስፈልጋል።</string>
+    <string name="alarm_open_permission">ትክክለኛ የማንቂያ ፈቃድ ክፈት</string>
+    <string name="alarm_notification_permission">ንቁ ማንቂያውን ለማሳየት ማሳወቂያዎችን ፍቀድ።</string>
+    <string name="alarm_allow_notifications">ማሳወቂያዎችን ፍቀድ</string>
+    <string name="alarm_choose_main_station">ዋና ጣቢያ ምረጥ</string>
+    <string name="alarm_no_favorites">የሬዲዮ ተወዳጆች የሉም። መጀመሪያ ጣቢያ ጨምር።</string>
+    <string name="alarm_good_morning">እንደምን አደርክ</string>
+    <string name="alarm_stop">አቁም</string>
 </resources>
