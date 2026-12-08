@@ -309,4 +309,24 @@
     <string name="sleep_timer_ready">ዝግጁ</string>
     <string name="sleep_timer_paused_hint">ቆጣሪው ቆሟል። መቀጠል ወይም መሰረዝ ይችላሉ።</string>
     <string name="sleep_timer_shared_hint">ለሬዲዮ፣ ቪዲዮ እና ድምፅ አንድ የጋራ ቆጣሪ። በአሁኑ ጊዜ የሬዲዮ ማጫወት ተያይዟል።</string>
+
+    <!-- Localized sleep-timer and radio-widget dialogs -->
+    <string name="widget_timer_remaining">ቀሪ፦ %1$s\n\nታይመሩን ያራዝሙ ወይም ይሰርዙ።</string>
+    <string name="widget_timer_extend_15">+15 ደቂቃ</string>
+    <string name="widget_timer_extend_30">+30 ደቂቃ</string>
+    <string name="widget_timer_cancel">ታይመሩን ሰርዝ</string>
+    <string name="widget_timer_custom_duration">በደቂቃ የተወሰነ ጊዜ</string>
+    <string name="widget_timer_playback_only">የ%1$s ማጫወቻ ብቻ ይቆማል።</string>
+    <string name="widget_timer_close">ዝጋ</string>
+    <string name="widget_timer_start_30">30 ደቂቃ</string>
+    <string name="widget_timer_start">ጀምር</string>
+    <string name="widget_timer_invalid_duration">ከ1 እስከ 720 ደቂቃ ያስገቡ</string>
+    <string name="radio_unknown_station">ያልታወቀ ጣቢያ</string>
+    <string name="radio_favorites_empty">መጀመሪያ በNEBULA Radio ውስጥ ጣቢያን ወደ ተወዳጆች ያክሉ</string>
+    <string name="radio_favorites_count">%1$d ተወዳጆች ይገኛሉ</string>
+    <string name="radio_sleep_timer">የእንቅልፍ ታይመር</string>
+    <string name="radio_sleep_timer_set">የእንቅልፍ ታይመር አዘጋጅ</string>
+    <string name="radio_no_favorites_saved">እስካሁን የሬዲዮ ተወዳጆች አልተቀመጡም። NEBULA Radioን ከፍተው በጣቢያው ላይ የልብ ምልክትን ይጫኑ።</string>
+    <string name="radio_pick_favorite">የሬዲዮ ተወዳጅ ይምረጡ</string>
+    <string name="radio_cancel">ሰርዝ</string>
 </resources>
