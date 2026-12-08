@@ -323,4 +323,24 @@
     <string name="sleep_timer_ready">PRÊT</string>
     <string name="sleep_timer_paused_hint">Le minuteur est en pause. Vous pouvez le reprendre ou l’annuler.</string>
     <string name="sleep_timer_shared_hint">Un minuteur commun pour la radio, la vidéo et l’audio. La lecture radio est actuellement connectée.</string>
+
+    <!-- Localized sleep-timer and radio-widget dialogs -->
+    <string name="widget_timer_remaining">Restant : %1$s\n\nProlonger ou annuler la minuterie.</string>
+    <string name="widget_timer_extend_15">+15 min</string>
+    <string name="widget_timer_extend_30">+30 min</string>
+    <string name="widget_timer_cancel">Annuler la minuterie</string>
+    <string name="widget_timer_custom_duration">Durée personnalisée en minutes</string>
+    <string name="widget_timer_playback_only">Seule la lecture %1$s sera arrêtée.</string>
+    <string name="widget_timer_close">Fermer</string>
+    <string name="widget_timer_start_30">30 min</string>
+    <string name="widget_timer_start">Démarrer</string>
+    <string name="widget_timer_invalid_duration">Saisissez entre 1 et 720 minutes</string>
+    <string name="radio_unknown_station">Station inconnue</string>
+    <string name="radio_favorites_empty">Ajoutez d’abord une station aux favoris dans NEBULA Radio</string>
+    <string name="radio_favorites_count">%1$d favoris disponibles</string>
+    <string name="radio_sleep_timer">MINUTERIE DE VEILLE</string>
+    <string name="radio_sleep_timer_set">RÉGLER LA MINUTERIE</string>
+    <string name="radio_no_favorites_saved">Aucun favori radio enregistré. Ouvrez NEBULA Radio et appuyez sur le cœur d’une station.</string>
+    <string name="radio_pick_favorite">CHOISIR UN FAVORI RADIO</string>
+    <string name="radio_cancel">Annuler</string>
 </resources>
