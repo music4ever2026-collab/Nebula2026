@@ -1110,6 +1110,25 @@ private fun NebulaPermissionNotice(content: @Composable () -> Unit) {
         )
     }
 
+    val runtimePermissions = remember {
+        buildList {
+            add(Manifest.permission.RECORD_AUDIO)
+            if (Build.VERSION.SDK_INT >= 33) {
+                add(Manifest.permission.READ_MEDIA_AUDIO)
+                add(Manifest.permission.READ_MEDIA_VIDEO)
+                add(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                add(Manifest.permission.READ_EXTERNAL_STORAGE)
+            }
+        }
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        preferences.edit().putBoolean("notice_shown", true).apply()
+        showNotice = false
+    }
+
     content()
 
     if (showNotice) {
@@ -1146,18 +1165,25 @@ private fun NebulaPermissionNotice(content: @Composable () -> Unit) {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    preferences.edit().putBoolean("notice_shown", true).apply()
-                    showNotice = false
-                    runCatching {
-                        context.startActivity(
-                            Intent(
-                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                Uri.fromParts("package", context.packageName, null)
+                    val missing = runtimePermissions.filter {
+                        context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+                    }
+                    if (missing.isNotEmpty()) {
+                        permissionLauncher.launch(missing.toTypedArray())
+                    } else {
+                        preferences.edit().putBoolean("notice_shown", true).apply()
+                        showNotice = false
+                        runCatching {
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.fromParts("package", context.packageName, null)
+                                )
                             )
-                        )
+                        }
                     }
                 }) {
-                    Text(stringResource(R.string.permissions_open_app_settings), color = NeonBlue)
+                    Text(stringResource(R.string.permissions_continue), color = NeonBlue)
                 }
             },
             dismissButton = {
