@@ -125,4 +125,9 @@
     <string name="explorer_no_results">No results</string>
     <string name="explorer_items">items</string>
     <string name="explorer_parent_folder">Parent folder</string>
+
+    <string name="explorer_date">Date</string>
+    <string name="explorer_size">Size</string>
+    <string name="explorer_type_label">Type</string>
+    <string name="explorer_folder">Folder</string>
 </resources>
