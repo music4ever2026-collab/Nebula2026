@@ -115,7 +115,9 @@ class NebulaMusicService : MediaSessionService() {
         player = exoPlayer
         NebulaWidgetLog.write(this, "MP3_PLAYER", "NebulaMusicService created; session/player initializing")
         exoPlayer.addListener(widgetPlayerListener)
-        mediaSession = MediaSession.Builder(this, exoPlayer).build()
+        mediaSession = MediaSession.Builder(this, exoPlayer)
+            .setId("nebula_music_player_session")
+            .build()
         NebulaWidgetLog.write(this, "MP3_PLAYER", "MediaSession ready; audioSessionId=${exoPlayer.audioSessionId}")
         NebulaMp3WidgetProvider.refreshAll(this, exoPlayer)
         setVolumeBoost(boostPercent)
