@@ -18,4 +18,30 @@
     <string name="menu_license_hint">Lisans bilgileri ve etkinleştirme durumu.</string>
     <string name="menu_about">Hakkında</string>
     <string name="menu_about_hint">NEBULA ve yüklü sürüm hakkında bilgiler.</string>
+
+    <string name="radio_title">Radyo</string>
+    <string name="radio_now_playing">Şimdi çalıyor</string>
+    <string name="radio_playback_active">Çalma etkin</string>
+    <string name="radio_playback_paused">Çalma duraklatıldı</string>
+    <string name="radio_choose_station">Önizlemek için bir istasyon seçin</string>
+    <string name="radio_favorites">Favorilerim</string>
+    <string name="radio_saved">kayıtlı</string>
+    <string name="radio_no_favorites">Henüz favori yok. Bir istasyon arayın, dinleyin ve kalp simgesiyle kaydedin.</string>
+    <string name="radio_search_stations">İstasyon ara</string>
+    <string name="radio_search_hint">İstasyon adı, ülke, dil veya tür …</string>
+    <string name="action_search">Ara</string>
+    <string name="radio_custom_stream">Özel yayın</string>
+    <string name="radio_search_results">Arama sonuçları</string>
+    <string name="radio_stations_found">istasyon bulundu</string>
+    <string name="action_close">Kapat</string>
+    <string name="radio_add_custom_stream">Özel yayın ekle</string>
+    <string name="radio_station_name">İstasyon adı</string>
+    <string name="radio_preview">Ön dinleme</string>
+    <string name="radio_add_favorite">Favorilere ekle</string>
+    <string name="action_cancel">İptal</string>
+    <string name="radio_stream">Radyo yayını</string>
+    <string name="action_fullscreen">Tam ekran</string>
+    <string name="action_timer">Zamanlayıcı</string>
+    <string name="action_alarm">Alarm</string>
+    <string name="radio_skins">Temalar</string>
 </resources>
