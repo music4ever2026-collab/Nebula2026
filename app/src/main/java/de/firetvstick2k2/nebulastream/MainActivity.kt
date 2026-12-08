@@ -140,11 +140,22 @@ class MainActivity : ComponentActivity() {
         NebulaDiagnosticLogger.writeAsync(this, "SYSTEM", "Device=" + Build.MANUFACTURER + " " + Build.MODEL + "; Android=" + Build.VERSION.RELEASE + "; SDK=" + Build.VERSION.SDK_INT)
         val localePrefs = getSharedPreferences("nebula_settings", MODE_PRIVATE)
         val savedLocale = localePrefs.getString("app_language", null)
-        if (savedLocale == null) {
-            localePrefs.edit().putString("app_language", "de").apply()
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("de"))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Android 13+ owns the app language through LocaleManager.
+            // Restore the legacy preference only when no app locale has been set yet.
+            val localeManager = getSystemService(android.app.LocaleManager::class.java)
+            val systemAppLocales = localeManager.applicationLocales
+            if (systemAppLocales.isEmpty) {
+                val initialLocale = savedLocale ?: "de"
+                localePrefs.edit().putString("app_language", initialLocale).apply()
+                localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(initialLocale)
+            } else {
+                localePrefs.edit().putString("app_language", systemAppLocales[0].language).apply()
+            }
         } else {
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(savedLocale))
+            val legacyLocale = savedLocale ?: "de"
+            localePrefs.edit().putString("app_language", legacyLocale).apply()
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(legacyLocale))
         }
         val library = loadPlaylists()
         val cachedLiveTv = loadCachedLiveTv()
