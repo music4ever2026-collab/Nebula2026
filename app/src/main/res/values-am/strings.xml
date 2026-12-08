@@ -293,4 +293,15 @@
     <string name="alarm_no_station_saved">ምንም ጣቢያ አልተቀመጠም</string>
     <string name="alarm_add_button">+ ማንቂያ ጨምር</string>
     <string name="alarm_android_tone">♫ የAndroid ተተኪ ድምፅ ምረጥ</string>
+    <string name="sleep_timer_close">ዝጋ</string>
+    <string name="sleep_timer_description">ጊዜው ሲያበቃ ማጫወቱ በራስ-ሰር ይቆማል።</string>
+    <string name="sleep_timer_hours">ሰዓቶች</string>
+    <string name="sleep_timer_minutes">ደቂቃዎች</string>
+    <string name="sleep_timer_exit_app">ጊዜ ሲያበቃ NEBULAን ዝጋ</string>
+    <string name="sleep_timer_exit_app_hint">ማጫወቱን አቁም እና የመተግበሪያውን መስኮት ዝጋ</string>
+    <string name="sleep_timer_pause">አቁም</string>
+    <string name="sleep_timer_resume">ቀጥል</string>
+    <string name="sleep_timer_start">ሰዓት ቆጣሪ ጀምር</string>
+    <string name="sleep_timer_cancel">ሰርዝ</string>
+    <string name="sleep_timer_running_hint">የNEBULA ቆዳዎችን ቢቀይሩም ቆጣሪው በመተግበሪያው ሁሉ ይሰራል።</string>
 </resources>
