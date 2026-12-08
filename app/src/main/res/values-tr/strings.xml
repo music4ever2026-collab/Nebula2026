@@ -125,4 +125,9 @@
     <string name="explorer_no_results">Sonuç yok</string>
     <string name="explorer_items">öğe</string>
     <string name="explorer_parent_folder">Üst klasör</string>
+
+    <string name="explorer_date">Tarih</string>
+    <string name="explorer_size">Boyut</string>
+    <string name="explorer_type_label">Tür</string>
+    <string name="explorer_folder">Klasör</string>
 </resources>
