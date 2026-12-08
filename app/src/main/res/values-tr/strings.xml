@@ -301,4 +301,6 @@
     <string name="widget_radio_favorites_available">Favorileriniz kullanılabilir</string>
     <string name="widget_radio_search_choose">İstasyon ara veya seç</string>
     <string name="widget_radio_stop">Radyoyu durdur</string>
+    <string name="mp3_playlist_unavailable">Çalma listesi kullanılamıyor</string>
+    <string name="mp3_playlist_unreadable">Parçalar medya kitaplığından okunamadı.</string>
 </resources>
