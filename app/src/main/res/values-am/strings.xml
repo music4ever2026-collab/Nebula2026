@@ -273,4 +273,18 @@
     <string name="player_volume_boost_help">100% = ምንም ማጠናከር የለም። እስከ 200% ድረስ የድምፅ ምልክቱ በNEBULA ውስጥ ይጨምራል፤ ከፍተኛ ማጠናከር የድምፅ መዛባት ሊያመጣ ይችላል።</string>
     <string name="player_no_playlists">እስካሁን የማጫወቻ ዝርዝር የለም። በመጀመሪያ በሙዚቃ ቤተ-መጻሕፍት ውስጥ ዝርዝር ይፍጠሩ።</string>
     <string name="mp3_unknown_title">ያልታወቀ ርዕስ</string>
+
+    <!-- Localized home-screen widget labels and accessibility descriptions -->
+    <string name="widget_mp3_album_cover">የአልበም ሽፋን</string>
+    <string name="widget_mp3_ready">ለሙዚቃ ዝግጁ</string>
+    <string name="widget_previous_track">ቀዳሚ ትራክ</string>
+    <string name="widget_next_track">ቀጣይ ትራክ</string>
+    <string name="widget_play_pause">አጫውት ወይም አቁም</string>
+    <string name="widget_choose_playlist">የማጫወቻ ዝርዝር ምረጥ</string>
+    <string name="widget_sleep_timer_set">የእንቅልፍ ሰዓት አዘጋጅ</string>
+    <string name="widget_radio_logo">NEBULA የኢንተርኔት ሬዲዮ</string>
+    <string name="widget_radio_choose_station">ጣቢያ ምረጥ</string>
+    <string name="widget_radio_favorites_available">ተወዳጆችዎ ይገኛሉ</string>
+    <string name="widget_radio_search_choose">ጣቢያ ፈልግ ወይም ምረጥ</string>
+    <string name="widget_radio_stop">ሬዲዮን አቁም</string>
 </resources>
