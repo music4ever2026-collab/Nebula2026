@@ -1,32 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_mp3_name">NEBULA · مشغل MP3</string>
-    <string name="widget_radio_name">NEBULA · راديو الإنترنت</string>
-    <string name="menu_title">القائمة</string>
-    <string name="menu_close">إغلاق</string>
-    <string name="menu_back">رجوع</string>
-    <string name="menu_settings">الإعدادات</string>
-    <string name="menu_media">الوسائط والبث المباشر</string>
-    <string name="menu_program">TV Aktuell</string>
-    <string name="menu_language">لغة التطبيق</string>
-    <string name="menu_language_hint">يتم حفظ اختيارك وتطبيقه عند تشغيل التطبيق مرة أخرى.</string>
-    <string name="language_german">الألمانية</string>
-    <string name="language_english">الإنجليزية</string>
-    <string name="language_arabic">العربية</string>
-    <string name="language_french">الفرنسية</string>
-    <string name="language_turkish">التركية</string>
-    <string name="language_amharic">الأمهرية</string>
-    <string name="menu_playlists">قوائم التشغيل</string>
-    <string name="menu_no_playlists">لا توجد قوائم تشغيل بعد.</string>
-    <string name="menu_import_file">استيراد قائمة من ملف</string>
-    <string name="menu_import_url">استيراد قائمة عبر رابط</string>
-    <string name="menu_groups">فئات القنوات</string>
-    <string name="menu_open_epg">فتح TV Aktuell</string>
-    <string name="menu_future">أقسام أخرى – مخطط لها</string>
-    <string name="menu_browser">المتصفح ومواقع البث</string>
-    <string name="menu_library">مكتبة الوسائط والملفات المحلية</string>
-    <string name="menu_vpn">اتصال VPN</string>
-    <string name="menu_future_hint">هذه الأقسام مخطط لإضافتها في مراحل التطوير القادمة.</string>
-    <string name="language_russian">الروسية</string>
-    <string name="language_chechen">الشيشانية</string>
+    <string name="widget_mp3_name">NEBULA · مشغل MP3</string><string name="widget_radio_name">NEBULA · راديو الإنترنت</string><string name="menu_title">القائمة</string><string name="menu_close">إغلاق</string><string name="menu_back">رجوع</string><string name="menu_settings">الإعدادات</string><string name="menu_media">الوسائط والبث المباشر</string><string name="menu_program">TV Aktuell</string><string name="menu_language">لغة التطبيق</string><string name="menu_language_hint">يتم حفظ اختيارك وتطبيقه عند تشغيل التطبيق مرة أخرى.</string>
+    <string name="language_german">الألمانية</string><string name="language_english">الإنجليزية</string><string name="language_arabic">العربية</string><string name="language_french">الفرنسية</string><string name="language_turkish">التركية</string><string name="language_amharic">الأمهرية</string><string name="language_russian">الروسية</string><string name="language_chechen">الشيشانية</string>
+    <string name="menu_playlists">قوائم التشغيل</string><string name="menu_no_playlists">لا توجد قوائم تشغيل بعد.</string><string name="menu_import_file">استيراد قائمة من ملف</string><string name="menu_import_url">استيراد قائمة عبر رابط</string><string name="menu_groups">فئات القنوات</string><string name="menu_open_epg">فتح TV Aktuell</string><string name="menu_future">أقسام أخرى – مخطط لها</string><string name="menu_browser">المتصفح ومواقع البث</string><string name="menu_library">مكتبة الوسائط والملفات المحلية</string><string name="menu_vpn">اتصال VPN</string><string name="menu_future_hint">هذه الأقسام مخطط لإضافتها في مراحل التطوير القادمة.</string>
+    <string name="menu_m3u_title">قوائم M3U</string>
+    <string name="menu_m3u_description">إضافة قوائم M3U وإدارة القوائم المحفوظة.</string>
+    <string name="menu_add_m3u_file">استيراد ملف M3U</string>
+    <string name="menu_add_m3u_url">إضافة M3U من رابط</string>
+    <string name="menu_delete">حذف</string>
+    <string name="menu_manage_tv">دليل التلفزيون – إدارة القنوات</string>
+    <string name="menu_diagnostics">التشخيص والسجلات</string>
+    <string name="menu_backup_restore">النسخ الاحتياطي والاستعادة</string>
+    <string name="menu_set_alarm">ضبط منبه الراديو</string>
+    <string name="menu_set_sleep_timer">ضبط مؤقت إيقاف الراديو</string>
+    <string name="menu_languages">اللغات</string>
+    <string name="menu_license">الترخيص</string>
+    <string name="menu_license_hint">معلومات الترخيص وحالة التفعيل.</string>
+    <string name="menu_about">حول التطبيق</string>
+    <string name="menu_about_hint">معلومات حول NEBULA والإصدار المثبت.</string>
 </resources>
