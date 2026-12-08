@@ -141,6 +141,15 @@ fun NebulaMusicPlayerScreen(
     var shuffleEnabled by remember { mutableStateOf(false) }
     var repeatMode by remember { mutableIntStateOf(Player.REPEAT_MODE_OFF) }
     var modeFeedback by remember { mutableStateOf<String?>(null) }
+    val shuffleOnText = stringResource(R.string.player_shuffle_on)
+    val shuffleOffText = stringResource(R.string.player_shuffle_off)
+    val pauseText = stringResource(R.string.player_pause)
+    val playText = stringResource(R.string.player_play)
+    val repeatAllText = stringResource(R.string.player_repeat_all)
+    val repeatOneText = stringResource(R.string.player_repeat_one)
+    val repeatOffText = stringResource(R.string.player_repeat_off)
+    val removeFavoriteText = stringResource(R.string.player_remove_favorite)
+    val addFavoriteText = stringResource(R.string.player_add_favorite)
     LaunchedEffect(modeFeedback) {
         if (modeFeedback != null) {
             delay(1800)
@@ -253,7 +262,7 @@ fun NebulaMusicPlayerScreen(
             IconButton(onClick = {
                 musicController?.let {
                     it.shuffleModeEnabled = !it.shuffleModeEnabled
-                    modeFeedback = if (it.shuffleModeEnabled) stringResource(if (it.shuffleModeEnabled) R.string.player_shuffle_on else R.string.player_shuffle_off)
+                    modeFeedback = if (it.shuffleModeEnabled) shuffleOnText else shuffleOffText
                 }
             }) { Icon(Icons.Default.Shuffle, contentDescription = stringResource(R.string.player_shuffle), tint = if (shuffleEnabled) PlayerCyan else PlayerMuted) }
             IconButton(onClick = { musicController?.seekToPreviousMediaItem() }) { Icon(Icons.Default.SkipPrevious, null, tint = PlayerCyan, modifier = Modifier.size(29.dp)) }
@@ -262,7 +271,7 @@ fun NebulaMusicPlayerScreen(
                     musicController?.let { if (it.isPlaying) it.pause() else it.play() }
                 }, contentAlignment = Alignment.Center) {
                 Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (isPlaying) stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
+                    contentDescription = if (isPlaying) pauseText else playText,
                     tint = Color.White, modifier = Modifier.size(38.dp))
             }
             IconButton(onClick = { musicController?.seekToNextMediaItem() }) { Icon(Icons.Default.SkipNext, null, tint = PlayerCyan, modifier = Modifier.size(29.dp)) }
@@ -274,9 +283,9 @@ fun NebulaMusicPlayerScreen(
                         else -> Player.REPEAT_MODE_OFF
                     }
                     modeFeedback = when (it.repeatMode) {
-                        Player.REPEAT_MODE_ALL -> stringResource(R.string.player_repeat_all)
-                        Player.REPEAT_MODE_ONE -> stringResource(R.string.player_repeat_one)
-                        else -> stringResource(R.string.player_repeat_off)
+                        Player.REPEAT_MODE_ALL -> repeatAllText
+                        Player.REPEAT_MODE_ONE -> repeatOneText
+                        else -> repeatOffText
                     }
                 }
             }) { Icon(Icons.Default.Repeat, contentDescription = stringResource(R.string.player_repeat), tint = if (repeatMode == Player.REPEAT_MODE_OFF) PlayerMuted else PlayerCyan) }
@@ -292,7 +301,7 @@ fun NebulaMusicPlayerScreen(
                 }
             }, enabled = currentMediaId != null) {
                 Icon(if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = if (isFavorite) stringResource(if (isFavorite) R.string.player_remove_favorite else R.string.player_add_favorite),
+                    contentDescription = if (isFavorite) removeFavoriteText else addFavoriteText,
                     tint = if (isFavorite) Color(0xFFFF5C91) else Color.White,
                     modifier = Modifier.size(27.dp))
             }
