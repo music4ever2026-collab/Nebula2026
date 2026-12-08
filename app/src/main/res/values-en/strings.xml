@@ -233,7 +233,7 @@
 
     <!-- NEBULA first-run permission assistant -->
     <string name="permissions_title">NEBULA – Permissions</string>
-    <string name="permissions_intro">For all NEBULA features to work properly, grant the required permissions manually under Settings → Apps → NEBULA → Permissions. There you can allow microphone, music/audio, photos/videos and notifications. Exact alarms and the Explorer\'s full file access are enabled separately in Android's special app access settings when needed. You can open app settings now or do this later.</string>
+    <string name="permissions_intro">For all NEBULA features to work properly, grant the required permissions manually under Settings → Apps → NEBULA → Permissions. There you can allow microphone, music/audio, photos/videos and notifications. Exact alarms and the Explorer\'s full file access are enabled separately in Android\'s special app access settings when needed. You can open app settings now or do this later.</string>
     <string name="permission_microphone_title">Microphone</string>
     <string name="permission_microphone_body">NEBULA uses the microphone to make bass-reactive skins and animations respond to sound. These effects are limited without this permission.</string>
     <string name="permission_audio_title">Music and audio</string>
