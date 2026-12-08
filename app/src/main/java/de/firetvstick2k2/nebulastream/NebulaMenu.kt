@@ -69,9 +69,9 @@ fun NebulaMenuDialog(
                         Text(
                             when (page) {
                                 "settings" -> stringResource(R.string.menu_settings)
-                                "diagnostics" -> "Diagnose & Protokolle"
-                                "alarm" -> "Radio-Wecker"
-                                "timer" -> "Radio-Sleeptimer"
+                                "diagnostics" -> stringResource(R.string.menu_diagnostics)
+                                "alarm" -> stringResource(R.string.menu_set_alarm)
+                                "timer" -> stringResource(R.string.menu_set_sleep_timer)
                                 "languages" -> stringResource(R.string.menu_language)
                                 "media" -> stringResource(R.string.menu_media)
                                 "program" -> stringResource(R.string.menu_program)
@@ -88,10 +88,10 @@ fun NebulaMenuDialog(
                 HorizontalDivider(color = MenuBlue.copy(alpha = 0.45f))
                 when (page) {
                     "settings" -> {
-                        Text("M3U PLAYLISTEN", color = MenuBlue, fontWeight = FontWeight.Bold)
-                        Text("M3U-Playlists hinzufügen und gespeicherte Listen verwalten.", color = MenuMuted)
-                        MenuEntry("M3U-Datei importieren", icon = "📂") { onImportFile() }
-                        MenuEntry("M3U über URL hinzufügen", icon = "🔗") { onImportUrl() }
+                        Text(stringResource(R.string.menu_m3u_title), color = MenuBlue, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.menu_m3u_description), color = MenuMuted)
+                        MenuEntry(stringResource(R.string.menu_add_m3u_file), icon = "📂") { onImportFile() }
+                        MenuEntry(stringResource(R.string.menu_add_m3u_url), icon = "🔗") { onImportUrl() }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
                         if (playlists.isEmpty()) Text("Noch keine Playlist vorhanden.", color = MenuMuted)
                         else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -101,18 +101,18 @@ fun NebulaMenuDialog(
                                         Text(playlist.name, color = if (activePlaylistId == playlist.id) MenuBlue else Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                         Text("${playlist.channels.size} Sender${if (activePlaylistId == playlist.id) " · aktiv" else ""}", color = MenuMuted, style = MaterialTheme.typography.labelSmall)
                                     }
-                                    TextButton(onClick = { onDeletePlaylist(playlist) }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text("Löschen", color = Color(0xFFFF8A80)) }
+                                    TextButton(onClick = { onDeletePlaylist(playlist) }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text(stringResource(R.string.menu_delete), color = Color(0xFFFF8A80)) }
                                 }
                             }
                         }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
-                        MenuEntry("TV-Zeitung – Sender verwalten", icon = "🗓️") { onOpenEpgSettings() }
-                        MenuEntry("Diagnose & Protokolle", icon = "🧰") { page = "diagnostics" }
-                        MenuEntry("Backup & Wiederherstellung", icon = "💾") { onOpenBackup() }
-                        MenuEntry("Radio-Wecker einstellen", icon = "⏰") { page = "alarm" }
-                        MenuEntry("Radio-Sleeptimer einstellen", icon = "◷") { page = "timer" }
+                        MenuEntry(stringResource(R.string.menu_manage_tv), icon = "🗓️") { onOpenEpgSettings() }
+                        MenuEntry(stringResource(R.string.menu_diagnostics), icon = "🧰") { page = "diagnostics" }
+                        MenuEntry(stringResource(R.string.menu_backup_restore), icon = "💾") { onOpenBackup() }
+                        MenuEntry(stringResource(R.string.menu_set_alarm), icon = "⏰") { page = "alarm" }
+                        MenuEntry(stringResource(R.string.menu_set_sleep_timer), icon = "◷") { page = "timer" }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
-                        MenuEntry("Sprachen", icon = "🌐") { page = "languages" }
+                        MenuEntry(stringResource(R.string.menu_languages), icon = "🌐") { page = "languages" }
                     }
                     "languages" -> {
                         Text(stringResource(R.string.menu_language), color = MenuBlue, fontWeight = FontWeight.Bold)
@@ -170,17 +170,17 @@ fun NebulaMenuDialog(
                     "alarm" -> NebulaAlarmSettingsPanel(modifier = Modifier.fillMaxWidth())
                     "timer" -> NebulaSleepTimerPanel(modifier = Modifier.fillMaxWidth().weight(1f), onClose = { page = "home" })
                     "license" -> {
-                        Text("LIZENZ", color = MenuBlue, fontWeight = FontWeight.Bold)
-                        Text("Lizenzinformationen und Aktivierungsstatus.", color = MenuMuted)
+                        Text(stringResource(R.string.menu_license).uppercase(), color = MenuBlue, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.menu_license_hint), color = MenuMuted)
                     }
                     "about" -> {
                         Text("NEBULA STREAM", color = MenuBlue, fontWeight = FontWeight.Bold)
-                        Text("Informationen zu NEBULA und der installierten Version.", color = MenuMuted)
+                        Text(stringResource(R.string.menu_about_hint), color = MenuMuted)
                     }
                     else -> {
                         MenuEntry(stringResource(R.string.menu_settings), icon = "⚙️") { page = "settings" }
-                        MenuEntry("Lizenz", icon = "🔐") { page = "license" }
-                        MenuEntry("Über", icon = "ℹ️") { page = "about" }
+                        MenuEntry(stringResource(R.string.menu_license), icon = "🔐") { page = "license" }
+                        MenuEntry(stringResource(R.string.menu_about), icon = "ℹ️") { page = "about" }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
