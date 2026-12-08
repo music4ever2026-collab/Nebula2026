@@ -296,4 +296,18 @@
     <string name="player_volume_boost_help">100 % = unverstärkt. Bis 200 % wird das Audiosignal direkt in NEBULA angehoben; starke Verstärkung kann hörbar verzerren.</string>
     <string name="player_no_playlists">Noch keine Playlists vorhanden. Erstelle zuerst eine Playlist in der Musik-Kartei.</string>
     <string name="mp3_unknown_title">Unbekannter Titel</string>
+
+    <!-- Localized home-screen widget labels and accessibility descriptions -->
+    <string name="widget_mp3_album_cover">Albumcover</string>
+    <string name="widget_mp3_ready">Bereit für Musik</string>
+    <string name="widget_previous_track">Vorheriger Titel</string>
+    <string name="widget_next_track">Nächster Titel</string>
+    <string name="widget_play_pause">Wiedergabe oder Pause</string>
+    <string name="widget_choose_playlist">Playlist auswählen</string>
+    <string name="widget_sleep_timer_set">SLEEP TIMER · SETZEN</string>
+    <string name="widget_radio_logo">NEBULA Internet Radio</string>
+    <string name="widget_radio_choose_station">Sender auswählen</string>
+    <string name="widget_radio_favorites_available">Deine Favoriten verfügbar</string>
+    <string name="widget_radio_search_choose">Sender suchen oder auswählen</string>
+    <string name="widget_radio_stop">Radio stoppen</string>
 </resources>
