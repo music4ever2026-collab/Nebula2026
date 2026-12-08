@@ -273,4 +273,18 @@
     <string name="player_volume_boost_help">100 % = чӀагӀдар дац. 200 % тӀекхаччалц аудио сигнал NEBULA чохь чӀагӀдо; чӀогӀа чӀагӀдарца хезар гӀалат хила мегар ду.</string>
     <string name="player_no_playlists">ХӀинца плейлисташ яц. Хьалха музыкан библиотекахь плейлист кхоьлла.</string>
     <string name="mp3_unknown_title">Ца хаьржина трек</string>
+
+    <!-- Localized home-screen widget labels and accessibility descriptions -->
+    <string name="widget_mp3_album_cover">Альбоман обложка</string>
+    <string name="widget_mp3_ready">Музыки тӀе хьажа</string>
+    <string name="widget_previous_track">Хьалхарчу трек</string>
+    <string name="widget_next_track">ТӀехьарчу трек</string>
+    <string name="widget_play_pause">ДӀайала я пауза</string>
+    <string name="widget_choose_playlist">Плейлист талла</string>
+    <string name="widget_sleep_timer_set">УЙЛАН ТАЙМЕР НИСДЕ</string>
+    <string name="widget_radio_logo">NEBULA интернет-радио</string>
+    <string name="widget_radio_choose_station">Станци талла</string>
+    <string name="widget_radio_favorites_available">Хьан безамехь йолу станцеш каро</string>
+    <string name="widget_radio_search_choose">Станци лаха я талла</string>
+    <string name="widget_radio_stop">Радио дӀакъовла</string>
 </resources>
