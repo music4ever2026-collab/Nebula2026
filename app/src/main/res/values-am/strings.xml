@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="widget_mp3_name">NEBULA · MP3 ማጫወቻ</string>
+    <string name="widget_radio_name">NEBULA · የኢንተርኔት ሬዲዮ</string>
     <string name="menu_title">ምናሌ</string>
     <string name="menu_close">ዝጋ</string>
     <string name="menu_back">ተመለስ</string>
