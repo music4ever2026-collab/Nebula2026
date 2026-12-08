@@ -18,4 +18,30 @@
     <string name="menu_license_hint">Informations de licence et état d’activation.</string>
     <string name="menu_about">À propos</string>
     <string name="menu_about_hint">Informations sur NEBULA et la version installée.</string>
+
+    <string name="radio_title">Radio</string>
+    <string name="radio_now_playing">En cours</string>
+    <string name="radio_playback_active">Lecture active</string>
+    <string name="radio_playback_paused">Lecture en pause</string>
+    <string name="radio_choose_station">Choisissez une station pour l’écouter</string>
+    <string name="radio_favorites">Mes favoris</string>
+    <string name="radio_saved">enregistrés</string>
+    <string name="radio_no_favorites">Aucun favori. Recherchez une station, écoutez-la puis ajoutez-la avec le cœur.</string>
+    <string name="radio_search_stations">Rechercher des stations</string>
+    <string name="radio_search_hint">Nom, pays, langue ou genre …</string>
+    <string name="action_search">Rechercher</string>
+    <string name="radio_custom_stream">Flux personnalisé</string>
+    <string name="radio_search_results">Résultats</string>
+    <string name="radio_stations_found">stations trouvées</string>
+    <string name="action_close">Fermer</string>
+    <string name="radio_add_custom_stream">Ajouter un flux personnalisé</string>
+    <string name="radio_station_name">Nom de la station</string>
+    <string name="radio_preview">Écouter</string>
+    <string name="radio_add_favorite">Ajouter aux favoris</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="radio_stream">Flux radio</string>
+    <string name="action_fullscreen">Plein écran</string>
+    <string name="action_timer">Minuterie</string>
+    <string name="action_alarm">Réveil</string>
+    <string name="radio_skins">Thèmes</string>
 </resources>
