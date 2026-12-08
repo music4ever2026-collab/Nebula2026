@@ -1,5 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
+import androidx.compose.ui.res.stringResource
+
 import android.app.ActivityManager
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -184,25 +186,25 @@ fun NebulaSleepTimerPanel(modifier: Modifier = Modifier, onClose: () -> Unit = {
                 Text("NEBULA SLEEP TIMER", color = blue, fontWeight = FontWeight.Black,
                     letterSpacing = 1.5.sp, fontSize = 18.sp, modifier = Modifier.weight(1f))
                 TextButton(onClick = onClose) {
-                    Text("X SCHLIESSEN", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.sleep_timer_close), color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
                 }
             }
-            Text("Die Wiedergabe wird nach Ablauf automatisch beendet.", color = Color(0xFF9AA9B8))
+            Text(stringResource(R.string.sleep_timer_description), color = Color(0xFF9AA9B8))
             Surface(color = Color(0xFF050A14), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(when {
-                        timerState.running -> "ZEIT VERBLEIBEND"
-                        timerState.paused -> "TIMER PAUSIERT"
-                        else -> "BEREIT"
+                        timerState.running -> stringResource(R.string.sleep_timer_remaining)
+                        timerState.paused -> stringResource(R.string.sleep_timer_paused_status)
+                        else -> stringResource(R.string.sleep_timer_ready)
                     }, color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Text(if (timerState.running || timerState.paused) display else "%02d:%02d:00".format(hours, minutes),
                         color = Color.White, fontWeight = FontWeight.Black, fontSize = 38.sp)
                 }
             }
             if (!timerState.running && !timerState.paused) {
-                Text("STUNDEN  ·  $hours", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
+                Text("${stringResource(R.string.sleep_timer_hours)}  ·  $hours", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
                 Slider(value = hours.toFloat(), onValueChange = { hours = it.toInt() }, valueRange = 0f..12f, steps = 11)
-                Text("MINUTEN  ·  $minutes", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
+                Text("${stringResource(R.string.sleep_timer_minutes)}  ·  $minutes", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
                 Slider(value = minutes.toFloat(), onValueChange = { minutes = (it.toInt() / 5) * 5 },
                     valueRange = 0f..55f, steps = 10)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -220,8 +222,8 @@ fun NebulaSleepTimerPanel(modifier: Modifier = Modifier, onClose: () -> Unit = {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("NEBULA nach Timer beenden", color = Color.White, fontWeight = FontWeight.Bold)
-                        Text("Wiedergabe stoppen und App-Fenster schließen",
+                        Text(stringResource(R.string.sleep_timer_exit_app), color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.sleep_timer_exit_app_hint),
                             color = Color(0xFF9AA9B8), style = MaterialTheme.typography.bodySmall)
                     }
                     Switch(
@@ -237,12 +239,12 @@ fun NebulaSleepTimerPanel(modifier: Modifier = Modifier, onClose: () -> Unit = {
                 if (timerState.running) {
                     Button(onClick = { NebulaSleepTimer.pause(context); timerState = NebulaSleepTimer.state(context) },
                         modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = blue)) {
-                        Text("Pause", color = Color.White)
+                        Text(stringResource(R.string.sleep_timer_pause), color = Color.White)
                     }
                 } else if (timerState.paused) {
                     Button(onClick = { NebulaSleepTimer.resume(context); timerState = NebulaSleepTimer.state(context) },
                         modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = blue)) {
-                        Text("Fortsetzen", color = Color.White)
+                        Text(stringResource(R.string.sleep_timer_resume), color = Color.White)
                     }
                 } else {
                     Button(onClick = {
@@ -254,17 +256,17 @@ fun NebulaSleepTimerPanel(modifier: Modifier = Modifier, onClose: () -> Unit = {
                         }
                     }, enabled = hours > 0 || minutes > 0, modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(containerColor = blue)) {
-                        Text("Timer starten", color = Color.White)
+                        Text(stringResource(R.string.sleep_timer_start), color = Color.White)
                     }
                 }
                 OutlinedButton(onClick = { NebulaSleepTimer.cancel(context); timerState = NebulaSleepTimer.state(context) },
                     enabled = timerState.running || timerState.paused, modifier = Modifier.weight(1f)) {
-                    Text("Abbrechen", color = Color(0xFF69C9FF))
+                    Text(stringResource(R.string.sleep_timer_cancel), color = Color(0xFF69C9FF))
                 }
             }
-            Text(if (timerState.running) "Der Timer läuft app-weit – auch beim Wechsel der NEBULA-Skins."
-                else if (timerState.paused) "Der Timer ist angehalten. Du kannst ihn fortsetzen oder abbrechen."
-                else "Ein gemeinsamer Timer für Radio, Video und Audio. Aktuell ist die Radio-Wiedergabe angebunden.",
+            Text(if (timerState.running) stringResource(R.string.sleep_timer_running_hint)
+                else if (timerState.paused) stringResource(R.string.sleep_timer_paused_hint)
+                else stringResource(R.string.sleep_timer_shared_hint),
                 color = Color(0xFF9AA9B8), style = MaterialTheme.typography.bodySmall)
         }
     }
