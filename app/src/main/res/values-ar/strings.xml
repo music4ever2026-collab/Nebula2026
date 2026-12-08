@@ -301,4 +301,6 @@
     <string name="widget_radio_favorites_available">مفضلاتك متاحة</string>
     <string name="widget_radio_search_choose">البحث عن محطة أو اختيارها</string>
     <string name="widget_radio_stop">إيقاف الراديو</string>
+    <string name="mp3_playlist_unavailable">قائمة التشغيل غير متاحة</string>
+    <string name="mp3_playlist_unreadable">تعذرت قراءة المقاطع من مكتبة الوسائط.</string>
 </resources>
