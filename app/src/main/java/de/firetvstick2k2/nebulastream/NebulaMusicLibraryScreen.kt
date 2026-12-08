@@ -92,7 +92,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
     var showAddTo by remember { mutableStateOf(false) }
     var showPlaylistManager by remember { mutableStateOf(false) }
     var showFavorites by remember { mutableStateOf(false) }
-    var libraryMode by remember { mutableStateOf(stringResource(R.string.music_tab_tracks)) }
+    var libraryMode by remember { mutableStateOf("Tracks") }
     var selectedAlbum by remember { mutableStateOf<String?>(null) }
     var selectedArtist by remember { mutableStateOf<String?>(null) }
     var favoriteIds by remember {
@@ -235,11 +235,11 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
         } else {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = libraryMode == stringResource(R.string.music_tab_tracks) && folderFilter == null && selectedPlaylist == null,
-                    onClick = { libraryMode = stringResource(R.string.music_tab_tracks); folderFilter = null; selectedPlaylist = null; showFavorites = false; addingToPlaylist = false },
+                FilterChip(selected = libraryMode == "Tracks" && folderFilter == null && selectedPlaylist == null,
+                    onClick = { libraryMode = "Tracks"; folderFilter = null; selectedPlaylist = null; showFavorites = false; addingToPlaylist = false },
                     label = { Text(stringResource(R.string.music_tab_all)) })
-                FilterChip(selected = libraryMode == stringResource(R.string.music_tab_folders), onClick = {
-                    libraryMode = stringResource(R.string.music_tab_folders); folderFilter = null; selectedPlaylist = null
+                FilterChip(selected = libraryMode == "Folders", onClick = {
+                    libraryMode = "Folders"; folderFilter = null; selectedPlaylist = null
                     showFavorites = false; addingToPlaylist = false
                     selectedAlbum = null; selectedArtist = null
                     folderBrowserPath = ""; showFolderBrowser = true
@@ -256,12 +256,12 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 FilterChip(selected = libraryMode == stringResource(R.string.music_tab_tracks), onClick = {
                     libraryMode = stringResource(R.string.music_tab_tracks); selectedAlbum = null; selectedArtist = null
                 }, label = { Text(stringResource(R.string.music_tab_tracks)) })
-                FilterChip(selected = libraryMode == stringResource(R.string.music_tab_albums), onClick = {
-                    libraryMode = stringResource(R.string.music_tab_albums); selectedAlbum = null; selectedArtist = null
+                FilterChip(selected = libraryMode == "Albums", onClick = {
+                    libraryMode = "Albums"; selectedAlbum = null; selectedArtist = null
                     selectedPlaylist = null; folderFilter = null
                 }, label = { Text(stringResource(R.string.music_tab_albums)) })
-                FilterChip(selected = libraryMode == stringResource(R.string.music_tab_artists), onClick = {
-                    libraryMode = stringResource(R.string.music_tab_artists); selectedAlbum = null; selectedArtist = null
+                FilterChip(selected = libraryMode == "Artists", onClick = {
+                    libraryMode = "Artists"; selectedAlbum = null; selectedArtist = null
                     selectedPlaylist = null; folderFilter = null
                 }, label = { Text(stringResource(R.string.music_tab_artists)) })
             }
