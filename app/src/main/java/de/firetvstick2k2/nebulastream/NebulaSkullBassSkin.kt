@@ -63,11 +63,11 @@ fun NebulaSkullBassSkin(modifier: Modifier = Modifier) {
             painter = painterResource(id = R.drawable.nebula_skull_bass),
             contentDescription = "NEBULA Skull Bass – bassgesteuerte Totenkopf-Visualisierung",
             // Fill the complete visualizer viewport; crop only the outer image edges when aspect ratios differ.
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize()
                 .graphicsLayer {
                     val lift = with(density) { (bass * 12f).dp.toPx() }
-                    val scale = 1f + pulse * 0.22f
+                    val scale = 1f + pulse * 0.04f
                     scaleX = scale
                     scaleY = scale
                     translationY = -lift
