@@ -170,4 +170,26 @@
     <string name="eq_less_details">ЦАХЬА ДЕТАЛЬ</string>
     <string name="eq_flat_reset">FLAT / RESET</string>
     <string name="eq_neutral">NEUTRAL</string>
+
+    <string name="tv_update_off">Автоматически дикахь: ДӀа</string>
+    <string name="tv_refresh_stations">Станци лист дикахь</string>
+    <string name="tv_search_hint">Станци я термин лаха …</string>
+    <string name="tv_loading_live">NEBULA Live TV дӀайоьлху …</string>
+    <string name="tv_loading_playlist">Плейлист деш …</string>
+    <string name="tv_play">ДӀайала  ›</string>
+    <string name="playlist_add_url">URL тӀехь плейлист юкъаяккха</string>
+    <string name="playlist_url_name">Плейлистан цӀе</string>
+    <string name="playlist_url_hint">https://…/playlist.m3u</string>
+    <string name="playlist_import">Импорт</string>
+    <string name="playlist_name_title">Плейлист цӀе ло</string>
+    <string name="playlist_rename_title">Плейлист цӀе хийца</string>
+    <string name="playlist_new_name">Керла цӀе</string>
+    <string name="playlist_delete_confirm">Плейлист дӀадаккха?</string>
+    <string name="playlist_delete_final">ТӀехь дӀадаккха</string>
+    <string name="playlist_cancel">Юхадаккха</string>
+    <string name="playlist_save">ДӀаязде</string>
+    <string name="playlist_import_error">Импорт гӀалат</string>
+    <string name="playlist_empty">Плейлист яц</string>
+    <string name="playlist_update">Дикахь</string>
+    <string name="playlist_update_auto">Автоматически дикахь</string>
 </resources>
