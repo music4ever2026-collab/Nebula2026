@@ -194,4 +194,26 @@
     <string name="eq_less_details">WENIGER DETAILS</string>
     <string name="eq_flat_reset">FLACH / RESET</string>
     <string name="eq_neutral">NEUTRAL</string>
+
+    <string name="tv_update_off">Automatische Updates: Aus</string>
+    <string name="tv_refresh_stations">Senderliste aktualisieren</string>
+    <string name="tv_search_hint">Sender oder Begriff suchen …</string>
+    <string name="tv_loading_live">NEBULA Live TV wird geladen …</string>
+    <string name="tv_loading_playlist">Playlist wird eingelesen …</string>
+    <string name="tv_play">Abspielen  ›</string>
+    <string name="playlist_add_url">Neue Playlist per URL</string>
+    <string name="playlist_url_name">Name der Playlist</string>
+    <string name="playlist_url_hint">https://…/playlist.m3u</string>
+    <string name="playlist_import">Importieren</string>
+    <string name="playlist_name_title">Playlist benennen</string>
+    <string name="playlist_rename_title">Playlist umbenennen</string>
+    <string name="playlist_new_name">Neuer Name</string>
+    <string name="playlist_delete_confirm">Playlist löschen?</string>
+    <string name="playlist_delete_final">Endgültig löschen</string>
+    <string name="playlist_cancel">Abbrechen</string>
+    <string name="playlist_save">Speichern</string>
+    <string name="playlist_import_error">Import fehlgeschlagen</string>
+    <string name="playlist_empty">Keine Playlist vorhanden</string>
+    <string name="playlist_update">Aktualisieren</string>
+    <string name="playlist_update_auto">Automatische Updates</string>
 </resources>
