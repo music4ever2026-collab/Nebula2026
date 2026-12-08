@@ -4,4 +4,30 @@
     <string name="language_german">ጀርመንኛ</string><string name="language_english">እንግሊዝኛ</string><string name="language_arabic">ዓረብኛ</string><string name="language_french">ፈረንሳይኛ</string><string name="language_turkish">ቱርክኛ</string><string name="language_amharic">አማርኛ</string><string name="language_russian">ሩሲያኛ</string><string name="language_chechen">ቼችንኛ</string>
     <string name="menu_playlists">የእኔ የዝርዝር ማጫወቻዎች</string><string name="menu_no_playlists">እስካሁን ምንም የዝርዝር ማጫወቻ የለም።</string><string name="menu_import_file">የዝርዝር ማጫወቻን ከፋይል አስገባ</string><string name="menu_import_url">የዝርዝር ማጫወቻን በURL አስገባ</string><string name="menu_groups">የቻናል ምድቦች</string><string name="menu_open_epg">TV Aktuellን ክፈት</string><string name="menu_future">ሌሎች ክፍሎች – በዕቅድ ላይ</string><string name="menu_browser">አሳሽ እና የስትሪሚንግ ድረ-ገጾች</string><string name="menu_library">የሚዲያ ቤተ-መጽሐፍት እና የአካባቢ ሚዲያ</string><string name="menu_vpn">የVPN ግንኙነት</string><string name="menu_future_hint">እነዚህ ክፍሎች በኋለኞቹ የልማት ደረጃዎች ይነቃሉ።</string>
     <string name="menu_m3u_title">M3U የዝርዝር ማጫወቻዎች</string><string name="menu_m3u_description">M3U ዝርዝሮችን ያክሉ እና የተቀመጡ ዝርዝሮችን ያስተዳድሩ።</string><string name="menu_add_m3u_file">M3U ፋይል አስገባ</string><string name="menu_add_m3u_url">M3U በURL አክል</string><string name="menu_delete">ሰርዝ</string><string name="menu_manage_tv">የቲቪ መመሪያ – ቻናሎችን አስተዳድር</string><string name="menu_diagnostics">ምርመራ እና መዝገቦች</string><string name="menu_backup_restore">ምትኬ እና መመለስ</string><string name="menu_set_alarm">የሬዲዮ ማንቂያ አዘጋጅ</string><string name="menu_set_sleep_timer">የሬዲዮ የእንቅልፍ ሰዓት አዘጋጅ</string><string name="menu_languages">ቋንቋዎች</string><string name="menu_license">ፈቃድ</string><string name="menu_license_hint">የፈቃድ መረጃ እና የማግበር ሁኔታ።</string><string name="menu_about">ስለ</string><string name="menu_about_hint">ስለ NEBULA እና ስለተጫነው ስሪት መረጃ።</string>
+
+    <string name="radio_title">ሬዲዮ</string>
+    <string name="radio_now_playing">አሁን በማጫወት ላይ</string>
+    <string name="radio_playback_active">ማጫወት ንቁ ነው</string>
+    <string name="radio_playback_paused">ማጫወት ቆሟል</string>
+    <string name="radio_choose_station">ለመስማት ጣቢያ ይምረጡ</string>
+    <string name="radio_favorites">የእኔ ተወዳጆች</string>
+    <string name="radio_saved">ተቀምጧል</string>
+    <string name="radio_no_favorites">እስካሁን ተወዳጆች የሉም። ጣቢያ ፈልገው ያዳምጡና በልብ ምልክት ያስቀምጡ።</string>
+    <string name="radio_search_stations">ጣቢያዎችን ፈልግ</string>
+    <string name="radio_search_hint">የጣቢያ ስም፣ አገር፣ ቋንቋ ወይም ዘውግ …</string>
+    <string name="action_search">ፈልግ</string>
+    <string name="radio_custom_stream">የራስ ስትሪም</string>
+    <string name="radio_search_results">የፍለጋ ውጤቶች</string>
+    <string name="radio_stations_found">ጣቢያዎች ተገኝተዋል</string>
+    <string name="action_close">ዝጋ</string>
+    <string name="radio_add_custom_stream">የራስ ስትሪም ጨምር</string>
+    <string name="radio_station_name">የጣቢያ ስም</string>
+    <string name="radio_preview">ቅድመ ማዳመጥ</string>
+    <string name="radio_add_favorite">ወደ ተወዳጆች ጨምር</string>
+    <string name="action_cancel">ሰርዝ</string>
+    <string name="radio_stream">የሬዲዮ ስትሪም</string>
+    <string name="action_fullscreen">ሙሉ ማያ</string>
+    <string name="action_timer">ሰዓት ቆጣሪ</string>
+    <string name="action_alarm">ማንቂያ</string>
+    <string name="radio_skins">ቆዳዎች</string>
 </resources>
