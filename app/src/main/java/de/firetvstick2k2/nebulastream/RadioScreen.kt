@@ -114,25 +114,35 @@ private fun saveRadioFavorites(context: Context, stations: List<RadioStation>) {
 private suspend fun searchRadioStations(term: String): List<RadioStation> = withContext(Dispatchers.IO) {
     val encoded = URLEncoder.encode(term, "UTF-8")
     val path = "/json/stations/search?name=$encoded&limit=60&hidebroken=true&order=clickcount&reverse=true"
-    // Radio Browser is a federated service. Never depend on a single mirror:
-    // retry the DNS round-robin endpoint if the preferred German mirror is unavailable.
-    val endpoints = listOf(
+    // Discover the current Radio Browser mirrors dynamically. The service explicitly
+    // recommends resolving all.api.radio-browser.info and reverse-resolving each IP.
+    val discovered = runCatching {
+        java.net.InetAddress.getAllByName("all.api.radio-browser.info")
+            .map { it.canonicalHostName.lowercase(Locale.ROOT) }
+            .filter { it.endsWith(".api.radio-browser.info") }
+            .distinct()
+            .map { "https://$it" }
+            .shuffled()
+    }.getOrDefault(emptyList())
+    // Keep stable fallbacks in case DNS/reverse-DNS discovery is unavailable.
+    val endpoints = (discovered + listOf(
         "https://de1.api.radio-browser.info",
         "https://all.api.radio-browser.info"
-    )
-    var lastError: Exception? = null
+    )).distinct()
+    val errors = mutableListOf<String>()
     for (base in endpoints) {
-        val connection = (URL(base + path).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 10000
-            readTimeout = 15000
-            requestMethod = "GET"
-            setRequestProperty("User-Agent", "NEBULA-Stream/1.0 (Android)")
-            setRequestProperty("Accept", "application/json")
-        }
+        var connection: HttpURLConnection? = null
         try {
+            connection = (URL(base + path).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10000
+                readTimeout = 15000
+                requestMethod = "GET"
+                setRequestProperty("User-Agent", "NEBULA-Stream/1.0 (Android)")
+                setRequestProperty("Accept", "application/json")
+            }
             val code = connection.responseCode
             if (code !in 200..299) {
-                lastError = IllegalStateException("HTTP $code von $base")
+                errors += "$base: HTTP $code"
                 continue
             }
             val payload = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -152,14 +162,14 @@ private suspend fun searchRadioStations(term: String): List<RadioStation> = with
                 )
             }
         } catch (error: Exception) {
-            lastError = error
+            errors += "$base: ${error.javaClass.simpleName}: ${error.message ?: "Unbekannter Netzwerkfehler"}"
         } finally {
-            connection.disconnect()
+            connection?.disconnect()
         }
     }
     throw IllegalStateException(
-        "Radio-Browser ist über die verfügbaren Server nicht erreichbar.",
-        lastError
+        "Radio-Browser ist über ${endpoints.size} Server nicht erreichbar. " +
+            errors.joinToString(" | ")
     )
 }
 
