@@ -4,4 +4,30 @@
     <string name="language_german">Немецкий</string><string name="language_english">Английский</string><string name="language_arabic">Арабский</string><string name="language_french">Французский</string><string name="language_turkish">Турецкий</string><string name="language_amharic">Амхарский</string><string name="language_russian">Русский</string><string name="language_chechen">Чеченский</string>
     <string name="menu_playlists">Мои плейлисты</string><string name="menu_no_playlists">Плейлистов пока нет.</string><string name="menu_import_file">Импортировать плейлист из файла</string><string name="menu_import_url">Импортировать плейлист по URL</string><string name="menu_groups">Категории каналов</string><string name="menu_open_epg">Открыть TV Aktuell</string><string name="menu_future">Другие разделы — запланированы</string><string name="menu_browser">Браузер и сайты потокового вещания</string><string name="menu_library">Медиатека и локальные файлы</string><string name="menu_vpn">VPN-подключение</string><string name="menu_future_hint">Эти разделы запланированы и будут активированы на следующих этапах разработки.</string>
     <string name="menu_m3u_title">ПЛЕЙЛИСТЫ M3U</string><string name="menu_m3u_description">Добавляйте плейлисты M3U и управляйте сохранёнными списками.</string><string name="menu_add_m3u_file">Импортировать файл M3U</string><string name="menu_add_m3u_url">Добавить M3U по URL</string><string name="menu_delete">Удалить</string><string name="menu_manage_tv">ТВ-гид — управление каналами</string><string name="menu_diagnostics">Диагностика и журналы</string><string name="menu_backup_restore">Резервное копирование и восстановление</string><string name="menu_set_alarm">Настроить радиобудильник</string><string name="menu_set_sleep_timer">Настроить таймер сна радио</string><string name="menu_languages">Языки</string><string name="menu_license">Лицензия</string><string name="menu_license_hint">Сведения о лицензии и статус активации.</string><string name="menu_about">О приложении</string><string name="menu_about_hint">Информация о NEBULA и установленной версии.</string>
+
+    <string name="radio_title">Радио</string>
+    <string name="radio_now_playing">Сейчас играет</string>
+    <string name="radio_playback_active">Воспроизведение активно</string>
+    <string name="radio_playback_paused">Воспроизведение на паузе</string>
+    <string name="radio_choose_station">Выберите станцию для прослушивания</string>
+    <string name="radio_favorites">Избранное</string>
+    <string name="radio_saved">сохранено</string>
+    <string name="radio_no_favorites">Избранного пока нет. Найдите станцию, прослушайте её и сохраните нажатием на сердце.</string>
+    <string name="radio_search_stations">Поиск станций</string>
+    <string name="radio_search_hint">Название, страна, язык или жанр …</string>
+    <string name="action_search">Поиск</string>
+    <string name="radio_custom_stream">Свой поток</string>
+    <string name="radio_search_results">Результаты поиска</string>
+    <string name="radio_stations_found">станций найдено</string>
+    <string name="action_close">Закрыть</string>
+    <string name="radio_add_custom_stream">Добавить свой поток</string>
+    <string name="radio_station_name">Название станции</string>
+    <string name="radio_preview">Прослушать</string>
+    <string name="radio_add_favorite">В избранное</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="radio_stream">Радиопоток</string>
+    <string name="action_fullscreen">На весь экран</string>
+    <string name="action_timer">Таймер</string>
+    <string name="action_alarm">Будильник</string>
+    <string name="radio_skins">Темы</string>
 </resources>
