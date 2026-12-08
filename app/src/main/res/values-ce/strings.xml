@@ -43,4 +43,32 @@
     <string name="discovery_quick_test">Тезза тест</string>
     <string name="discovery_no_stream">Каталоган яздар – турсаман стрим бац.</string>
     <string name="discovery_open_source">DOKsite оригинальни агӀо дӀакхайкха</string>
+
+    <string name="browser_title">Браузер</string>
+    <string name="browser_detected_media">Медиа карийна</string>
+    <string name="browser_detected_intro">NEBULA хӀокху агӀон тӀехь юкъара медиа-источник карийна:</string>
+    <string name="browser_download">ДӀаэца</string>
+    <string name="browser_download_unsupported">Стриминг-плейлисташ дӀаэцар хӀинца дац</string>
+    <string name="browser_more_sources">Кхин источникш:</string>
+    <string name="browser_download_hint">ДӀаэцар хьан тӀехьажарца дуьйла. Дерриге доступни файлаш Downloads/NEBULA чу дӀаяздина хуьлу. Къайлаха стримаш дӀахӀотто яц.</string>
+    <string name="browser_address_hint">Веб-адрес я лахар</string>
+    <string name="browser_go">ГӀо</string>
+    <string name="browser_web_notice">Сайт хаам:</string>
+    <string name="browser_allow_http">ХӀокху сесси чохь HTTP-стримаш тӀеэца</string>
+    <string name="browser_home">NEBULA КХОЛЛАР</string>
+    <string name="browser_favorites">NEBULA БЕЗАМЕХЬ ДОЛУ</string>
+    <string name="browser_favorites_empty">Хьан дӀаяздина сайтш хӀокху юкъахь хир ю.</string>
+    <string name="browser_remove">ДӀадаккха</string>
+    <string name="browser_delete_favorite">Безамехь йолу дӀадаккха?</string>
+    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_video_folder">ВИДЕО ПАПКА</string>
+    <string name="divx_allow_access">Видеога доступ тӀеэца</string>
+    <string name="divx_grant_permission">Рұхсат тӀеэца</string>
+    <string name="divx_device_codecs">УСТРОЙСТВАН КОДЕКШАШ</string>
+    <string name="divx_video_entries">видео яздарш</string>
+    <string name="divx_audio_entries">аудио яздарш</string>
+    <string name="divx_hardware_decoders">аппаратни декодераш</string>
+    <string name="divx_software_decoders">программини декодераш</string>
+    <string name="divx_codec_note">ХӀокху листо Android декодераш гойту. Кхечу файлашкахь чулацаман къайле ю.</string>
+    <string name="divx_close">ДӀАКЪОВЛА</string>
 </resources>
