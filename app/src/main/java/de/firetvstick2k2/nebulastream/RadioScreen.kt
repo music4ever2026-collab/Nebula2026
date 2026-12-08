@@ -646,7 +646,11 @@ private fun NebulaRadioLandscapeCockpit(
         mutableStateOf(
             runCatching {
                 RadioCockpitPage.valueOf(preferences.getString("cockpit_page", "DAB_SPACE") ?: "DAB_SPACE")
-            }.getOrDefault(RadioCockpitPage.DAB_SPACE)
+            }.getOrDefault(RadioCockpitPage.DAB_SPACE).let { saved ->
+                if (!BuildConfig.PERSONAL_EDITION && saved in setOf(RadioCockpitPage.DJANE, RadioCockpitPage.NEBULA_VIKING)) {
+                    RadioCockpitPage.DAB_SPACE
+                } else saved
+            }
         )
     }
     var clockText by remember { mutableStateOf("") }
@@ -687,14 +691,17 @@ private fun NebulaRadioLandscapeCockpit(
             Box(Modifier.fillMaxSize().background(Color(0xFF020711)))
         }
 
+        val skullFullscreen = selectedPage == RadioCockpitPage.NEBULA_SKULL_BASS
         Column(
-            Modifier.fillMaxSize().padding(
-                horizontal = cockpitWidth * 0.025f,
-                vertical = cockpitHeight * 0.025f
+            Modifier.fillMaxSize().then(
+                if (skullFullscreen) Modifier else Modifier.padding(
+                    horizontal = cockpitWidth * 0.025f,
+                    vertical = cockpitHeight * 0.025f
+                )
             ),
-            verticalArrangement = Arrangement.spacedBy(cockpitHeight * 0.018f)
+            verticalArrangement = Arrangement.spacedBy(if (skullFullscreen) 0.dp else cockpitHeight * 0.018f)
         ) {
-            Row(
+            if (!skullFullscreen) Row(
                 Modifier.fillMaxWidth().weight(0.11f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -798,7 +805,11 @@ private fun NebulaRadioLandscapeCockpit(
                         RadioCockpitPage.NEBULA_SKULL_BASS -> RadioVisualizerSkin.SKULL_BASS
                         else -> RadioVisualizerSkin.NEBULA_PULSE
                     }
-                    Box(Modifier.fillMaxWidth().weight(0.70f).clipToBounds()) {
+                    Box(
+                        Modifier.fillMaxWidth()
+                            .weight(if (skullFullscreen) 1f else 0.70f)
+                            .clipToBounds()
+                    ) {
                         NebulaRadioVisualization(
                             channelName = stationName.ifBlank { "NEBULA RADIO" },
                             spectrum = spectrum,
@@ -860,7 +871,8 @@ private fun NebulaRadioLandscapeCockpit(
                                 RadioCockpitPage.DJANE,
                                 RadioCockpitPage.NEBULA_VIKING,
                                 RadioCockpitPage.NEBULA_PULSE
-                            ).forEach { page ->
+                            ).filter { BuildConfig.PERSONAL_EDITION || it !in setOf(RadioCockpitPage.DJANE, RadioCockpitPage.NEBULA_VIKING) }
+                                .forEach { page ->
                                 DropdownMenuItem(
                                     text = {
                                         Text(
@@ -969,7 +981,8 @@ private fun NebulaRadioLandscapeCockpit(
                             RadioCockpitPage.NEBULA_VIKING,
                             RadioCockpitPage.NEBULA_PULSE,
                             RadioCockpitPage.NEBULA_SKULL_BASS
-                        ).forEach { page ->
+                        ).filter { BuildConfig.PERSONAL_EDITION || it !in setOf(RadioCockpitPage.DJANE, RadioCockpitPage.NEBULA_VIKING) }
+                            .forEach { page ->
                             DropdownMenuItem(
                                 text = {
                                     Text(
