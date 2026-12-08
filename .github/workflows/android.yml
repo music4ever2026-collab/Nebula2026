@@ -42,10 +42,7 @@ jobs:
           gradle-version: "9.6.0"
 
       - name: Run unit tests
-        run: gradle --no-daemon testDebugUnitTest
-
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon testShareDebugUnitTest testPersonalDebugUnitTest
 
       - name: Prepare release signing key
         if: github.event_name != 'pull_request'
@@ -73,11 +70,13 @@ jobs:
               exit 1
             fi
           done
-          gradle --no-daemon --stacktrace assembleRelease
+          gradle --no-daemon --stacktrace assembleShareRelease assemblePersonalRelease
 
-      - name: Prepare APK for release
+      - name: Prepare edition APKs for release
         if: github.event_name != 'pull_request'
-        run: cp app/build/outputs/apk/release/app-release.apk NEBULA.apk
+        run: |
+          cp app/build/outputs/apk/share/release/app-share-release.apk NEBULA-Share.apk
+          cp app/build/outputs/apk/personal/release/app-personal-release.apk NEBULA-Personal.apk
 
       - name: Publish direct APK release
         if: github.event_name != 'pull_request'
@@ -94,7 +93,9 @@ jobs:
             Run-ID: ${{ github.run_id }}
             Commit: ${{ github.sha }}
             Dieser Release wurde erst nach erfolgreichem Build und Signierung erstellt.
-          files: NEBULA.apk
+          files: |
+            NEBULA-Share.apk
+            NEBULA-Personal.apk
           draft: false
           prerelease: true
           make_latest: true
