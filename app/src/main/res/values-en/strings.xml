@@ -302,4 +302,8 @@
     <string name="widget_radio_stop">Stop radio</string>
     <string name="mp3_playlist_unavailable">Playlist unavailable</string>
     <string name="mp3_playlist_unreadable">The tracks could not be read from the media library.</string>
+    <string name="alarm_enabled_count">%1$d active</string>
+    <string name="alarm_no_station_saved">No station saved</string>
+    <string name="alarm_add_button">+ Add alarm</string>
+    <string name="alarm_android_tone">♫ Choose Android fallback tone</string>
 </resources>
