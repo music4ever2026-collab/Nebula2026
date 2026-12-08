@@ -30,4 +30,17 @@
     <string name="action_timer">Таймер</string>
     <string name="action_alarm">Будильник</string>
     <string name="radio_skins">Скинаш</string>
+
+    <string name="discovery_title">NEBULA DISCOVERY</string>
+    <string name="discovery_subtitle">Документальни фильмаш а, репортажаш а кхин долу а хьажа</string>
+    <string name="discovery_search_hint">Документальни фильмаш а, хаамаш а лаха</string>
+    <string name="discovery_example">масала, дуьне, хӀорд, Миср …</string>
+    <string name="discovery_searching">Лахар …</string>
+    <string name="discovery_reset">Юхадаккха</string>
+    <string name="discovery_empty">Хьан документальни библиотека хьалхарчу хьажаршца лаьтта. Тема талла я лахар юкъадала.</string>
+    <string name="discovery_play">ДӀайала</string>
+    <string name="discovery_save">ДӀаязде</string>
+    <string name="discovery_quick_test">Тезза тест</string>
+    <string name="discovery_no_stream">Каталоган яздар – турсаман стрим бац.</string>
+    <string name="discovery_open_source">DOKsite оригинальни агӀо дӀакхайкха</string>
 </resources>
