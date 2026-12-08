@@ -125,4 +125,9 @@
     <string name="explorer_no_results">Aucun résultat</string>
     <string name="explorer_items">éléments</string>
     <string name="explorer_parent_folder">Dossier parent</string>
+
+    <string name="explorer_date">Date</string>
+    <string name="explorer_size">Taille</string>
+    <string name="explorer_type_label">Type</string>
+    <string name="explorer_folder">Dossier</string>
 </resources>
