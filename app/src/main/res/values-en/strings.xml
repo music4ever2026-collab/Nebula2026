@@ -306,4 +306,15 @@
     <string name="alarm_no_station_saved">No station saved</string>
     <string name="alarm_add_button">+ Add alarm</string>
     <string name="alarm_android_tone">♫ Choose Android fallback tone</string>
+    <string name="sleep_timer_close">CLOSE</string>
+    <string name="sleep_timer_description">Playback will stop automatically when the timer expires.</string>
+    <string name="sleep_timer_hours">HOURS</string>
+    <string name="sleep_timer_minutes">MINUTES</string>
+    <string name="sleep_timer_exit_app">Close NEBULA when the timer ends</string>
+    <string name="sleep_timer_exit_app_hint">Stop playback and close the app window</string>
+    <string name="sleep_timer_pause">Pause</string>
+    <string name="sleep_timer_resume">Resume</string>
+    <string name="sleep_timer_start">Start timer</string>
+    <string name="sleep_timer_cancel">Cancel</string>
+    <string name="sleep_timer_running_hint">The timer runs across the app, even when switching NEBULA skins.</string>
 </resources>
