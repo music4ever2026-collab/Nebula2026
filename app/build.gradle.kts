@@ -64,6 +64,19 @@ android {
         }
     }
 
+    flavorDimensions += "edition"
+
+    productFlavors {
+        create("share") {
+            dimension = "edition"
+            buildConfigField("boolean", "PERSONAL_EDITION", "false")
+        }
+        create("personal") {
+            dimension = "edition"
+            buildConfigField("boolean", "PERSONAL_EDITION", "true")
+        }
+    }
+
     buildTypes {
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
