@@ -560,7 +560,7 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
                 Text(stringResource(R.string.alarm_subtitle),
                     color = Color(0xFF9AA9B8), fontSize = 12.sp)
             }
-            Text(alarms.count { it.enabled }.toString() + " aktiv",
+            Text(stringResource(R.string.alarm_enabled_count, alarms.count { it.enabled }),
                 color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
         }
 
@@ -581,7 +581,7 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
                         Column(Modifier.weight(1f)) {
                             Text(String.format(java.util.Locale.GERMANY, "%02d:%02d Uhr", alarm.hour, alarm.minute),
                                 color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                            Text(alarm.stationName ?: "Kein Sender gespeichert",
+                            Text(alarm.stationName ?: stringResource(R.string.alarm_no_station_saved),
                                 color = Color(0xFF69C9FF), fontSize = 13.sp)
                         }
                         Switch(checked = alarm.enabled, onCheckedChange = { checked ->
@@ -617,7 +617,7 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
                             refreshAlarms()
                             status = "Wecker gelöscht."
                         }) {
-                            Text("Löschen", color = Color(0xFFFF8A80))
+                            Text(stringResource(R.string.menu_delete), color = Color(0xFFFF8A80))
                         }
                     }
                 }
@@ -627,7 +627,7 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
         if (editingId == null) {
             Button(onClick = { beginNewAlarm() }, modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF087BFF))) {
-                Text("+ Wecker hinzufügen", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.alarm_add_button), color = Color.White, fontWeight = FontWeight.Bold)
             }
         } else {
             Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF080F1A)),
@@ -691,7 +691,7 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
                         }
                         tonePicker.launch(pick)
                     }, modifier = Modifier.fillMaxWidth()) {
-                        Text("♫ Android-Ersatzton auswählen", color = Color(0xFF69C9FF))
+                        Text(stringResource(R.string.alarm_android_tone), color = Color(0xFF69C9FF))
                     }
                     Text(fallbackTone?.let {
                         runCatching { RingtoneManager.getRingtone(context, Uri.parse(it))?.getTitle(context) }
@@ -729,9 +729,9 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
                             }
                         }, modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF087BFF))) {
-                            Text("Speichern", color = Color.White)
+                            Text(stringResource(R.string.action_save), color = Color.White)
                         }
-                        OutlinedButton(onClick = { editingId = null }) { Text("Abbrechen") }
+                        OutlinedButton(onClick = { editingId = null }) { Text(stringResource(R.string.action_cancel)) }
                     }
                 }
             }
@@ -787,7 +787,7 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
             },
             confirmButton = {
                 TextButton(onClick = { showStationPicker = false }) {
-                    Text("Fertig", color = Color(0xFF00A8FF))
+                    Text(stringResource(R.string.player_done), color = Color(0xFF00A8FF))
                 }
             }
         )
