@@ -213,4 +213,5 @@
     <string name="alarm_no_favorites">Нет избранных радиостанций. Сначала добавьте станцию в избранное в разделе Радио.</string>
     <string name="alarm_good_morning">ДОБРОЕ УТРО</string>
     <string name="alarm_stop">СТОП</string>
+    <string name="action_save">Сохранить</string>
 </resources>
