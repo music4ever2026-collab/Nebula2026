@@ -289,4 +289,8 @@
     <string name="widget_radio_stop">Остановить радио</string>
     <string name="mp3_playlist_unavailable">Плейлист недоступен</string>
     <string name="mp3_playlist_unreadable">Не удалось прочитать композиции из медиатеки.</string>
+    <string name="alarm_enabled_count">Активно: %1$d</string>
+    <string name="alarm_no_station_saved">Станция не сохранена</string>
+    <string name="alarm_add_button">+ Добавить будильник</string>
+    <string name="alarm_android_tone">♫ Выбрать резервный сигнал Android</string>
 </resources>
