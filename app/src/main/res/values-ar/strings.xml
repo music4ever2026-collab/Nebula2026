@@ -228,4 +228,6 @@
     <string name="alarm_good_morning">صباح الخير</string>
     <string name="alarm_stop">إيقاف</string>
     <string name="action_save">حفظ</string>
+    <string name="mp3_no_title">لم يتم اختيار أي مقطع بعد</string>
+    <string name="mp3_choose_music">اختر الموسيقى من مكتبتك</string>
 </resources>
