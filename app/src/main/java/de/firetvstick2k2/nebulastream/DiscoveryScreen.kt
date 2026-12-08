@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import android.content.Intent
+import androidx.compose.ui.res.stringResource
 import android.net.Uri
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.BorderStroke
@@ -171,7 +172,7 @@ internal object DocumentaryDiscoveryRepository {
                     val stream = sequenceOf("url_video_hd", "url_video", "url_video_low")
                         .map { row.optString(it) }.firstOrNull { it.startsWith("http") }.orEmpty()
                     if (stream.isBlank()) return@mapNotNull null
-                    val title = row.optString("title").ifBlank { "Dokumentation" }
+                    val title = row.optString("title").ifBlank { stringResource(R.string.discovery_search_hint) }
                     DocumentaryItem(
                         title = title,
                         topic = row.optString("topic"),
@@ -238,15 +239,15 @@ internal fun NebulaDiscoveryScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    var query by remember { mutableStateOf("Dokumentation") }
-    var selectedCategory by remember { mutableStateOf("Alle Themen") }
+    var query by remember { mutableStateOf(stringResource(R.string.discovery_search_hint)) }
+    var selectedCategory by remember { mutableStateOf(stringResource(R.string.menu_media)) }
     var results by remember { mutableStateOf<List<DocumentaryItem>>(emptyList()) }
     var checks by remember { mutableStateOf<Map<String, StreamCheckResult>>(emptyMap()) }
     var searching by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Suche in der deutschsprachigen MediathekView-Sammlung.") }
 
     val categories = listOf(
-        "Alle Themen" to "Dokumentation",
+        stringResource(R.string.menu_media) to stringResource(R.string.discovery_search_hint),
         "Wissenschaft" to "Wissenschaft Forschung",
         "Weltraum" to "Weltraum Universum Astronomie",
         "UFO & Aliens" to "UFO UAP Aliens außerirdisches Leben",
@@ -279,18 +280,18 @@ internal fun NebulaDiscoveryScreen(
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("NEBULA DISCOVERY", color = DiscoveryBlue, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                    Text("Dokus, Reportagen & mehr entdecken", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.discovery_title), color = DiscoveryBlue, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                    Text(stringResource(R.string.discovery_subtitle), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
-                TextButton(onClick = onClose) { Text("Schließen", color = DiscoveryBlue) }
+                TextButton(onClick = onClose) { Text(stringResource(R.string.action_close), color = DiscoveryBlue) }
             }
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                label = { Text("Dokus, Reportagen & Wissen suchen") },
-                placeholder = { Text("z. B. Universum, Ozean, Ägypten …") },
+                label = { Text(stringResource(R.string.discovery_search_hint)) },
+                placeholder = { Text(stringResource(R.string.discovery_example)) },
                 keyboardActions = KeyboardActions(onSearch = { runSearch(query) }),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = DiscoveryBlue,
@@ -303,9 +304,9 @@ internal fun NebulaDiscoveryScreen(
                     onClick = { runSearch(query) },
                     enabled = !searching && query.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(containerColor = DiscoveryBlue, contentColor = Color.Black)
-                ) { Text(if (searching) "Suche …" else "Suchen") }
-                TextButton(onClick = { query = "Dokumentation"; selectedCategory = "Alle Themen"; runSearch("Dokumentation") }) {
-                    Text("Zurücksetzen", color = DiscoveryBlue)
+                ) { Text(if (searching) stringResource(R.string.discovery_searching) else stringResource(R.string.action_search)) }
+                TextButton(onClick = { query = stringResource(R.string.discovery_search_hint); selectedCategory = stringResource(R.string.menu_media); runSearch(stringResource(R.string.discovery_search_hint)) }) {
+                    Text(stringResource(R.string.discovery_reset), color = DiscoveryBlue)
                 }
             }
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -324,7 +325,7 @@ internal fun NebulaDiscoveryScreen(
             Text(message, color = DiscoveryMuted, style = MaterialTheme.typography.bodySmall)
             if (results.isEmpty() && !searching) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text("Deine Doku-Bibliothek wartet auf ihre ersten Entdeckungen.\nWähle oben ein Thema oder starte eine Suche.",
+                    Text(stringResource(R.string.discovery_empty),
                         color = DiscoveryMuted)
                 }
             } else {
@@ -352,16 +353,16 @@ internal fun NebulaDiscoveryScreen(
                                         Button(
                                             onClick = { onPlay(TvChannel(item.title, item.streamUrl, "Dokumentationen", item.imageUrl)) },
                                             colors = ButtonDefaults.buttonColors(containerColor = DiscoveryBlue, contentColor = Color.Black)
-                                        ) { Text("Abspielen") }
+                                        ) { Text(stringResource(R.string.discovery_play)) }
                                         OutlinedButton(onClick = { onSave(TvChannel(item.title, item.streamUrl, "Dokumentationen", item.imageUrl)) }) {
-                                            Text("Merken")
+                                            Text(stringResource(R.string.discovery_save))
                                         }
                                         TextButton(onClick = {
                                             scope.launch {
                                                 val tested = DocumentaryDiscoveryRepository.checkStream(item)
                                                 checks = checks + (item.streamUrl to tested)
                                             }
-                                        }) { Text("Schnelltest", color = DiscoveryBlue) }
+                                        }) { Text(stringResource(R.string.discovery_quick_test), color = DiscoveryBlue) }
                                     }
                                     check?.let {
                                     Text(
@@ -371,13 +372,13 @@ internal fun NebulaDiscoveryScreen(
                                     )
                                 }
                                 } else {
-                                    Text("Katalogeintrag – kein direkter Stream hinterlegt.", color = DiscoveryMuted,
+                                    Text(stringResource(R.string.discovery_no_stream), color = DiscoveryMuted,
                                         style = MaterialTheme.typography.labelSmall)
                                     TextButton(onClick = {
                                         runCatching {
                                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.websiteUrl)))
                                         }
-                                    }) { Text("Originalseite bei DOKsite öffnen", color = DiscoveryBlue) }
+                                    }) { Text(stringResource(R.string.discovery_open_source), color = DiscoveryBlue) }
                                 }
                             }
                         }
