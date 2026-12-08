@@ -1211,7 +1211,7 @@ private fun NebulaPermissionAssistant(content: @Composable () -> Unit) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { currentStep++; if (currentStep >= steps.size) finishAssistant() else refresh++ }) {
+                TextButton(onClick = { completedSteps = completedSteps + step; currentStep++; if (currentStep >= steps.size) finishAssistant() else refresh++ }) {
                     Text(stringResource(R.string.permissions_skip), color = MutedText)
                 }
             },
