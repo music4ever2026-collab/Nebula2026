@@ -57,13 +57,13 @@ class NebulaMp3WidgetProvider : AppWidgetProvider() {
         private fun setTimerView(context: Context, views: RemoteViews) {
             val state = NebulaWidgetSleepTimer.state(context, WidgetPlayback.MP3)
             if (state.active) {
-                views.setTextViewText(R.id.mp3_widget_timer, "SLEEP TIMER")
+                views.setTextViewText(R.id.mp3_widget_timer, context.getString(R.string.player_sleep_timer))
                 views.setChronometer(R.id.mp3_widget_timer_countdown,
                     SystemClock.elapsedRealtime() + state.remaining, "%s", true)
                 views.setChronometerCountDown(R.id.mp3_widget_timer_countdown, true)
                 views.setViewVisibility(R.id.mp3_widget_timer_countdown, android.view.View.VISIBLE)
             } else {
-                views.setTextViewText(R.id.mp3_widget_timer, "SLEEP TIMER · SETZEN")
+                views.setTextViewText(R.id.mp3_widget_timer, context.getString(R.string.widget_sleep_timer_set))
                 views.setViewVisibility(R.id.mp3_widget_timer_countdown, android.view.View.GONE)
             }
             views.setOnClickPendingIntent(R.id.mp3_widget_timer, timerIntent(context))
@@ -82,8 +82,8 @@ class NebulaMp3WidgetProvider : AppWidgetProvider() {
             ids.forEach { id ->
                 val views = RemoteViews(context.packageName, R.layout.widget_nebula_mp3)
                 val metadata = player.mediaMetadata
-                views.setTextViewText(R.id.mp3_widget_title, metadata.title?.toString() ?: "NEBULA MP3")
-                views.setTextViewText(R.id.mp3_widget_artist, metadata.artist?.toString() ?: "Bereit für Musik")
+                views.setTextViewText(R.id.mp3_widget_title, metadata.title?.toString() ?: context.getString(R.string.player_mp3))
+                views.setTextViewText(R.id.mp3_widget_artist, metadata.artist?.toString() ?: context.getString(R.string.widget_mp3_ready))
                 views.setImageViewResource(
                     R.id.mp3_widget_play_pause,
                     if (player.isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
@@ -226,16 +226,16 @@ class NebulaMp3PlaylistPickerActivity : Activity() {
 
         if (playlists.isEmpty()) {
             AlertDialog.Builder(this).setTitle("NEBULA · MP3")
-                .setMessage("Es sind noch keine Playlists gespeichert.")
+                .setMessage(getString(R.string.player_no_playlists))
                 .setPositiveButton("OK") { _, _ -> finish() }.setOnCancelListener { finish() }.show()
             return
         }
 
-        AlertDialog.Builder(this).setTitle("PLAYLIST AUSWÄHLEN")
+        AlertDialog.Builder(this).setTitle(getString(R.string.player_choose_playlist))
             .setItems(playlists.map { it.first }.toTypedArray()) { _, which ->
                 playPlaylist(playlists[which].second)
             }
-            .setNegativeButton("Abbrechen") { _, _ -> finish() }
+            .setNegativeButton(getString(R.string.action_cancel)) { _, _ -> finish() }
             .setOnCancelListener { finish() }
             .show()
     }
@@ -281,8 +281,8 @@ class NebulaMp3PlaylistPickerActivity : Activity() {
         }
         ids.forEach { id -> found[id]?.let(tracks::add) }
         if (tracks.isEmpty()) {
-            AlertDialog.Builder(this).setTitle("Playlist nicht verfügbar")
-                .setMessage("Die Titel konnten nicht aus der Medienbibliothek gelesen werden.")
+            AlertDialog.Builder(this).setTitle(getString(R.string.mp3_playlist_unavailable))
+                .setMessage(getString(R.string.mp3_playlist_unreadable))
                 .setPositiveButton("OK") { _, _ -> finish() }.show()
             return
         }
