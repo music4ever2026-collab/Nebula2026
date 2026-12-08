@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import android.Manifest
+import androidx.compose.ui.res.stringResource
 import android.content.ContentUris
 import android.content.pm.PackageManager
 import android.os.Build
@@ -91,7 +92,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
     var showAddTo by remember { mutableStateOf(false) }
     var showPlaylistManager by remember { mutableStateOf(false) }
     var showFavorites by remember { mutableStateOf(false) }
-    var libraryMode by remember { mutableStateOf("Titel") }
+    var libraryMode by remember { mutableStateOf(stringResource(R.string.music_tab_tracks)) }
     var selectedAlbum by remember { mutableStateOf<String?>(null) }
     var selectedArtist by remember { mutableStateOf<String?>(null) }
     var favoriteIds by remember {
@@ -206,18 +207,18 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 Icon(Icons.Default.ArrowBack, null, tint = LibraryBlue)
             }
             Column(Modifier.weight(1f)) {
-                Text("MUSIK-KARTEI", color = LibraryBlue, fontSize = 11.sp,
+                Text(stringResource(R.string.music_library_title), color = LibraryBlue, fontSize = 11.sp,
                     fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                 Text(selectedPlaylist ?: folderFilter ?: "Bibliothek", color = Color.White,
                     fontSize = 19.sp, fontWeight = FontWeight.Bold)
             }
             IconButton(onClick = { showPlaylistManager = true }) {
-                Icon(Icons.Default.PlaylistAdd, "Playlists", tint = LibraryBlue)
+                Icon(Icons.Default.PlaylistAdd, stringResource(R.string.music_tab_playlists), tint = LibraryBlue)
             }
         }
 
         OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-            singleLine = true, placeholder = { Text("Titel, Interpret, Album oder Ordner suchen…", fontSize = 12.sp) },
+            singleLine = true, placeholder = { Text(stringResource(R.string.music_library_search), fontSize = 12.sp) },
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LibraryBlue,
                 unfocusedBorderColor = LibraryMuted.copy(alpha = .4f), focusedTextColor = Color.White,
                 unfocusedTextColor = Color.White, cursorColor = LibraryBlue))
@@ -227,48 +228,48 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Default.MusicNote, null, tint = LibraryBlue, modifier = Modifier.size(44.dp))
-                    Text("NEBULA benötigt Lesezugriff auf deine Audiodateien.", color = Color.White)
-                    Button(onClick = { permissionLauncher.launch(permission) }) { Text("Musikzugriff erlauben") }
+                    Text(stringResource(R.string.music_access_required), color = Color.White)
+                    Button(onClick = { permissionLauncher.launch(permission) }) { Text(stringResource(R.string.music_access_allow)) }
                 }
             }
         } else {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = libraryMode == "Titel" && folderFilter == null && selectedPlaylist == null,
-                    onClick = { libraryMode = "Titel"; folderFilter = null; selectedPlaylist = null; showFavorites = false; addingToPlaylist = false },
-                    label = { Text("Alle") })
-                FilterChip(selected = libraryMode == "Ordner", onClick = {
-                    libraryMode = "Ordner"; folderFilter = null; selectedPlaylist = null
+                FilterChip(selected = libraryMode == stringResource(R.string.music_tab_tracks) && folderFilter == null && selectedPlaylist == null,
+                    onClick = { libraryMode = stringResource(R.string.music_tab_tracks); folderFilter = null; selectedPlaylist = null; showFavorites = false; addingToPlaylist = false },
+                    label = { Text(stringResource(R.string.music_tab_all)) })
+                FilterChip(selected = libraryMode == stringResource(R.string.music_tab_folders), onClick = {
+                    libraryMode = stringResource(R.string.music_tab_folders); folderFilter = null; selectedPlaylist = null
                     showFavorites = false; addingToPlaylist = false
                     selectedAlbum = null; selectedArtist = null
                     folderBrowserPath = ""; showFolderBrowser = true
-                }, label = { Text("Ordner") })
+                }, label = { Text(stringResource(R.string.music_tab_folders)) })
                 FilterChip(selected = showFavorites, onClick = {
                     showFavorites = !showFavorites
                     selectedPlaylist = null
                     folderFilter = null
-                    libraryMode = "Titel"
+                    libraryMode = stringResource(R.string.music_tab_tracks)
                     addingToPlaylist = false
                 }, label = { Text("♥ Favoriten") })
                 FilterChip(selected = selectedPlaylist != null, onClick = { showPlaylistManager = true },
-                    label = { Text("Playlists") })
-                FilterChip(selected = libraryMode == "Titel", onClick = {
-                    libraryMode = "Titel"; selectedAlbum = null; selectedArtist = null
-                }, label = { Text("Titel") })
-                FilterChip(selected = libraryMode == "Alben", onClick = {
-                    libraryMode = "Alben"; selectedAlbum = null; selectedArtist = null
+                    label = { Text(stringResource(R.string.music_tab_playlists)) })
+                FilterChip(selected = libraryMode == stringResource(R.string.music_tab_tracks), onClick = {
+                    libraryMode = stringResource(R.string.music_tab_tracks); selectedAlbum = null; selectedArtist = null
+                }, label = { Text(stringResource(R.string.music_tab_tracks)) })
+                FilterChip(selected = libraryMode == stringResource(R.string.music_tab_albums), onClick = {
+                    libraryMode = stringResource(R.string.music_tab_albums); selectedAlbum = null; selectedArtist = null
                     selectedPlaylist = null; folderFilter = null
-                }, label = { Text("Alben") })
-                FilterChip(selected = libraryMode == "Interpreten", onClick = {
-                    libraryMode = "Interpreten"; selectedAlbum = null; selectedArtist = null
+                }, label = { Text(stringResource(R.string.music_tab_albums)) })
+                FilterChip(selected = libraryMode == stringResource(R.string.music_tab_artists), onClick = {
+                    libraryMode = stringResource(R.string.music_tab_artists); selectedAlbum = null; selectedArtist = null
                     selectedPlaylist = null; folderFilter = null
-                }, label = { Text("Interpreten") })
+                }, label = { Text(stringResource(R.string.music_tab_artists)) })
             }
             Text("${visibleTracks.size} Titel in der Bibliothek", color = LibraryMuted, fontSize = 10.sp,
                 modifier = Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 5.dp))
 
-            if (libraryMode == "Ordner" && folderFilter == null && selectedPlaylist == null) {
-                Text("MUSIKORDNER", color = LibraryBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            if (libraryMode == stringResource(R.string.music_tab_folders) && folderFilter == null && selectedPlaylist == null) {
+                Text(stringResource(R.string.music_folders), color = LibraryBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Button(onClick = { folderBrowserPath = ""; showFolderBrowser = true }, modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = LibraryBlue)) {
                     Icon(Icons.Default.Folder, null)
@@ -289,7 +290,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 else -> visibleTracks
             }
 
-            if (libraryMode == "Alben" && selectedAlbum == null && selectedPlaylist == null) {
+            if (libraryMode == stringResource(R.string.music_tab_albums) && selectedAlbum == null && selectedPlaylist == null) {
                 LazyColumn(Modifier.weight(1f)) {
                     items(albumGroups.entries.toList(), key = { it.key }) { entry ->
                         Row(Modifier.fillMaxWidth().clickable { selectedAlbum = entry.key }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -302,7 +303,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                         HorizontalDivider(color = Color.White.copy(alpha = .06f))
                     }
                 }
-            } else if (libraryMode == "Interpreten" && selectedArtist == null && selectedPlaylist == null) {
+            } else if (libraryMode == stringResource(R.string.music_tab_artists) && selectedArtist == null && selectedPlaylist == null) {
                 LazyColumn(Modifier.weight(1f)) {
                     items(artistGroups.entries.toList(), key = { it.key }) { entry ->
                         Row(Modifier.fillMaxWidth().clickable { selectedArtist = entry.key }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -343,11 +344,11 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 Spacer(Modifier.height(1.dp))
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(if (addingToPlaylist) "MUSIK AUSWÄHLEN" else if (selectedPlaylist != null) "PLAYLIST-TITEL" else "TITEL", color = LibraryBlue,
+                Text(if (addingToPlaylist) stringResource(R.string.music_select_tracks) else if (selectedPlaylist != null) "PLAYLIST-TITEL" else "TITEL", color = LibraryBlue,
                     fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = { selectedIds = if (selectedIds.size == displayed.size) emptySet() else displayed.map { it.id }.toSet() }) {
-                    Text(if (selectedIds.size == displayed.size && displayed.isNotEmpty()) "Keine" else "Alle markieren",
+                    Text(if (selectedIds.size == displayed.size && displayed.isNotEmpty()) "Keine" else stringResource(R.string.music_select_all),
                         color = LibraryBlue, fontSize = 11.sp)
                 }
             }
@@ -383,7 +384,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                             }
                         }, modifier = Modifier.size(34.dp)) {
                             Icon(if (currentMediaId == track.id.toString()) Icons.Default.GraphicEq else Icons.Default.PlayArrow,
-                                contentDescription = "Titel abspielen",
+                                contentDescription = stringResource(R.string.music_play_title),
                                 tint = if (currentMediaId == track.id.toString()) LibraryBlue else LibraryMuted)
                         }
                         Column(Modifier.weight(1f).padding(start = 4.dp).clickable {
@@ -400,7 +401,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                                     if (p.name == selectedPlaylist) p.copy(trackIds = p.trackIds - track.id) else p
                                 }
                                 saveLibraryPlaylists(context, playlists)
-                            }) { Text("Entfernen", color = LibraryMuted, fontSize = 10.sp) }
+                            }) { Text(stringResource(R.string.music_remove), color = LibraryMuted, fontSize = 10.sp) }
                         }
                     }
                     HorizontalDivider(color = Color.White.copy(alpha = .06f))
@@ -447,7 +448,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(if (playlistPicker) "TITEL ZUR PLAYLIST" else "MUSIKORDNER", color = LibraryBlue, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                            Text(if (playlistPicker) "TITEL ZUR PLAYLIST" else stringResource(R.string.music_folders), color = LibraryBlue, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                             Text(if (playlistPicker) selectedPlaylist ?: "Playlist" else path.trim('/').ifBlank { "Interner Speicher" }, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                             if (playlistPicker) Text(path.trim('/').ifBlank { "Interner Speicher" }, color = LibraryMuted, fontSize = 11.sp)
                         }
@@ -458,7 +459,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                         if (playlistPicker) playlistFolderPath = if (parent.isBlank()) "" else "$parent/"
                         else folderBrowserPath = if (parent.isBlank()) "" else "$parent/"
                         selectedIds = emptySet()
-                    }) { Icon(Icons.Default.ArrowBack, null, tint = LibraryBlue); Text("Übergeordneter Ordner", color = LibraryBlue) }
+                    }) { Icon(Icons.Default.ArrowBack, null, tint = LibraryBlue); Text(stringResource(R.string.music_parent_folder), color = LibraryBlue) }
                     HorizontalDivider(color = LibraryBlue.copy(alpha = .4f))
                     if (playlistPicker) {
                         OutlinedTextField(
@@ -466,10 +467,10 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                             onValueChange = { playlistFileSearch = it },
                             modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp),
                             singleLine = true,
-                            placeholder = { Text("Dateiname suchen …", color = LibraryMuted, fontSize = 14.sp) },
+                            placeholder = { Text(stringResource(R.string.music_search_filename), color = LibraryMuted, fontSize = 14.sp) },
                             trailingIcon = {
                                 if (playlistFileSearch.isNotEmpty()) TextButton(onClick = { playlistFileSearch = "" }) {
-                                    Text("Löschen", color = LibraryBlue)
+                                    Text(stringResource(R.string.music_delete), color = LibraryBlue)
                                 }
                             },
                             colors = OutlinedTextFieldDefaults.colors(
@@ -556,9 +557,9 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
 
     if (showCreate) {
         AlertDialog(onDismissRequest = { showCreate = false }, containerColor = Color(0xFF0A1428),
-            title = { Text("Neue Playlist", color = Color.White) },
+            title = { Text(stringResource(R.string.music_create_playlist), color = Color.White) },
             text = { OutlinedTextField(value = createName, onValueChange = { createName = it },
-                label = { Text("Name") }, singleLine = true) },
+                label = { Text(stringResource(R.string.music_playlist_name)) }, singleLine = true) },
             confirmButton = { TextButton(onClick = {
                 val name = createName.trim()
                 if (name.isNotEmpty() && playlists.none { it.name.equals(name, true) }) {
@@ -569,13 +570,13 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     addingToPlaylist = false
                 }
                 createName = ""; showCreate = false; showPlaylistManager = true
-            }) { Text("Erstellen", color = LibraryBlue) } },
-            dismissButton = { TextButton(onClick = { showCreate = false }) { Text("Abbrechen") } })
+            }) { Text(stringResource(R.string.music_create), color = LibraryBlue) } },
+            dismissButton = { TextButton(onClick = { showCreate = false }) { Text(stringResource(R.string.music_cancel)) } })
     }
 
     if (showPlaylistManager) {
         AlertDialog(onDismissRequest = { showPlaylistManager = false }, containerColor = Color(0xFF0A1428),
-            title = { Text("Meine Playlists", color = Color.White) },
+            title = { Text(stringResource(R.string.music_my_playlists), color = Color.White) },
             text = {
                 Column {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -588,12 +589,12 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                                     android.widget.Toast.makeText(context, "Export fehlgeschlagen: ${error.message}", android.widget.Toast.LENGTH_LONG).show()
                                 }
                         }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = LibraryBlue)) {
-                            Text("Export")
+                            Text(stringResource(R.string.music_export))
                         }
                         OutlinedButton(onClick = {
                             playlistImportLauncher.launch(arrayOf("application/json", "text/json", "text/plain"))
                         }, modifier = Modifier.weight(1f)) {
-                            Text("Import")
+                            Text(stringResource(R.string.music_import))
                         }
                     }
                     LazyColumn(
@@ -604,7 +605,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f).clickable {
                                     selectedPlaylist = playlist.name; folderFilter = null
-                                    libraryMode = "Titel"; showFavorites = false; addingToPlaylist = false
+                                    libraryMode = stringResource(R.string.music_tab_tracks); showFavorites = false; addingToPlaylist = false
                                     selectedIds = emptySet(); showPlaylistManager = false
                                 }.padding(vertical = 6.dp)) {
                                     Text(playlist.name, color = Color.White, fontSize = 13.sp)
@@ -614,7 +615,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                                     playlists = playlists.filterNot { it.name == playlist.name }
                                     if (selectedPlaylist == playlist.name) selectedPlaylist = null
                                     saveLibraryPlaylists(context, playlists)
-                                }) { Text("Löschen", color = Color(0xFFFF7185), fontSize = 10.sp) }
+                                }) { Text(stringResource(R.string.music_delete), color = Color(0xFFFF7185), fontSize = 10.sp) }
                             }
                         }
                     }
@@ -623,12 +624,12 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
             confirmButton = { TextButton(onClick = { showCreate = true; showPlaylistManager = false }) {
                 Text("+ Neue Playlist", color = LibraryBlue)
             } },
-            dismissButton = { TextButton(onClick = { showPlaylistManager = false }) { Text("Schließen") } })
+            dismissButton = { TextButton(onClick = { showPlaylistManager = false }) { Text(stringResource(R.string.music_close)) } })
     }
 
     if (showAddTo) {
         AlertDialog(onDismissRequest = { showAddTo = false }, containerColor = Color(0xFF0A1428),
-            title = { Text("Zur Playlist hinzufügen", color = Color.White) },
+            title = { Text(stringResource(R.string.music_add_to_playlist_title), color = Color.White) },
             text = { Column {
                 playlists.sortedBy { it.name.lowercase() }.forEach { playlist ->
                     TextButton(onClick = {
@@ -639,12 +640,12 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                         selectedIds = emptySet(); showAddTo = false
                     }) { Text("${playlist.name}  ·  ${playlist.trackIds.size} Titel", color = Color.White) }
                 }
-                if (playlists.isEmpty()) Text("Erstelle zuerst eine Playlist.", color = LibraryMuted)
+                if (playlists.isEmpty()) Text(stringResource(R.string.music_create_first_playlist), color = LibraryMuted)
             } },
             confirmButton = { TextButton(onClick = { showCreate = true; showAddTo = false }) {
                 Text("+ Neue Playlist", color = LibraryBlue)
             } },
-            dismissButton = { TextButton(onClick = { showAddTo = false }) { Text("Abbrechen") } })
+            dismissButton = { TextButton(onClick = { showAddTo = false }) { Text(stringResource(R.string.music_cancel)) } })
     }
 }
 
