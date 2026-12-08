@@ -125,4 +125,9 @@
     <string name="explorer_no_results">لا توجد نتائج</string>
     <string name="explorer_items">عناصر</string>
     <string name="explorer_parent_folder">المجلد الأعلى</string>
+
+    <string name="explorer_date">التاريخ</string>
+    <string name="explorer_size">الحجم</string>
+    <string name="explorer_type_label">النوع</string>
+    <string name="explorer_folder">مجلد</string>
 </resources>
