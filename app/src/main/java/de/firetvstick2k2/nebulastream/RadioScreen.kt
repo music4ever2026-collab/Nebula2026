@@ -11,6 +11,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
@@ -797,7 +798,7 @@ private fun NebulaRadioLandscapeCockpit(
                         RadioCockpitPage.NEBULA_SKULL_BASS -> RadioVisualizerSkin.SKULL_BASS
                         else -> RadioVisualizerSkin.NEBULA_PULSE
                     }
-                    Box(Modifier.fillMaxWidth().weight(0.70f)) {
+                    Box(Modifier.fillMaxWidth().weight(0.70f).clipToBounds()) {
                         NebulaRadioVisualization(
                             channelName = stationName.ifBlank { "NEBULA RADIO" },
                             spectrum = spectrum,
