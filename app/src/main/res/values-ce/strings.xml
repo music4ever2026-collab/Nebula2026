@@ -304,4 +304,9 @@
     <string name="sleep_timer_start">Таймер дӀайала</string>
     <string name="sleep_timer_cancel">Юха</string>
     <string name="sleep_timer_running_hint">Таймер программан массо дакъехь лелаш ю, NEBULA скин хийцича а.</string>
+    <string name="sleep_timer_remaining">ХЕН ЮЬЙЛА</string>
+    <string name="sleep_timer_paused_status">ТАЙМЕР ПАУЗА ЙО</string>
+    <string name="sleep_timer_ready">ХЬАЖА</string>
+    <string name="sleep_timer_paused_hint">Таймер пауза йо. Юха дӀайала я юха йаккха йиш ю.</string>
+    <string name="sleep_timer_shared_hint">Радио, видео а, аудио а дӀалаьцна цхьа таймер. ХӀинца радио лелош ю.</string>
 </resources>
