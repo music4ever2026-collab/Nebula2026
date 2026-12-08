@@ -4,4 +4,30 @@
     <string name="language_german">Немцойн мотт</string><string name="language_english">Англин мотт</string><string name="language_arabic">ГӀарабийн мотт</string><string name="language_french">Французийн мотт</string><string name="language_turkish">Туркойн мотт</string><string name="language_amharic">Амхарийн мотт</string><string name="language_russian">Оьрсийн мотт</string><string name="language_chechen">Нохчийн мотт</string>
     <string name="menu_playlists">Сан плейлисташ</string><string name="menu_no_playlists">ХӀинца хӀумма а плейлист яц.</string><string name="menu_import_file">Файлах плейлист чулаца</string><string name="menu_import_url">URL тӀера плейлист чулаца</string><string name="menu_groups">Каналийн тобанаш</string><string name="menu_open_epg">TV Aktuell дӀакхайкха</string><string name="menu_future">Кхин долу дакъош — жоп лоьхуш</string><string name="menu_browser">Браузер а, стриминг-сайтш а</string><string name="menu_library">Медиа-библиотека а, локальни медиа а</string><string name="menu_vpn">VPN-бакъдар</string><string name="menu_future_hint">ХӀара дакъош кхин тӀехьарчу разработкан этапашкахь активиза йина хир ю.</string>
     <string name="menu_m3u_title">M3U ПЛЕЙЛИСТАШ</string><string name="menu_m3u_description">M3U плейлисташ тӀеэца, дӀаяздина йолу листаш кхин нисде.</string><string name="menu_add_m3u_file">M3U файл чулаца</string><string name="menu_add_m3u_url">URL тӀера M3U тӀеэца</string><string name="menu_delete">ДӀадаккха</string><string name="menu_manage_tv">ТВ-гид – каналаш нисдар</string><string name="menu_diagnostics">Диагностика а, журналаш а</string><string name="menu_backup_restore">Резервни копи а, юхадаккхар а</string><string name="menu_set_alarm">Радио-будильник нисде</string><string name="menu_set_sleep_timer">Радио-сонан таймер нисде</string><string name="menu_languages">Мотташ</string><string name="menu_license">Лицензи</string><string name="menu_license_hint">Лицензин хаамаш а, активацин статус а.</string><string name="menu_about">ТӀехь</string><string name="menu_about_hint">NEBULA а, юккъера версия а йохьуш хаам.</string>
+
+    <string name="radio_title">Радио</string>
+    <string name="radio_now_playing">ХӀинца дӀайолуш</string>
+    <string name="radio_playback_active">ДӀайолуш йолу</string>
+    <string name="radio_playback_paused">ДӀаяьлла</string>
+    <string name="radio_choose_station">Хьажа а, ладогӀа а станци талла</string>
+    <string name="radio_favorites">Сан безамехь йолу</string>
+    <string name="radio_saved">дӀаяздина</string>
+    <string name="radio_no_favorites">ХӀинца безамехь йолу хӀума яц. Станци лаха, ладогӀа, тӀаккха йөргашца дӀаязде.</string>
+    <string name="radio_search_stations">Станци лаха</string>
+    <string name="radio_search_hint">Станцин цӀе, пачхьалкх, мотт я жанр …</string>
+    <string name="action_search">Лаха</string>
+    <string name="radio_custom_stream">Хьан стрим</string>
+    <string name="radio_search_results">Лахаран жамӀаш</string>
+    <string name="radio_stations_found">станци карийна</string>
+    <string name="action_close">ДӀакъовла</string>
+    <string name="radio_add_custom_stream">Хьан стрим тӀеэца</string>
+    <string name="radio_station_name">Станцин цӀе</string>
+    <string name="radio_preview">Хьалха ладогӀа</string>
+    <string name="radio_add_favorite">Безамехь йолчу тӀеэца</string>
+    <string name="action_cancel">Юха</string>
+    <string name="radio_stream">Радио-стрим</string>
+    <string name="action_fullscreen">Массо экран</string>
+    <string name="action_timer">Таймер</string>
+    <string name="action_alarm">Будильник</string>
+    <string name="radio_skins">Скинаш</string>
 </resources>
