@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import android.content.Intent
+import androidx.compose.ui.res.stringResource
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.view.WindowManager
@@ -131,37 +132,37 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     if (showMediaDialog) {
         AlertDialog(
             onDismissRequest = { showMediaDialog = false },
-            title = { Text("Medien erkannt") },
+            title = { Text(stringResource(R.string.browser_detected_media)) },
             text = {
                 Column(
                     modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("NEBULA hat folgende öffentlich erkennbare Medienquellen auf dieser Seite gefunden:")
+                    Text(stringResource(R.string.browser_detected_intro))
                     detectedMedia.entries.take(12).forEach { entry ->
                         Column {
                             Text(entry.value.type, color = MediaGreen, style = MaterialTheme.typography.labelLarge)
                                 Text(entry.value.detailLabel(), style = MaterialTheme.typography.bodySmall)
                             Text(entry.key, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                             if (entry.value.type != "Streaming-Quelle") {
-                                TextButton(onClick = { NebulaMediaDownload.enqueue(context, entry.key) }) { Text("Herunterladen") }
+                                TextButton(onClick = { NebulaMediaDownload.enqueue(context, entry.key) }) { Text(stringResource(R.string.browser_download)) }
                             } else {
-                                Text("Download für Streaming-Playlists noch nicht unterstützt", style = MaterialTheme.typography.labelSmall, color = BrowserMuted)
+                                Text(stringResource(R.string.browser_download_unsupported), style = MaterialTheme.typography.labelSmall, color = BrowserMuted)
                             }
                         }
                     }
-                    if (detectedMedia.size > 12) Text("Weitere Quellen: ${detectedMedia.size - 12}")
-                    Text("Downloads starten nur nach deinem Tippen und speichern direkt erreichbare Dateien in Downloads/NEBULA. Geschützte Streams werden nicht umgangen.", style = MaterialTheme.typography.bodySmall)
+                    if (detectedMedia.size > 12) Text(stringResource(R.string.browser_more_sources))
+                    Text(stringResource(R.string.browser_download_hint), style = MaterialTheme.typography.bodySmall)
                 }
             },
-            confirmButton = { TextButton(onClick = { showMediaDialog = false }) { Text("Schließen") } }
+            confirmButton = { TextButton(onClick = { showMediaDialog = false }) { Text(stringResource(R.string.action_close)) } }
         )
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (!fullScreen) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("NEBULA  •  BROWSER", color = BrowserBlue, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.browser_title), color = BrowserBlue, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 if (detectedMedia.isNotEmpty()) {
                     TextButton(onClick = { showMediaDialog = true }) { Text("⬇", color = MediaGreen, style = MaterialTheme.typography.headlineLarge) }
                 }
@@ -177,15 +178,15 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                         }
                     }
                 }) { Text(if (favorites.any { it.url == webView?.url }) "♥" else "♡", color = Color(0xFFFF5B8A), style = MaterialTheme.typography.headlineSmall) }
-                TextButton(onClick = onClose) { Text("Schließen", color = BrowserBlue) }
+                TextButton(onClick = onClose) { Text(stringResource(R.string.action_close), color = BrowserBlue) }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 OutlinedTextField(value = address, onValueChange = { address = it }, modifier = Modifier.weight(1f).height(56.dp), singleLine = true,
                     textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp),
-                    label = { Text("Webadresse oder Suche", style = MaterialTheme.typography.labelSmall) },
+                    label = { Text(stringResource(R.string.browser_address_hint), style = MaterialTheme.typography.labelSmall) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                     keyboardActions = KeyboardActions(onGo = { navigate(address) }))
-                Button(onClick = { navigate(address) }, modifier = Modifier.height(46.dp), contentPadding = PaddingValues(horizontal = 14.dp), colors = ButtonDefaults.buttonColors(containerColor = BrowserBlue, contentColor = BrowserBlack)) { Text("Los", style = MaterialTheme.typography.labelLarge) }
+                Button(onClick = { navigate(address) }, modifier = Modifier.height(46.dp), contentPadding = PaddingValues(horizontal = 14.dp), colors = ButtonDefaults.buttonColors(containerColor = BrowserBlue, contentColor = BrowserBlack)) { Text(stringResource(R.string.browser_go), style = MaterialTheme.typography.labelLarge) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 listOf("‹", "›", "↻", "⌂").forEachIndexed { index, glyph ->
@@ -207,19 +208,19 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth(), color = BrowserBlue)
             browserError?.let { message -> Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             consoleIssue?.let { message ->
-                Text("Webseiten-Hinweis: $message", color = BrowserMuted, style = MaterialTheme.typography.labelSmall, maxLines = 2)
+                Text(stringResource(R.string.browser_web_notice), color = BrowserMuted, style = MaterialTheme.typography.labelSmall, maxLines = 2)
                 if (message.contains("Mixed Content", ignoreCase = true) || message.contains("mixed content", ignoreCase = true)) {
                     TextButton(onClick = {
                         webView?.settings?.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                         webView?.reload()
                         consoleIssue = "HTTP-Inhalte für diese Browser-Sitzung ausdrücklich freigegeben."
-                    }) { Text("HTTP-Streams für diese Sitzung erlauben", color = Color(0xFFFFC266)) }
+                    }) { Text(stringResource(R.string.browser_allow_http), color = Color(0xFFFFC266)) }
                 }
             }
         }
         if (startPage && !fullScreen) {
             Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("NEBULA STARTSEITE", color = BrowserBlue, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.browser_home), color = BrowserBlue, style = MaterialTheme.typography.titleMedium)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(
@@ -228,7 +229,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                         modifier = Modifier.weight(1f).height(52.dp),
                         singleLine = true,
                         textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                        placeholder = { Text("Suche", color = BrowserMuted) },
+                        placeholder = { Text(stringResource(R.string.action_search), color = BrowserMuted) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { navigate(homeSearch); homeSearch = "" })
                     )
@@ -238,8 +239,8 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                         Text("Suchen")
                     }
                 }
-                Text("NEBULA FAVORITEN  ·  ${favorites.size}/$MAX_BROWSER_FAVORITES", color = BrowserBlue, style = MaterialTheme.typography.titleMedium)
-                if (favorites.isEmpty()) Text("Deine gespeicherten Webseiten erscheinen hier.", color = BrowserMuted)
+                Text(stringResource(R.string.browser_favorites), color = BrowserBlue, style = MaterialTheme.typography.titleMedium)
+                if (favorites.isEmpty()) Text(stringResource(R.string.browser_favorites_empty), color = BrowserMuted)
                 favorites.forEach { favorite ->
                     var askDelete by remember(favorite.url) { mutableStateOf(false) }
                     Surface(color = Color(0xFF101722), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
@@ -248,10 +249,10 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                                 Text(favorite.title, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                                 Text(favorite.url, color = BrowserMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                             }
-                            TextButton(onClick = { askDelete = true }) { Text("Entfernen", color = Color(0xFFFF7B7B)) }
+                            TextButton(onClick = { askDelete = true }) { Text(stringResource(R.string.browser_remove), color = Color(0xFFFF7B7B)) }
                         }
                     }
-                    if (askDelete) AlertDialog(onDismissRequest = { askDelete = false }, title = { Text("Favorit löschen?") }, text = { Text(favorite.title) }, confirmButton = { TextButton(onClick = { favorites.remove(favorite); saveFavorites(); askDelete = false }) { Text("Löschen") } }, dismissButton = { TextButton(onClick = { askDelete = false }) { Text("Abbrechen") } })
+                    if (askDelete) AlertDialog(onDismissRequest = { askDelete = false }, title = { Text(stringResource(R.string.browser_delete_favorite)) }, text = { Text(favorite.title) }, confirmButton = { TextButton(onClick = { favorites.remove(favorite); saveFavorites(); askDelete = false }) { Text("Löschen") } }, dismissButton = { TextButton(onClick = { askDelete = false }) { Text("Abbrechen") } })
                 }
             }
         } else AndroidView(
