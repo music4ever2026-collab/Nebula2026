@@ -1,32 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_mp3_name">NEBULA · Lecteur MP3</string>
-    <string name="widget_radio_name">NEBULA · Radio Internet</string>
-    <string name="menu_title">Menu</string>
-    <string name="menu_close">Fermer</string>
-    <string name="menu_back">Retour</string>
-    <string name="menu_settings">Paramètres</string>
-    <string name="menu_media">Médias &amp; TV en direct</string>
-    <string name="menu_program">TV Aktuell</string>
-    <string name="menu_language">Langue de l’application</string>
-    <string name="menu_language_hint">Votre choix est enregistré et restauré au prochain démarrage.</string>
-    <string name="language_german">Allemand</string>
-    <string name="language_english">Anglais</string>
-    <string name="language_arabic">Arabe</string>
-    <string name="language_french">Français</string>
-    <string name="language_turkish">Turc</string>
-    <string name="language_amharic">Amharique</string>
-    <string name="menu_playlists">Mes playlists</string>
-    <string name="menu_no_playlists">Aucune playlist pour le moment.</string>
-    <string name="menu_import_file">Importer une playlist depuis un fichier</string>
-    <string name="menu_import_url">Importer une playlist depuis une URL</string>
-    <string name="menu_groups">Catégories de chaînes</string>
-    <string name="menu_open_epg">Ouvrir TV Aktuell</string>
-    <string name="menu_future">Autres rubriques – prévues</string>
-    <string name="menu_browser">Navigateur et sites de streaming</string>
-    <string name="menu_library">Médiathèque et médias locaux</string>
-    <string name="menu_vpn">Connexion VPN</string>
-    <string name="menu_future_hint">Ces rubriques sont prévues pour une prochaine étape.</string>
-    <string name="language_russian">Russe</string>
-    <string name="language_chechen">Tchétchène</string>
+    <string name="widget_mp3_name">NEBULA · Lecteur MP3</string><string name="widget_radio_name">NEBULA · Radio Internet</string><string name="menu_title">Menu</string><string name="menu_close">Fermer</string><string name="menu_back">Retour</string><string name="menu_settings">Paramètres</string><string name="menu_media">Médias &amp; TV en direct</string><string name="menu_program">TV Aktuell</string><string name="menu_language">Langue de l’application</string><string name="menu_language_hint">Votre choix est enregistré et restauré au prochain démarrage.</string>
+    <string name="language_german">Allemand</string><string name="language_english">Anglais</string><string name="language_arabic">Arabe</string><string name="language_french">Français</string><string name="language_turkish">Turc</string><string name="language_amharic">Amharique</string><string name="language_russian">Russe</string><string name="language_chechen">Tchétchène</string>
+    <string name="menu_playlists">Mes playlists</string><string name="menu_no_playlists">Aucune playlist pour le moment.</string><string name="menu_import_file">Importer une playlist depuis un fichier</string><string name="menu_import_url">Importer une playlist depuis une URL</string><string name="menu_groups">Catégories de chaînes</string><string name="menu_open_epg">Ouvrir TV Aktuell</string><string name="menu_future">Autres rubriques – prévues</string><string name="menu_browser">Navigateur et sites de streaming</string><string name="menu_library">Médiathèque et médias locaux</string><string name="menu_vpn">Connexion VPN</string><string name="menu_future_hint">Ces rubriques sont prévues pour une prochaine étape.</string>
+    <string name="menu_m3u_title">PLAYLISTS M3U</string>
+    <string name="menu_m3u_description">Ajouter des playlists M3U et gérer les listes enregistrées.</string>
+    <string name="menu_add_m3u_file">Importer un fichier M3U</string>
+    <string name="menu_add_m3u_url">Ajouter un M3U depuis une URL</string>
+    <string name="menu_delete">Supprimer</string>
+    <string name="menu_manage_tv">Guide TV – gérer les chaînes</string>
+    <string name="menu_diagnostics">Diagnostics et journaux</string>
+    <string name="menu_backup_restore">Sauvegarde et restauration</string>
+    <string name="menu_set_alarm">Régler le réveil radio</string>
+    <string name="menu_set_sleep_timer">Régler la minuterie radio</string>
+    <string name="menu_languages">Langues</string>
+    <string name="menu_license">Licence</string>
+    <string name="menu_license_hint">Informations de licence et état d’activation.</string>
+    <string name="menu_about">À propos</string>
+    <string name="menu_about_hint">Informations sur NEBULA et la version installée.</string>
 </resources>
