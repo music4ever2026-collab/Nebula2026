@@ -332,4 +332,24 @@
     <string name="sleep_timer_ready">BEREIT</string>
     <string name="sleep_timer_paused_hint">Der Timer ist angehalten. Du kannst ihn fortsetzen oder abbrechen.</string>
     <string name="sleep_timer_shared_hint">Ein gemeinsamer Timer für Radio, Video und Audio. Aktuell ist die Radio-Wiedergabe angebunden.</string>
+
+    <!-- Localized sleep-timer and radio-widget dialogs -->
+    <string name="widget_timer_remaining">Verbleibend: %1$s\n\nTimer verlängern oder abbrechen.</string>
+    <string name="widget_timer_extend_15">+15 Min</string>
+    <string name="widget_timer_extend_30">+30 Min</string>
+    <string name="widget_timer_cancel">Timer abbrechen</string>
+    <string name="widget_timer_custom_duration">Eigene Dauer in Minuten</string>
+    <string name="widget_timer_playback_only">Nur die %1$s-Wiedergabe wird beendet.</string>
+    <string name="widget_timer_close">Schließen</string>
+    <string name="widget_timer_start_30">30 Min</string>
+    <string name="widget_timer_start">Start</string>
+    <string name="widget_timer_invalid_duration">Bitte 1 bis 720 Minuten eingeben</string>
+    <string name="radio_unknown_station">Unbekannter Sender</string>
+    <string name="radio_favorites_empty">Zuerst Sender in NEBULA Radio favorisieren</string>
+    <string name="radio_favorites_count">%1$d Favoriten verfügbar</string>
+    <string name="radio_sleep_timer">SLEEP TIMER</string>
+    <string name="radio_sleep_timer_set">SLEEP TIMER · SETZEN</string>
+    <string name="radio_no_favorites_saved">Es sind noch keine Radio-Favoriten gespeichert. Öffne NEBULA Radio und markiere Sender mit dem Herz.</string>
+    <string name="radio_pick_favorite">RADIO-FAVORIT AUSWÄHLEN</string>
+    <string name="radio_cancel">Abbrechen</string>
 </resources>
