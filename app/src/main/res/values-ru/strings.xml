@@ -304,4 +304,9 @@
     <string name="sleep_timer_start">Запустить таймер</string>
     <string name="sleep_timer_cancel">Отмена</string>
     <string name="sleep_timer_running_hint">Таймер работает во всём приложении, даже при смене оформления NEBULA.</string>
+    <string name="sleep_timer_remaining">ОСТАЛОСЬ ВРЕМЕНИ</string>
+    <string name="sleep_timer_paused_status">ТАЙМЕР ПРИОСТАНОВЛЕН</string>
+    <string name="sleep_timer_ready">ГОТОВО</string>
+    <string name="sleep_timer_paused_hint">Таймер приостановлен. Его можно возобновить или отменить.</string>
+    <string name="sleep_timer_shared_hint">Общий таймер для радио, видео и аудио. Сейчас подключено воспроизведение радио.</string>
 </resources>
