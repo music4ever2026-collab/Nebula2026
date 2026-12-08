@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import android.Manifest
+import androidx.compose.ui.res.stringResource
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -199,7 +200,7 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
                 }
                 Column(Modifier.weight(1f)) {
                     Text("NEBULA DIVX", color = DivxBlue, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                    Text(currentFolder?.name ?: "VIDEOORDNER", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text(currentFolder?.name ?: stringResource(R.string.divx_video_folder), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 }
                 IconButton(onClick = { showCodecInfo = true }) {
                     Icon(Icons.Default.Info, "Codec-Informationen", tint = DivxBlue)
@@ -216,12 +217,12 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
                     verticalArrangement = Arrangement.Center
                 ) {
                     Icon(Icons.Default.Movie, null, tint = DivxBlue, modifier = Modifier.size(54.dp))
-                    Text("Zugriff auf Videos erlauben", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.divx_allow_access), color = Color.White, fontWeight = FontWeight.Bold)
                     Text(
                         "NEBULA benötigt die Android-Medienberechtigung, um deine Videoordner automatisch einzulesen.",
                         color = DivxMuted
                     )
-                    Button(onClick = { permissionLauncher.launch(permission) }) { Text("Berechtigung erteilen") }
+                    Button(onClick = { permissionLauncher.launch(permission) }) { Text(stringResource(R.string.divx_grant_permission)) }
                 }
                 scanning -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = DivxBlue)
@@ -295,10 +296,10 @@ private fun CodecInfoDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = DivxPanel,
-        title = { Text("GERÄTE-CODECS", color = DivxBlue, fontWeight = FontWeight.Black) },
+        title = { Text(stringResource(R.string.divx_device_codecs), color = DivxBlue, fontWeight = FontWeight.Black) },
         text = {
             Column(Modifier.fillMaxWidth()) {
-                Text("${video.size} Video-Einträge · ${audio.size} Audio-Einträge", color = Color.White)
+                Text(stringResource(R.string.divx_video_entries), color = Color.White)
                 Text("$hardwareCount Hardware-Decoder · $softwareCount Software-Decoder", color = DivxMuted, fontSize = 12.sp)
                 Spacer(Modifier.height(10.dp))
                 LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -307,10 +308,10 @@ private fun CodecInfoDialog(onDismiss: () -> Unit) {
                     item { Text("AUDIO", color = DivxBlue, fontWeight = FontWeight.Bold) }
                     items(audio, key = { "a:${it.codecName}:${it.mimeType}" }) { codec -> CodecInfoRow(codec) }
                 }
-                Text("Die Liste zeigt Android-Decoder. Einzelne Profile und Dateien können trotzdem Einschränkungen haben.", color = DivxMuted, fontSize = 11.sp)
+                Text(stringResource(R.string.divx_codec_note), color = DivxMuted, fontSize = 11.sp)
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("SCHLIESSEN", color = DivxBlue) } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.divx_close), color = DivxBlue) } }
     )
 }
 
