@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import android.net.Uri
+import androidx.compose.ui.res.stringResource
 import android.os.Bundle
 import android.os.Build
 import android.app.PictureInPictureParams
@@ -732,7 +733,7 @@ private fun NebulaHome(
                                         color = MutedText,
                                         style = MaterialTheme.typography.labelSmall
                                     )
-                                    Text("Automatische Updates: Aus", color = NeonBlueSoft,
+                                    Text(stringResource(R.string.tv_update_off), color = NeonBlueSoft,
                                         style = MaterialTheme.typography.labelSmall)
                                 }
                                 Button(
@@ -755,14 +756,14 @@ private fun NebulaHome(
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = NeonBlue, contentColor = NebulaBlack
                                     )
-                                ) { Text(if (liveLoading) "Aktualisiere …" else "Senderliste aktualisieren") }
+                                ) { Text(if (liveLoading) "Aktualisiere …" else stringResource(R.string.tv_refresh_stations)) }
                             }
                             OutlinedTextField(
                                 value = liveSearchQuery,
                                 onValueChange = { liveSearchQuery = it },
                                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                                 singleLine = true,
-                                placeholder = { Text("Sender oder Begriff suchen …", color = MutedText) },
+                                placeholder = { Text(stringResource(R.string.tv_search_hint), color = MutedText) },
                                 trailingIcon = {
                                     if (liveSearchQuery.isNotEmpty()) {
                                         TextButton(onClick = { liveSearchQuery = "" }) { Text("Löschen", color = NeonBlue) }
@@ -799,7 +800,7 @@ private fun NebulaHome(
                             Row(verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                 CircularProgressIndicator(color = NeonBlue, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                                Text("NEBULA Live TV wird geladen …", color = NeonBlueSoft)
+                                Text(stringResource(R.string.tv_loading_live), color = NeonBlueSoft)
                             }
                         }
                         liveMessage?.let { Text(it, color = NeonBlueSoft, style = MaterialTheme.typography.labelSmall) }
@@ -808,7 +809,7 @@ private fun NebulaHome(
                                 horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                 CircularProgressIndicator(color = NeonBlue,
                                     modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                                Text("Playlist wird eingelesen …", color = NeonBlueSoft)
+                                Text(stringResource(R.string.tv_loading_playlist), color = NeonBlueSoft)
                             }
                         }
                         message?.let { Text(it, color = NeonBlueSoft, style = MaterialTheme.typography.labelSmall) }
@@ -849,7 +850,7 @@ private fun NebulaHome(
                                                     style = MaterialTheme.typography.labelSmall
                                                 )
                                             }
-                                            Text("Abspielen  ›", color = MutedText,
+                                            Text(stringResource(R.string.tv_play), color = MutedText,
                                                 style = MaterialTheme.typography.labelSmall)
                                         }
                                     }
@@ -1025,13 +1026,13 @@ private fun NebulaHome(
 
     if (showUrlDialog) AlertDialog(
         onDismissRequest = { showUrlDialog = false }, containerColor = NebulaPanel,
-        title = { Text("Neue Playlist per URL", color = NeonBlue) },
+        title = { Text(stringResource(R.string.playlist_add_url), color = NeonBlue) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(value = playlistName, onValueChange = { playlistName = it },
-                    label = { Text("Name der Playlist") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    label = { Text(stringResource(R.string.playlist_url_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = playlistUrl, onValueChange = { playlistUrl = it },
-                    label = { Text("https://…/playlist.m3u") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    label = { Text(stringResource(R.string.playlist_url_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = { TextButton(enabled = playlistUrl.isNotBlank() && playlistName.isNotBlank() && !loading, onClick = {
@@ -1041,42 +1042,42 @@ private fun NebulaHome(
                 result.onSuccess { addImported(playlistName, it); playlistUrl = ""; playlistName = "" }
                     .onFailure { message = it.message ?: "Import fehlgeschlagen." }
             }
-        }) { Text("Importieren", color = NeonBlue) } },
-        dismissButton = { TextButton(onClick = { showUrlDialog = false }) { Text("Abbrechen", color = MutedText) } }
+        }) { Text(stringResource(R.string.playlist_import), color = NeonBlue) } },
+        dismissButton = { TextButton(onClick = { showUrlDialog = false }) { Text(stringResource(R.string.playlist_cancel), color = MutedText) } }
     )
 
     if (showNameDialog) AlertDialog(
         onDismissRequest = { showNameDialog = false; pendingChannels = null }, containerColor = NebulaPanel,
-        title = { Text("Playlist benennen", color = NeonBlue) },
+        title = { Text(stringResource(R.string.playlist_name_title), color = NeonBlue) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("${pendingChannels?.size ?: 0} Sender wurden gefunden.")
                 OutlinedTextField(value = playlistName, onValueChange = { playlistName = it },
-                    label = { Text("Name der Playlist") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    label = { Text(stringResource(R.string.playlist_url_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = { TextButton(enabled = playlistName.isNotBlank(), onClick = {
             pendingChannels?.let { addImported(playlistName, it) }
             pendingChannels = null; playlistName = ""; showNameDialog = false
-        }) { Text("Speichern", color = NeonBlue) } },
-        dismissButton = { TextButton(onClick = { showNameDialog = false; pendingChannels = null }) { Text("Abbrechen", color = MutedText) } }
+        }) { Text(stringResource(R.string.playlist_save), color = NeonBlue) } },
+        dismissButton = { TextButton(onClick = { showNameDialog = false; pendingChannels = null }) { Text(stringResource(R.string.playlist_cancel), color = MutedText) } }
     )
 
     if (showRenameDialog) AlertDialog(
         onDismissRequest = { showRenameDialog = false }, containerColor = NebulaPanel,
-        title = { Text("Playlist umbenennen", color = NeonBlue) },
+        title = { Text(stringResource(R.string.playlist_rename_title), color = NeonBlue) },
         text = { OutlinedTextField(value = renameValue, onValueChange = { renameValue = it },
-            label = { Text("Neuer Name") }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
+            label = { Text(stringResource(R.string.playlist_new_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
         confirmButton = { TextButton(enabled = renameValue.isNotBlank(), onClick = {
             val updated = playlists.map { if (it.id == activeId) it.copy(name = renameValue.trim()) else it }
             persist(updated, activeId); showRenameDialog = false
-        }) { Text("Speichern", color = NeonBlue) } },
-        dismissButton = { TextButton(onClick = { showRenameDialog = false }) { Text("Abbrechen", color = MutedText) } }
+        }) { Text(stringResource(R.string.playlist_save), color = NeonBlue) } },
+        dismissButton = { TextButton(onClick = { showRenameDialog = false }) { Text(stringResource(R.string.playlist_cancel), color = MutedText) } }
     )
 
     if (showDeleteDialog) AlertDialog(
         onDismissRequest = { showDeleteDialog = false }, containerColor = NebulaPanel,
-        title = { Text("Playlist löschen?", color = Color(0xFFFF8A80)) },
+        title = { Text(stringResource(R.string.playlist_delete_confirm), color = Color(0xFFFF8A80)) },
         text = { Text("„${playlists.firstOrNull { it.id == deletePlaylistId }?.name ?: "Playlist"}“ und ihre gespeicherten Sender werden gelöscht. Andere Playlists bleiben erhalten.") },
         confirmButton = { TextButton(onClick = {
             val targetId = deletePlaylistId
@@ -1084,7 +1085,7 @@ private fun NebulaHome(
             val nextId = remaining.firstOrNull()?.id
             persist(remaining, nextId); selectedGroup = "Alle"; showDeleteDialog = false; deletePlaylistId = null
             message = if (remaining.isEmpty()) "Alle Playlists wurden gelöscht." else "Playlist gelöscht."
-        }) { Text("Endgültig löschen", color = Color(0xFFFF8A80)) } },
-        dismissButton = { TextButton(onClick = { showDeleteDialog = false; deletePlaylistId = null }) { Text("Abbrechen", color = MutedText) } }
+        }) { Text(stringResource(R.string.playlist_delete_final), color = Color(0xFFFF8A80)) } },
+        dismissButton = { TextButton(onClick = { showDeleteDialog = false; deletePlaylistId = null }) { Text(stringResource(R.string.playlist_cancel), color = MutedText) } }
     )
 }
