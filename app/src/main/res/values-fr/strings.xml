@@ -287,4 +287,18 @@
     <string name="player_volume_boost_help">100 % = niveau d’origine. Jusqu’à 200 %, le signal audio est amplifié dans NEBULA ; une forte amplification peut provoquer de la distorsion.</string>
     <string name="player_no_playlists">Aucune playlist pour le moment. Créez d’abord une playlist dans la bibliothèque musicale.</string>
     <string name="mp3_unknown_title">Titre inconnu</string>
+
+    <!-- Localized home-screen widget labels and accessibility descriptions -->
+    <string name="widget_mp3_album_cover">Pochette de l’album</string>
+    <string name="widget_mp3_ready">Prêt pour la musique</string>
+    <string name="widget_previous_track">Titre précédent</string>
+    <string name="widget_next_track">Titre suivant</string>
+    <string name="widget_play_pause">Lecture ou pause</string>
+    <string name="widget_choose_playlist">Choisir une playlist</string>
+    <string name="widget_sleep_timer_set">RÉGLER LA MINUTERIE</string>
+    <string name="widget_radio_logo">Radio Internet NEBULA</string>
+    <string name="widget_radio_choose_station">Choisir une station</string>
+    <string name="widget_radio_favorites_available">Vos favoris sont disponibles</string>
+    <string name="widget_radio_search_choose">Rechercher ou choisir une station</string>
+    <string name="widget_radio_stop">Arrêter la radio</string>
 </resources>
