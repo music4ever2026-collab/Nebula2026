@@ -42,7 +42,7 @@ private fun readRadioWidgetFavorites(context: Context): List<RadioWidgetFavorite
         val url = item.optString("url")
         if (!url.startsWith("http://") && !url.startsWith("https://")) null
         else RadioWidgetFavorite(
-            item.optString("name", "Unbekannter Sender"), url,
+            item.optString("name", context.getString(R.string.radio_unknown_station)), url,
             item.optString("country"), item.optString("tags"), item.optString("favicon")
         )
     }
@@ -62,9 +62,9 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
                 val views = RemoteViews(context.packageName, R.layout.widget_nebula_radio)
                 val favorites = readRadioWidgetFavorites(context)
                 views.setTextViewText(R.id.radio_widget_title, title?.takeIf { it.isNotBlank() }
-                    ?: favorites.firstOrNull()?.name ?: "Sender auswählen")
+                    ?: favorites.firstOrNull()?.name ?: context.getString(R.string.radio_choose_station))
                 views.setTextViewText(R.id.radio_widget_subtitle, subtitle?.takeIf { it.isNotBlank() }
-                    ?: if (favorites.isEmpty()) "Zuerst Sender in NEBULA Radio favorisieren" else "${favorites.size} Favoriten verfügbar")
+                    ?: if (favorites.isEmpty()) context.getString(R.string.radio_favorites_empty) else context.getString(R.string.radio_favorites_count, favorites.size))
                 val logoUri = artworkUri?.takeIf { it.isNotBlank() } ?: favorites.firstOrNull()?.favicon
                 // Keep cached station artwork in the full update to avoid flashing
                 // the app icon during frequent playback-state refreshes.
@@ -98,7 +98,7 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
             val favorite = readRadioWidgetFavorites(context).firstOrNull()
             views.setTextViewText(R.id.radio_widget_title, favorite?.name ?: "Sender auswählen")
             views.setTextViewText(R.id.radio_widget_subtitle,
-                if (favorite == null) "Zuerst Sender in NEBULA Radio favorisieren" else "${favorite.country} · ${favorite.tags}".trim(' ', '·'))
+                if (favorite == null) context.getString(R.string.radio_favorites_empty) else "${favorite.country} · ${favorite.tags}".trim(' ', '·'))
             val cachedLogo = NebulaWidgetArtwork.cached(favorite?.favicon)
             if (cachedLogo != null) {
                 views.setImageViewBitmap(R.id.radio_widget_logo, cachedLogo)
@@ -132,13 +132,13 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
         private fun setTimerView(context: Context, views: RemoteViews) {
             val state = NebulaWidgetSleepTimer.state(context, WidgetPlayback.RADIO)
             if (state.active) {
-                views.setTextViewText(R.id.radio_widget_timer, "SLEEP TIMER")
+                views.setTextViewText(R.id.radio_widget_timer, context.getString(R.string.radio_sleep_timer))
                 views.setChronometer(R.id.radio_widget_timer_countdown,
                     SystemClock.elapsedRealtime() + state.remaining, "%s", true)
                 views.setChronometerCountDown(R.id.radio_widget_timer_countdown, true)
                 views.setViewVisibility(R.id.radio_widget_timer_countdown, android.view.View.VISIBLE)
             } else {
-                views.setTextViewText(R.id.radio_widget_timer, "SLEEP TIMER · SETZEN")
+                views.setTextViewText(R.id.radio_widget_timer, context.getString(R.string.radio_sleep_timer_set))
                 views.setViewVisibility(R.id.radio_widget_timer_countdown, android.view.View.GONE)
             }
             val intent = Intent(context, NebulaWidgetSleepTimerActivity::class.java)
@@ -275,12 +275,12 @@ class NebulaRadioFavoritePickerActivity : Activity() {
         NebulaWidgetLog.write(this, "RADIO_PICKER", "opened favoritesCount=${favorites.size}")
         if (favorites.isEmpty()) {
             AlertDialog.Builder(this).setTitle("NEBULA RADIO")
-                .setMessage("Es sind noch keine Radio-Favoriten gespeichert. Öffne NEBULA Radio und markiere Sender mit dem Herz.")
+                .setMessage(R.string.radio_no_favorites_saved)
                 .setPositiveButton("OK") { _, _ -> finish() }
                 .setOnCancelListener { finish() }.show()
             return
         }
-        AlertDialog.Builder(this).setTitle("RADIO-FAVORIT AUSWÄHLEN")
+        AlertDialog.Builder(this).setTitle(R.string.radio_pick_favorite)
             .setItems(favorites.map { it.name }.toTypedArray()) { _, which ->
                 val station = favorites[which]
                 NebulaWidgetLog.write(this, "RADIO_PICKER",
@@ -292,7 +292,7 @@ class NebulaRadioFavoritePickerActivity : Activity() {
                     listOf(station.country, station.tags).filter { it.isNotBlank() }.joinToString(" · "), true, station.favicon)
                 finish()
             }
-            .setNegativeButton("Abbrechen") { _, _ ->
+            .setNegativeButton(R.string.radio_cancel) { _, _ ->
                 NebulaWidgetLog.write(this, "RADIO_PICKER", "selection cancelled")
                 finish()
             }
