@@ -233,19 +233,19 @@
 
     <!-- NEBULA first-run permission assistant -->
     <string name="permissions_title">NEBULA – Permissions</string>
-    <string name="permissions_intro">For all NEBULA features to work properly, grant the required permissions manually under Settings → Apps → NEBULA → Permissions. There you can allow microphone, music/audio, photos/videos and notifications. Exact alarms and the Explorer's full file access are enabled separately in Android's special app access settings when needed. You can open app settings now or do this later.</string>
+    <string name="permissions_intro">For all NEBULA features to work properly, grant the required permissions manually under Settings → Apps → NEBULA → Permissions. There you can allow microphone, music/audio, photos/videos and notifications. Exact alarms and the Explorer\'s full file access are enabled separately in Android's special app access settings when needed. You can open app settings now or do this later.</string>
     <string name="permission_microphone_title">Microphone</string>
     <string name="permission_microphone_body">NEBULA uses the microphone to make bass-reactive skins and animations respond to sound. These effects are limited without this permission.</string>
     <string name="permission_audio_title">Music and audio</string>
     <string name="permission_audio_body">Allows NEBULA to read your local music library and display MP3 tracks. Android 13 and later requests audio access separately; older versions use the corresponding media permission.</string>
     <string name="permission_video_title">Photos and videos</string>
-    <string name="permission_video_body">Video access enables the local video overview in NEBULA. You can also use Android's file picker at any time to select individual photos, videos or files.</string>
+    <string name="permission_video_body">Video access enables the local video overview in NEBULA. You can also use Android\'s file picker at any time to select individual photos, videos or files.</string>
     <string name="permission_notifications_title">Notifications</string>
     <string name="permission_notifications_body">Notifications show playback status and keep active playback visible. Android 13 and later requires your approval.</string>
     <string name="permission_exact_alarm_title">Exact alarms</string>
     <string name="permission_exact_alarm_body">The radio alarm can start at an exact minute. From Android 12 onward, Android manages this special access in the Alarms &amp; reminders settings.</string>
     <string name="permission_storage_title">Explorer – full file access</string>
-    <string name="permission_storage_body">The Explorer can browse and manage shared-storage files with the special All files access. This is optional. Without it, you can still grant access to folders using Android's folder picker.</string>
+    <string name="permission_storage_body">The Explorer can browse and manage shared-storage files with the special All files access. This is optional. Without it, you can still grant access to folders using Android\'s folder picker.</string>
     <string name="permissions_continue">Continue</string>
     <string name="permissions_skip">Skip</string>
     <string name="permissions_finish">Done</string>
