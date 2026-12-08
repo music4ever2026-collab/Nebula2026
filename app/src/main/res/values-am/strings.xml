@@ -30,4 +30,17 @@
     <string name="action_timer">ሰዓት ቆጣሪ</string>
     <string name="action_alarm">ማንቂያ</string>
     <string name="radio_skins">ቆዳዎች</string>
+
+    <string name="discovery_title">NEBULA DISCOVERY</string>
+    <string name="discovery_subtitle">ዘጋቢ ፊልሞችን፣ ሪፖርቶችን እና ሌሎችን ያግኙ</string>
+    <string name="discovery_search_hint">ዘጋቢ ፊልሞችንና እውቀትን ፈልግ</string>
+    <string name="discovery_example">ለምሳሌ ዩኒቨርስ፣ ውቅያኖስ፣ ግብፅ …</string>
+    <string name="discovery_searching">በመፈለግ ላይ …</string>
+    <string name="discovery_reset">ዳግም አስጀምር</string>
+    <string name="discovery_empty">የዘጋቢ ፊልም ቤተ-መጽሐፍትዎ የመጀመሪያ ግኝቶችን ይጠብቃል። ርዕስ ይምረጡ ወይም ፍለጋ ይጀምሩ።</string>
+    <string name="discovery_play">አጫውት</string>
+    <string name="discovery_save">አስቀምጥ</string>
+    <string name="discovery_quick_test">ፈጣን ሙከራ</string>
+    <string name="discovery_no_stream">የካታሎግ መዝገብ – ቀጥታ ስትሪም የለም።</string>
+    <string name="discovery_open_source">በDOKsite ዋናውን ገጽ ክፈት</string>
 </resources>
