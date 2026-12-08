@@ -57,4 +57,32 @@
     <string name="discovery_quick_test">Quick test</string>
     <string name="discovery_no_stream">Catalog entry – no direct stream available.</string>
     <string name="discovery_open_source">Open original page at DOKsite</string>
+
+    <string name="browser_title">BROWSER</string>
+    <string name="browser_detected_media">Media detected</string>
+    <string name="browser_detected_intro">NEBULA found the following publicly detectable media sources on this page:</string>
+    <string name="browser_download">Download</string>
+    <string name="browser_download_unsupported">Downloads for streaming playlists are not supported yet</string>
+    <string name="browser_more_sources">More sources:</string>
+    <string name="browser_download_hint">Downloads start only when you tap and save directly accessible files to Downloads/NEBULA. Protected streams are not bypassed.</string>
+    <string name="browser_address_hint">Web address or search</string>
+    <string name="browser_go">Go</string>
+    <string name="browser_web_notice">Website notice:</string>
+    <string name="browser_allow_http">Allow HTTP streams for this session</string>
+    <string name="browser_home">NEBULA HOME</string>
+    <string name="browser_favorites">NEBULA FAVORITES</string>
+    <string name="browser_favorites_empty">Your saved websites will appear here.</string>
+    <string name="browser_remove">Remove</string>
+    <string name="browser_delete_favorite">Delete favorite?</string>
+    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_video_folder">VIDEO FOLDER</string>
+    <string name="divx_allow_access">Allow access to videos</string>
+    <string name="divx_grant_permission">Grant permission</string>
+    <string name="divx_device_codecs">DEVICE CODECS</string>
+    <string name="divx_video_entries">video entries</string>
+    <string name="divx_audio_entries">audio entries</string>
+    <string name="divx_hardware_decoders">hardware decoders</string>
+    <string name="divx_software_decoders">software decoders</string>
+    <string name="divx_codec_note">This list shows Android decoders. Individual profiles and files may still have limitations.</string>
+    <string name="divx_close">CLOSE</string>
 </resources>
