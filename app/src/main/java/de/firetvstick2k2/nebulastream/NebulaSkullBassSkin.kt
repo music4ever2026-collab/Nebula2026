@@ -19,8 +19,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import kotlin.math.PI
-import kotlin.math.sin
 
 /**
  * Bass-reactive artwork skin shared by local MP3 and Internet Radio.
@@ -32,12 +30,12 @@ fun NebulaSkullBassSkin(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         while (true) {
             rawBass = NebulaBassMeter.current()
-            delay(32L)
+            delay(16L)
         }
     }
     val bass by animateFloatAsState(
         targetValue = rawBass.coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 48),
+        animationSpec = tween(durationMillis = 22),
         label = "skull-bass-envelope"
     )
 
@@ -46,9 +44,7 @@ fun NebulaSkullBassSkin(modifier: Modifier = Modifier) {
             .background(Brush.radialGradient(listOf(Color(0xFF071D3C), Color(0xFF020711), Color.Black)))
     ) {
         val density = androidx.compose.ui.platform.LocalDensity.current
-        val shortest = minOf(maxWidth, maxHeight)
         val pulse = bass * bass
-        // Layered bloom expands with the low-frequency envelope.
         Box(
             Modifier.fillMaxSize()
                 .graphicsLayer {
@@ -66,49 +62,35 @@ fun NebulaSkullBassSkin(modifier: Modifier = Modifier) {
         Image(
             painter = painterResource(id = R.drawable.nebula_skull_bass),
             contentDescription = "NEBULA Skull Bass – bassgesteuerte Totenkopf-Visualisierung",
-            contentScale = ContentScale.Fit,
+            // Fill the complete visualizer viewport; crop only the outer image edges when aspect ratios differ.
+            contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
                 .graphicsLayer {
-                    val depth = with(density) { (bass * 34f).dp.toPx() }
-                    val lift = with(density) { (bass * 22f).dp.toPx() }
-                    val scale = 1f + pulse * 0.34f
+                    val lift = with(density) { (bass * 12f).dp.toPx() }
+                    val scale = 1f + pulse * 0.22f
                     scaleX = scale
                     scaleY = scale
                     translationY = -lift
-                    // Compose graphicsLayer has no translationZ; scale and lift provide the depth cue.
-                    rotationX = -bass * 2.4f
+                    rotationX = -bass * 1.5f
                     cameraDistance = 22f * density.density
                 }
         )
+        // Subtle circular bloom remains; the horizontal/vertical audio-bar effect is intentionally removed.
         Canvas(Modifier.fillMaxSize()) {
-            val centerX = size.width / 2f
-            val centerY = size.height / 2f
+            val center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
             val radius = minOf(size.width, size.height) * (0.40f + pulse * 0.10f)
             drawCircle(
-                color = Color(0xFF087BFF).copy(alpha = 0.14f + bass * 0.40f),
+                color = Color(0xFF087BFF).copy(alpha = 0.12f + bass * 0.28f),
                 radius = radius,
-                center = androidx.compose.ui.geometry.Offset(centerX, centerY),
+                center = center,
                 style = Stroke(width = 1.2.dp.toPx())
             )
             drawCircle(
-                color = Color(0xFF65E6FF).copy(alpha = bass * 0.32f),
+                color = Color(0xFF65E6FF).copy(alpha = bass * 0.24f),
                 radius = radius * (0.82f + pulse * 0.16f),
-                center = androidx.compose.ui.geometry.Offset(centerX, centerY),
-                style = Stroke(width = (1f + bass * 2.5f).dp.toPx())
+                center = center,
+                style = Stroke(width = (1f + bass * 1.8f).dp.toPx())
             )
-            val count = 42
-            val gap = size.width / count
-            for (i in 0 until count) {
-                val wave = (sin(i * 0.78 + PI / 2.0).toFloat().let { kotlin.math.abs(it) })
-                val height = size.height * (0.025f + wave * (0.035f + bass * 0.20f))
-                val x = i * gap + gap / 2f
-                drawLine(
-                    color = Color(0xFF087BFF).copy(alpha = 0.22f + bass * 0.68f),
-                    start = androidx.compose.ui.geometry.Offset(x, centerY - height),
-                    end = androidx.compose.ui.geometry.Offset(x, centerY + height),
-                    strokeWidth = (1.1f + bass * 1.4f).dp.toPx()
-                )
-            }
         }
     }
 }
