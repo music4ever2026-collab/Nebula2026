@@ -27,4 +27,6 @@
     <string name="menu_library">Mediathek &amp; lokale Medien</string>
     <string name="menu_vpn">VPN-Verbindung</string>
     <string name="menu_future_hint">Diese Bereiche sind vorgemerkt und werden in späteren Ausbauschritten aktiviert.</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_chechen">Нохчийн мотт</string>
 </resources>
