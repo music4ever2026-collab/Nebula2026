@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import android.app.Activity
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.content.BroadcastReceiver
 import android.content.IntentFilter
@@ -93,7 +94,7 @@ private fun stationFromJson(value: JSONObject) = RadioStation(
     tags = value.optString("tags"),
     bitrate = value.optInt("bitrate"),
     favicon = value.optString("favicon"),
-    source = value.optString("source", "Eigener Stream")
+    source = value.optString("source", stringResource(R.string.radio_custom_stream))
 )
 
 private fun loadRadioFavorites(context: Context): List<RadioStation> = runCatching {
@@ -272,7 +273,7 @@ fun NebulaRadioScreen() {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("NEBULA RADIO", modifier = Modifier.weight(1f), color = RadioBlue, fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+            Text(stringResource(R.string.radio_title), modifier = Modifier.weight(1f), color = RadioBlue, fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
             OutlinedButton(
                 onClick = {
                     previousRadioOrientation = hostActivity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
@@ -281,7 +282,7 @@ fun NebulaRadioScreen() {
                 },
                 border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = RadioBlue)
-            ) { Text("⛶ Vollbild") }
+            ) { Text("⛶ " + stringResource(R.string.action_fullscreen)) }
         }
         // Compact persistent-in-screen player
         Surface(
@@ -291,13 +292,13 @@ fun NebulaRadioScreen() {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("JETZT LÄUFT", color = RadioBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                    Text(current?.name ?: "Noch kein Sender ausgewählt", color = Color.White,
+                    Text(stringResource(R.string.radio_now_playing).uppercase(), color = RadioBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    Text(current?.name ?: stringResource(R.string.radio_choose_station), color = Color.White,
                         fontWeight = FontWeight.SemiBold, maxLines = 1)
                     current?.takeIf { it.bitrate > 0 }?.let { station ->
                         Text("${station.bitrate} kbit/s", color = RadioBlueSoft, fontSize = 10.sp, maxLines = 1)
                     }
-                    Text(if (playing) "Wiedergabe aktiv" else if (current != null) "Wiedergabe pausiert" else "Wähle einen Sender zum Probehören",
+                    Text(if (playing) stringResource(R.string.radio_playback_active) else if (current != null) stringResource(R.string.radio_playback_paused) else stringResource(R.string.radio_choose_station),
                         color = RadioMuted, fontSize = 11.sp, maxLines = 1)
                 }
                 IconButton(onClick = {
@@ -326,13 +327,13 @@ fun NebulaRadioScreen() {
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("MEINE FAVORITEN", color = RadioBlue, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Text(stringResource(R.string.radio_favorites).uppercase(), color = RadioBlue, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Spacer(Modifier.weight(1f))
             Text("${favorites.size} gespeichert", color = RadioMuted, fontSize = 12.sp)
         }
         if (favorites.isEmpty()) {
             Surface(color = RadioPanel, shape = RoundedCornerShape(14.dp)) {
-                Text("Noch keine Favoriten. Suche einen Sender, höre ihn probe und speichere ihn mit dem Herz.",
+                Text(stringResource(R.string.radio_no_favorites),
                     Modifier.padding(16.dp), color = RadioMuted)
             }
         } else {
@@ -363,7 +364,7 @@ fun NebulaRadioScreen() {
                 ) {
                     Text("⌕", color = RadioBlue, fontSize = 21.sp)
                     Spacer(Modifier.width(10.dp))
-                    Text("SENDER SUCHEN", color = RadioBlue, fontWeight = FontWeight.Bold,
+                    Text(stringResource(R.string.radio_search_stations).uppercase(), color = RadioBlue, fontWeight = FontWeight.Bold,
                         letterSpacing = 1.5.sp, modifier = Modifier.weight(1f))
                     Text(if (showSearchPanel) "⌃" else "⌄", color = RadioBlue, fontSize = 20.sp)
                 }
@@ -375,7 +376,7 @@ fun NebulaRadioScreen() {
                         OutlinedTextField(
                             value = searchTerm, onValueChange = { searchTerm = it },
                             modifier = Modifier.fillMaxWidth(), singleLine = true,
-                            placeholder = { Text("Sendername, Land, Sprache oder Genre …") },
+                            placeholder = { Text(stringResource(R.string.radio_search_hint)) },
                             leadingIcon = { Text("⌕", color = RadioBlue, fontSize = 22.sp) },
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = RadioBlue, unfocusedBorderColor = Color(0xFF173B52),
@@ -399,7 +400,7 @@ fun NebulaRadioScreen() {
                             ) {
                                 if (searching) CircularProgressIndicator(Modifier.size(17.dp), color = Color.White, strokeWidth = 2.dp)
                                 else Text("⌕", fontSize = 18.sp)
-                                Spacer(Modifier.width(6.dp)); Text("Suchen")
+                                Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.action_search))
                             }
                             OutlinedButton(
                                 onClick = { showOwnStream = true; ownName = ""; ownUrl = ""; probeReady = false; probeMessage = null },
@@ -407,7 +408,7 @@ fun NebulaRadioScreen() {
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = RadioBlue)
                             ) {
                                 Text("＋", fontSize = 18.sp)
-                                Spacer(Modifier.width(6.dp)); Text("Eigener Stream")
+                                Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.radio_custom_stream))
                             }
                         }
                         searchError?.let { Text(it, color = Color(0xFFFF8A80), fontSize = 12.sp) }
@@ -468,10 +469,10 @@ fun NebulaRadioScreen() {
             Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("SUCHERGEBNISSE", color = RadioBlue, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                        Text(stringResource(R.string.radio_search_results).uppercase(), color = RadioBlue, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                         Text("${results.size} Sender gefunden", color = RadioMuted, fontSize = 12.sp)
                     }
-                    TextButton(onClick = { showResults = false }) { Text("Schließen", color = RadioBlue) }
+                    TextButton(onClick = { showResults = false }) { Text(stringResource(R.string.action_close), color = RadioBlue) }
                 }
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(results, key = { it.id }) { station ->
@@ -491,11 +492,11 @@ fun NebulaRadioScreen() {
     if (showOwnStream) AlertDialog(
         onDismissRequest = { showOwnStream = false; player?.stop(); playing = false },
         containerColor = RadioPanel,
-        title = { Text("Eigenen Stream hinzufügen", color = RadioBlue) },
+        title = { Text(stringResource(R.string.radio_add_custom_stream), color = RadioBlue) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(value = ownName, onValueChange = { ownName = it },
-                    label = { Text("Sendername") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    label = { Text(stringResource(R.string.radio_station_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = ownUrl, onValueChange = { ownUrl = it },
                     label = { Text("https://… oder http://…") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 probeMessage?.let { Text(it, color = if (probeReady) RadioBlueSoft else Color(0xFFFFB4AB), fontSize = 12.sp) }
@@ -504,11 +505,11 @@ fun NebulaRadioScreen() {
                         val uri = android.net.Uri.parse(ownUrl.trim())
                         if ((uri.scheme == "https" || uri.scheme == "http") && !uri.host.isNullOrBlank()) {
                             playStation(RadioStation(UUID.randomUUID().toString(),
-                                ownName.trim().ifBlank { uri.host ?: "Eigener Sender" }, ownUrl.trim(), source = "Eigener Stream"), true)
+                                ownName.trim().ifBlank { uri.host ?: "Eigener Sender" }, ownUrl.trim(), source = stringResource(R.string.radio_custom_stream)), true)
                         } else probeMessage = "Bitte eine gültige HTTP- oder HTTPS-Stream-URL eingeben."
                     },
                     enabled = ownUrl.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = RadioBlue)
-                ) { Text("Probehören") }
+                ) { Text(stringResource(R.string.radio_preview)) }
             }
         },
         confirmButton = {
@@ -516,20 +517,20 @@ fun NebulaRadioScreen() {
                 enabled = probeReady && current?.url == ownUrl.trim(),
                 onClick = {
                     current?.let { station ->
-                        val saved = station.copy(name = ownName.trim().ifBlank { station.name }, source = "Eigener Stream")
+                        val saved = station.copy(name = ownName.trim().ifBlank { station.name }, source = stringResource(R.string.radio_custom_stream))
                         val existing = favorites.indexOfFirst { it.url == saved.url }
                         if (existing >= 0) favorites[existing] = saved else favorites.add(0, saved)
                         persistFavorites()
                     }
                     showOwnStream = false
                 }
-            ) { Text("♡ Zu Favoriten", color = RadioBlue) }
+            ) { Text("♡ " + stringResource(R.string.radio_add_favorite), color = RadioBlue) }
         },
-        dismissButton = { TextButton(onClick = { showOwnStream = false; player?.stop(); playing = false }) { Text("Abbrechen", color = RadioMuted) } }
+        dismissButton = { TextButton(onClick = { showOwnStream = false; player?.stop(); playing = false }) { Text(stringResource(R.string.action_cancel), color = RadioMuted) } }
     )
 
     playbackError?.let { error ->
-        AlertDialog(onDismissRequest = { playbackError = null }, title = { Text("Radio-Stream") },
+        AlertDialog(onDismissRequest = { playbackError = null }, title = { Text(stringResource(R.string.radio_stream)) },
             text = { Text(error) }, confirmButton = { TextButton(onClick = { playbackError = null }) { Text("OK") } })
     }
 }
@@ -543,8 +544,8 @@ private enum class RadioCockpitPage(val label: String) {
     NEBULA_VIKING("NEBULA VIKING"),
     NEBULA_PULSE("NEBULA PULSE"),
     NEBULA_SKULL_BASS("NEBULA SKULL BASS"),
-    TIMER("Timer"),
-    ALARM("Wecker")
+    TIMER(stringResource(R.string.action_timer)),
+    ALARM(stringResource(R.string.action_alarm))
 }
 
 @Composable
@@ -777,10 +778,10 @@ private fun NebulaRadioLandscapeCockpit(
                             Modifier.weight(0.73f).offset(y = -cockpitHeight * 0.054f),
                             verticalArrangement = Arrangement.spacedBy(cockpitHeight * 0.012f)
                         ) {
-                            Text(if (playing) "● JETZT LÄUFT" else "NEBULA RADIO",
+                            Text(if (playing) "● JETZT LÄUFT" else stringResource(R.string.radio_title),
                                 color = Color(0xFF8FE5FF), fontSize = (cockpitHeight.value * 0.032f).sp,
                                 fontWeight = FontWeight.Bold)
-                            Text(stationName.ifBlank { "Noch kein Sender ausgewählt" },
+                            Text(stationName.ifBlank { stringResource(R.string.radio_choose_station) },
                                 color = Color.White, fontSize = (cockpitHeight.value * 0.065f).sp,
                                 fontWeight = FontWeight.Black, maxLines = 1)
                             if (subtitle.isNotBlank()) Text(subtitle, color = Color(0xFFEAF7FF),
@@ -811,7 +812,7 @@ private fun NebulaRadioLandscapeCockpit(
                             .clipToBounds()
                     ) {
                         NebulaRadioVisualization(
-                            channelName = stationName.ifBlank { "NEBULA RADIO" },
+                            channelName = stationName.ifBlank { stringResource(R.string.radio_title) },
                             spectrum = spectrum,
                             skin = visualizerSkin,
                             landscape = true,
@@ -858,7 +859,7 @@ private fun NebulaRadioLandscapeCockpit(
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                             border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = RadioBlueSoft)
-                        ) { Text("SKINS  ▾", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        ) { Text(stringResource(R.string.radio_skins).uppercase() + "  ▾", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         DropdownMenu(
                             expanded = showSkinMenu,
                             onDismissRequest = { showSkinMenu = false },
@@ -893,7 +894,7 @@ private fun NebulaRadioLandscapeCockpit(
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, if (selectedPage == RadioCockpitPage.TIMER) RadioBlue else Color(0xFF174968)),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = if (selectedPage == RadioCockpitPage.TIMER) Color.White else RadioBlueSoft)
-                    ) { Text("Timer", fontSize = 12.sp) }
+                    ) { Text(stringResource(R.string.action_timer), fontSize = 12.sp) }
                     Spacer(Modifier.width(6.dp))
                     OutlinedButton(
                         onClick = { selectedPage = RadioCockpitPage.ALARM },
@@ -901,7 +902,7 @@ private fun NebulaRadioLandscapeCockpit(
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, if (selectedPage == RadioCockpitPage.ALARM) RadioBlue else Color(0xFF174968)),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = if (selectedPage == RadioCockpitPage.ALARM) Color.White else RadioBlueSoft)
-                    ) { Text("Wecker", fontSize = 12.sp) }
+                    ) { Text(stringResource(R.string.action_alarm), fontSize = 12.sp) }
                 }
             } else {
                 Spacer(Modifier.weight(0.09f))
