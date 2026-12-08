@@ -312,4 +312,8 @@
     <string name="widget_radio_stop">Radio stoppen</string>
     <string name="mp3_playlist_unavailable">Playlist nicht verfügbar</string>
     <string name="mp3_playlist_unreadable">Die Titel konnten nicht aus der Medienbibliothek gelesen werden.</string>
+    <string name="alarm_enabled_count">%1$d aktiv</string>
+    <string name="alarm_no_station_saved">Kein Sender gespeichert</string>
+    <string name="alarm_add_button">+ Wecker hinzufügen</string>
+    <string name="alarm_android_tone">♫ Android-Ersatzton auswählen</string>
 </resources>
