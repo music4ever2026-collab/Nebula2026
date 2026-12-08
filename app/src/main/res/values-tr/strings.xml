@@ -323,4 +323,24 @@
     <string name="sleep_timer_ready">HAZIR</string>
     <string name="sleep_timer_paused_hint">Zamanlayıcı duraklatıldı. Devam ettirebilir veya iptal edebilirsiniz.</string>
     <string name="sleep_timer_shared_hint">Radyo, video ve ses için ortak bir zamanlayıcı. Şu anda radyo oynatımı bağlı.</string>
+
+    <!-- Localized sleep-timer and radio-widget dialogs -->
+    <string name="widget_timer_remaining">Kalan: %1$s\n\nZamanlayıcıyı uzatın veya iptal edin.</string>
+    <string name="widget_timer_extend_15">+15 dk</string>
+    <string name="widget_timer_extend_30">+30 dk</string>
+    <string name="widget_timer_cancel">Zamanlayıcıyı iptal et</string>
+    <string name="widget_timer_custom_duration">Dakika cinsinden özel süre</string>
+    <string name="widget_timer_playback_only">Yalnızca %1$s oynatması durdurulacak.</string>
+    <string name="widget_timer_close">Kapat</string>
+    <string name="widget_timer_start_30">30 dk</string>
+    <string name="widget_timer_start">Başlat</string>
+    <string name="widget_timer_invalid_duration">1 ile 720 dakika arasında bir değer girin</string>
+    <string name="radio_unknown_station">Bilinmeyen istasyon</string>
+    <string name="radio_favorites_empty">Önce NEBULA Radio\'da bir istasyonu favorilere ekleyin</string>
+    <string name="radio_favorites_count">%1$d favori mevcut</string>
+    <string name="radio_sleep_timer">UYKU ZAMANLAYICISI</string>
+    <string name="radio_sleep_timer_set">ZAMANLAYICIYI AYARLA</string>
+    <string name="radio_no_favorites_saved">Henüz radyo favorisi kaydedilmedi. NEBULA Radio\'yu açın ve istasyonun kalp simgesine dokunun.</string>
+    <string name="radio_pick_favorite">RADYO FAVORİSİ SEÇ</string>
+    <string name="radio_cancel">İptal</string>
 </resources>
