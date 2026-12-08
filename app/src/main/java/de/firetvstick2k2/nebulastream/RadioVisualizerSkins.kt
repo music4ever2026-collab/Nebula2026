@@ -130,7 +130,9 @@ fun RadioVisualizerSkinSelector(
             }
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            RadioVisualizerSkin.values().forEach { option ->
+            RadioVisualizerSkin.values()
+                .filter { BuildConfig.PERSONAL_EDITION || it !in setOf(RadioVisualizerSkin.DJANE, RadioVisualizerSkin.NEBULA_VIKING) }
+                .forEach { option ->
                 DropdownMenuItem(
                     text = { Text(if (option == selected) option.label + " · Aktiv" else option.label) },
                     onClick = {
