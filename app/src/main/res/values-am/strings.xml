@@ -170,4 +170,26 @@
     <string name="eq_less_details">ያነሰ ዝርዝር</string>
     <string name="eq_flat_reset">ጠፍጣፋ / ዳግም አስጀምር</string>
     <string name="eq_neutral">ገለልተኛ</string>
+
+    <string name="tv_update_off">ራስ-ሰር ማዘመን፦ ጠፍቷል</string>
+    <string name="tv_refresh_stations">የጣቢያ ዝርዝር አድስ</string>
+    <string name="tv_search_hint">ጣቢያ ወይም ቃል ፈልግ …</string>
+    <string name="tv_loading_live">NEBULA Live TV በመጫን ላይ …</string>
+    <string name="tv_loading_playlist">ፕሌይሊስት በማንበብ ላይ …</string>
+    <string name="tv_play">አጫውት  ›</string>
+    <string name="playlist_add_url">በURL ፕሌይሊስት ጨምር</string>
+    <string name="playlist_url_name">የፕሌይሊስት ስም</string>
+    <string name="playlist_url_hint">https://…/playlist.m3u</string>
+    <string name="playlist_import">አስገባ</string>
+    <string name="playlist_name_title">ፕሌይሊስት ሰይም</string>
+    <string name="playlist_rename_title">ፕሌይሊስት እንደገና ሰይም</string>
+    <string name="playlist_new_name">አዲስ ስም</string>
+    <string name="playlist_delete_confirm">ፕሌይሊስት ይሰረዝ?</string>
+    <string name="playlist_delete_final">በቋሚነት ሰርዝ</string>
+    <string name="playlist_cancel">ሰርዝ</string>
+    <string name="playlist_save">አስቀምጥ</string>
+    <string name="playlist_import_error">ማስገባት አልተሳካም</string>
+    <string name="playlist_empty">ፕሌይሊስት የለም</string>
+    <string name="playlist_update">አድስ</string>
+    <string name="playlist_update_auto">ራስ-ሰር ማዘመን</string>
 </resources>
