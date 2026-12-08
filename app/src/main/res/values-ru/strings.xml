@@ -214,4 +214,6 @@
     <string name="alarm_good_morning">ДОБРОЕ УТРО</string>
     <string name="alarm_stop">СТОП</string>
     <string name="action_save">Сохранить</string>
+    <string name="mp3_no_title">Трек ещё не выбран</string>
+    <string name="mp3_choose_music">Выберите музыку из своей фонотеки</string>
 </resources>
