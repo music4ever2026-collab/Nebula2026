@@ -92,27 +92,27 @@ class NebulaWidgetSleepTimerActivity : Activity() {
         val title = "NEBULA " + type.label + " · SLEEP TIMER"
         if (state.active) {
             AlertDialog.Builder(this).setTitle(title)
-                .setMessage("Verbleibend: " + NebulaWidgetSleepTimer.formatRemaining(state.remaining) + "\n\nTimer verlängern oder abbrechen.")
-                .setPositiveButton("+15 Min") { _, _ -> extend(15) }
-                .setNeutralButton("+30 Min") { _, _ -> extend(30) }
-                .setNegativeButton("Timer abbrechen") { _, _ -> NebulaWidgetSleepTimer.cancel(this, type); finish() }
+                .setMessage(getString(R.string.widget_timer_remaining, NebulaWidgetSleepTimer.formatRemaining(state.remaining)))
+                .setPositiveButton(R.string.widget_timer_extend_15) { _, _ -> extend(15) }
+                .setNeutralButton(R.string.widget_timer_extend_30) { _, _ -> extend(30) }
+                .setNegativeButton(R.string.widget_timer_cancel) { _, _ -> NebulaWidgetSleepTimer.cancel(this, type); finish() }
                 .setOnCancelListener { finish() }.show()
         } else {
-            val input = EditText(this).apply { hint = "Eigene Dauer in Minuten"; inputType = android.text.InputType.TYPE_CLASS_NUMBER; setText("60") }
+            val input = EditText(this).apply { hint = getString(R.string.widget_timer_custom_duration); inputType = android.text.InputType.TYPE_CLASS_NUMBER; setText("60") }
             val content = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(48, 12, 48, 0)
-                addView(TextView(this@NebulaWidgetSleepTimerActivity).apply { text = "Nur die " + type.label + "-Wiedergabe wird beendet."; textSize = 14f })
+                addView(TextView(this@NebulaWidgetSleepTimerActivity).apply { text = getString(R.string.widget_timer_playback_only, if (type == WidgetPlayback.MP3) getString(R.string.player_mp3) else getString(R.string.radio_title)); textSize = 14f })
                 addView(input)
             }
             val dialog = AlertDialog.Builder(this).setTitle(title).setView(content)
-                .setNegativeButton("Schließen") { _, _ -> finish() }
-                .setNeutralButton("30 Min", null).setPositiveButton("Start", null).create()
+                .setNegativeButton(R.string.widget_timer_close) { _, _ -> finish() }
+                .setNeutralButton(R.string.widget_timer_start_30, null).setPositiveButton(R.string.widget_timer_start, null).create()
             dialog.setOnShowListener {
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { NebulaWidgetSleepTimer.start(this, type, 30L * 60_000L); finish() }
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                     val minutes = input.text.toString().toLongOrNull() ?: 0L
                     if (minutes in 1L..720L) { NebulaWidgetSleepTimer.start(this, type, minutes * 60_000L); finish() }
-                    else input.error = "Bitte 1 bis 720 Minuten eingeben"
+                    else input.error = getString(R.string.widget_timer_invalid_duration)
                 }
             }
             dialog.setOnCancelListener { finish() }; dialog.show()
