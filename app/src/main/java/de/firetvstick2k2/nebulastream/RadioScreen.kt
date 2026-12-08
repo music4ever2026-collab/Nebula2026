@@ -94,7 +94,7 @@ private fun stationFromJson(value: JSONObject) = RadioStation(
     tags = value.optString("tags"),
     bitrate = value.optInt("bitrate"),
     favicon = value.optString("favicon"),
-    source = value.optString("source", stringResource(R.string.radio_custom_stream))
+    source = value.optString("source", "Eigener Stream")
 )
 
 private fun loadRadioFavorites(context: Context): List<RadioStation> = runCatching {
@@ -505,7 +505,7 @@ fun NebulaRadioScreen() {
                         val uri = android.net.Uri.parse(ownUrl.trim())
                         if ((uri.scheme == "https" || uri.scheme == "http") && !uri.host.isNullOrBlank()) {
                             playStation(RadioStation(UUID.randomUUID().toString(),
-                                ownName.trim().ifBlank { uri.host ?: "Eigener Sender" }, ownUrl.trim(), source = stringResource(R.string.radio_custom_stream)), true)
+                                ownName.trim().ifBlank { uri.host ?: "Eigener Sender" }, ownUrl.trim(), source = "Eigener Stream"), true)
                         } else probeMessage = "Bitte eine gültige HTTP- oder HTTPS-Stream-URL eingeben."
                     },
                     enabled = ownUrl.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = RadioBlue)
@@ -517,7 +517,7 @@ fun NebulaRadioScreen() {
                 enabled = probeReady && current?.url == ownUrl.trim(),
                 onClick = {
                     current?.let { station ->
-                        val saved = station.copy(name = ownName.trim().ifBlank { station.name }, source = stringResource(R.string.radio_custom_stream))
+                        val saved = station.copy(name = ownName.trim().ifBlank { station.name }, source = "Eigener Stream")
                         val existing = favorites.indexOfFirst { it.url == saved.url }
                         if (existing >= 0) favorites[existing] = saved else favorites.add(0, saved)
                         persistFavorites()
@@ -544,8 +544,8 @@ private enum class RadioCockpitPage(val label: String) {
     NEBULA_VIKING("NEBULA VIKING"),
     NEBULA_PULSE("NEBULA PULSE"),
     NEBULA_SKULL_BASS("NEBULA SKULL BASS"),
-    TIMER(stringResource(R.string.action_timer)),
-    ALARM(stringResource(R.string.action_alarm))
+    TIMER("TIMER"),
+    ALARM("WECKER")
 }
 
 @Composable
