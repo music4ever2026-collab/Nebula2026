@@ -92,7 +92,8 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
     var showAddTo by remember { mutableStateOf(false) }
     var showPlaylistManager by remember { mutableStateOf(false) }
     var showFavorites by remember { mutableStateOf(false) }
-    var libraryMode by remember { mutableStateOf("Tracks") }
+    val tracksMode = stringResource(R.string.music_tab_tracks)
+    var libraryMode by remember { mutableStateOf(tracksMode) }
     var selectedAlbum by remember { mutableStateOf<String?>(null) }
     var selectedArtist by remember { mutableStateOf<String?>(null) }
     var favoriteIds by remember {
@@ -248,12 +249,12 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                     showFavorites = !showFavorites
                     selectedPlaylist = null
                     folderFilter = null
-                    libraryMode = stringResource(R.string.music_tab_tracks)
+                    libraryMode = tracksMode
                     addingToPlaylist = false
                 }, label = { Text("♥ Favoriten") })
                 FilterChip(selected = selectedPlaylist != null, onClick = { showPlaylistManager = true },
                     label = { Text(stringResource(R.string.music_tab_playlists)) })
-                FilterChip(selected = libraryMode == stringResource(R.string.music_tab_tracks), onClick = {
+                FilterChip(selected = libraryMode == tracksMode, onClick = {
                     libraryMode = stringResource(R.string.music_tab_tracks); selectedAlbum = null; selectedArtist = null
                 }, label = { Text(stringResource(R.string.music_tab_tracks)) })
                 FilterChip(selected = libraryMode == "Albums", onClick = {
