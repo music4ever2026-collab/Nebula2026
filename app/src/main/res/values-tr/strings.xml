@@ -57,4 +57,32 @@
     <string name="discovery_quick_test">Hızlı test</string>
     <string name="discovery_no_stream">Katalog kaydı – doğrudan yayın yok.</string>
     <string name="discovery_open_source">DOKsite özgün sayfasını aç</string>
+
+    <string name="browser_title">TARAYICI</string>
+    <string name="browser_detected_media">Medya algılandı</string>
+    <string name="browser_detected_intro">NEBULA bu sayfada herkese açık olarak algılanabilen şu medya kaynaklarını buldu:</string>
+    <string name="browser_download">İndir</string>
+    <string name="browser_download_unsupported">Akış oynatma listeleri için indirme henüz desteklenmiyor</string>
+    <string name="browser_more_sources">Diğer kaynaklar:</string>
+    <string name="browser_download_hint">İndirmeler yalnızca dokunduğunuzda başlar ve doğrudan erişilebilen dosyaları Downloads/NEBULA klasörüne kaydeder. Korumalı yayınlar aşılmaz.</string>
+    <string name="browser_address_hint">Web adresi veya arama</string>
+    <string name="browser_go">Git</string>
+    <string name="browser_web_notice">Web sitesi bildirimi:</string>
+    <string name="browser_allow_http">Bu oturum için HTTP yayınlarına izin ver</string>
+    <string name="browser_home">NEBULA ANA SAYFA</string>
+    <string name="browser_favorites">NEBULA FAVORİLER</string>
+    <string name="browser_favorites_empty">Kaydettiğiniz web siteleri burada görünür.</string>
+    <string name="browser_remove">Kaldır</string>
+    <string name="browser_delete_favorite">Favori silinsin mi?</string>
+    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_video_folder">VİDEO KLASÖRÜ</string>
+    <string name="divx_allow_access">Videolara erişime izin ver</string>
+    <string name="divx_grant_permission">İzin ver</string>
+    <string name="divx_device_codecs">CİHAZ KODEKLERİ</string>
+    <string name="divx_video_entries">video kaydı</string>
+    <string name="divx_audio_entries">ses kaydı</string>
+    <string name="divx_hardware_decoders">donanım kod çözücü</string>
+    <string name="divx_software_decoders">yazılım kod çözücü</string>
+    <string name="divx_codec_note">Bu liste Android kod çözücülerini gösterir. Bazı profiller ve dosyalar yine de kısıtlamalara sahip olabilir.</string>
+    <string name="divx_close">KAPAT</string>
 </resources>
