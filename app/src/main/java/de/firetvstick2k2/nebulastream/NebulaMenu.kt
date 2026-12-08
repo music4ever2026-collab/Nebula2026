@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.os.LocaleListCompat
+import de.firetvstick2k2.nebulastream.licensing.readNebulaLicenseDisplayInfo
 
 private val MenuBlack = Color(0xFF000000)
 private val MenuPanel = Color(0xFF080B12)
@@ -170,8 +171,38 @@ fun NebulaMenuDialog(
                     "alarm" -> NebulaAlarmSettingsPanel(modifier = Modifier.fillMaxWidth())
                     "timer" -> NebulaSleepTimerPanel(modifier = Modifier.fillMaxWidth().weight(1f), onClose = { page = "home" })
                     "license" -> {
+                        val licenseInfo = remember(page) { readNebulaLicenseDisplayInfo(context) }
+                        val appVersion = remember(context) {
+                            runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "—" }
+                                .getOrDefault("—")
+                        }
+                        val isPersonal = BuildConfig.PERSONAL_EDITION
                         Text(stringResource(R.string.menu_license).uppercase(), color = MenuBlue, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.menu_license_hint), color = MenuMuted)
+                        Spacer(Modifier.height(6.dp))
+                        Column(
+                            Modifier.fillMaxWidth().background(MenuPanel, RoundedCornerShape(14.dp)).padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                if (licenseInfo.activated) "✓ LIZENZ AKTIV" else if (licenseInfo.expired) "LIZENZ ABGELAUFEN" else "NICHT AKTIVIERT",
+                                color = if (licenseInfo.activated) Color(0xFF63D99A) else Color(0xFFFF8A80),
+                                fontWeight = FontWeight.Bold
+                            )
+                            HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
+                            LicenseInfoRow("Produkt", "NEBULA STREAM")
+                            LicenseInfoRow("Lizenztyp", licenseInfo.licenseType)
+                            licenseInfo.validUntil?.let { expiry ->
+                                LicenseInfoRow(if (licenseInfo.expired) "Abgelaufen am" else "Gültig bis", expiry)
+                            }
+                            LicenseInfoRow("Edition", if (isPersonal) "Personal" else "Share")
+                            LicenseInfoRow("App-Version", appVersion)
+                        }
+                        Text(
+                            "Die Anzeige liest ausschließlich den bereits gespeicherten und signaturgeprüften Lizenzstatus. Der Lizenzschlüssel wird nicht angezeigt.",
+                            color = MenuMuted,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                     "about" -> {
                         Text("NEBULA STREAM", color = MenuBlue, fontWeight = FontWeight.Bold)
@@ -204,5 +235,14 @@ private fun MenuEntry(label: String, selected: Boolean = false, enabled: Boolean
         Text(label, color = when { !enabled -> MenuMuted.copy(alpha = 0.55f); selected -> MenuBlue; else -> Color.White },
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.weight(1f))
         if (!enabled) Text("•", color = MenuMuted)
+    }
+}
+
+
+@Composable
+private fun LicenseInfoRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = MenuMuted)
+        Text(value, color = Color.White, fontWeight = FontWeight.SemiBold)
     }
 }
