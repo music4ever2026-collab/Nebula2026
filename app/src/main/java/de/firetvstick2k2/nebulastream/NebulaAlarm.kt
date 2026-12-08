@@ -447,7 +447,7 @@ class NebulaAlarmService : Service() {
             .setAutoCancel(false)
             .setContentIntent(openPending)
             .setFullScreenIntent(openPending, true)
-            .addAction(android.R.drawable.ic_media_pause, stringResource(R.string.alarm_stop), stopPending)
+            .addAction(android.R.drawable.ic_media_pause, "STOPP", stopPending)
             .build()
     }
 
