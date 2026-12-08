@@ -27,4 +27,6 @@
     <string name="menu_library">Medya kitaplığı ve yerel medya</string>
     <string name="menu_vpn">VPN bağlantısı</string>
     <string name="menu_future_hint">Bu bölümler planlanmıştır ve sonraki geliştirme aşamalarında etkinleştirilecektir.</string>
+    <string name="language_russian">Rusça</string>
+    <string name="language_chechen">Çeçence</string>
 </resources>
