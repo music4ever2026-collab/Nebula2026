@@ -287,4 +287,6 @@
     <string name="widget_radio_favorites_available">Избранное доступно</string>
     <string name="widget_radio_search_choose">Найти или выбрать станцию</string>
     <string name="widget_radio_stop">Остановить радио</string>
+    <string name="mp3_playlist_unavailable">Плейлист недоступен</string>
+    <string name="mp3_playlist_unreadable">Не удалось прочитать композиции из медиатеки.</string>
 </resources>
