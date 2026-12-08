@@ -96,7 +96,7 @@ class NebulaRadioWidgetProvider : AppWidgetProvider() {
         private fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_nebula_radio)
             val favorite = readRadioWidgetFavorites(context).firstOrNull()
-            views.setTextViewText(R.id.radio_widget_title, favorite?.name ?: "Sender auswählen")
+            views.setTextViewText(R.id.radio_widget_title, favorite?.name ?: context.getString(R.string.radio_choose_station))
             views.setTextViewText(R.id.radio_widget_subtitle,
                 if (favorite == null) context.getString(R.string.radio_favorites_empty) else "${favorite.country} · ${favorite.tags}".trim(' ', '·'))
             val cachedLogo = NebulaWidgetArtwork.cached(favorite?.favicon)
