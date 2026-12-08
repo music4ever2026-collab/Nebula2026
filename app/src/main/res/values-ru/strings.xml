@@ -293,4 +293,15 @@
     <string name="alarm_no_station_saved">Станция не сохранена</string>
     <string name="alarm_add_button">+ Добавить будильник</string>
     <string name="alarm_android_tone">♫ Выбрать резервный сигнал Android</string>
+    <string name="sleep_timer_close">ЗАКРЫТЬ</string>
+    <string name="sleep_timer_description">По окончании таймера воспроизведение остановится автоматически.</string>
+    <string name="sleep_timer_hours">ЧАСЫ</string>
+    <string name="sleep_timer_minutes">МИНУТЫ</string>
+    <string name="sleep_timer_exit_app">Закрыть NEBULA по окончании таймера</string>
+    <string name="sleep_timer_exit_app_hint">Остановить воспроизведение и закрыть окно приложения</string>
+    <string name="sleep_timer_pause">Пауза</string>
+    <string name="sleep_timer_resume">Продолжить</string>
+    <string name="sleep_timer_start">Запустить таймер</string>
+    <string name="sleep_timer_cancel">Отмена</string>
+    <string name="sleep_timer_running_hint">Таймер работает во всём приложении, даже при смене оформления NEBULA.</string>
 </resources>
