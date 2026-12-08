@@ -244,4 +244,33 @@
     <string name="permissions_completed">Декъашни ассистент чекхъяьлла. Къастамехь декъашнаш тӀаккха программин нисдаршкахь тӀеэца йиш ю.</string>
     <string name="permissions_optional">Безамехь йолу – хӀара доступ йоцуш а программа лелар ю.</string>
     <string name="permissions_open_app_settings">Программин нисдарш дӀакхайкха</string>
+
+    <!-- Additional About and MP3 player translations -->
+    <string name="language_persian">Парси мотт</string>
+    <string name="language_latvian">Латви мотт</string>
+    <string name="about_tagline">Хьан лелош йолу медиа-центр</string>
+    <string name="about_version">Программин верси</string>
+    <string name="about_edition">Эдици</string>
+    <string name="about_developer">Декъаш</string>
+    <string name="about_acknowledgements_title">Опен-сорс команде баркалла</string>
+    <string name="about_acknowledgements_intro">NEBULA дика йолу ерриге софт а, библиотекаш а лелош ю. Тхуна хӀокху проектан куьйгалхошна а, команде а баркалла ду.</string>
+    <string name="about_licenses_note">Лицензин тексташ а, кхечу компонентех лаьцна хаамаш а программан я исходни кодан дакъош ду.</string>
+    <string name="player_cover">ОБЛОЖКА</string>
+    <string name="player_skull_bass">SKULL BASS</string>
+    <string name="player_shuffle_on">Юхахьажар: дӀайолуш</string>
+    <string name="player_shuffle_off">Юхахьажар: дӀаяьлла</string>
+    <string name="player_repeat_all">Юхадаккхар: массо трек</string>
+    <string name="player_repeat_one">Юхадаккхар: хӀинцале трек</string>
+    <string name="player_repeat_off">Юхадаккхар: дӀаяьлла</string>
+    <string name="player_pause">Пауза</string>
+    <string name="player_play">ДӀайала</string>
+    <string name="player_remove_favorite">Безамехь йолучара дӀадаккха</string>
+    <string name="player_add_favorite">Безамехь йолчу юкъаяккха</string>
+    <string name="player_choose_playlist">Плейлист талла</string>
+    <string name="player_android_volume">ANDROID МЕДИА ДӀАЬХХАРА</string>
+    <string name="player_android_volume_help">Android медиа дӀаьххьара нисъйо а, системан дӀаьххьаран индикатор гойту а.</string>
+    <string name="player_volume_booster">NEBULA ДӀАЬХХАРА ЧӀАГӀДАР</string>
+    <string name="player_volume_boost_help">100 % = чӀагӀдар дац. 200 % тӀекхаччалц аудио сигнал NEBULA чохь чӀагӀдо; чӀогӀа чӀагӀдарца хезар гӀалат хила мегар ду.</string>
+    <string name="player_no_playlists">ХӀинца плейлисташ яц. Хьалха музыкан библиотекахь плейлист кхоьлла.</string>
+    <string name="mp3_unknown_title">Ца хаьржина трек</string>
 </resources>

@@ -244,4 +244,33 @@
     <string name="permissions_completed">የፈቃድ አጋዡ ተጠናቋል። ያልተሰጡ ፈቃዶችን በኋላ በመተግበሪያ ቅንብሮች ውስጥ መስጠት ይችላሉ።</string>
     <string name="permissions_optional">አማራጭ ነው – ያለዚህ መዳረሻም መተግበሪያው ይሰራል።</string>
     <string name="permissions_open_app_settings">የመተግበሪያ ቅንብሮችን ክፈት</string>
+
+    <!-- Additional About and MP3 player translations -->
+    <string name="language_persian">ፋርስኛ</string>
+    <string name="language_latvian">ላትቪያኛ</string>
+    <string name="about_tagline">የእርስዎ የግል ሚዲያ ማዕከል</string>
+    <string name="about_version">የመተግበሪያ ስሪት</string>
+    <string name="about_edition">እትም</string>
+    <string name="about_developer">ልማት</string>
+    <string name="about_acknowledgements_title">ለክፍት ምንጭ ማህበረሰብ ምስጋና</string>
+    <string name="about_acknowledgements_intro">NEBULA ጥራት ያላቸውን ነፃ ሶፍትዌሮችና ቤተ-መጻሕፍት ይጠቀማል። ለእነዚህ ፕሮጀክቶች ጠባቂዎችና ማህበረሰቦች ምስጋናችንን እናቀርባለን።</string>
+    <string name="about_licenses_note">የፈቃድ ጽሑፎችና የሶስተኛ ወገን ክፍሎች መረጃ የመተግበሪያው ወይም የምንጭ ኮዱ አካል ናቸው።</string>
+    <string name="player_cover">ሽፋን</string>
+    <string name="player_skull_bass">SKULL BASS</string>
+    <string name="player_shuffle_on">በዘፈቀደ ማጫወት፦ በርቷል</string>
+    <string name="player_shuffle_off">በዘፈቀደ ማጫወት፦ ጠፍቷል</string>
+    <string name="player_repeat_all">ድገም፦ ሁሉንም ትራኮች</string>
+    <string name="player_repeat_one">ድገም፦ የአሁኑን ትራክ</string>
+    <string name="player_repeat_off">ድገም፦ ጠፍቷል</string>
+    <string name="player_pause">አቁም</string>
+    <string name="player_play">አጫውት</string>
+    <string name="player_remove_favorite">ከተወዳጆች አስወግድ</string>
+    <string name="player_add_favorite">ወደ ተወዳጆች ጨምር</string>
+    <string name="player_choose_playlist">የማጫወቻ ዝርዝር ምረጥ</string>
+    <string name="player_android_volume">የANDROID ሚዲያ ድምፅ</string>
+    <string name="player_android_volume_help">የAndroid ሚዲያ ድምፅን ይቆጣጠራል እና የስርዓቱን የድምፅ ማሳያ ያሳያል።</string>
+    <string name="player_volume_booster">NEBULA የድምፅ ማጠናከሪያ</string>
+    <string name="player_volume_boost_help">100% = ምንም ማጠናከር የለም። እስከ 200% ድረስ የድምፅ ምልክቱ በNEBULA ውስጥ ይጨምራል፤ ከፍተኛ ማጠናከር የድምፅ መዛባት ሊያመጣ ይችላል።</string>
+    <string name="player_no_playlists">እስካሁን የማጫወቻ ዝርዝር የለም። በመጀመሪያ በሙዚቃ ቤተ-መጻሕፍት ውስጥ ዝርዝር ይፍጠሩ።</string>
+    <string name="mp3_unknown_title">ያልታወቀ ርዕስ</string>
 </resources>

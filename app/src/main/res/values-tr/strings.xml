@@ -258,4 +258,33 @@
     <string name="permissions_completed">İzin yardımcısı tamamlandı. Eksik izinleri daha sonra uygulama ayarlarından verebilirsin.</string>
     <string name="permissions_optional">İsteğe bağlı – bu erişim olmadan da uygulama kullanılabilir.</string>
     <string name="permissions_open_app_settings">Uygulama ayarlarını aç</string>
+
+    <!-- Additional About and MP3 player translations -->
+    <string name="language_persian">Farsça</string>
+    <string name="language_latvian">Letonca</string>
+    <string name="about_tagline">Kişisel medya merkeziniz</string>
+    <string name="about_version">Uygulama sürümü</string>
+    <string name="about_edition">Sürüm</string>
+    <string name="about_developer">Geliştirme</string>
+    <string name="about_acknowledgements_title">Açık kaynak topluluğuna teşekkürler</string>
+    <string name="about_acknowledgements_intro">NEBULA harika özgür yazılımlar ve kütüphaneler kullanır. Bu projelerin bakımını yapanlara ve topluluklarına teşekkür ederiz.</string>
+    <string name="about_licenses_note">İlgili lisans metinleri ve üçüncü taraf bileşenlerine ilişkin bilgiler uygulamanın veya kaynak kodunun parçasıdır.</string>
+    <string name="player_cover">KAPAK</string>
+    <string name="player_skull_bass">SKULL BASS</string>
+    <string name="player_shuffle_on">Karışık çalma: Açık</string>
+    <string name="player_shuffle_off">Karışık çalma: Kapalı</string>
+    <string name="player_repeat_all">Tekrar: Tüm parçalar</string>
+    <string name="player_repeat_one">Tekrar: Geçerli parça</string>
+    <string name="player_repeat_off">Tekrar: Kapalı</string>
+    <string name="player_pause">Duraklat</string>
+    <string name="player_play">Oynat</string>
+    <string name="player_remove_favorite">Favorilerden kaldır</string>
+    <string name="player_add_favorite">Favorilere ekle</string>
+    <string name="player_choose_playlist">Çalma listesi seç</string>
+    <string name="player_android_volume">ANDROID MEDYA SESİ</string>
+    <string name="player_android_volume_help">Android medya sesini kontrol eder ve yerel ses göstergesini görüntüler.</string>
+    <string name="player_volume_booster">NEBULA SES GÜÇLENDİRİCİ</string>
+    <string name="player_volume_boost_help">%100 = yükseltme yok. %200\'e kadar ses sinyali NEBULA içinde yükseltilir; yüksek güçlendirme seste bozulmaya neden olabilir.</string>
+    <string name="player_no_playlists">Henüz çalma listesi yok. Önce müzik kitaplığında bir çalma listesi oluşturun.</string>
+    <string name="mp3_unknown_title">Bilinmeyen parça</string>
 </resources>

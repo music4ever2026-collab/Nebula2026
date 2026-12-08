@@ -244,4 +244,33 @@
     <string name="permissions_completed">Помощник разрешений завершён. Недостающие разрешения можно выдать позже в настройках приложения.</string>
     <string name="permissions_optional">Необязательно – приложение работает и без этого доступа.</string>
     <string name="permissions_open_app_settings">Открыть настройки приложения</string>
+
+    <!-- Additional About and MP3 player translations -->
+    <string name="language_persian">Персидский</string>
+    <string name="language_latvian">Латышский</string>
+    <string name="about_tagline">Ваш персональный медиацентр</string>
+    <string name="about_version">Версия приложения</string>
+    <string name="about_edition">Редакция</string>
+    <string name="about_developer">Разработка</string>
+    <string name="about_acknowledgements_title">С благодарностью сообществу открытого ПО</string>
+    <string name="about_acknowledgements_intro">NEBULA использует отличные свободные программы и библиотеки. Мы благодарим сопровождающих и сообщества этих проектов.</string>
+    <string name="about_licenses_note">Тексты лицензий и сведения о сторонних компонентах входят в состав приложения или исходного кода.</string>
+    <string name="player_cover">ОБЛОЖКА</string>
+    <string name="player_skull_bass">SKULL BASS</string>
+    <string name="player_shuffle_on">Случайное воспроизведение: вкл.</string>
+    <string name="player_shuffle_off">Случайное воспроизведение: выкл.</string>
+    <string name="player_repeat_all">Повтор: все треки</string>
+    <string name="player_repeat_one">Повтор: текущий трек</string>
+    <string name="player_repeat_off">Повтор: выкл.</string>
+    <string name="player_pause">Пауза</string>
+    <string name="player_play">Воспроизвести</string>
+    <string name="player_remove_favorite">Убрать из избранного</string>
+    <string name="player_add_favorite">Добавить в избранное</string>
+    <string name="player_choose_playlist">Выбрать плейлист</string>
+    <string name="player_android_volume">ГРОМКОСТЬ МЕДИА ANDROID</string>
+    <string name="player_android_volume_help">Управляет громкостью мультимедиа Android и показывает системный индикатор громкости.</string>
+    <string name="player_volume_booster">УСИЛИТЕЛЬ ГРОМКОСТИ NEBULA</string>
+    <string name="player_volume_boost_help">100 % = без усиления. До 200 % аудиосигнал усиливается непосредственно в NEBULA; сильное усиление может вызвать искажения.</string>
+    <string name="player_no_playlists">Плейлистов пока нет. Сначала создайте плейлист в музыкальной библиотеке.</string>
+    <string name="mp3_unknown_title">Неизвестная композиция</string>
 </resources>

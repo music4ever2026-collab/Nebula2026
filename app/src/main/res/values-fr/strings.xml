@@ -258,4 +258,33 @@
     <string name="permissions_completed">L\'assistant est terminé. Vous pourrez accorder les autorisations manquantes plus tard dans les paramètres de l\'application.</string>
     <string name="permissions_optional">Facultatif – l\'application reste utilisable sans cet accès.</string>
     <string name="permissions_open_app_settings">Ouvrir les paramètres de l\'application</string>
+
+    <!-- Additional About and MP3 player translations -->
+    <string name="language_persian">Persan</string>
+    <string name="language_latvian">Letton</string>
+    <string name="about_tagline">Votre centre multimédia personnel</string>
+    <string name="about_version">Version de l’application</string>
+    <string name="about_edition">Édition</string>
+    <string name="about_developer">Développement</string>
+    <string name="about_acknowledgements_title">Avec nos remerciements à l’open source</string>
+    <string name="about_acknowledgements_intro">NEBULA utilise d’excellents logiciels et bibliothèques libres. Nous remercions les responsables de maintenance et les communautés de ces projets.</string>
+    <string name="about_licenses_note">Les textes de licence et les informations sur les composants tiers font partie de l’application ou de son code source.</string>
+    <string name="player_cover">POCHETTE</string>
+    <string name="player_skull_bass">SKULL BASS</string>
+    <string name="player_shuffle_on">Lecture aléatoire : activée</string>
+    <string name="player_shuffle_off">Lecture aléatoire : désactivée</string>
+    <string name="player_repeat_all">Répétition : tous les titres</string>
+    <string name="player_repeat_one">Répétition : titre actuel</string>
+    <string name="player_repeat_off">Répétition : désactivée</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_play">Lecture</string>
+    <string name="player_remove_favorite">Retirer des favoris</string>
+    <string name="player_add_favorite">Ajouter aux favoris</string>
+    <string name="player_choose_playlist">Choisir une playlist</string>
+    <string name="player_android_volume">VOLUME MULTIMÉDIA ANDROID</string>
+    <string name="player_android_volume_help">Contrôle le volume multimédia Android et affiche l’indicateur de volume natif.</string>
+    <string name="player_volume_booster">AMPLIFICATEUR DE VOLUME NEBULA</string>
+    <string name="player_volume_boost_help">100 % = niveau d’origine. Jusqu’à 200 %, le signal audio est amplifié dans NEBULA ; une forte amplification peut provoquer de la distorsion.</string>
+    <string name="player_no_playlists">Aucune playlist pour le moment. Créez d’abord une playlist dans la bibliothèque musicale.</string>
+    <string name="mp3_unknown_title">Titre inconnu</string>
 </resources>

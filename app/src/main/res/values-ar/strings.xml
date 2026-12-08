@@ -258,4 +258,33 @@
     <string name="permissions_completed">اكتمل مساعد الأذونات. يمكنك منح الأذونات الناقصة لاحقًا من إعدادات التطبيق.</string>
     <string name="permissions_optional">اختياري – يظل التطبيق قابلًا للاستخدام دون هذا الوصول.</string>
     <string name="permissions_open_app_settings">فتح إعدادات التطبيق</string>
+
+    <!-- Additional About and MP3 player translations -->
+    <string name="language_persian">الفارسية</string>
+    <string name="language_latvian">اللاتفية</string>
+    <string name="about_tagline">مركز الوسائط الشخصي الخاص بك</string>
+    <string name="about_version">إصدار التطبيق</string>
+    <string name="about_edition">الإصدار</string>
+    <string name="about_developer">التطوير</string>
+    <string name="about_acknowledgements_title">مع الشكر لمجتمع البرمجيات مفتوحة المصدر</string>
+    <string name="about_acknowledgements_intro">يستخدم NEBULA برامج ومكتبات مجانية رائعة. نتوجه بالشكر إلى القائمين على صيانة هذه المشاريع ومجتمعاتها.</string>
+    <string name="about_licenses_note">تُعد نصوص التراخيص ومعلومات مكونات الجهات الخارجية جزءًا من التطبيق أو من الشيفرة المصدرية.</string>
+    <string name="player_cover">الغلاف</string>
+    <string name="player_skull_bass">SKULL BASS</string>
+    <string name="player_shuffle_on">التشغيل العشوائي: مفعّل</string>
+    <string name="player_shuffle_off">التشغيل العشوائي: متوقف</string>
+    <string name="player_repeat_all">التكرار: كل المقاطع</string>
+    <string name="player_repeat_one">التكرار: المقطع الحالي</string>
+    <string name="player_repeat_off">التكرار: متوقف</string>
+    <string name="player_pause">إيقاف مؤقت</string>
+    <string name="player_play">تشغيل</string>
+    <string name="player_remove_favorite">إزالة من المفضلة</string>
+    <string name="player_add_favorite">إضافة إلى المفضلة</string>
+    <string name="player_choose_playlist">اختيار قائمة تشغيل</string>
+    <string name="player_android_volume">مستوى صوت الوسائط في ANDROID</string>
+    <string name="player_android_volume_help">يتحكم في مستوى صوت الوسائط في Android ويعرض مؤشر الصوت الأصلي.</string>
+    <string name="player_volume_booster">معزز الصوت NEBULA</string>
+    <string name="player_volume_boost_help">100٪ = دون تعزيز. حتى 200٪ يتم رفع الإشارة الصوتية داخل NEBULA؛ وقد يؤدي التعزيز القوي إلى تشويه الصوت.</string>
+    <string name="player_no_playlists">لا توجد قوائم تشغيل بعد. أنشئ قائمة أولاً في مكتبة الموسيقى.</string>
+    <string name="mp3_unknown_title">عنوان غير معروف</string>
 </resources>
