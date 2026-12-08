@@ -299,7 +299,7 @@ private fun CodecInfoDialog(onDismiss: () -> Unit) {
         title = { Text(stringResource(R.string.divx_device_codecs), color = DivxBlue, fontWeight = FontWeight.Black) },
         text = {
             Column(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.divx_video_entries), color = Color.White)
+                Text("${video.size} ${stringResource(R.string.divx_video_entries)} · ${audio.size} ${stringResource(R.string.divx_audio_entries)}", color = Color.White)
                 Text("$hardwareCount Hardware-Decoder · $softwareCount Software-Decoder", color = DivxMuted, fontSize = 12.sp)
                 Spacer(Modifier.height(10.dp))
                 LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
