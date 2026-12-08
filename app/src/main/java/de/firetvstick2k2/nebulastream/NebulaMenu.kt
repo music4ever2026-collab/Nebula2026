@@ -53,7 +53,7 @@ fun NebulaMenuDialog(
 ) {
     var page by remember { mutableStateOf("home") }
     val context = LocalContext.current
-    val currentLanguage = LocalConfiguration.current.locales[0].language.ifBlank { "de"" }
+    val currentLanguage = LocalConfiguration.current.locales[0].language.ifBlank { "de" }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MenuBlack) {
