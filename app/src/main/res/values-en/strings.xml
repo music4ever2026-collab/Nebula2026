@@ -322,4 +322,24 @@
     <string name="sleep_timer_ready">READY</string>
     <string name="sleep_timer_paused_hint">The timer is paused. You can resume or cancel it.</string>
     <string name="sleep_timer_shared_hint">One shared timer for radio, video, and audio. Radio playback is currently connected.</string>
+
+    <!-- Localized sleep-timer and radio-widget dialogs -->
+    <string name="widget_timer_remaining">Remaining: %1$s\n\nExtend or cancel the timer.</string>
+    <string name="widget_timer_extend_15">+15 min</string>
+    <string name="widget_timer_extend_30">+30 min</string>
+    <string name="widget_timer_cancel">Cancel timer</string>
+    <string name="widget_timer_custom_duration">Custom duration in minutes</string>
+    <string name="widget_timer_playback_only">Only %1$s playback will stop.</string>
+    <string name="widget_timer_close">Close</string>
+    <string name="widget_timer_start_30">30 min</string>
+    <string name="widget_timer_start">Start</string>
+    <string name="widget_timer_invalid_duration">Enter 1 to 720 minutes</string>
+    <string name="radio_unknown_station">Unknown station</string>
+    <string name="radio_favorites_empty">Favorite a station in NEBULA Radio first</string>
+    <string name="radio_favorites_count">%1$d favorites available</string>
+    <string name="radio_sleep_timer">SLEEP TIMER</string>
+    <string name="radio_sleep_timer_set">SET SLEEP TIMER</string>
+    <string name="radio_no_favorites_saved">No radio favorites saved yet. Open NEBULA Radio and tap the heart on a station.</string>
+    <string name="radio_pick_favorite">CHOOSE RADIO FAVORITE</string>
+    <string name="radio_cancel">Cancel</string>
 </resources>
