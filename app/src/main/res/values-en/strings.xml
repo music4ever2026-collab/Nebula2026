@@ -44,4 +44,17 @@
     <string name="action_timer">Timer</string>
     <string name="action_alarm">Alarm</string>
     <string name="radio_skins">Skins</string>
+
+    <string name="discovery_title">NEBULA DISCOVERY</string>
+    <string name="discovery_subtitle">Discover documentaries, reports &amp; more</string>
+    <string name="discovery_search_hint">Search documentaries, reports and knowledge</string>
+    <string name="discovery_example">e.g. universe, ocean, Egypt …</string>
+    <string name="discovery_searching">Searching …</string>
+    <string name="discovery_reset">Reset</string>
+    <string name="discovery_empty">Your documentary library is waiting for its first discoveries. Choose a topic above or start a search.</string>
+    <string name="discovery_play">Play</string>
+    <string name="discovery_save">Save</string>
+    <string name="discovery_quick_test">Quick test</string>
+    <string name="discovery_no_stream">Catalog entry – no direct stream available.</string>
+    <string name="discovery_open_source">Open original page at DOKsite</string>
 </resources>
