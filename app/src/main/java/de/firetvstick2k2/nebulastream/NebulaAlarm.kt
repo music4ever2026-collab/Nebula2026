@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import android.app.AlarmManager
+import androidx.compose.ui.res.stringResource
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -446,7 +447,7 @@ class NebulaAlarmService : Service() {
             .setAutoCancel(false)
             .setContentIntent(openPending)
             .setFullScreenIntent(openPending, true)
-            .addAction(android.R.drawable.ic_media_pause, "STOPP", stopPending)
+            .addAction(android.R.drawable.ic_media_pause, stringResource(R.string.alarm_stop), stopPending)
             .build()
     }
 
@@ -554,9 +555,9 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("RADIO-WECKER", color = Color(0xFF00A8FF), fontWeight = FontWeight.Black,
+                Text(stringResource(R.string.alarm_title), color = Color(0xFF00A8FF), fontWeight = FontWeight.Black,
                     letterSpacing = 1.8.sp, fontSize = 18.sp)
-                Text("Mehrere unabhängige Wecker für alle NEBULA-Skins",
+                Text(stringResource(R.string.alarm_subtitle),
                     color = Color(0xFF9AA9B8), fontSize = 12.sp)
             }
             Text(alarms.count { it.enabled }.toString() + " aktiv",
@@ -566,7 +567,7 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
         if (alarms.isEmpty()) {
             Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF080F1A)),
                 shape = RoundedCornerShape(14.dp)) {
-                Text("Noch keine Wecker angelegt. Über „+ Wecker hinzufügen“ kannst du deinen ersten Wecker erstellen.",
+                Text(stringResource(R.string.alarm_empty),
                     modifier = Modifier.padding(16.dp), color = Color(0xFF9AA9B8))
             }
         }
@@ -604,7 +605,7 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
                     Text(repeatText, color = Color(0xFF9AA9B8), fontSize = 12.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = { beginEditAlarm(alarm) }) {
-                            Text("Bearbeiten", color = Color(0xFF69C9FF))
+                            Text(stringResource(R.string.alarm_edit), color = Color(0xFF69C9FF))
                         }
                         TextButton(onClick = {
                             NebulaAlarmScheduler.cancel(context, alarm.id)
@@ -633,13 +634,13 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
                 shape = RoundedCornerShape(14.dp)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(if (alarms.any { it.id == editingId }) "WECKER BEARBEITEN" else "NEUER WECKER",
+                    Text(if (alarms.any { it.id == editingId }) "WECKER BEARBEITEN" else stringResource(R.string.alarm_new),
                         color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Wecker aktiv", color = Color.White, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.alarm_active), color = Color.White, modifier = Modifier.weight(1f))
                         Switch(checked = enabled, onCheckedChange = { enabled = it })
                     }
-                    Text("WECKZEIT", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.alarm_time), color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
                     OutlinedButton(onClick = {
                         TimePickerDialog(context, { _, h, m -> hour = h; minute = m },
                             hour, minute, true).show()
@@ -647,7 +648,7 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
                         Text(String.format(java.util.Locale.GERMANY, "%02d:%02d Uhr", hour, minute),
                             color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                     }
-                    Text("WIEDERHOLUNG", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.alarm_repeat), color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         weekdays.forEach { (day, label) ->
                             val selected = day in days
@@ -665,18 +666,18 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
                             }
                         }
                     }
-                    Text(if (days.isEmpty()) "Einmalig – der Wecker deaktiviert sich nach dem Klingeln."
+                    Text(if (days.isEmpty()) stringResource(R.string.alarm_once)
                         else "Wiederholt an den ausgewählten Tagen.",
                         color = Color(0xFF9AA9B8), fontSize = 12.sp)
-                    Text("HAUPTSENDER", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.alarm_main_station), color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
                     OutlinedButton(onClick = {
                         favorites = loadAlarmFavorites(context)
                         showStationPicker = true
                     }, modifier = Modifier.fillMaxWidth()) {
-                        Text(selectedStation?.name ?: "Radiosender aus Favoriten auswählen",
+                        Text(selectedStation?.name ?: stringResource(R.string.alarm_choose_station),
                             color = if (selectedStation == null) Color(0xFFFFCC80) else Color.White)
                     }
-                    Text("ERSATZTON BEI STREAM-AUSFALL",
+                    Text(stringResource(R.string.alarm_fallback),
                         color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
                     OutlinedButton(onClick = {
                         val pick = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
@@ -737,20 +738,20 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
         }
 
         if (!exactAllowed) {
-            Text("Für minutengenaue Weckzeiten braucht NEBULA den Android-Zugriff „Alarme & Erinnerungen“.",
+            Text(stringResource(R.string.alarm_exact_permission),
                 color = Color(0xFFFFCC80), fontSize = 12.sp)
             OutlinedButton(onClick = { NebulaAlarmScheduler.requestExactAccess(context) },
                 modifier = Modifier.fillMaxWidth()) {
-                Text("Exakte Wecker-Berechtigung öffnen")
+                Text(stringResource(R.string.alarm_open_permission))
             }
         }
         if (!notificationsAllowed) {
-            Text("Mitteilungen erlauben, damit Android den aktiven Wecker sichtbar anzeigen kann.",
+            Text(stringResource(R.string.alarm_notification_permission),
                 color = Color(0xFFFFCC80), fontSize = 12.sp)
             OutlinedButton(onClick = {
                 if (Build.VERSION.SDK_INT >= 33)
                     notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-            }, modifier = Modifier.fillMaxWidth()) { Text("Mitteilungen erlauben") }
+            }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.alarm_allow_notifications)) }
         }
         Text(status, color = Color(0xFF69C9FF), style = MaterialTheme.typography.bodySmall)
     }
@@ -758,10 +759,10 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
     if (showStationPicker) {
         AlertDialog(
             onDismissRequest = { showStationPicker = false },
-            title = { Text("Hauptsender auswählen", color = Color(0xFF00A8FF)) },
+            title = { Text(stringResource(R.string.alarm_choose_main_station), color = Color(0xFF00A8FF)) },
             text = {
                 if (favorites.isEmpty()) {
-                    Text("Noch keine Radiofavoriten vorhanden. Füge zuerst im Radio einen Sender zu deinen Favoriten hinzu.")
+                    Text(stringResource(R.string.alarm_no_favorites))
                 } else {
                     Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -807,7 +808,7 @@ fun NebulaAlarmRingingScreen(onStop: () -> Unit) {
         Spacer(Modifier.size(28.dp))
         Text("NEBULA", color = Color(0xFF00A8FF), fontSize = 18.sp,
             fontWeight = FontWeight.Black, letterSpacing = 5.sp)
-        Text("GUTEN MORGEN", color = Color.White, fontSize = 30.sp,
+        Text(stringResource(R.string.alarm_good_morning), color = Color.White, fontSize = 30.sp,
             fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
         Text(station, color = Color(0xFF69C9FF), fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(
@@ -820,7 +821,7 @@ fun NebulaAlarmRingingScreen(onStop: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF087BFF))
         ) {
-            Text("STOPP", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+            Text(stringResource(R.string.alarm_stop), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
         }
     }
 }
