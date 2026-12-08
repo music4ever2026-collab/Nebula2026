@@ -255,7 +255,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 FilterChip(selected = selectedPlaylist != null, onClick = { showPlaylistManager = true },
                     label = { Text(stringResource(R.string.music_tab_playlists)) })
                 FilterChip(selected = libraryMode == tracksMode, onClick = {
-                    libraryMode = stringResource(R.string.music_tab_tracks); selectedAlbum = null; selectedArtist = null
+                    libraryMode = tracksMode; selectedAlbum = null; selectedArtist = null
                 }, label = { Text(stringResource(R.string.music_tab_tracks)) })
                 FilterChip(selected = libraryMode == "Albums", onClick = {
                     libraryMode = "Albums"; selectedAlbum = null; selectedArtist = null
@@ -606,7 +606,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f).clickable {
                                     selectedPlaylist = playlist.name; folderFilter = null
-                                    libraryMode = stringResource(R.string.music_tab_tracks); showFavorites = false; addingToPlaylist = false
+                                    libraryMode = tracksMode; showFavorites = false; addingToPlaylist = false
                                     selectedIds = emptySet(); showPlaylistManager = false
                                 }.padding(vertical = 6.dp)) {
                                     Text(playlist.name, color = Color.White, fontSize = 13.sp)
