@@ -170,4 +170,26 @@
     <string name="eq_less_details">МЕНЬШЕ ДЕТАЛЕЙ</string>
     <string name="eq_flat_reset">СБРОС / ПЛОСКО</string>
     <string name="eq_neutral">НЕЙТРАЛЬНО</string>
+
+    <string name="tv_update_off">Автообновление: выключено</string>
+    <string name="tv_refresh_stations">Обновить список станций</string>
+    <string name="tv_search_hint">Поиск станции или слова …</string>
+    <string name="tv_loading_live">Загрузка NEBULA Live TV …</string>
+    <string name="tv_loading_playlist">Чтение плейлиста …</string>
+    <string name="tv_play">Воспроизвести  ›</string>
+    <string name="playlist_add_url">Добавить плейлист по URL</string>
+    <string name="playlist_url_name">Название плейлиста</string>
+    <string name="playlist_url_hint">https://…/playlist.m3u</string>
+    <string name="playlist_import">Импортировать</string>
+    <string name="playlist_name_title">Назвать плейлист</string>
+    <string name="playlist_rename_title">Переименовать плейлист</string>
+    <string name="playlist_new_name">Новое название</string>
+    <string name="playlist_delete_confirm">Удалить плейлист?</string>
+    <string name="playlist_delete_final">Удалить навсегда</string>
+    <string name="playlist_cancel">Отмена</string>
+    <string name="playlist_save">Сохранить</string>
+    <string name="playlist_import_error">Ошибка импорта</string>
+    <string name="playlist_empty">Нет плейлистов</string>
+    <string name="playlist_update">Обновить</string>
+    <string name="playlist_update_auto">Автообновление</string>
 </resources>
