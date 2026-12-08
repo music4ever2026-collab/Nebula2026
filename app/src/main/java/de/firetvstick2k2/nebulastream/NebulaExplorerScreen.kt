@@ -202,12 +202,14 @@ fun NebulaExplorerScreen() {
 
     val requestManageStorage = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         storagePermissionGranted = hasExplorerStorageAccess(context)
-        status = if (storagePermissionGranted) "Erweiterter Speicherzugriff freigegeben."
-            else "Kein erweiterter Zugriff. Bitte Ordner über SAF auswählen oder Berechtigung erteilen."
-        if (storagePermissionGranted) {
+        if (canUseDirectInternalStorage(context)) {
+            status = "Erweiterter Speicherzugriff freigegeben."
             val root = defaultExplorerInternalPane()
             setPane(activePane, root)
             refreshPane(activePane, root)
+        } else {
+            status = "Direkter Speicherzugriff nicht verfügbar. Bitte den gewünschten Speicherordner auswählen."
+            treePicker.launch(active.treeUri)
         }
     }
 
@@ -217,15 +219,19 @@ fun NebulaExplorerScreen() {
                 Uri.parse("package:" + context.packageName))
             runCatching { requestManageStorage.launch(intent) }
                 .onFailure {
-                    status = "Android-Einstellungsdialog nicht verfügbar. Ordnerfreigabe über SAF verwenden."
+                    status = "Android-Einstellungsdialog nicht verfügbar. Bitte Speicherordner über SAF auswählen."
                     treePicker.launch(active.treeUri)
                 }
-        } else {
+        } else if (canUseDirectInternalStorage(context)) {
             storagePermissionGranted = hasExplorerStorageAccess(context)
             val root = defaultExplorerInternalPane()
             setPane(activePane, root)
             refreshPane(activePane, root)
-            if (!storagePermissionGranted) status = "Für vollständigen Dateizugriff bitte Android-Speicherzugriff freigeben oder SAF verwenden."
+            status = "Interner Speicher ist direkt verfügbar."
+        } else {
+            storagePermissionGranted = hasExplorerStorageAccess(context)
+            status = "Direkter Zugriff nicht möglich. Bitte den gewünschten Speicherordner freigeben."
+            treePicker.launch(active.treeUri)
         }
     }
 
