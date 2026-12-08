@@ -27,4 +27,6 @@
     <string name="menu_library">Media library &amp; local media</string>
     <string name="menu_vpn">VPN connection</string>
     <string name="menu_future_hint">These sections are planned and will be enabled in later development steps.</string>
+    <string name="language_russian">Russian</string>
+    <string name="language_chechen">Chechen</string>
 </resources>
