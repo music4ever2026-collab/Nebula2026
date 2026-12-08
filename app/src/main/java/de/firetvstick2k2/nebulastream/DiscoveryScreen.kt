@@ -172,7 +172,7 @@ internal object DocumentaryDiscoveryRepository {
                     val stream = sequenceOf("url_video_hd", "url_video", "url_video_low")
                         .map { row.optString(it) }.firstOrNull { it.startsWith("http") }.orEmpty()
                     if (stream.isBlank()) return@mapNotNull null
-                    val title = row.optString("title").ifBlank { stringResource(R.string.discovery_search_hint) }
+                    val title = row.optString("title").ifBlank { "Ohne Titel" }
                     DocumentaryItem(
                         title = title,
                         topic = row.optString("topic"),
@@ -239,8 +239,8 @@ internal fun NebulaDiscoveryScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    var query by remember { mutableStateOf(stringResource(R.string.discovery_search_hint)) }
-    var selectedCategory by remember { mutableStateOf(stringResource(R.string.menu_media)) }
+    var query by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf("Medien") }
     var results by remember { mutableStateOf<List<DocumentaryItem>>(emptyList()) }
     var checks by remember { mutableStateOf<Map<String, StreamCheckResult>>(emptyMap()) }
     var searching by remember { mutableStateOf(false) }
@@ -305,7 +305,7 @@ internal fun NebulaDiscoveryScreen(
                     enabled = !searching && query.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(containerColor = DiscoveryBlue, contentColor = Color.Black)
                 ) { Text(if (searching) stringResource(R.string.discovery_searching) else stringResource(R.string.action_search)) }
-                TextButton(onClick = { query = stringResource(R.string.discovery_search_hint); selectedCategory = stringResource(R.string.menu_media); runSearch(stringResource(R.string.discovery_search_hint)) }) {
+                TextButton(onClick = { query = ""; selectedCategory = "Medien"; runSearch("") }) {
                     Text(stringResource(R.string.discovery_reset), color = DiscoveryBlue)
                 }
             }
