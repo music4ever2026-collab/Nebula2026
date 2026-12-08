@@ -206,4 +206,25 @@
     <string name="playlist_empty">Aucune playlist disponible</string>
     <string name="playlist_update">Actualiser</string>
     <string name="playlist_update_auto">Mises à jour automatiques</string>
+
+    <string name="alarm_title">RÉVEIL RADIO</string>
+    <string name="alarm_subtitle">Plusieurs alarmes indépendantes pour tous les skins NEBULA</string>
+    <string name="alarm_empty">Aucune alarme. Utilisez « + Ajouter une alarme » pour en créer une.</string>
+    <string name="alarm_edit">Modifier</string>
+    <string name="alarm_new">NOUVELLE ALARME</string>
+    <string name="alarm_active">Alarme activée</string>
+    <string name="alarm_time">HEURE DE L’ALARME</string>
+    <string name="alarm_repeat">RÉPÉTITION</string>
+    <string name="alarm_once">Une fois – l’alarme se désactive après avoir sonné.</string>
+    <string name="alarm_main_station">STATION PRINCIPALE</string>
+    <string name="alarm_choose_station">Choisir une station radio parmi les favoris</string>
+    <string name="alarm_fallback">SON DE SECOURS SI LE FLUX ÉCHOUE</string>
+    <string name="alarm_exact_permission">Pour une alarme précise à la minute, NEBULA a besoin de l’accès Android « Alarmes et rappels ».</string>
+    <string name="alarm_open_permission">Ouvrir l’autorisation d’alarme exacte</string>
+    <string name="alarm_notification_permission">Autorisez les notifications pour afficher l’alarme active.</string>
+    <string name="alarm_allow_notifications">Autoriser les notifications</string>
+    <string name="alarm_choose_main_station">Choisir la station principale</string>
+    <string name="alarm_no_favorites">Aucun favori radio. Ajoutez d’abord une station aux favoris dans Radio.</string>
+    <string name="alarm_good_morning">BONJOUR</string>
+    <string name="alarm_stop">ARRÊTER</string>
 </resources>
