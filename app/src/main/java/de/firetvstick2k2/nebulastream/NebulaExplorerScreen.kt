@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import android.content.Context
+import androidx.compose.ui.res.stringResource
 import android.os.Environment
 import android.Manifest
 import android.content.pm.PackageManager
@@ -107,7 +108,7 @@ fun NebulaExplorerScreen() {
     var selectedIds by rememberSaveable { mutableStateOf(setOf<String>()) }
     var clipboardEntries by remember { mutableStateOf<List<Pair<ExplorerPaneState, ExplorerEntry>>>(emptyList()) }
     var query by rememberSaveable { mutableStateOf("") }
-    var sortMode by rememberSaveable { mutableStateOf("Name") }
+    var sortMode by rememberSaveable { mutableStateOf(stringResource(R.string.explorer_name)) }
     var descending by rememberSaveable { mutableStateOf(false) }
     var foldersFirst by rememberSaveable { mutableStateOf(true) }
     var gridView by rememberSaveable { mutableStateOf(false) }
@@ -179,7 +180,7 @@ fun NebulaExplorerScreen() {
                 context.contentResolver.takePersistableUriPermission(uri, flags)
             }
             val rootId = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrDefault("")
-            val root = ExplorerPaneState(tree = uri.toString(), documentId = rootId, documentIds = listOf(rootId), rootName = uri.lastPathSegment?.substringAfterLast(':') ?: "Speicher")
+            val root = ExplorerPaneState(tree = uri.toString(), documentId = rootId, documentIds = listOf(rootId), rootName = uri.lastPathSegment?.substringAfterLast(':') ?: stringResource(R.string.explorer_storage))
             setPane(activePane, root)
             refreshPane(activePane, root)
         }
@@ -264,8 +265,8 @@ fun NebulaExplorerScreen() {
     Column(Modifier.fillMaxSize().background(ExplorerBlack).padding(horizontal = 10.dp, vertical = 8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("EXPLORER", color = ExplorerBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                Text("Dateiverwaltung", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.explorer_title), color = ExplorerBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                Text(stringResource(R.string.explorer_file_management), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
             }
             Column(horizontalAlignment = Alignment.End) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -273,7 +274,7 @@ fun NebulaExplorerScreen() {
                         Row(Modifier.clickable { requestAllFilesAccessOrSaf() }.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Storage, null, tint = ExplorerBlue, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(5.dp))
-                            Text("Speicher", color = Color.White, fontSize = 11.sp)
+                            Text(stringResource(R.string.explorer_storage), color = Color.White, fontSize = 11.sp)
                         }
                     }
                     Surface(color = ExplorerPanel, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, ExplorerBlue.copy(alpha = .45f))) {
@@ -312,12 +313,12 @@ fun NebulaExplorerScreen() {
                     Spacer(Modifier.width(7.dp))
                     BasicTextField(query, { query = it }, modifier = Modifier.weight(1f), singleLine = true,
                         textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 13.sp),
-                        decorationBox = { inner -> if (query.isEmpty()) Text("Dateien suchen …", color = ExplorerMuted, fontSize = 13.sp); inner() })
+                        decorationBox = { inner -> if (query.isEmpty()) Text(stringResource(R.string.explorer_search_files), color = ExplorerMuted, fontSize = 13.sp); inner() })
                 }
             }
             Spacer(Modifier.width(7.dp))
             TextButton(onClick = { gridView = !gridView }) {
-                Text(if (gridView) "Liste" else "Kacheln", color = ExplorerBlue, fontSize = 11.sp)
+                Text(if (gridView) stringResource(R.string.explorer_list) else stringResource(R.string.explorer_tiles), color = ExplorerBlue, fontSize = 11.sp)
             }
             Box {
                 IconButton(onClick = { showSortMenu = true }) {
@@ -325,17 +326,17 @@ fun NebulaExplorerScreen() {
                 }
                 DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false },
                     modifier = Modifier.background(ExplorerPanel)) {
-                    Text("Sortierreihenfolge", color = Color.White, fontWeight = FontWeight.Bold,
+                    Text(stringResource(R.string.explorer_sort_order), color = Color.White, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
-                    listOf("Name", "Datum", "Größe", "Typ").forEach { option ->
+                    listOf(stringResource(R.string.explorer_name), "Datum", "Größe", "Typ").forEach { option ->
                         DropdownMenuItem(text = { Text(option, color = if (sortMode == option) ExplorerBlue else Color.White) },
                             onClick = { sortMode = option; descending = false; selectedIds = emptySet(); showSortMenu = false })
                     }
                     HorizontalDivider(color = ExplorerBlue.copy(alpha = .25f))
-                    DropdownMenuItem(text = { Text("Absteigend", color = Color.White) },
+                    DropdownMenuItem(text = { Text(stringResource(R.string.explorer_descending), color = Color.White) },
                         trailingIcon = { Checkbox(checked = descending, onCheckedChange = { descending = it }, colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue)) },
                         onClick = { descending = !descending })
-                    DropdownMenuItem(text = { Text("Ordner zuerst", color = Color.White) },
+                    DropdownMenuItem(text = { Text(stringResource(R.string.explorer_folders_first), color = Color.White) },
                         trailingIcon = { Checkbox(checked = foldersFirst, onCheckedChange = { foldersFirst = it }, colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue)) },
                         onClick = { foldersFirst = !foldersFirst })
 
@@ -347,7 +348,7 @@ fun NebulaExplorerScreen() {
             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ExplorerPane(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
-                    title = "FENSTER 1", pane = left, items = leftItems, loading = leftLoading,
+                    title = stringResource(R.string.explorer_window_one), pane = left, items = leftItems, loading = leftLoading,
                     active = activePane == 0, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                     onActivate = { activePane = 0; selectedIds = emptySet() },
                     onOpen = { entry -> if (entry.isDirectory) {
@@ -364,7 +365,7 @@ fun NebulaExplorerScreen() {
                 )
                 ExplorerPane(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
-                    title = "FENSTER 2", pane = right, items = rightItems, loading = rightLoading,
+                    title = stringResource(R.string.explorer_window_two), pane = right, items = rightItems, loading = rightLoading,
                     active = activePane == 1, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                     onActivate = { activePane = 1; selectedIds = emptySet() },
                     onOpen = { entry -> if (entry.isDirectory) {
@@ -383,7 +384,7 @@ fun NebulaExplorerScreen() {
         } else {
             ExplorerPane(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                title = if (activePane == 0) "FENSTER 1" else "FENSTER 2",
+                title = if (activePane == 0) stringResource(R.string.explorer_window_one) else stringResource(R.string.explorer_window_two),
                 pane = active, items = activeItems, loading = activeLoading, active = true,
                 selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                 onActivate = {}, onOpen = { entry -> if (entry.isDirectory) {
@@ -399,14 +400,14 @@ fun NebulaExplorerScreen() {
                 onPickRoot = { treePicker.launch(active.treeUri) }
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                TextButton(onClick = { activePane = 0; selectedIds = emptySet() }) { Text("Fenster 1", color = if (activePane == 0) ExplorerBlue else ExplorerMuted) }
-                TextButton(onClick = { activePane = 1; selectedIds = emptySet() }) { Text("Fenster 2", color = if (activePane == 1) ExplorerBlue else ExplorerMuted) }
+                TextButton(onClick = { activePane = 0; selectedIds = emptySet() }) { Text(stringResource(R.string.explorer_window_one), color = if (activePane == 0) ExplorerBlue else ExplorerMuted) }
+                TextButton(onClick = { activePane = 1; selectedIds = emptySet() }) { Text(stringResource(R.string.explorer_window_two), color = if (activePane == 1) ExplorerBlue else ExplorerMuted) }
             }
         }
         Spacer(Modifier.height(7.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
             ExplorerAction("Neu", Icons.Default.CreateNewFolder, enabled = active.ready && !busy) { nameValue = ""; dialog = "new" }
-            ExplorerAction("Umbenennen", Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
+            ExplorerAction(stringResource(R.string.explorer_rename), Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
                 nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
             }
             ExplorerAction("Kopieren", Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && !busy) {
@@ -433,7 +434,7 @@ fun NebulaExplorerScreen() {
                 infoDirectorySize = null
                 infoEntry = activeItems.firstOrNull { it.id in selectedIds }
             }
-            ExplorerAction("Löschen", Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
+            ExplorerAction(stringResource(R.string.menu_delete), Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
             ExplorerAction("Archiv", Icons.Default.Folder, enabled = selectedIds.isNotEmpty() && !busy) {
                 archiveName = activeItems.firstOrNull { it.id in selectedIds }?.name?.substringBeforeLast('.')?.ifBlank { "NEBULA_Archiv" } ?: "NEBULA_Archiv"
                 dialog = "archive"
@@ -461,10 +462,10 @@ fun NebulaExplorerScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(currentEntry.name, color = ExplorerBlue, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(if (editorPreview && isHtml) "HTML-Vorschau" else "Texteditor · UTF-8", color = ExplorerMuted, fontSize = 10.sp)
+                            Text(if (editorPreview && isHtml) stringResource(R.string.explorer_html_preview) else "Texteditor · UTF-8", color = ExplorerMuted, fontSize = 10.sp)
                         }
                         if (isHtml) TextButton(onClick = { editorPreview = !editorPreview }) {
-                            Text(if (editorPreview) "Quelltext" else "Vorschau", color = ExplorerBlue)
+                            Text(if (editorPreview) stringResource(R.string.explorer_source) else stringResource(R.string.explorer_preview), color = ExplorerBlue)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -489,17 +490,17 @@ fun NebulaExplorerScreen() {
                             modifier = Modifier.weight(1f).fillMaxWidth().background(ExplorerPanel, RoundedCornerShape(8.dp)).padding(10.dp),
                             textStyle = androidx.compose.ui.text.TextStyle(color = Color(0xFFE5EDF5), fontSize = 13.sp,
                                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
-                            decorationBox = { inner -> Box(Modifier.fillMaxSize()) { if (editorText.isEmpty()) Text("Dateiinhalt …", color = ExplorerMuted); inner() } }
+                            decorationBox = { inner -> Box(Modifier.fillMaxSize()) { if (editorText.isEmpty()) Text(stringResource(R.string.explorer_file_content), color = ExplorerMuted); inner() } }
                         )
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = { editorEntry = null; editorPane = null; editorPreview = false }) {
-                            Text("Schließen", color = ExplorerMuted)
+                            Text(stringResource(R.string.action_close), color = ExplorerMuted)
                         }
                         TextButton(enabled = !editorPreview, onClick = {
                             val content = editorText
-                            runOperation("Speichern", onSuccess = { editorEntry = null; editorPane = null }) {
+                            runOperation(stringResource(R.string.action_save), onSuccess = { editorEntry = null; editorPane = null }) {
                                 if (currentPane.filePath.isNotBlank()) {
                                     File(currentEntry.id).outputStream().use { it.write(content.toByteArray(Charsets.UTF_8)) }
                                 } else if (currentPane.adbPath.isNotBlank()) {
@@ -513,7 +514,7 @@ fun NebulaExplorerScreen() {
                                     } ?: error("Datei kann nicht gespeichert werden.")
                                 }
                             }
-                        }) { Text("Speichern", color = ExplorerBlue) }
+                        }) { Text(stringResource(R.string.action_save), color = ExplorerBlue) }
                     }
                 }
             }
@@ -526,7 +527,7 @@ fun NebulaExplorerScreen() {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     AsyncImage(model = entry.uri, contentDescription = entry.name, modifier = Modifier.fillMaxSize())
                     TextButton(onClick = { imageEntry = null }, modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)) {
-                        Text("Schließen", color = Color.White)
+                        Text(stringResource(R.string.action_close), color = Color.White)
                     }
                     Text(entry.name, color = Color.White, fontSize = 11.sp,
                         modifier = Modifier.align(Alignment.BottomCenter).background(Color.Black.copy(alpha = .65f)).fillMaxWidth().padding(10.dp))
@@ -561,11 +562,11 @@ fun NebulaExplorerScreen() {
         AlertDialog(
             onDismissRequest = { infoEntry = null; infoPane = null },
             containerColor = ExplorerPanel,
-            title = { Text("Dateiinformation", color = ExplorerBlue) },
+            title = { Text(stringResource(R.string.explorer_file_info), color = ExplorerBlue) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(entry.name, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("Typ: ${if (entry.isDirectory) "Ordner" else entry.mimeType}", color = ExplorerMuted)
+                    Text("Typ: ${if (entry.isDirectory) stringResource(R.string.menu_media) else entry.mimeType}", color = ExplorerMuted)
                     Text(
                         "Größe: " + when {
                             infoSizeLoading -> "wird berechnet …"
@@ -574,11 +575,11 @@ fun NebulaExplorerScreen() {
                         },
                         color = ExplorerMuted
                     )
-                    Text("Geändert: ${if (entry.modified > 0) java.text.DateFormat.getDateTimeInstance().format(java.util.Date(entry.modified)) else "Unbekannt"}", color = ExplorerMuted)
-                    Text("Pfad: $infoPath", color = ExplorerMuted, fontSize = 10.sp)
+                    Text("${stringResource(R.string.explorer_modified)} ${if (entry.modified > 0) java.text.DateFormat.getDateTimeInstance().format(java.util.Date(entry.modified)) else "Unknown"}", color = ExplorerMuted)
+                    Text("${stringResource(R.string.explorer_path)} $infoPath", color = ExplorerMuted, fontSize = 10.sp)
                 }
             },
-            confirmButton = { TextButton(onClick = { infoEntry = null; infoPane = null }) { Text("Schließen", color = ExplorerBlue) } }
+            confirmButton = { TextButton(onClick = { infoEntry = null; infoPane = null }) { Text(stringResource(R.string.action_close), color = ExplorerBlue) } }
         )
     }
 
@@ -591,22 +592,22 @@ fun NebulaExplorerScreen() {
                     TextButton(onClick = { showAdbRoots = false; val root = ExplorerPaneState(documentId = path, rootName = label, adbPath = path); setPane(activePane, root); refreshPane(activePane, root) }) { Text(label, color = ExplorerBlue) }
                 }
             } },
-            confirmButton = { TextButton(onClick = { showAdbRoots = false }) { Text("Schließen", color = ExplorerMuted) } })
+            confirmButton = { TextButton(onClick = { showAdbRoots = false }) { Text(stringResource(R.string.action_close), color = ExplorerMuted) } })
     }
 
     if (dialog == "new" || dialog == "rename") {
         AlertDialog(
             onDismissRequest = { dialog = null },
             containerColor = ExplorerPanel,
-            title = { Text(if (dialog == "new") "Neuer Ordner" else "Umbenennen", color = Color.White) },
+            title = { Text(if (dialog == "new") stringResource(R.string.explorer_new_folder) else stringResource(R.string.explorer_rename), color = Color.White) },
             text = { OutlinedTextField(value = nameValue, onValueChange = { nameValue = it }, singleLine = true,
-                label = { Text("Name") }, colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ExplorerBlue, focusedLabelColor = ExplorerBlue)) },
+                label = { Text(stringResource(R.string.explorer_name)) }, colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ExplorerBlue, focusedLabelColor = ExplorerBlue)) },
             confirmButton = {
                 TextButton(onClick = {
                     val action = dialog
                     val value = nameValue.trim()
                     dialog = null
-                    if (value.isNotBlank()) runOperation(if (action == "new") "Ordner anlegen" else "Umbenennen") {
+                    if (value.isNotBlank()) runOperation(if (action == "new") "Ordner anlegen" else stringResource(R.string.explorer_rename)) {
                         if (action == "new") {
                             when {
                                 active.filePath.isNotBlank() -> check(File(active.filePath, value).mkdirs()) { "Ordner konnte nicht angelegt werden" }
@@ -624,9 +625,9 @@ fun NebulaExplorerScreen() {
                             }
                         }
                     }
-                }) { Text("Speichern", color = ExplorerBlue) }
+                }) { Text(stringResource(R.string.action_save), color = ExplorerBlue) }
             },
-            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Abbrechen", color = ExplorerMuted) } }
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.action_cancel), color = ExplorerMuted) } }
         )
     }
     if (dialog == "archive") {
@@ -635,10 +636,10 @@ fun NebulaExplorerScreen() {
         AlertDialog(
             onDismissRequest = { dialog = null; archivePassword = "" },
             containerColor = ExplorerPanel,
-            title = { Text("Archive verwalten", color = Color.White) },
+            title = { Text(stringResource(R.string.explorer_archive_manage), color = Color.White) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Auswahl packen", color = ExplorerBlue, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.explorer_pack_selection), color = ExplorerBlue, fontWeight = FontWeight.Bold)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         listOf("ZIP", "7Z").forEach { format ->
                             Row(Modifier.clickable { archiveFormat = format }.padding(end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -647,10 +648,10 @@ fun NebulaExplorerScreen() {
                             }
                         }
                     }
-                    OutlinedTextField(value = archiveName, onValueChange = { archiveName = it }, singleLine = true, label = { Text("Archivname") })
+                    OutlinedTextField(value = archiveName, onValueChange = { archiveName = it }, singleLine = true, label = { Text(stringResource(R.string.explorer_archive_name)) })
                     Text("Packstufe: $compressionLevel · " + when (compressionLevel) { 0 -> "Nur speichern"; 1, 2 -> "Schnell"; 3, 4, 5, 6 -> "Normal"; 7, 8 -> "Hoch"; else -> "Maximum" }, color = ExplorerMuted, fontSize = 12.sp)
                     Slider(value = compressionLevel.toFloat(), onValueChange = { compressionLevel = it.toInt().coerceIn(0, 9) }, valueRange = 0f..9f, steps = 8)
-                    OutlinedTextField(value = archivePassword, onValueChange = { archivePassword = it }, singleLine = true, label = { Text("Passwort (optional)") })
+                    OutlinedTextField(value = archivePassword, onValueChange = { archivePassword = it }, singleLine = true, label = { Text(stringResource(R.string.explorer_password_optional)) })
                     if (archiveFormat == "7Z") Text("7z-Verschlüsselung beim Erstellen wird von der verwendeten Bibliothek nicht unterstützt.", color = ExplorerMuted, fontSize = 10.sp)
                     if (selectedArchive != null) {
                         Divider(color = ExplorerBlue.copy(alpha = .25f))
@@ -664,7 +665,7 @@ fun NebulaExplorerScreen() {
                                     else -> extractExplorerZip(context, active, selectedArchive, password?.toCharArray())
                                 }
                             }
-                        }) { Text("Ausgewähltes Archiv hier entpacken", color = ExplorerBlue) }
+                        }) { Text(stringResource(R.string.explorer_extract_here), color = ExplorerBlue) }
                     }
                 }
             },
@@ -676,22 +677,22 @@ fun NebulaExplorerScreen() {
                     if (archiveFormat == "7Z") createExplorerSevenZip(context, active, selected, name, compressionLevel)
                     else createExplorerZip(context, active, selected, name, compressionLevel, archivePassword.takeIf { it.isNotEmpty() }?.toCharArray())
                 }
-            }) { Text("Packen", color = ExplorerBlue) } },
-            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Schließen", color = ExplorerMuted) } }
+            }) { Text(stringResource(R.string.explorer_pack), color = ExplorerBlue) } },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.action_close), color = ExplorerMuted) } }
         )
     }
     if (dialog == "delete") {
         AlertDialog(
             onDismissRequest = { dialog = null }, containerColor = ExplorerPanel,
-            title = { Text("Ausgewählte Elemente löschen?", color = Color.White) },
+            title = { Text(stringResource(R.string.explorer_delete_selected), color = Color.White) },
             text = { Text("${selectedIds.size} Element(e) werden gelöscht. Dieser Vorgang kann nicht rückgängig gemacht werden.", color = ExplorerMuted) },
             confirmButton = { TextButton(onClick = {
                 dialog = null
-                runOperation("Löschen") {
+                runOperation(stringResource(R.string.menu_delete)) {
                     activeItems.filter { it.id in selectedIds }.forEach { deleteExplorerEntryFromPane(context, active, it) }
                 }
-            }) { Text("Löschen", color = Color(0xFFFF6B6B)) } },
-            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Abbrechen", color = ExplorerMuted) } }
+            }) { Text(stringResource(R.string.menu_delete), color = Color(0xFFFF6B6B)) } },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.action_cancel), color = ExplorerMuted) } }
         )
     }
 }
@@ -749,12 +750,12 @@ private fun ExplorerPane(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Default.Storage, null, tint = ExplorerBlue, modifier = Modifier.size(42.dp))
                     Spacer(Modifier.height(8.dp))
-                    Text("Speicher auswählen", color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("Intern · SD-Karte · USB (wenn verfügbar)", color = ExplorerMuted, fontSize = 10.sp)
+                    Text(stringResource(R.string.explorer_select_storage), color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.explorer_storage_options), color = ExplorerMuted, fontSize = 10.sp)
                 }
             }
             visible.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(if (query.isBlank()) "Dieser Ordner ist leer" else "Keine Treffer", color = ExplorerMuted, fontSize = 12.sp)
+                Text(if (query.isBlank()) stringResource(R.string.explorer_folder_empty) else stringResource(R.string.explorer_no_results), color = ExplorerMuted, fontSize = 12.sp)
             }
             else -> if (gridView) {
                 LazyVerticalGrid(columns = GridCells.Adaptive(112.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp),
