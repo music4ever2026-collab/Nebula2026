@@ -273,4 +273,18 @@
     <string name="player_volume_boost_help">100 % = без усиления. До 200 % аудиосигнал усиливается непосредственно в NEBULA; сильное усиление может вызвать искажения.</string>
     <string name="player_no_playlists">Плейлистов пока нет. Сначала создайте плейлист в музыкальной библиотеке.</string>
     <string name="mp3_unknown_title">Неизвестная композиция</string>
+
+    <!-- Localized home-screen widget labels and accessibility descriptions -->
+    <string name="widget_mp3_album_cover">Обложка альбома</string>
+    <string name="widget_mp3_ready">Готово к воспроизведению</string>
+    <string name="widget_previous_track">Предыдущий трек</string>
+    <string name="widget_next_track">Следующий трек</string>
+    <string name="widget_play_pause">Воспроизвести или приостановить</string>
+    <string name="widget_choose_playlist">Выбрать плейлист</string>
+    <string name="widget_sleep_timer_set">УСТАНОВИТЬ ТАЙМЕР СНА</string>
+    <string name="widget_radio_logo">Интернет-радио NEBULA</string>
+    <string name="widget_radio_choose_station">Выбрать станцию</string>
+    <string name="widget_radio_favorites_available">Избранное доступно</string>
+    <string name="widget_radio_search_choose">Найти или выбрать станцию</string>
+    <string name="widget_radio_stop">Остановить радио</string>
 </resources>
