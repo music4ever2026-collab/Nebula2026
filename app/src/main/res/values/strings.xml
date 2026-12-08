@@ -327,4 +327,9 @@
     <string name="sleep_timer_start">Timer starten</string>
     <string name="sleep_timer_cancel">Abbrechen</string>
     <string name="sleep_timer_running_hint">Der Timer läuft app-weit – auch beim Wechsel der NEBULA-Skins.</string>
+    <string name="sleep_timer_remaining">ZEIT VERBLEIBEND</string>
+    <string name="sleep_timer_paused_status">TIMER PAUSIERT</string>
+    <string name="sleep_timer_ready">BEREIT</string>
+    <string name="sleep_timer_paused_hint">Der Timer ist angehalten. Du kannst ihn fortsetzen oder abbrechen.</string>
+    <string name="sleep_timer_shared_hint">Ein gemeinsamer Timer für Radio, Video und Audio. Aktuell ist die Radio-Wiedergabe angebunden.</string>
 </resources>
