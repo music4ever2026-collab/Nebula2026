@@ -44,4 +44,17 @@
     <string name="action_timer">Minuterie</string>
     <string name="action_alarm">Réveil</string>
     <string name="radio_skins">Thèmes</string>
+
+    <string name="discovery_title">NEBULA DISCOVERY</string>
+    <string name="discovery_subtitle">Découvrez des documentaires, reportages et plus</string>
+    <string name="discovery_search_hint">Rechercher des documentaires et des connaissances</string>
+    <string name="discovery_example">ex. univers, océan, Égypte …</string>
+    <string name="discovery_searching">Recherche …</string>
+    <string name="discovery_reset">Réinitialiser</string>
+    <string name="discovery_empty">Votre bibliothèque documentaire attend ses premières découvertes. Choisissez un thème ou lancez une recherche.</string>
+    <string name="discovery_play">Lire</string>
+    <string name="discovery_save">Enregistrer</string>
+    <string name="discovery_quick_test">Test rapide</string>
+    <string name="discovery_no_stream">Entrée de catalogue – aucun flux direct disponible.</string>
+    <string name="discovery_open_source">Ouvrir la page originale sur DOKsite</string>
 </resources>
