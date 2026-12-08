@@ -238,4 +238,6 @@
     <string name="alarm_good_morning">GUTEN MORGEN</string>
     <string name="alarm_stop">STOPP</string>
     <string name="action_save">Speichern</string>
+    <string name="mp3_no_title">Noch kein Titel ausgewählt</string>
+    <string name="mp3_choose_music">Wähle Musik aus deiner Kartei</string>
 </resources>
