@@ -230,4 +230,31 @@
     <string name="action_save">Kaydet</string>
     <string name="mp3_no_title">Henüz parça seçilmedi</string>
     <string name="mp3_choose_music">Müzik kitaplığınızdan müzik seçin</string>
+
+    <!-- NEBULA first-run permission assistant -->
+    <string name="permissions_title">NEBULA – İzinler</string>
+    <string name="permissions_intro">Her erişimi ayrı ayrı açıklıyoruz. İzin verip vermemeye sen karar verirsin. Reddetmek uygulamanın başlamasını engellemez.</string>
+    <string name="permission_microphone_title">Mikrofon</string>
+    <string name="permission_microphone_body">NEBULA, bas tepkili temaların ve animasyonların sese tepki vermesi için mikrofonu kullanır. Bu izin olmadan efektler sınırlı çalışır.</string>
+    <string name="permission_audio_title">Müzik ve ses</string>
+    <string name="permission_audio_body">NEBULA'nın yerel müzik kitaplığını okumasını ve MP3 parçalarını göstermesini sağlar. Android 13 ve sonrasında ses erişimi ayrı istenir; eski sürümler uygun medya iznini kullanır.</string>
+    <string name="permission_video_title">Fotoğraflar ve videolar</string>
+    <string name="permission_video_body">Video erişimi, NEBULA'daki yerel video görünümünü etkinleştirir. Tek tek fotoğraf, video veya dosya seçmek için Android dosya seçicisini de kullanabilirsin.</string>
+    <string name="permission_notifications_title">Bildirimler</string>
+    <string name="permission_notifications_body">Bildirimler oynatma durumunu gösterir ve etkin oynatmayı görünür tutar. Android 13 ve sonrası için onayın gerekir.</string>
+    <string name="permission_exact_alarm_title">Kesin alarmlar</string>
+    <string name="permission_exact_alarm_body">Radyo alarmı tam dakikasında başlayabilir. Android 12'den itibaren bu özel erişim, Alarmlar ve hatırlatıcılar ayarlarından yönetilir.</string>
+    <string name="permission_storage_title">Dosya Gezgini – tam dosya erişimi</string>
+    <string name="permission_storage_body">Gezgin, özel Tüm dosyalara erişim izniyle paylaşılan depolamadaki dosyaları tarayabilir ve yönetebilir. Bu izin isteğe bağlıdır. Olmadan da Android klasör seçicisiyle klasörlere erişim verebilirsin.</string>
+    <string name="permissions_continue">Devam</string>
+    <string name="permissions_skip">Atla</string>
+    <string name="permissions_finish">Bitti</string>
+    <string name="permissions_later">Daha sonra</string>
+    <string name="permissions_settings">Ayarları aç</string>
+    <string name="permissions_step_of">Adım %1$d / %2$d</string>
+    <string name="permission_all_files_open">Gezgin erişimini aç</string>
+    <string name="permission_granted">Zaten izin verildi</string>
+    <string name="permission_not_granted">Henüz izin verilmedi</string>
+    <string name="permissions_completed">İzin yardımcısı tamamlandı. Eksik izinleri daha sonra uygulama ayarlarından verebilirsin.</string>
+    <string name="permissions_optional">İsteğe bağlı – bu erişim olmadan da uygulama kullanılabilir.</string>
 </resources>

@@ -240,4 +240,31 @@
     <string name="action_save">Speichern</string>
     <string name="mp3_no_title">Noch kein Titel ausgewählt</string>
     <string name="mp3_choose_music">Wähle Musik aus deiner Kartei</string>
+
+    <!-- NEBULA first-run permission assistant -->
+    <string name="permissions_title">NEBULA – Berechtigungen</string>
+    <string name="permissions_intro">Wir erklären dir die Zugriffe einzeln. Du entscheidest bei jeder Berechtigung selbst. Ablehnen verhindert nicht den Start der App.</string>
+    <string name="permission_microphone_title">Mikrofon</string>
+    <string name="permission_microphone_body">NEBULA nutzt das Mikrofon, um bassreaktive Skins und Animationen an den Klang anzupassen. Ohne diese Berechtigung bleiben diese Effekte eingeschränkt.</string>
+    <string name="permission_audio_title">Musik und Audio</string>
+    <string name="permission_audio_body">Damit NEBULA deine lokale Musikbibliothek lesen und MP3-Titel anzeigen kann. Android 13 und neuer fragt den Audiozugriff separat ab; ältere Versionen verwenden den passenden Medienzugriff.</string>
+    <string name="permission_video_title">Fotos und Videos</string>
+    <string name="permission_video_body">Der Zugriff auf lokale Videos ermöglicht die Videoübersicht in NEBULA. Für einzelne Fotos, Videos oder Dateien kannst du alternativ jederzeit den Android-Dateiauswahldialog verwenden.</string>
+    <string name="permission_notifications_title">Benachrichtigungen</string>
+    <string name="permission_notifications_body">Benachrichtigungen zeigen den Wiedergabestatus und halten die aktive Wiedergabe sichtbar. Android 13 und neuer benötigt dafür deine Zustimmung.</string>
+    <string name="permission_exact_alarm_title">Exakte Alarme</string>
+    <string name="permission_exact_alarm_body">Der Radio-Wecker kann minutengenau starten. Ab Android 12 verwaltet Android diese Sonderfreigabe in den Einstellungen für „Alarme und Erinnerungen“.</string>
+    <string name="permission_storage_title">Explorer – voller Dateizugriff</string>
+    <string name="permission_storage_body">Der Explorer kann mit „Alle Dateien verwalten“ Ordner und Dateien im gemeinsamen Speicher durchsuchen und verwalten. Dies ist eine optionale Android-Sonderberechtigung. Ohne sie kannst du Ordner weiterhin über die Android-Ordnerauswahl freigeben.</string>
+    <string name="permissions_continue">Weiter</string>
+    <string name="permissions_skip">Überspringen</string>
+    <string name="permissions_finish">Fertig</string>
+    <string name="permissions_later">Später</string>
+    <string name="permissions_settings">Einstellungen öffnen</string>
+    <string name="permissions_step_of">Schritt %1$d von %2$d</string>
+    <string name="permission_all_files_open">Explorer-Zugriff öffnen</string>
+    <string name="permission_granted">Bereits erlaubt</string>
+    <string name="permission_not_granted">Noch nicht erlaubt</string>
+    <string name="permissions_completed">Der Berechtigungsassistent ist abgeschlossen. Fehlende Berechtigungen kannst du später in den App-Einstellungen nachholen.</string>
+    <string name="permissions_optional">Optional – die App bleibt auch ohne diese Freigabe nutzbar.</string>
 </resources>

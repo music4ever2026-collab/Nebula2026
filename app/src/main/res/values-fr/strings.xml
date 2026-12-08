@@ -230,4 +230,31 @@
     <string name="action_save">Enregistrer</string>
     <string name="mp3_no_title">Aucun titre sélectionné</string>
     <string name="mp3_choose_music">Choisissez de la musique dans votre bibliothèque</string>
+
+    <!-- NEBULA first-run permission assistant -->
+    <string name="permissions_title">NEBULA – Autorisations</string>
+    <string name="permissions_intro">Nous expliquons chaque accès séparément. Vous décidez de l'accorder ou non. Un refus n'empêche pas le démarrage de l'application.</string>
+    <string name="permission_microphone_title">Microphone</string>
+    <string name="permission_microphone_body">NEBULA utilise le microphone pour adapter les skins et animations réactifs aux basses au son. Ces effets sont limités sans cette autorisation.</string>
+    <string name="permission_audio_title">Musique et audio</string>
+    <string name="permission_audio_body">Permet à NEBULA de lire votre bibliothèque musicale locale et d'afficher les pistes MP3. Android 13 et versions ultérieures demandent l'accès audio séparément ; les anciennes versions utilisent l'autorisation média adaptée.</string>
+    <string name="permission_video_title">Photos et vidéos</string>
+    <string name="permission_video_body">L'accès vidéo active l'aperçu des vidéos locales dans NEBULA. Vous pouvez aussi utiliser à tout moment le sélecteur de fichiers Android pour choisir des photos, vidéos ou fichiers individuellement.</string>
+    <string name="permission_notifications_title">Notifications</string>
+    <string name="permission_notifications_body">Les notifications affichent l'état de lecture et rendent la lecture active visible. Android 13 et versions ultérieures nécessitent votre accord.</string>
+    <string name="permission_exact_alarm_title">Alarmes exactes</string>
+    <string name="permission_exact_alarm_body">Le réveil radio peut démarrer à la minute exacte. Depuis Android 12, cet accès spécial se gère dans les paramètres « Alarmes et rappels ».</string>
+    <string name="permission_storage_title">Explorateur – accès complet aux fichiers</string>
+    <string name="permission_storage_body">L'explorateur peut parcourir et gérer les fichiers du stockage partagé grâce à l'accès spécial « Gérer tous les fichiers ». Cet accès est facultatif. Sans lui, vous pouvez toujours autoriser des dossiers via le sélecteur Android.</string>
+    <string name="permissions_continue">Continuer</string>
+    <string name="permissions_skip">Ignorer</string>
+    <string name="permissions_finish">Terminer</string>
+    <string name="permissions_later">Plus tard</string>
+    <string name="permissions_settings">Ouvrir les paramètres</string>
+    <string name="permissions_step_of">Étape %1$d sur %2$d</string>
+    <string name="permission_all_files_open">Ouvrir l'accès de l'explorateur</string>
+    <string name="permission_granted">Déjà autorisé</string>
+    <string name="permission_not_granted">Pas encore autorisé</string>
+    <string name="permissions_completed">L'assistant est terminé. Vous pourrez accorder les autorisations manquantes plus tard dans les paramètres de l'application.</string>
+    <string name="permissions_optional">Facultatif – l'application reste utilisable sans cet accès.</string>
 </resources>

@@ -1,6 +1,13 @@
 package de.firetvstick2k2.nebulastream
 
 import android.net.Uri
+import android.Manifest
+import android.app.AlarmManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.Settings
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.res.stringResource
 import android.os.Bundle
 import android.os.Build
@@ -165,6 +172,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             NebulaTheme {
                 NebulaLicenseGate {
+                    NebulaPermissionAssistant {
                     NebulaHome(
                         initialPlaylists = library.first,
                         initialActiveId = library.second,
@@ -175,6 +183,7 @@ class MainActivity : ComponentActivity() {
                         onLoadLiveTv = ::loadNebulaLiveTv,
                         onPlaylistsChanged = ::savePlaylists
                     )
+                    }
                 }
             }
         }
@@ -1088,4 +1097,127 @@ private fun NebulaHome(
         }) { Text(stringResource(R.string.playlist_delete_final), color = Color(0xFFFF8A80)) } },
         dismissButton = { TextButton(onClick = { showDeleteDialog = false; deletePlaylistId = null }) { Text(stringResource(R.string.playlist_cancel), color = MutedText) } }
     )
+}
+
+private enum class NebulaPermissionStep { MICROPHONE, AUDIO, VIDEO, NOTIFICATIONS, EXACT_ALARMS, EXPLORER }
+
+@Composable
+private fun NebulaPermissionAssistant(content: @Composable () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val activity = context as? ComponentActivity
+    val prefs = remember { context.getSharedPreferences("nebula_permission_assistant", Context.MODE_PRIVATE) }
+    var finished by remember { mutableStateOf(prefs.getBoolean("completed", false)) }
+    var currentStep by remember { mutableIntStateOf(0) }
+    var refresh by remember { mutableIntStateOf(0) }
+    var completedSteps by remember { mutableStateOf<Set<NebulaPermissionStep>>(emptySet()) }
+    val steps = remember {
+        buildList {
+            add(NebulaPermissionStep.MICROPHONE)
+            add(NebulaPermissionStep.AUDIO)
+            add(NebulaPermissionStep.VIDEO)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(NebulaPermissionStep.NOTIFICATIONS)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(NebulaPermissionStep.EXACT_ALARMS)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) add(NebulaPermissionStep.EXPLORER)
+        }
+    }
+
+    fun granted(step: NebulaPermissionStep): Boolean = when (step) {
+        NebulaPermissionStep.MICROPHONE -> ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        NebulaPermissionStep.AUDIO -> if (Build.VERSION.SDK_INT >= 33) {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED
+        } else Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        NebulaPermissionStep.VIDEO -> if (Build.VERSION.SDK_INT >= 33) {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED
+        } else Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        NebulaPermissionStep.NOTIFICATIONS -> Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        NebulaPermissionStep.EXACT_ALARMS -> Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
+        NebulaPermissionStep.EXPLORER -> Build.VERSION.SDK_INT < Build.VERSION_CODES.R || android.os.Environment.isExternalStorageManager()
+    }
+
+    val runtimeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
+    val settingsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { refresh++ }
+
+    fun request(step: NebulaPermissionStep) {
+        when (step) {
+            NebulaPermissionStep.MICROPHONE -> runtimeLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            NebulaPermissionStep.AUDIO -> runtimeLauncher.launch(if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE)
+            NebulaPermissionStep.VIDEO -> runtimeLauncher.launch(if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_VIDEO else Manifest.permission.READ_EXTERNAL_STORAGE)
+            NebulaPermissionStep.NOTIFICATIONS -> if (Build.VERSION.SDK_INT >= 33) runtimeLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            NebulaPermissionStep.EXACT_ALARMS -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName))
+                runCatching { settingsLauncher.launch(intent) }.onFailure { refresh++ }
+            }
+            NebulaPermissionStep.EXPLORER -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + context.packageName))
+                runCatching { settingsLauncher.launch(intent) }.onFailure { refresh++ }
+            }
+        }
+    }
+
+    fun finishAssistant() {
+        prefs.edit().putBoolean("completed", true).putLong("completed_at", System.currentTimeMillis()).apply()
+        finished = true
+    }
+
+    LaunchedEffect(finished, currentStep, refresh) {
+        if (!finished) {
+            completedSteps = completedSteps + steps.filter { granted(it) }
+            while (currentStep < steps.size && steps[currentStep] in completedSteps) currentStep++
+            if (currentStep >= steps.size) finishAssistant()
+        }
+    }
+
+    DisposableEffect(activity) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) refresh++
+        }
+        activity?.lifecycle?.addObserver(observer)
+        onDispose { activity?.lifecycle?.removeObserver(observer) }
+    }
+
+    content()
+
+    if (!finished && currentStep < steps.size) {
+        val step = steps[currentStep]
+        val (titleId, bodyId) = when (step) {
+            NebulaPermissionStep.MICROPHONE -> R.string.permission_microphone_title to R.string.permission_microphone_body
+            NebulaPermissionStep.AUDIO -> R.string.permission_audio_title to R.string.permission_audio_body
+            NebulaPermissionStep.VIDEO -> R.string.permission_video_title to R.string.permission_video_body
+            NebulaPermissionStep.NOTIFICATIONS -> R.string.permission_notifications_title to R.string.permission_notifications_body
+            NebulaPermissionStep.EXACT_ALARMS -> R.string.permission_exact_alarm_title to R.string.permission_exact_alarm_body
+            NebulaPermissionStep.EXPLORER -> R.string.permission_storage_title to R.string.permission_storage_body
+        }
+        AlertDialog(
+            onDismissRequest = { completedSteps = completedSteps + step; currentStep++; if (currentStep >= steps.size) finishAssistant() },
+            title = { Text(stringResource(R.string.permissions_title), color = NeonBlue) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(R.string.permissions_step_of, currentStep + 1, steps.size), color = NeonBlueSoft, style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(titleId), fontWeight = FontWeight.Bold)
+                    Text(stringResource(bodyId), color = MutedText)
+                    if (step == NebulaPermissionStep.EXPLORER) Text(stringResource(R.string.permissions_optional), color = MutedText, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.permissions_intro), color = MutedText, style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { request(step) }) {
+                    Text(if (step == NebulaPermissionStep.EXPLORER) stringResource(R.string.permission_all_files_open)
+                        else if (step == NebulaPermissionStep.EXACT_ALARMS) stringResource(R.string.permissions_settings)
+                        else stringResource(R.string.permissions_continue))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { currentStep++; if (currentStep >= steps.size) finishAssistant() else refresh++ }) {
+                    Text(stringResource(R.string.permissions_skip), color = MutedText)
+                }
+            },
+            containerColor = NebulaPanel,
+            titleContentColor = Color.White,
+            textContentColor = Color.White
+        )
+    }
 }

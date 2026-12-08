@@ -230,4 +230,31 @@
     <string name="action_save">حفظ</string>
     <string name="mp3_no_title">لم يتم اختيار أي مقطع بعد</string>
     <string name="mp3_choose_music">اختر الموسيقى من مكتبتك</string>
+
+    <!-- NEBULA first-run permission assistant -->
+    <string name="permissions_title">NEBULA – الأذونات</string>
+    <string name="permissions_intro">نشرح كل صلاحية على حدة. أنت من يقرر منحها. رفض أي صلاحية لا يمنع تشغيل التطبيق.</string>
+    <string name="permission_microphone_title">الميكروفون</string>
+    <string name="permission_microphone_body">يستخدم NEBULA الميكروفون لجعل السمات والرسوم المتحركة المتفاعلة مع الجهير تستجيب للصوت. ستكون هذه التأثيرات محدودة دون هذا الإذن.</string>
+    <string name="permission_audio_title">الموسيقى والصوت</string>
+    <string name="permission_audio_body">يسمح لـ NEBULA بقراءة مكتبة الموسيقى المحلية وعرض مقاطع MP3. يطلب Android 13 والإصدارات الأحدث إذن الصوت بشكل منفصل، بينما تستخدم الإصدارات الأقدم إذن الوسائط المناسب.</string>
+    <string name="permission_video_title">الصور والفيديوهات</string>
+    <string name="permission_video_body">يتيح الوصول إلى الفيديو عرض الفيديوهات المحلية في NEBULA. ويمكنك دائمًا استخدام منتقي الملفات في Android لاختيار صور أو فيديوهات أو ملفات محددة.</string>
+    <string name="permission_notifications_title">الإشعارات</string>
+    <string name="permission_notifications_body">تعرض الإشعارات حالة التشغيل وتُبقي التشغيل النشط ظاهرًا. يتطلب Android 13 والإصدارات الأحدث موافقتك.</string>
+    <string name="permission_exact_alarm_title">المنبهات الدقيقة</string>
+    <string name="permission_exact_alarm_body">يمكن لمنبه الراديو البدء في الدقيقة المحددة. بدءًا من Android 12، تُدار هذه الصلاحية الخاصة من إعدادات «المنبهات والتذكيرات».</string>
+    <string name="permission_storage_title">مستكشف الملفات – وصول كامل</string>
+    <string name="permission_storage_body">يمكن للمستكشف تصفح ملفات التخزين المشترك وإدارتها عبر إذن «إدارة جميع الملفات» الخاص. هذا الإذن اختياري. وبدونه يمكنك منح الوصول إلى المجلدات عبر منتقي المجلدات في Android.</string>
+    <string name="permissions_continue">متابعة</string>
+    <string name="permissions_skip">تخطي</string>
+    <string name="permissions_finish">إنهاء</string>
+    <string name="permissions_later">لاحقًا</string>
+    <string name="permissions_settings">فتح الإعدادات</string>
+    <string name="permissions_step_of">الخطوة %1$d من %2$d</string>
+    <string name="permission_all_files_open">فتح وصول المستكشف</string>
+    <string name="permission_granted">مسموح به بالفعل</string>
+    <string name="permission_not_granted">لم يُسمح به بعد</string>
+    <string name="permissions_completed">اكتمل مساعد الأذونات. يمكنك منح الأذونات الناقصة لاحقًا من إعدادات التطبيق.</string>
+    <string name="permissions_optional">اختياري – يظل التطبيق قابلًا للاستخدام دون هذا الوصول.</string>
 </resources>
