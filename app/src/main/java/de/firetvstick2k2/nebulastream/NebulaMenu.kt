@@ -1,6 +1,8 @@
 package de.firetvstick2k2.nebulastream
 
-import android.app.Activity
+import android.app.LocaleManager
+import android.os.Build
+import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -16,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,8 +53,7 @@ fun NebulaMenuDialog(
 ) {
     var page by remember { mutableStateOf("home") }
     val context = LocalContext.current
-    val currentLanguage = AppCompatDelegate.getApplicationLocales().toLanguageTags()
-        .substringBefore('-').ifBlank { "de" }
+    val currentLanguage = LocalConfiguration.current.locales[0].language.ifBlank { "de"" }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MenuBlack) {
@@ -134,8 +136,13 @@ fun NebulaMenuDialog(
                                 MenuEntry(label, selected = currentLanguage == tag, icon = icon) {
                                     context.getSharedPreferences("nebula_settings", android.content.Context.MODE_PRIVATE)
                                         .edit().putString("app_language", tag).apply()
-                                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-                                    (context as? Activity)?.recreate()
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        context.getSystemService(LocaleManager::class.java).applicationLocales =
+                                            LocaleList.forLanguageTags(tag)
+                                    } else {
+                                        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                                        (context as? android.app.Activity)?.recreate()
+                                    }
                                 }
                             }
                         }
