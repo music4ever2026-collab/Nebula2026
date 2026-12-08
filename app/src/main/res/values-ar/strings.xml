@@ -307,4 +307,15 @@
     <string name="alarm_no_station_saved">لم يتم حفظ محطة</string>
     <string name="alarm_add_button">+ إضافة منبّه</string>
     <string name="alarm_android_tone">♫ اختيار نغمة بديلة من Android</string>
+    <string name="sleep_timer_close">إغلاق</string>
+    <string name="sleep_timer_description">سيتوقف التشغيل تلقائيًا عند انتهاء المؤقت.</string>
+    <string name="sleep_timer_hours">الساعات</string>
+    <string name="sleep_timer_minutes">الدقائق</string>
+    <string name="sleep_timer_exit_app">إغلاق NEBULA عند انتهاء المؤقت</string>
+    <string name="sleep_timer_exit_app_hint">إيقاف التشغيل وإغلاق نافذة التطبيق</string>
+    <string name="sleep_timer_pause">إيقاف مؤقت</string>
+    <string name="sleep_timer_resume">استئناف</string>
+    <string name="sleep_timer_start">بدء المؤقت</string>
+    <string name="sleep_timer_cancel">إلغاء</string>
+    <string name="sleep_timer_running_hint">يعمل المؤقت على مستوى التطبيق حتى عند تغيير مظهر NEBULA.</string>
 </resources>
