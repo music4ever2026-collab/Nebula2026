@@ -287,4 +287,6 @@
     <string name="widget_radio_favorites_available">Хьан безамехь йолу станцеш каро</string>
     <string name="widget_radio_search_choose">Станци лаха я талла</string>
     <string name="widget_radio_stop">Радио дӀакъовла</string>
+    <string name="mp3_playlist_unavailable">Плейлист каро йиш яц</string>
+    <string name="mp3_playlist_unreadable">Трекаш медиан библиотекара деша ца лоьху.</string>
 </resources>
