@@ -108,7 +108,7 @@ fun NebulaExplorerScreen() {
     var selectedIds by rememberSaveable { mutableStateOf(setOf<String>()) }
     var clipboardEntries by remember { mutableStateOf<List<Pair<ExplorerPaneState, ExplorerEntry>>>(emptyList()) }
     var query by rememberSaveable { mutableStateOf("") }
-    var sortMode by rememberSaveable { mutableStateOf(stringResource(R.string.explorer_name)) }
+    var sortMode by rememberSaveable { mutableStateOf("Name") }
     var descending by rememberSaveable { mutableStateOf(false) }
     var foldersFirst by rememberSaveable { mutableStateOf(true) }
     var gridView by rememberSaveable { mutableStateOf(false) }
@@ -328,9 +328,9 @@ fun NebulaExplorerScreen() {
                     modifier = Modifier.background(ExplorerPanel)) {
                     Text(stringResource(R.string.explorer_sort_order), color = Color.White, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
-                    listOf(stringResource(R.string.explorer_name), "Datum", "Größe", "Typ").forEach { option ->
-                        DropdownMenuItem(text = { Text(option, color = if (sortMode == option) ExplorerBlue else Color.White) },
-                            onClick = { sortMode = option; descending = false; selectedIds = emptySet(); showSortMenu = false })
+                    listOf("Name" to stringResource(R.string.explorer_name), "Date" to stringResource(R.string.explorer_date), "Size" to stringResource(R.string.explorer_size), "Type" to stringResource(R.string.explorer_type_label)).forEach { (key, label) ->
+                        DropdownMenuItem(text = { Text(label, color = if (sortMode == key) ExplorerBlue else Color.White) },
+                            onClick = { sortMode = key; descending = false; selectedIds = emptySet(); showSortMenu = false })
                     }
                     HorizontalDivider(color = ExplorerBlue.copy(alpha = .25f))
                     DropdownMenuItem(text = { Text(stringResource(R.string.explorer_descending), color = Color.White) },
@@ -566,7 +566,7 @@ fun NebulaExplorerScreen() {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(entry.name, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("Typ: ${if (entry.isDirectory) stringResource(R.string.menu_media) else entry.mimeType}", color = ExplorerMuted)
+                    Text("Typ: ${if (entry.isDirectory) stringResource(R.string.explorer_folder) else entry.mimeType}", color = ExplorerMuted)
                     Text(
                         "Größe: " + when {
                             infoSizeLoading -> "wird berechnet …"
