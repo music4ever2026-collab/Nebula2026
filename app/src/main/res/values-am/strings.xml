@@ -27,4 +27,6 @@
     <string name="menu_library">የሚዲያ ቤተ-መጽሐፍት እና የአካባቢ ሚዲያ</string>
     <string name="menu_vpn">የVPN ግንኙነት</string>
     <string name="menu_future_hint">እነዚህ ክፍሎች በኋለኞቹ የልማት ደረጃዎች ይነቃሉ።</string>
+    <string name="language_russian">ሩሲያኛ</string>
+    <string name="language_chechen">ቼችንኛ</string>
 </resources>
