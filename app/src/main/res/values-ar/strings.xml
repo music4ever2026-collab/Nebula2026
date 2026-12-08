@@ -303,4 +303,8 @@
     <string name="widget_radio_stop">إيقاف الراديو</string>
     <string name="mp3_playlist_unavailable">قائمة التشغيل غير متاحة</string>
     <string name="mp3_playlist_unreadable">تعذرت قراءة المقاطع من مكتبة الوسائط.</string>
+    <string name="alarm_enabled_count">%1$d نشط</string>
+    <string name="alarm_no_station_saved">لم يتم حفظ محطة</string>
+    <string name="alarm_add_button">+ إضافة منبّه</string>
+    <string name="alarm_android_tone">♫ اختيار نغمة بديلة من Android</string>
 </resources>
