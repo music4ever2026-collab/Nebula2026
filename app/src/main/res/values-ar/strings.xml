@@ -287,4 +287,18 @@
     <string name="player_volume_boost_help">100٪ = دون تعزيز. حتى 200٪ يتم رفع الإشارة الصوتية داخل NEBULA؛ وقد يؤدي التعزيز القوي إلى تشويه الصوت.</string>
     <string name="player_no_playlists">لا توجد قوائم تشغيل بعد. أنشئ قائمة أولاً في مكتبة الموسيقى.</string>
     <string name="mp3_unknown_title">عنوان غير معروف</string>
+
+    <!-- Localized home-screen widget labels and accessibility descriptions -->
+    <string name="widget_mp3_album_cover">غلاف الألبوم</string>
+    <string name="widget_mp3_ready">جاهز للموسيقى</string>
+    <string name="widget_previous_track">المقطع السابق</string>
+    <string name="widget_next_track">المقطع التالي</string>
+    <string name="widget_play_pause">تشغيل أو إيقاف مؤقت</string>
+    <string name="widget_choose_playlist">اختيار قائمة تشغيل</string>
+    <string name="widget_sleep_timer_set">ضبط مؤقت النوم</string>
+    <string name="widget_radio_logo">راديو NEBULA عبر الإنترنت</string>
+    <string name="widget_radio_choose_station">اختيار محطة</string>
+    <string name="widget_radio_favorites_available">مفضلاتك متاحة</string>
+    <string name="widget_radio_search_choose">البحث عن محطة أو اختيارها</string>
+    <string name="widget_radio_stop">إيقاف الراديو</string>
 </resources>
