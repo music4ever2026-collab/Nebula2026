@@ -4,6 +4,7 @@ import android.net.Uri
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.compose.ui.res.stringResource
 import android.os.Bundle
