@@ -44,4 +44,17 @@
     <string name="action_timer">المؤقت</string>
     <string name="action_alarm">المنبه</string>
     <string name="radio_skins">السمات</string>
+
+    <string name="discovery_title">NEBULA DISCOVERY</string>
+    <string name="discovery_subtitle">اكتشف الأفلام الوثائقية والتقارير والمزيد</string>
+    <string name="discovery_search_hint">ابحث عن الأفلام الوثائقية والمعرفة</string>
+    <string name="discovery_example">مثلاً الكون أو المحيط أو مصر …</string>
+    <string name="discovery_searching">جارٍ البحث …</string>
+    <string name="discovery_reset">إعادة ضبط</string>
+    <string name="discovery_empty">مكتبة الأفلام الوثائقية بانتظار اكتشافاتك الأولى. اختر موضوعًا أو ابدأ البحث.</string>
+    <string name="discovery_play">تشغيل</string>
+    <string name="discovery_save">حفظ</string>
+    <string name="discovery_quick_test">اختبار سريع</string>
+    <string name="discovery_no_stream">عنصر في الفهرس – لا يوجد بث مباشر.</string>
+    <string name="discovery_open_source">فتح الصفحة الأصلية في DOKsite</string>
 </resources>
