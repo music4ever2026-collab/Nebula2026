@@ -192,4 +192,25 @@
     <string name="playlist_empty">Нет плейлистов</string>
     <string name="playlist_update">Обновить</string>
     <string name="playlist_update_auto">Автообновление</string>
+
+    <string name="alarm_title">РАДИОБУДИЛЬНИК</string>
+    <string name="alarm_subtitle">Несколько независимых будильников для всех тем NEBULA</string>
+    <string name="alarm_empty">Будильников пока нет. Нажмите «+ Добавить будильник», чтобы создать первый.</string>
+    <string name="alarm_edit">Изменить</string>
+    <string name="alarm_new">НОВЫЙ БУДИЛЬНИК</string>
+    <string name="alarm_active">Будильник включён</string>
+    <string name="alarm_time">ВРЕМЯ БУДИЛЬНИКА</string>
+    <string name="alarm_repeat">ПОВТОР</string>
+    <string name="alarm_once">Один раз — после звонка будильник отключится.</string>
+    <string name="alarm_main_station">ОСНОВНАЯ СТАНЦИЯ</string>
+    <string name="alarm_choose_station">Выбрать радиостанцию из избранного</string>
+    <string name="alarm_fallback">РЕЗЕРВНЫЙ ЗВУК ПРИ СБОЕ ПОТОКА</string>
+    <string name="alarm_exact_permission">Для точного срабатывания по минутам NEBULA нужен доступ Android «Будильники и напоминания».</string>
+    <string name="alarm_open_permission">Открыть разрешение точных будильников</string>
+    <string name="alarm_notification_permission">Разрешите уведомления, чтобы Android показывал активный будильник.</string>
+    <string name="alarm_allow_notifications">Разрешить уведомления</string>
+    <string name="alarm_choose_main_station">Выбрать основную станцию</string>
+    <string name="alarm_no_favorites">Нет избранных радиостанций. Сначала добавьте станцию в избранное в разделе Радио.</string>
+    <string name="alarm_good_morning">ДОБРОЕ УТРО</string>
+    <string name="alarm_stop">СТОП</string>
 </resources>
