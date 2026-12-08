@@ -228,4 +228,6 @@
     <string name="alarm_good_morning">GÜNAYDIN</string>
     <string name="alarm_stop">DURDUR</string>
     <string name="action_save">Kaydet</string>
+    <string name="mp3_no_title">Henüz parça seçilmedi</string>
+    <string name="mp3_choose_music">Müzik kitaplığınızdan müzik seçin</string>
 </resources>
