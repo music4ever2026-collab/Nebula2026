@@ -307,4 +307,15 @@
     <string name="alarm_no_station_saved">Aucune station enregistrée</string>
     <string name="alarm_add_button">+ Ajouter un réveil</string>
     <string name="alarm_android_tone">♫ Choisir une sonnerie de remplacement Android</string>
+    <string name="sleep_timer_close">FERMER</string>
+    <string name="sleep_timer_description">La lecture s’arrête automatiquement à la fin du délai.</string>
+    <string name="sleep_timer_hours">HEURES</string>
+    <string name="sleep_timer_minutes">MINUTES</string>
+    <string name="sleep_timer_exit_app">Fermer NEBULA à la fin du minuteur</string>
+    <string name="sleep_timer_exit_app_hint">Arrêter la lecture et fermer la fenêtre de l’application</string>
+    <string name="sleep_timer_pause">Pause</string>
+    <string name="sleep_timer_resume">Reprendre</string>
+    <string name="sleep_timer_start">Démarrer le minuteur</string>
+    <string name="sleep_timer_cancel">Annuler</string>
+    <string name="sleep_timer_running_hint">Le minuteur fonctionne dans toute l’application, même lors du changement de skin NEBULA.</string>
 </resources>
