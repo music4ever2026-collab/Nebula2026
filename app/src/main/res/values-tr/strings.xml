@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="widget_mp3_name">NEBULA · MP3 Çalar</string>
+    <string name="widget_radio_name">NEBULA · İnternet Radyosu</string>
     <string name="menu_title">Menü</string>
     <string name="menu_close">Kapat</string>
     <string name="menu_back">Geri</string>
@@ -13,6 +15,7 @@
     <string name="language_arabic">Arapça</string>
     <string name="language_french">Fransızca</string>
     <string name="language_turkish">Türkçe</string>
+    <string name="language_amharic">Amharca</string>
     <string name="menu_playlists">Oynatma listelerim</string>
     <string name="menu_no_playlists">Henüz oynatma listesi yok.</string>
     <string name="menu_import_file">Dosyadan oynatma listesi içe aktar</string>
