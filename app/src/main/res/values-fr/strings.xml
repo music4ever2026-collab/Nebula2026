@@ -318,4 +318,9 @@
     <string name="sleep_timer_start">Démarrer le minuteur</string>
     <string name="sleep_timer_cancel">Annuler</string>
     <string name="sleep_timer_running_hint">Le minuteur fonctionne dans toute l’application, même lors du changement de skin NEBULA.</string>
+    <string name="sleep_timer_remaining">TEMPS RESTANT</string>
+    <string name="sleep_timer_paused_status">MINUTEUR EN PAUSE</string>
+    <string name="sleep_timer_ready">PRÊT</string>
+    <string name="sleep_timer_paused_hint">Le minuteur est en pause. Vous pouvez le reprendre ou l’annuler.</string>
+    <string name="sleep_timer_shared_hint">Un minuteur commun pour la radio, la vidéo et l’audio. La lecture radio est actuellement connectée.</string>
 </resources>
