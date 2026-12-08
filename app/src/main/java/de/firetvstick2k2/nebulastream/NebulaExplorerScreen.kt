@@ -97,9 +97,16 @@ private data class ExplorerPaneState(
 fun NebulaExplorerScreen() {
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("nebula_explorer", Context.MODE_PRIVATE) }
-    val defaultInternalPane = remember(context) { defaultExplorerInternalPane() }
-    var left by remember { mutableStateOf(loadExplorerPane(prefs, "left").takeIf { it.ready } ?: defaultInternalPane) }
-    var right by remember { mutableStateOf(loadExplorerPane(prefs, "right").takeIf { it.ready } ?: defaultInternalPane) }
+    val directStorageUsable = remember(context) { canUseDirectInternalStorage(context) }
+    val defaultInternalPane = remember(context) {
+        if (directStorageUsable) defaultExplorerInternalPane() else ExplorerPaneState()
+    }
+    fun validSavedPane(key: String): ExplorerPaneState? =
+        loadExplorerPane(prefs, key).takeIf { pane ->
+            pane.ready && (pane.filePath.isBlank() || directStorageUsable || pane.adbPath.isNotBlank())
+        }
+    var left by remember { mutableStateOf(validSavedPane("left") ?: defaultInternalPane) }
+    var right by remember { mutableStateOf(validSavedPane("right") ?: ExplorerPaneState()) }
     var activePane by rememberSaveable { mutableIntStateOf(0) }
     var leftItems by remember { mutableStateOf<List<ExplorerEntry>>(emptyList()) }
     var rightItems by remember { mutableStateOf<List<ExplorerEntry>>(emptyList()) }
@@ -183,6 +190,13 @@ fun NebulaExplorerScreen() {
             val root = ExplorerPaneState(tree = uri.toString(), documentId = rootId, documentIds = listOf(rootId), rootName = uri.lastPathSegment?.substringAfterLast(':') ?: "Speicher")
             setPane(activePane, root)
             refreshPane(activePane, root)
+        }
+    }
+
+    LaunchedEffect(directStorageUsable, left.ready) {
+        if (!directStorageUsable && !left.ready) {
+            status = "Interner Speicher ist nicht direkt lesbar. Bitte den Speicherordner freigeben."
+            treePicker.launch(null)
         }
     }
 
@@ -841,11 +855,19 @@ private fun RowScope.ExplorerAction(label: String, icon: androidx.compose.ui.gra
     }
 }
 
-private fun hasExplorerStorageAccess(context: Context): Boolean {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return Environment.isExternalStorageManager()
-    return Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
-        context.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+private fun canUseDirectInternalStorage(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) return false
+    if (Build.VERSION.SDK_INT in Build.VERSION_CODES.M until Build.VERSION_CODES.R &&
+        context.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+    ) return false
+    val root = runCatching { Environment.getExternalStorageDirectory().canonicalFile }
+        .getOrElse { File("/storage/emulated/0") }
+    return root.isDirectory && root.canRead() && runCatching { root.listFiles() != null }.getOrDefault(false)
 }
+
+private fun hasExplorerStorageAccess(context: Context): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager() ||
+        context.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
 private fun defaultExplorerInternalPane(): ExplorerPaneState {
     val root = runCatching { Environment.getExternalStorageDirectory().canonicalFile }
