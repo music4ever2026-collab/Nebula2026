@@ -293,4 +293,15 @@
     <string name="alarm_no_station_saved">Станци дӀаязйина яц</string>
     <string name="alarm_add_button">+ Будильник юкъаяккха</string>
     <string name="alarm_android_tone">♫ Android резерван хезар талла</string>
+    <string name="sleep_timer_close">ДӀАКЪОВЛА</string>
+    <string name="sleep_timer_description">Таймер чекхдаьлча дӀайолуш ю автоматически.</string>
+    <string name="sleep_timer_hours">САХЬТАШ</string>
+    <string name="sleep_timer_minutes">МИНУТ</string>
+    <string name="sleep_timer_exit_app">Таймер чекхдаьлча NEBULA дӀакъовла</string>
+    <string name="sleep_timer_exit_app_hint">ДӀайолуш дӀаяккха а, программан терза дӀакъовла а</string>
+    <string name="sleep_timer_pause">Пауза</string>
+    <string name="sleep_timer_resume">ТӀехьадаккха</string>
+    <string name="sleep_timer_start">Таймер дӀайала</string>
+    <string name="sleep_timer_cancel">Юха</string>
+    <string name="sleep_timer_running_hint">Таймер программан массо дакъехь лелаш ю, NEBULA скин хийцича а.</string>
 </resources>
