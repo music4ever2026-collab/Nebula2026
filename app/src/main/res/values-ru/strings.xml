@@ -43,4 +43,32 @@
     <string name="discovery_quick_test">Быстрая проверка</string>
     <string name="discovery_no_stream">Запись каталога — прямой поток не указан.</string>
     <string name="discovery_open_source">Открыть оригинальную страницу на DOKsite</string>
+
+    <string name="browser_title">БРАУЗЕР</string>
+    <string name="browser_detected_media">Обнаружены медиафайлы</string>
+    <string name="browser_detected_intro">NEBULA обнаружила на этой странице следующие общедоступные медиаисточники:</string>
+    <string name="browser_download">Скачать</string>
+    <string name="browser_download_unsupported">Загрузка потоковых плейлистов пока не поддерживается</string>
+    <string name="browser_more_sources">Другие источники:</string>
+    <string name="browser_download_hint">Загрузка начинается только после вашего нажатия. Доступные файлы сохраняются в Downloads/NEBULA. Защищённые потоки не обходятся.</string>
+    <string name="browser_address_hint">Веб-адрес или поиск</string>
+    <string name="browser_go">Перейти</string>
+    <string name="browser_web_notice">Уведомление сайта:</string>
+    <string name="browser_allow_http">Разрешить HTTP-потоки для этого сеанса</string>
+    <string name="browser_home">ГЛАВНАЯ NEBULA</string>
+    <string name="browser_favorites">ИЗБРАННОЕ NEBULA</string>
+    <string name="browser_favorites_empty">Здесь появятся сохранённые веб-сайты.</string>
+    <string name="browser_remove">Удалить</string>
+    <string name="browser_delete_favorite">Удалить избранное?</string>
+    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_video_folder">ПАПКА ВИДЕО</string>
+    <string name="divx_allow_access">Разрешить доступ к видео</string>
+    <string name="divx_grant_permission">Предоставить разрешение</string>
+    <string name="divx_device_codecs">КОДЕКИ УСТРОЙСТВА</string>
+    <string name="divx_video_entries">видеозаписей</string>
+    <string name="divx_audio_entries">аудиозаписей</string>
+    <string name="divx_hardware_decoders">аппаратных декодеров</string>
+    <string name="divx_software_decoders">программных декодеров</string>
+    <string name="divx_codec_note">В списке показаны декодеры Android. У отдельных профилей и файлов могут быть ограничения.</string>
+    <string name="divx_close">ЗАКРЫТЬ</string>
 </resources>
