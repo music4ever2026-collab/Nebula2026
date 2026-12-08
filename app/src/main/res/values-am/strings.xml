@@ -304,4 +304,9 @@
     <string name="sleep_timer_start">ሰዓት ቆጣሪ ጀምር</string>
     <string name="sleep_timer_cancel">ሰርዝ</string>
     <string name="sleep_timer_running_hint">የNEBULA ቆዳዎችን ቢቀይሩም ቆጣሪው በመተግበሪያው ሁሉ ይሰራል።</string>
+    <string name="sleep_timer_remaining">የቀረው ጊዜ</string>
+    <string name="sleep_timer_paused_status">ቆጣሪው ቆሟል</string>
+    <string name="sleep_timer_ready">ዝግጁ</string>
+    <string name="sleep_timer_paused_hint">ቆጣሪው ቆሟል። መቀጠል ወይም መሰረዝ ይችላሉ።</string>
+    <string name="sleep_timer_shared_hint">ለሬዲዮ፣ ቪዲዮ እና ድምፅ አንድ የጋራ ቆጣሪ። በአሁኑ ጊዜ የሬዲዮ ማጫወት ተያይዟል።</string>
 </resources>
