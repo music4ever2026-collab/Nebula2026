@@ -117,8 +117,10 @@ fun NebulaMusicPlayerScreen(
         controlPreferences.registerOnSharedPreferenceChangeListener(listener)
         onDispose { controlPreferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-    var currentTitle by remember { mutableStateOf("Noch kein Titel ausgewählt") }
-    var currentArtist by remember { mutableStateOf("Wähle Musik aus deiner Kartei") }
+    val noTitleText = stringResource(R.string.mp3_no_title)
+    val chooseMusicText = stringResource(R.string.mp3_choose_music)
+    var currentTitle by remember { mutableStateOf(noTitleText) }
+    var currentArtist by remember { mutableStateOf(chooseMusicText) }
     var currentArtworkUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var currentMediaId by remember { mutableStateOf<String?>(null) }
     val favoritesPreferences = remember(context) {
@@ -147,8 +149,8 @@ fun NebulaMusicPlayerScreen(
     }
     var currentQueueIndex by remember { mutableIntStateOf(-1) }
     fun syncPlayerState(controller: Player) {
-        currentTitle = controller.currentMediaItem?.mediaMetadata?.title?.toString() ?: "Noch kein Titel ausgewählt"
-        currentArtist = controller.currentMediaItem?.mediaMetadata?.artist?.toString() ?: "Wähle Musik aus deiner Kartei"
+        currentTitle = controller.currentMediaItem?.mediaMetadata?.title?.toString() ?: noTitleText
+        currentArtist = controller.currentMediaItem?.mediaMetadata?.artist?.toString() ?: chooseMusicText
         currentArtworkUri = controller.currentMediaItem?.mediaMetadata?.artworkUri
         currentMediaId = controller.currentMediaItem?.mediaId
         currentQueueIndex = controller.currentMediaItemIndex
