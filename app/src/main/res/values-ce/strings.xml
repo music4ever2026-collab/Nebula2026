@@ -214,4 +214,6 @@
     <string name="alarm_good_morning">ДЕ ДИКА</string>
     <string name="alarm_stop">ТӀЕХЬ</string>
     <string name="action_save">ДӀаязде</string>
+    <string name="mp3_no_title">Цхьа трек а хьажа цаьрга</string>
+    <string name="mp3_choose_music">Музыка хьажа музикальни библиотекахь</string>
 </resources>
