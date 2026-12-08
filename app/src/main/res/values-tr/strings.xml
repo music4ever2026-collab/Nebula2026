@@ -206,4 +206,25 @@
     <string name="playlist_empty">Çalma listesi yok</string>
     <string name="playlist_update">Yenile</string>
     <string name="playlist_update_auto">Otomatik güncellemeler</string>
+
+    <string name="alarm_title">RADYO ALARMI</string>
+    <string name="alarm_subtitle">Tüm NEBULA temaları için birden fazla bağımsız alarm</string>
+    <string name="alarm_empty">Henüz alarm yok. İlk alarmı oluşturmak için “+ Alarm ekle” seçeneğini kullan.</string>
+    <string name="alarm_edit">Düzenle</string>
+    <string name="alarm_new">YENİ ALARM</string>
+    <string name="alarm_active">Alarm etkin</string>
+    <string name="alarm_time">ALARM SAATİ</string>
+    <string name="alarm_repeat">TEKRAR</string>
+    <string name="alarm_once">Bir kez – alarm çaldıktan sonra devre dışı kalır.</string>
+    <string name="alarm_main_station">ANA İSTASYON</string>
+    <string name="alarm_choose_station">Favorilerden radyo istasyonu seç</string>
+    <string name="alarm_fallback">YAYIN KESİLİRSE YEDEK SES</string>
+    <string name="alarm_exact_permission">Dakikası dakikasına alarm için NEBULA'nın Android “Alarmlar ve hatırlatıcılar” erişimine ihtiyacı var.</string>
+    <string name="alarm_open_permission">Kesin alarm iznini aç</string>
+    <string name="alarm_notification_permission">Android'in etkin alarmı göstermesi için bildirimlere izin ver.</string>
+    <string name="alarm_allow_notifications">Bildirimlere izin ver</string>
+    <string name="alarm_choose_main_station">Ana istasyonu seç</string>
+    <string name="alarm_no_favorites">Henüz radyo favorisi yok. Önce Radio'da bir istasyonu favorilere ekle.</string>
+    <string name="alarm_good_morning">GÜNAYDIN</string>
+    <string name="alarm_stop">DURDUR</string>
 </resources>
