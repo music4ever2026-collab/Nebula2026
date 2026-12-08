@@ -18,4 +18,30 @@
     <string name="menu_license_hint">معلومات الترخيص وحالة التفعيل.</string>
     <string name="menu_about">حول التطبيق</string>
     <string name="menu_about_hint">معلومات حول NEBULA والإصدار المثبت.</string>
+
+    <string name="radio_title">الراديو</string>
+    <string name="radio_now_playing">يُبث الآن</string>
+    <string name="radio_playback_active">التشغيل نشط</string>
+    <string name="radio_playback_paused">التشغيل متوقف مؤقتًا</string>
+    <string name="radio_choose_station">اختر محطة للاستماع إليها</string>
+    <string name="radio_favorites">المفضلة</string>
+    <string name="radio_saved">محفوظ</string>
+    <string name="radio_no_favorites">لا توجد مفضلات بعد. ابحث عن محطة واستمع إليها ثم احفظها بزر القلب.</string>
+    <string name="radio_search_stations">البحث عن المحطات</string>
+    <string name="radio_search_hint">اسم المحطة أو البلد أو اللغة أو النوع …</string>
+    <string name="action_search">بحث</string>
+    <string name="radio_custom_stream">بث مخصص</string>
+    <string name="radio_search_results">نتائج البحث</string>
+    <string name="radio_stations_found">محطات تم العثور عليها</string>
+    <string name="action_close">إغلاق</string>
+    <string name="radio_add_custom_stream">إضافة بث مخصص</string>
+    <string name="radio_station_name">اسم المحطة</string>
+    <string name="radio_preview">استماع تجريبي</string>
+    <string name="radio_add_favorite">إضافة إلى المفضلة</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="radio_stream">بث إذاعي</string>
+    <string name="action_fullscreen">ملء الشاشة</string>
+    <string name="action_timer">المؤقت</string>
+    <string name="action_alarm">المنبه</string>
+    <string name="radio_skins">السمات</string>
 </resources>
