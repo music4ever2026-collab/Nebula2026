@@ -57,4 +57,32 @@
     <string name="discovery_quick_test">اختبار سريع</string>
     <string name="discovery_no_stream">عنصر في الفهرس – لا يوجد بث مباشر.</string>
     <string name="discovery_open_source">فتح الصفحة الأصلية في DOKsite</string>
+
+    <string name="browser_title">المتصفح</string>
+    <string name="browser_detected_media">تم العثور على وسائط</string>
+    <string name="browser_detected_intro">عثر NEBULA على مصادر الوسائط العامة التالية في هذه الصفحة:</string>
+    <string name="browser_download">تنزيل</string>
+    <string name="browser_download_unsupported">تنزيل قوائم البث غير مدعوم بعد</string>
+    <string name="browser_more_sources">مصادر أخرى:</string>
+    <string name="browser_download_hint">تبدأ التنزيلات بعد الضغط فقط وتحفظ الملفات المتاحة مباشرة في Downloads/NEBULA. لا يتم تجاوز البث المحمي.</string>
+    <string name="browser_address_hint">عنوان الويب أو البحث</string>
+    <string name="browser_go">انتقال</string>
+    <string name="browser_web_notice">تنبيه الموقع:</string>
+    <string name="browser_allow_http">السماح ببث HTTP لهذه الجلسة</string>
+    <string name="browser_home">صفحة NEBULA الرئيسية</string>
+    <string name="browser_favorites">مفضلة NEBULA</string>
+    <string name="browser_favorites_empty">ستظهر مواقعك المحفوظة هنا.</string>
+    <string name="browser_remove">إزالة</string>
+    <string name="browser_delete_favorite">حذف المفضلة؟</string>
+    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_video_folder">مجلد الفيديو</string>
+    <string name="divx_allow_access">السماح بالوصول إلى الفيديوهات</string>
+    <string name="divx_grant_permission">منح الإذن</string>
+    <string name="divx_device_codecs">برامج ترميز الجهاز</string>
+    <string name="divx_video_entries">عناصر فيديو</string>
+    <string name="divx_audio_entries">عناصر صوت</string>
+    <string name="divx_hardware_decoders">أجهزة فك ترميز عتادية</string>
+    <string name="divx_software_decoders">أجهزة فك ترميز برمجية</string>
+    <string name="divx_codec_note">تعرض القائمة برامج ترميز Android. قد تكون لبعض الملفات والملفات الشخصية قيود.</string>
+    <string name="divx_close">إغلاق</string>
 </resources>
