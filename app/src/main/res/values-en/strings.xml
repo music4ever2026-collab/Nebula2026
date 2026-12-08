@@ -317,4 +317,9 @@
     <string name="sleep_timer_start">Start timer</string>
     <string name="sleep_timer_cancel">Cancel</string>
     <string name="sleep_timer_running_hint">The timer runs across the app, even when switching NEBULA skins.</string>
+    <string name="sleep_timer_remaining">TIME LEFT</string>
+    <string name="sleep_timer_paused_status">TIMER PAUSED</string>
+    <string name="sleep_timer_ready">READY</string>
+    <string name="sleep_timer_paused_hint">The timer is paused. You can resume or cancel it.</string>
+    <string name="sleep_timer_shared_hint">One shared timer for radio, video, and audio. Radio playback is currently connected.</string>
 </resources>
