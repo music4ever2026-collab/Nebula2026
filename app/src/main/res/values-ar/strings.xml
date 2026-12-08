@@ -27,4 +27,6 @@
     <string name="menu_library">مكتبة الوسائط والملفات المحلية</string>
     <string name="menu_vpn">اتصال VPN</string>
     <string name="menu_future_hint">هذه الأقسام مخطط لإضافتها في مراحل التطوير القادمة.</string>
+    <string name="language_russian">الروسية</string>
+    <string name="language_chechen">الشيشانية</string>
 </resources>
