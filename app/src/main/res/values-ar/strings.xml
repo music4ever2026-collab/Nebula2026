@@ -323,4 +323,24 @@
     <string name="sleep_timer_ready">جاهز</string>
     <string name="sleep_timer_paused_hint">المؤقت متوقف مؤقتًا. يمكنك استئنافه أو إلغاءه.</string>
     <string name="sleep_timer_shared_hint">مؤقت مشترك للراديو والفيديو والصوت. تشغيل الراديو متصل حاليًا.</string>
+
+    <!-- Localized sleep-timer and radio-widget dialogs -->
+    <string name="widget_timer_remaining">المتبقي: %1$s\n\nمدّد المؤقت أو ألغِه.</string>
+    <string name="widget_timer_extend_15">+15 دقيقة</string>
+    <string name="widget_timer_extend_30">+30 دقيقة</string>
+    <string name="widget_timer_cancel">إلغاء المؤقت</string>
+    <string name="widget_timer_custom_duration">مدة مخصصة بالدقائق</string>
+    <string name="widget_timer_playback_only">سيتم إيقاف تشغيل %1$s فقط.</string>
+    <string name="widget_timer_close">إغلاق</string>
+    <string name="widget_timer_start_30">30 دقيقة</string>
+    <string name="widget_timer_start">بدء</string>
+    <string name="widget_timer_invalid_duration">أدخل مدة من 1 إلى 720 دقيقة</string>
+    <string name="radio_unknown_station">محطة غير معروفة</string>
+    <string name="radio_favorites_empty">أضف محطة إلى المفضلة في NEBULA Radio أولاً</string>
+    <string name="radio_favorites_count">%1$d من المفضلة متاحة</string>
+    <string name="radio_sleep_timer">مؤقت النوم</string>
+    <string name="radio_sleep_timer_set">ضبط مؤقت النوم</string>
+    <string name="radio_no_favorites_saved">لم تُحفظ محطات مفضلة بعد. افتح NEBULA Radio واضغط على القلب بجانب محطة.</string>
+    <string name="radio_pick_favorite">اختر محطة مفضلة</string>
+    <string name="radio_cancel">إلغاء</string>
 </resources>
