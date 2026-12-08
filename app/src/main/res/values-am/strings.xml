@@ -213,4 +213,5 @@
     <string name="alarm_no_favorites">የሬዲዮ ተወዳጆች የሉም። መጀመሪያ ጣቢያ ጨምር።</string>
     <string name="alarm_good_morning">እንደምን አደርክ</string>
     <string name="alarm_stop">አቁም</string>
+    <string name="action_save">አስቀምጥ</string>
 </resources>
