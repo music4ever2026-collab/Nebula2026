@@ -309,4 +309,24 @@
     <string name="sleep_timer_ready">ХЬАЖА</string>
     <string name="sleep_timer_paused_hint">Таймер пауза йо. Юха дӀайала я юха йаккха йиш ю.</string>
     <string name="sleep_timer_shared_hint">Радио, видео а, аудио а дӀалаьцна цхьа таймер. ХӀинца радио лелош ю.</string>
+
+    <!-- Localized sleep-timer and radio-widget dialogs -->
+    <string name="widget_timer_remaining">Дерри дуьйцуш: %1$s\n\nТаймер дӀахӀоттаде я цаьрга.</string>
+    <string name="widget_timer_extend_15">+15 мин</string>
+    <string name="widget_timer_extend_30">+30 мин</string>
+    <string name="widget_timer_cancel">Таймер йоха</string>
+    <string name="widget_timer_custom_duration">Дехарна хан, минутан</string>
+    <string name="widget_timer_playback_only">%1$s хьажориг цхьаъ йоха.</string>
+    <string name="widget_timer_close">ДӀакъовла</string>
+    <string name="widget_timer_start_30">30 мин</string>
+    <string name="widget_timer_start">ДӀадахьа</string>
+    <string name="widget_timer_invalid_duration">1-ден 720 минутан юкъара хьажа</string>
+    <string name="radio_unknown_station">Ца йовзаш станци</string>
+    <string name="radio_favorites_empty">Хьалха NEBULA Radio чу станци фавориташка дӀаязде</string>
+    <string name="radio_favorites_count">%1$d фавориташ хьалха</string>
+    <string name="radio_sleep_timer">СОН ТАЙМЕР</string>
+    <string name="radio_sleep_timer_set">СОН ТАЙМЕР ДӀАХӀОТТА</string>
+    <string name="radio_no_favorites_saved">ХӀан-хӀа радио фавориташ дӀаязйина яц. NEBULA Radio дӀахӀоттаде а, станци тӀе догӀа сурт тӀе тӀетаӀе.</string>
+    <string name="radio_pick_favorite">РАДИО ФАВОРИТ ХАРЖА</string>
+    <string name="radio_cancel">Цаьрга</string>
 </resources>
