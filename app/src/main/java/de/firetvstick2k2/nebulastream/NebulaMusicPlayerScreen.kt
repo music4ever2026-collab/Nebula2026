@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -192,9 +193,9 @@ fun NebulaMusicPlayerScreen(
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("NEBULA MUSIC", color = PlayerBlue, fontSize = 11.sp,
+                Text(stringResource(R.string.player_title), color = PlayerBlue, fontSize = 11.sp,
                     fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                Text("MP3 PLAYER", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.player_mp3), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             }
             OutlinedButton(
                 onClick = { showSkullBass = !showSkullBass },
@@ -206,7 +207,7 @@ fun NebulaMusicPlayerScreen(
                 Text(if (showSkullBass) "COVER" else "SKULL BASS", fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
             IconButton(onClick = onOpenLibrary) {
-                Icon(Icons.Default.FolderOpen, contentDescription = "Musik-Kartei",
+                Icon(Icons.Default.FolderOpen, contentDescription = stringResource(R.string.player_open_library),
                     tint = PlayerCyan, modifier = Modifier.size(25.dp))
             }
         }
@@ -252,7 +253,7 @@ fun NebulaMusicPlayerScreen(
                     it.shuffleModeEnabled = !it.shuffleModeEnabled
                     modeFeedback = if (it.shuffleModeEnabled) "Zufallswiedergabe: Ein" else "Zufallswiedergabe: Aus"
                 }
-            }) { Icon(Icons.Default.Shuffle, contentDescription = "Zufallswiedergabe", tint = if (shuffleEnabled) PlayerCyan else PlayerMuted) }
+            }) { Icon(Icons.Default.Shuffle, contentDescription = stringResource(R.string.player_shuffle), tint = if (shuffleEnabled) PlayerCyan else PlayerMuted) }
             IconButton(onClick = { musicController?.seekToPreviousMediaItem() }) { Icon(Icons.Default.SkipPrevious, null, tint = PlayerCyan, modifier = Modifier.size(29.dp)) }
             Box(Modifier.size(58.dp).clip(CircleShape).background(Color(0xFFE6007E))
                 .border(2.dp, Color.White, CircleShape).clickable {
@@ -276,7 +277,7 @@ fun NebulaMusicPlayerScreen(
                         else -> "Wiederholen: Aus"
                     }
                 }
-            }) { Icon(Icons.Default.Repeat, contentDescription = "Wiederholmodus", tint = if (repeatMode == Player.REPEAT_MODE_OFF) PlayerMuted else PlayerCyan) }
+            }) { Icon(Icons.Default.Repeat, contentDescription = stringResource(R.string.player_repeat), tint = if (repeatMode == Player.REPEAT_MODE_OFF) PlayerMuted else PlayerCyan) }
         }
 
         Spacer(Modifier.height(20.dp))
@@ -356,7 +357,7 @@ fun NebulaMusicPlayerScreen(
         AlertDialog(
             onDismissRequest = { showBoost = false },
             containerColor = PlayerPanel,
-            title = { Text("NEBULA Lautstärke", color = Color.White) },
+            title = { Text(stringResource(R.string.player_volume), color = Color.White) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("ANDROID MEDIENLAUTSTÄRKE", color = PlayerCyan, fontSize = 11.sp,
@@ -394,7 +395,7 @@ fun NebulaMusicPlayerScreen(
                         color = PlayerMuted, fontSize = 11.sp)
                 }
             },
-            confirmButton = { TextButton(onClick = { showBoost = false }) { Text("FERTIG", color = PlayerCyan) } }
+            confirmButton = { TextButton(onClick = { showBoost = false }) { Text(stringResource(R.string.player_done), color = PlayerCyan) } }
         )
     }
 
@@ -488,7 +489,7 @@ fun NebulaMusicPlayerScreen(
             onDismissRequest = { showSleep = false }, containerColor = PlayerPanel,
             title = {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Sleep-Timer", color = Color.White, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.player_sleep_timer), color = Color.White, modifier = Modifier.weight(1f))
                     TextButton(onClick = { showSleep = false }) {
                         Text("X", color = PlayerCyan, fontWeight = FontWeight.Bold)
                     }
@@ -511,7 +512,7 @@ fun NebulaMusicPlayerScreen(
                         val deadline = System.currentTimeMillis() + sleepMinutes * 60_000L
                         controlPreferences.edit().putLong("sleep_deadline_ms", deadline).apply()
                         showSleep = false
-                    }) { Text("STARTEN", color = PlayerCyan) }
+                    }) { Text(stringResource(R.string.player_start), color = PlayerCyan) }
                     TextButton(onClick = { showSleep = false }) { Text("SCHLIESSEN", color = PlayerMuted) }
                 }
             }
@@ -521,12 +522,12 @@ fun NebulaMusicPlayerScreen(
     if (showPlaylist) {
         AlertDialog(
             onDismissRequest = { showPlaylist = false }, containerColor = PlayerPanel,
-            title = { Text("Aktuelle Playlist / Ordner", color = Color.White) },
+            title = { Text(stringResource(R.string.player_current_queue), color = Color.White) },
             text = {
                 val controller = musicController
                 val count = controller?.mediaItemCount ?: 0
                 if (controller == null || count == 0) {
-                    Text("Noch keine Titel in der Wiedergabewarteschlange.", color = PlayerMuted)
+                    Text(stringResource(R.string.player_no_queue), color = PlayerMuted)
                 } else {
                     LazyColumn(Modifier.heightIn(max = 360.dp)) {
                         itemsIndexed((0 until count).toList()) { index, _ ->
@@ -548,7 +549,7 @@ fun NebulaMusicPlayerScreen(
                                     Text(item.mediaMetadata.artist?.toString().orEmpty(), color = PlayerMuted,
                                         fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
-                                if (active) Text("JETZT", color = PlayerCyan, fontSize = 9.sp,
+                                if (active) Text(stringResource(R.string.player_now), color = PlayerCyan, fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold)
                             }
                             HorizontalDivider(color = Color.White.copy(alpha = .07f))
