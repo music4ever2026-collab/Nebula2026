@@ -310,4 +310,6 @@
     <string name="widget_radio_favorites_available">Deine Favoriten verfügbar</string>
     <string name="widget_radio_search_choose">Sender suchen oder auswählen</string>
     <string name="widget_radio_stop">Radio stoppen</string>
+    <string name="mp3_playlist_unavailable">Playlist nicht verfügbar</string>
+    <string name="mp3_playlist_unreadable">Die Titel konnten nicht aus der Medienbibliothek gelesen werden.</string>
 </resources>
