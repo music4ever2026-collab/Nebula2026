@@ -67,4 +67,32 @@
     <string name="discovery_quick_test">Schnelltest</string>
     <string name="discovery_no_stream">Katalogeintrag – kein direkter Stream hinterlegt.</string>
     <string name="discovery_open_source">Originalseite bei DOKsite öffnen</string>
+
+    <string name="browser_title">BROWSER</string>
+    <string name="browser_detected_media">Medien erkannt</string>
+    <string name="browser_detected_intro">NEBULA hat folgende öffentlich erkennbare Medienquellen auf dieser Seite gefunden:</string>
+    <string name="browser_download">Herunterladen</string>
+    <string name="browser_download_unsupported">Download für Streaming-Playlists noch nicht unterstützt</string>
+    <string name="browser_more_sources">Weitere Quellen:</string>
+    <string name="browser_download_hint">Downloads starten nur nach deinem Tippen und speichern direkt erreichbare Dateien in Downloads/NEBULA. Geschützte Streams werden nicht umgangen.</string>
+    <string name="browser_address_hint">Webadresse oder Suche</string>
+    <string name="browser_go">Los</string>
+    <string name="browser_web_notice">Webseiten-Hinweis:</string>
+    <string name="browser_allow_http">HTTP-Streams für diese Sitzung erlauben</string>
+    <string name="browser_home">NEBULA STARTSEITE</string>
+    <string name="browser_favorites">NEBULA FAVORITEN</string>
+    <string name="browser_favorites_empty">Deine gespeicherten Webseiten erscheinen hier.</string>
+    <string name="browser_remove">Entfernen</string>
+    <string name="browser_delete_favorite">Favorit löschen?</string>
+    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_video_folder">VIDEOORDNER</string>
+    <string name="divx_allow_access">Zugriff auf Videos erlauben</string>
+    <string name="divx_grant_permission">Berechtigung erteilen</string>
+    <string name="divx_device_codecs">GERÄTE-CODECS</string>
+    <string name="divx_video_entries">Video-Einträge</string>
+    <string name="divx_audio_entries">Audio-Einträge</string>
+    <string name="divx_hardware_decoders">Hardware-Decoder</string>
+    <string name="divx_software_decoders">Software-Decoder</string>
+    <string name="divx_codec_note">Die Liste zeigt Android-Decoder. Einzelne Profile und Dateien können trotzdem Einschränkungen haben.</string>
+    <string name="divx_close">SCHLIESSEN</string>
 </resources>
