@@ -180,7 +180,7 @@ fun NebulaExplorerScreen() {
                 context.contentResolver.takePersistableUriPermission(uri, flags)
             }
             val rootId = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrDefault("")
-            val root = ExplorerPaneState(tree = uri.toString(), documentId = rootId, documentIds = listOf(rootId), rootName = uri.lastPathSegment?.substringAfterLast(':') ?: stringResource(R.string.explorer_storage))
+            val root = ExplorerPaneState(tree = uri.toString(), documentId = rootId, documentIds = listOf(rootId), rootName = uri.lastPathSegment?.substringAfterLast(':') ?: "Speicher")
             setPane(activePane, root)
             refreshPane(activePane, root)
         }
@@ -500,7 +500,7 @@ fun NebulaExplorerScreen() {
                         }
                         TextButton(enabled = !editorPreview, onClick = {
                             val content = editorText
-                            runOperation(stringResource(R.string.action_save), onSuccess = { editorEntry = null; editorPane = null }) {
+                            runOperation("Speichern", onSuccess = { editorEntry = null; editorPane = null }) {
                                 if (currentPane.filePath.isNotBlank()) {
                                     File(currentEntry.id).outputStream().use { it.write(content.toByteArray(Charsets.UTF_8)) }
                                 } else if (currentPane.adbPath.isNotBlank()) {
@@ -607,7 +607,7 @@ fun NebulaExplorerScreen() {
                     val action = dialog
                     val value = nameValue.trim()
                     dialog = null
-                    if (value.isNotBlank()) runOperation(if (action == "new") "Ordner anlegen" else stringResource(R.string.explorer_rename)) {
+                    if (value.isNotBlank()) runOperation(if (action == "new") "Ordner anlegen" else "Umbenennen") {
                         if (action == "new") {
                             when {
                                 active.filePath.isNotBlank() -> check(File(active.filePath, value).mkdirs()) { "Ordner konnte nicht angelegt werden" }
@@ -688,7 +688,7 @@ fun NebulaExplorerScreen() {
             text = { Text("${selectedIds.size} Element(e) werden gelöscht. Dieser Vorgang kann nicht rückgängig gemacht werden.", color = ExplorerMuted) },
             confirmButton = { TextButton(onClick = {
                 dialog = null
-                runOperation(stringResource(R.string.menu_delete)) {
+                runOperation("Löschen") {
                     activeItems.filter { it.id in selectedIds }.forEach { deleteExplorerEntryFromPane(context, active, it) }
                 }
             }) { Text(stringResource(R.string.menu_delete), color = Color(0xFFFF6B6B)) } },
