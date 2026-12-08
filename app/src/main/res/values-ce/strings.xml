@@ -192,4 +192,25 @@
     <string name="playlist_empty">Плейлист яц</string>
     <string name="playlist_update">Дикахь</string>
     <string name="playlist_update_auto">Автоматически дикахь</string>
+
+    <string name="alarm_title">РАДИО-БУДИЛЬНИК</string>
+    <string name="alarm_subtitle">NEBULA скинашна кхин-кхин будильник</string>
+    <string name="alarm_empty">Будильника яц. «+ Будильник юкъаяккха» тӀехь клик де.</string>
+    <string name="alarm_edit">Хийца</string>
+    <string name="alarm_new">КЕРЛА БУДИЛЬНИК</string>
+    <string name="alarm_active">Будильник активни</string>
+    <string name="alarm_time">БУДИЛЬНИКАН ХЕН</string>
+    <string name="alarm_repeat">ЮХА</string>
+    <string name="alarm_once">Цхьана хан – хьалха дӀакъовлу.</string>
+    <string name="alarm_main_station">ХЬАЛХАРА СТАНЦИ</string>
+    <string name="alarm_choose_station">Безамехь йолчу радиостанцешкара талла</string>
+    <string name="alarm_fallback">СТРИМ ДАЬХЬАР АЬЛЧА РЕЗЕРВАН АУДИО</string>
+    <string name="alarm_exact_permission">Минутан тӀехь будильник дӀахӀотто Android «Alarms &amp; reminders» доступ хӀоьтту.</string>
+    <string name="alarm_open_permission">Точни будильникан доступ дӀакхайкха</string>
+    <string name="alarm_notification_permission">Активни будильник гойту хьаьжамаш тӀеэца.</string>
+    <string name="alarm_allow_notifications">Хьаьжамаш тӀеэца</string>
+    <string name="alarm_choose_main_station">ХЬАЛХАРА СТАНЦИ ТАЛЛА</string>
+    <string name="alarm_no_favorites">Радио фавориташ яц. Хьалха радио чу станци фавориташ чу юкъаяккха.</string>
+    <string name="alarm_good_morning">ДЕ ДИКА</string>
+    <string name="alarm_stop">ТӀЕХЬ</string>
 </resources>
