@@ -57,4 +57,32 @@
     <string name="discovery_quick_test">Test rapide</string>
     <string name="discovery_no_stream">Entrée de catalogue – aucun flux direct disponible.</string>
     <string name="discovery_open_source">Ouvrir la page originale sur DOKsite</string>
+
+    <string name="browser_title">NAVIGATEUR</string>
+    <string name="browser_detected_media">Médias détectés</string>
+    <string name="browser_detected_intro">NEBULA a trouvé les sources multimédias publiques suivantes sur cette page :</string>
+    <string name="browser_download">Télécharger</string>
+    <string name="browser_download_unsupported">Le téléchargement des playlists en streaming n’est pas encore pris en charge</string>
+    <string name="browser_more_sources">Autres sources :</string>
+    <string name="browser_download_hint">Les téléchargements démarrent uniquement après votre action et enregistrent les fichiers accessibles dans Downloads/NEBULA. Les flux protégés ne sont pas contournés.</string>
+    <string name="browser_address_hint">Adresse web ou recherche</string>
+    <string name="browser_go">Aller</string>
+    <string name="browser_web_notice">Avis du site :</string>
+    <string name="browser_allow_http">Autoriser les flux HTTP pour cette session</string>
+    <string name="browser_home">ACCUEIL NEBULA</string>
+    <string name="browser_favorites">FAVORIS NEBULA</string>
+    <string name="browser_favorites_empty">Vos sites enregistrés apparaîtront ici.</string>
+    <string name="browser_remove">Supprimer</string>
+    <string name="browser_delete_favorite">Supprimer ce favori ?</string>
+    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_video_folder">DOSSIER VIDÉO</string>
+    <string name="divx_allow_access">Autoriser l’accès aux vidéos</string>
+    <string name="divx_grant_permission">Accorder l’autorisation</string>
+    <string name="divx_device_codecs">CODECS DE L’APPAREIL</string>
+    <string name="divx_video_entries">entrées vidéo</string>
+    <string name="divx_audio_entries">entrées audio</string>
+    <string name="divx_hardware_decoders">décodeurs matériels</string>
+    <string name="divx_software_decoders">décodeurs logiciels</string>
+    <string name="divx_codec_note">Cette liste présente les décodeurs Android. Certains profils et fichiers peuvent avoir des limites.</string>
+    <string name="divx_close">FERMER</string>
 </resources>
