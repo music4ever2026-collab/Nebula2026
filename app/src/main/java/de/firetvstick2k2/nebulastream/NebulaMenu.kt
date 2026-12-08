@@ -132,7 +132,9 @@ fun NebulaMenuDialog(
                                 Triple("tr", "🇹🇷", stringResource(R.string.language_turkish)),
                                 Triple("am", "🇪🇹", stringResource(R.string.language_amharic)),
                                 Triple("ru", "🇷🇺", stringResource(R.string.language_russian)),
-                                Triple("ce", "🏔️", stringResource(R.string.language_chechen))
+                                Triple("ce", "🏔️", stringResource(R.string.language_chechen)),
+                                Triple("fa", "🇮🇷", stringResource(R.string.language_persian)),
+                                Triple("lv", "🇱🇻", stringResource(R.string.language_latvian))
                             ).forEach { (tag, icon, label) ->
                                 MenuEntry(label, selected = currentLanguage == tag, icon = icon) {
                                     context.getSharedPreferences("nebula_settings", android.content.Context.MODE_PRIVATE)
@@ -205,8 +207,41 @@ fun NebulaMenuDialog(
                         )
                     }
                     "about" -> {
-                        Text("NEBULA STREAM", color = MenuBlue, fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.menu_about_hint), color = MenuMuted)
+                        val appVersion = remember(context) {
+                            runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "—" }
+                                .getOrDefault("—")
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("NEBULA STREAM", color = MenuBlue, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                            Text(stringResource(R.string.about_tagline), color = Color.White, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.menu_about_hint), color = MenuMuted)
+                            Column(Modifier.fillMaxWidth().background(MenuPanel, RoundedCornerShape(14.dp)).padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                LicenseInfoRow(stringResource(R.string.about_version), appVersion)
+                                LicenseInfoRow(stringResource(R.string.about_edition), if (BuildConfig.PERSONAL_EDITION) "Personal" else "Share")
+                                LicenseInfoRow(stringResource(R.string.about_developer), "Andre Schlüter")
+                            }
+                            Text(stringResource(R.string.about_acknowledgements_title), color = MenuBlue, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.about_acknowledgements_intro), color = MenuMuted)
+                            listOf(
+                                "AndroidX & Jetpack Compose" to "Android platform components and UI toolkit",
+                                "AndroidX Media3 (ExoPlayer)" to "Media playback and media sessions",
+                                "Room" to "Local database foundation",
+                                "Coil" to "Image loading",
+                                "LibVLC" to "Alternative media playback engine",
+                                "Apache Commons Compress" to "7z archive support",
+                                "XZ for Java" to "LZMA2 compression support",
+                                "Zip4j" to "ZIP archives and AES encryption",
+                                "Junrar" to "RAR extraction",
+                                "FileContainer – iAdb API" to "ADB storage integration"
+                            ).forEach { (name, purpose) ->
+                                Column(Modifier.fillMaxWidth().background(MenuPanel, RoundedCornerShape(10.dp)).padding(11.dp)) {
+                                    Text(name, color = Color.White, fontWeight = FontWeight.SemiBold)
+                                    Text(purpose, color = MenuMuted, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                            Text(stringResource(R.string.about_licenses_note), color = MenuMuted, style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                     else -> {
                         MenuEntry(stringResource(R.string.menu_settings), icon = "⚙️") { page = "settings" }

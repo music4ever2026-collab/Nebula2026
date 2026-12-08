@@ -268,4 +268,32 @@
     <string name="permissions_completed">Der Berechtigungsassistent ist abgeschlossen. Fehlende Berechtigungen kannst du später in den App-Einstellungen nachholen.</string>
     <string name="permissions_optional">Optional – die App bleibt auch ohne diese Freigabe nutzbar.</string>
     <string name="permissions_open_app_settings">App-Einstellungen öffnen</string>
+
+    <string name="language_persian">فارسی</string>
+    <string name="language_latvian">Latviešu</string>
+    <string name="about_tagline">Dein persönliches Medienzentrum</string>
+    <string name="about_version">App-Version</string>
+    <string name="about_edition">Edition</string>
+    <string name="about_developer">Entwicklung</string>
+    <string name="about_acknowledgements_title">Mit Dank an Open Source</string>
+    <string name="about_acknowledgements_intro">NEBULA nutzt großartige freie Software und Bibliotheken. Unser Dank gilt den Maintainerinnen, Maintainer und Communitys dieser Projekte.</string>
+    <string name="about_licenses_note">Die jeweiligen Lizenztexte und Hinweise zu Drittanbieter-Komponenten sind Bestandteil der App bzw. des Quellcodes.</string>
+    <string name="player_cover">COVER</string>
+    <string name="player_skull_bass">SKULL BASS</string>
+    <string name="player_shuffle_on">Zufallswiedergabe: Ein</string>
+    <string name="player_shuffle_off">Zufallswiedergabe: Aus</string>
+    <string name="player_repeat_all">Wiederholen: Alle Titel</string>
+    <string name="player_repeat_one">Wiederholen: Aktueller Titel</string>
+    <string name="player_repeat_off">Wiederholen: Aus</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_play">Wiedergabe</string>
+    <string name="player_remove_favorite">Aus Favoriten entfernen</string>
+    <string name="player_add_favorite">Zu Favoriten hinzufügen</string>
+    <string name="player_choose_playlist">Playlist auswählen</string>
+    <string name="player_android_volume">ANDROID-MEDIENLAUTSTÄRKE</string>
+    <string name="player_android_volume_help">Steuert die Android-Medienlautstärke und zeigt dabei die native Lautstärkeanzeige.</string>
+    <string name="player_volume_booster">NEBULA VOLUME BOOSTER</string>
+    <string name="player_volume_boost_help">100 % = unverstärkt. Bis 200 % wird das Audiosignal direkt in NEBULA angehoben; starke Verstärkung kann hörbar verzerren.</string>
+    <string name="player_no_playlists">Noch keine Playlists vorhanden. Erstelle zuerst eine Playlist in der Musik-Kartei.</string>
+    <string name="mp3_unknown_title">Unbekannter Titel</string>
 </resources>

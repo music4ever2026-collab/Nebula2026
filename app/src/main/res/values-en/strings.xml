@@ -258,4 +258,32 @@
     <string name="permissions_completed">The permission assistant is complete. You can grant missing permissions later in the app settings.</string>
     <string name="permissions_optional">Optional – the app remains usable without this access.</string>
     <string name="permissions_open_app_settings">Open app settings</string>
+
+    <string name="language_persian">فارسی</string>
+    <string name="language_latvian">Latviešu</string>
+    <string name="about_tagline">Your personal media center</string>
+    <string name="about_version">App version</string>
+    <string name="about_edition">Edition</string>
+    <string name="about_developer">Developed by</string>
+    <string name="about_acknowledgements_title">With thanks to open source</string>
+    <string name="about_acknowledgements_intro">NEBULA uses excellent free software and libraries. Our thanks go to the maintainers and communities behind these projects.</string>
+    <string name="about_licenses_note">The respective license texts and third-party notices are included with the app or its source code.</string>
+    <string name="player_cover">COVER</string>
+    <string name="player_skull_bass">SKULL BASS</string>
+    <string name="player_shuffle_on">Shuffle: On</string>
+    <string name="player_shuffle_off">Shuffle: Off</string>
+    <string name="player_repeat_all">Repeat: All tracks</string>
+    <string name="player_repeat_one">Repeat: Current track</string>
+    <string name="player_repeat_off">Repeat: Off</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_play">Play</string>
+    <string name="player_remove_favorite">Remove from favorites</string>
+    <string name="player_add_favorite">Add to favorites</string>
+    <string name="player_choose_playlist">Choose playlist</string>
+    <string name="player_android_volume">ANDROID MEDIA VOLUME</string>
+    <string name="player_android_volume_help">Controls Android media volume and displays the native volume indicator.</string>
+    <string name="player_volume_booster">NEBULA VOLUME BOOSTER</string>
+    <string name="player_volume_boost_help">100% is unamplified. Up to 200%, NEBULA boosts the audio signal directly; high amplification may cause audible distortion.</string>
+    <string name="player_no_playlists">No playlists yet. Create a playlist in the music library first.</string>
+    <string name="mp3_unknown_title">Unknown title</string>
 </resources>

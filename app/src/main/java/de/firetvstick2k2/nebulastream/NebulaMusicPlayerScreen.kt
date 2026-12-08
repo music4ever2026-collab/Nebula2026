@@ -206,7 +206,7 @@ fun NebulaMusicPlayerScreen(
                 border = androidx.compose.foundation.BorderStroke(1.dp, PlayerCyan.copy(alpha = 0.75f)),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = PlayerCyan)
             ) {
-                Text(if (showSkullBass) "COVER" else "SKULL BASS", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(if (showSkullBass) stringResource(R.string.player_cover) else stringResource(R.string.player_skull_bass), fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
             IconButton(onClick = onOpenLibrary) {
                 Icon(Icons.Default.FolderOpen, contentDescription = stringResource(R.string.player_open_library),
@@ -253,7 +253,7 @@ fun NebulaMusicPlayerScreen(
             IconButton(onClick = {
                 musicController?.let {
                     it.shuffleModeEnabled = !it.shuffleModeEnabled
-                    modeFeedback = if (it.shuffleModeEnabled) "Zufallswiedergabe: Ein" else "Zufallswiedergabe: Aus"
+                    modeFeedback = if (it.shuffleModeEnabled) stringResource(if (it.shuffleModeEnabled) R.string.player_shuffle_on else R.string.player_shuffle_off)
                 }
             }) { Icon(Icons.Default.Shuffle, contentDescription = stringResource(R.string.player_shuffle), tint = if (shuffleEnabled) PlayerCyan else PlayerMuted) }
             IconButton(onClick = { musicController?.seekToPreviousMediaItem() }) { Icon(Icons.Default.SkipPrevious, null, tint = PlayerCyan, modifier = Modifier.size(29.dp)) }
@@ -262,7 +262,7 @@ fun NebulaMusicPlayerScreen(
                     musicController?.let { if (it.isPlaying) it.pause() else it.play() }
                 }, contentAlignment = Alignment.Center) {
                 Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (isPlaying) "Pause" else "Wiedergabe",
+                    contentDescription = if (isPlaying) stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
                     tint = Color.White, modifier = Modifier.size(38.dp))
             }
             IconButton(onClick = { musicController?.seekToNextMediaItem() }) { Icon(Icons.Default.SkipNext, null, tint = PlayerCyan, modifier = Modifier.size(29.dp)) }
@@ -274,9 +274,9 @@ fun NebulaMusicPlayerScreen(
                         else -> Player.REPEAT_MODE_OFF
                     }
                     modeFeedback = when (it.repeatMode) {
-                        Player.REPEAT_MODE_ALL -> "Wiederholen: Alle Titel"
-                        Player.REPEAT_MODE_ONE -> "Wiederholen: Aktueller Titel"
-                        else -> "Wiederholen: Aus"
+                        Player.REPEAT_MODE_ALL -> stringResource(R.string.player_repeat_all)
+                        Player.REPEAT_MODE_ONE -> stringResource(R.string.player_repeat_one)
+                        else -> stringResource(R.string.player_repeat_off)
                     }
                 }
             }) { Icon(Icons.Default.Repeat, contentDescription = stringResource(R.string.player_repeat), tint = if (repeatMode == Player.REPEAT_MODE_OFF) PlayerMuted else PlayerCyan) }
@@ -292,7 +292,7 @@ fun NebulaMusicPlayerScreen(
                 }
             }, enabled = currentMediaId != null) {
                 Icon(if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = if (isFavorite) "Aus Favoriten entfernen" else "Zu Favoriten hinzufügen",
+                    contentDescription = if (isFavorite) stringResource(if (isFavorite) R.string.player_remove_favorite else R.string.player_add_favorite),
                     tint = if (isFavorite) Color(0xFFFF5C91) else Color.White,
                     modifier = Modifier.size(27.dp))
             }
@@ -312,7 +312,7 @@ fun NebulaMusicPlayerScreen(
                     maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
             }
             IconButton(onClick = { refreshPlayerPlaylists(); showPlaylistPicker = true }) {
-                Icon(Icons.Default.PlaylistPlay, contentDescription = "Playlist auswählen und starten",
+                Icon(Icons.Default.PlaylistPlay, contentDescription = stringResource(R.string.player_choose_playlist),
                     tint = PlayerCyan, modifier = Modifier.size(27.dp))
             }
         }
@@ -362,7 +362,7 @@ fun NebulaMusicPlayerScreen(
             title = { Text(stringResource(R.string.player_volume), color = Color.White) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("ANDROID MEDIENLAUTSTÄRKE", color = PlayerCyan, fontSize = 11.sp,
+                    Text(stringResource(R.string.player_android_volume), color = PlayerCyan, fontSize = 11.sp,
                         fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Text("${systemVolume.toInt()} %", color = Color.White, fontSize = 24.sp,
                         fontWeight = FontWeight.Bold)
@@ -373,10 +373,10 @@ fun NebulaMusicPlayerScreen(
                         steps = (systemVolumeMax - 1).coerceAtLeast(0),
                         colors = SliderDefaults.colors(thumbColor = PlayerCyan, activeTrackColor = PlayerCyan)
                     )
-                    Text("Steuert die Android-Medienlautstärke und zeigt dabei die native Samsung-Lautstärkeanzeige.",
+                    Text(stringResource(R.string.player_android_volume_help),
                         color = PlayerMuted, fontSize = 11.sp)
                     HorizontalDivider(color = Color.White.copy(alpha = .12f))
-                    Text("NEBULA VOLUME BOOSTER", color = PlayerCyan, fontSize = 11.sp,
+                    Text(stringResource(R.string.player_volume_booster), color = PlayerCyan, fontSize = 11.sp,
                         fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Text("${boost} %", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     Slider(
@@ -393,7 +393,7 @@ fun NebulaMusicPlayerScreen(
                             }
                         }
                     }
-                    Text("100 % = unverstärkt. Bis 200 % wird das Audiosignal direkt in NEBULA angehoben; starke Verstärkung kann hörbar verzerren.",
+                    Text(stringResource(R.string.player_volume_boost_help),
                         color = PlayerMuted, fontSize = 11.sp)
                 }
             },
@@ -405,10 +405,10 @@ fun NebulaMusicPlayerScreen(
         AlertDialog(
             onDismissRequest = { showPlaylistPicker = false },
             containerColor = PlayerPanel,
-            title = { Text("Playlist auswählen", color = Color.White) },
+            title = { Text(stringResource(R.string.player_choose_playlist), color = Color.White) },
             text = {
                 if (playerPlaylists.isEmpty()) {
-                    Text("Noch keine Playlists vorhanden. Erstelle zuerst eine Playlist in der Musik-Kartei.", color = PlayerMuted)
+                    Text(stringResource(R.string.player_no_playlists), color = PlayerMuted)
                 } else {
                     LazyColumn(Modifier.heightIn(max = 360.dp)) {
                         itemsIndexed(playerPlaylists) { _, playlist ->
@@ -445,7 +445,7 @@ fun NebulaMusicPlayerScreen(
                                                     .setMediaId(id.toString())
                                                     .setUri(ContentUris.withAppendedId(collection, id))
                                                     .setMediaMetadata(androidx.media3.common.MediaMetadata.Builder()
-                                                        .setTitle(cursor.getString(titleCol) ?: "Unbekannter Titel")
+                                                        .setTitle(cursor.getString(titleCol) ?: context.getString(R.string.mp3_unknown_title))
                                                         .setArtist(cursor.getString(artistCol) ?: "")
                                                         .setAlbumTitle(cursor.getString(albumCol) ?: "")
                                                         .setArtworkUri(android.net.Uri.parse(
