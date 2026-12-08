@@ -12,7 +12,7 @@
         android:layout_width="104dp"
         android:layout_height="104dp"
         android:layout_marginEnd="16dp"
-        android:contentDescription="Albumcover"
+        android:contentDescription="@string/widget_mp3_album_cover"
         android:scaleType="centerCrop"
         android:src="@mipmap/ic_launcher" />
 
@@ -50,7 +50,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:singleLine="true"
-            android:text="Bereit für Musik"
+            android:text="@string/widget_mp3_ready"
             android:textColor="#9DB2C9"
             android:textSize="13sp" />
 
@@ -67,7 +67,7 @@
                 android:layout_height="46dp"
                 android:layout_marginEnd="16dp"
                 android:background="@android:color/transparent"
-                android:contentDescription="Vorheriger Titel"
+                android:contentDescription="@string/widget_previous_track"
                 android:padding="8dp"
                 android:src="@android:drawable/ic_media_previous"
                 android:tint="#087BFF" />
@@ -78,7 +78,7 @@
                 android:layout_height="50dp"
                 android:layout_marginEnd="16dp"
                 android:background="@android:color/transparent"
-                android:contentDescription="Wiedergabe oder Pause"
+                android:contentDescription="@string/widget_play_pause"
                 android:padding="8dp"
                 android:src="@android:drawable/ic_media_play"
                 android:tint="#087BFF" />
@@ -89,7 +89,7 @@
                 android:layout_height="46dp"
                 android:layout_marginEnd="18dp"
                 android:background="@android:color/transparent"
-                android:contentDescription="Nächster Titel"
+                android:contentDescription="@string/widget_next_track"
                 android:padding="8dp"
                 android:src="@android:drawable/ic_media_next"
                 android:tint="#087BFF" />
@@ -99,7 +99,7 @@
                 android:layout_width="46dp"
                 android:layout_height="46dp"
                 android:background="@android:color/transparent"
-                android:contentDescription="Playlist auswählen"
+                android:contentDescription="@string/widget_choose_playlist"
                 android:padding="8dp"
                 android:src="@android:drawable/ic_menu_sort_by_size"
                 android:tint="#087BFF" />
@@ -152,7 +152,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingTop="4dp"
-                android:text="SLEEP TIMER · SETZEN"
+                android:text="@string/widget_sleep_timer_set"
                 android:textColor="#69C9FF"
                 android:textSize="11sp"
                 android:textStyle="bold" />
