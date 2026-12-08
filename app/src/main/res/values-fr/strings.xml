@@ -303,4 +303,8 @@
     <string name="widget_radio_stop">Arrêter la radio</string>
     <string name="mp3_playlist_unavailable">Playlist indisponible</string>
     <string name="mp3_playlist_unreadable">Impossible de lire les titres depuis la bibliothèque multimédia.</string>
+    <string name="alarm_enabled_count">%1$d actif(s)</string>
+    <string name="alarm_no_station_saved">Aucune station enregistrée</string>
+    <string name="alarm_add_button">+ Ajouter un réveil</string>
+    <string name="alarm_android_tone">♫ Choisir une sonnerie de remplacement Android</string>
 </resources>
