@@ -54,4 +54,17 @@
     <string name="action_timer">Timer</string>
     <string name="action_alarm">Wecker</string>
     <string name="radio_skins">Skins</string>
+
+    <string name="discovery_title">NEBULA DISCOVERY</string>
+    <string name="discovery_subtitle">Dokus, Reportagen &amp; mehr entdecken</string>
+    <string name="discovery_search_hint">Dokus, Reportagen &amp; Wissen suchen</string>
+    <string name="discovery_example">z. B. Universum, Ozean, Ägypten …</string>
+    <string name="discovery_searching">Suche …</string>
+    <string name="discovery_reset">Zurücksetzen</string>
+    <string name="discovery_empty">Deine Doku-Bibliothek wartet auf ihre ersten Entdeckungen. Wähle oben ein Thema oder starte eine Suche.</string>
+    <string name="discovery_play">Abspielen</string>
+    <string name="discovery_save">Merken</string>
+    <string name="discovery_quick_test">Schnelltest</string>
+    <string name="discovery_no_stream">Katalogeintrag – kein direkter Stream hinterlegt.</string>
+    <string name="discovery_open_source">Originalseite bei DOKsite öffnen</string>
 </resources>
