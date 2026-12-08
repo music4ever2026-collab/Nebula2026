@@ -151,7 +151,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                             }
                         }
                     }
-                    if (detectedMedia.size > 12) Text(stringResource(R.string.browser_more_sources))
+                    if (detectedMedia.size > 12) Text("${stringResource(R.string.browser_more_sources)} ${detectedMedia.size - 12}")
                     Text(stringResource(R.string.browser_download_hint), style = MaterialTheme.typography.bodySmall)
                 }
             },
