@@ -10,23 +10,22 @@
     <string name="menu_program">TV Aktuell</string>
     <string name="menu_language">App-Sprache</string>
     <string name="menu_language_hint">Die Auswahl wird gespeichert und beim nächsten Start übernommen.</string>
-    <string name="language_german">Deutsch</string>
-    <string name="language_english">English</string>
-    <string name="language_arabic">العربية</string>
-    <string name="language_french">Français</string>
-    <string name="language_turkish">Türkçe</string>
-    <string name="language_amharic">አማርኛ</string>
-    <string name="menu_playlists">Meine Playlists</string>
-    <string name="menu_no_playlists">Noch keine Playlist vorhanden.</string>
-    <string name="menu_import_file">Playlist aus Datei importieren</string>
-    <string name="menu_import_url">Playlist per URL importieren</string>
-    <string name="menu_groups">Senderkategorien</string>
-    <string name="menu_open_epg">TV Aktuell öffnen</string>
-    <string name="menu_future">Weitere Bereiche – vorbereitet</string>
-    <string name="menu_browser">Browser &amp; Streaming-Webseiten</string>
-    <string name="menu_library">Mediathek &amp; lokale Medien</string>
-    <string name="menu_vpn">VPN-Verbindung</string>
-    <string name="menu_future_hint">Diese Bereiche sind vorgemerkt und werden in späteren Ausbauschritten aktiviert.</string>
-    <string name="language_russian">Русский</string>
-    <string name="language_chechen">Нохчийн мотт</string>
+    <string name="language_german">Deutsch</string><string name="language_english">English</string><string name="language_arabic">العربية</string><string name="language_french">Français</string><string name="language_turkish">Türkçe</string><string name="language_amharic">አማርኛ</string>
+    <string name="menu_playlists">Meine Playlists</string><string name="menu_no_playlists">Noch keine Playlist vorhanden.</string><string name="menu_import_file">Playlist aus Datei importieren</string><string name="menu_import_url">Playlist per URL importieren</string><string name="menu_groups">Senderkategorien</string><string name="menu_open_epg">TV Aktuell öffnen</string><string name="menu_future">Weitere Bereiche – vorbereitet</string><string name="menu_browser">Browser &amp; Streaming-Webseiten</string><string name="menu_library">Mediathek &amp; lokale Medien</string><string name="menu_vpn">VPN-Verbindung</string><string name="menu_future_hint">Diese Bereiche sind vorgemerkt und werden in späteren Ausbauschritten aktiviert.</string>
+    <string name="language_russian">Русский</string><string name="language_chechen">Нохчийн мотт</string>
+    <string name="menu_m3u_title">M3U-PLAYLISTEN</string>
+    <string name="menu_m3u_description">M3U-Playlists hinzufügen und gespeicherte Listen verwalten.</string>
+    <string name="menu_add_m3u_file">M3U-Datei importieren</string>
+    <string name="menu_add_m3u_url">M3U über URL hinzufügen</string>
+    <string name="menu_delete">Löschen</string>
+    <string name="menu_manage_tv">TV-Zeitung – Sender verwalten</string>
+    <string name="menu_diagnostics">Diagnose &amp; Protokolle</string>
+    <string name="menu_backup_restore">Backup &amp; Wiederherstellung</string>
+    <string name="menu_set_alarm">Radio-Wecker einstellen</string>
+    <string name="menu_set_sleep_timer">Radio-Sleeptimer einstellen</string>
+    <string name="menu_languages">Sprachen</string>
+    <string name="menu_license">Lizenz</string>
+    <string name="menu_license_hint">Lizenzinformationen und Aktivierungsstatus.</string>
+    <string name="menu_about">Über</string>
+    <string name="menu_about_hint">Informationen zu NEBULA und der installierten Version.</string>
 </resources>
