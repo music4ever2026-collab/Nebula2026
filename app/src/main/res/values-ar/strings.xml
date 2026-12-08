@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="widget_mp3_name">NEBULA · مشغل MP3</string>
+    <string name="widget_radio_name">NEBULA · راديو الإنترنت</string>
     <string name="menu_title">القائمة</string>
     <string name="menu_close">إغلاق</string>
     <string name="menu_back">رجوع</string>
@@ -12,6 +14,8 @@
     <string name="language_english">الإنجليزية</string>
     <string name="language_arabic">العربية</string>
     <string name="language_french">الفرنسية</string>
+    <string name="language_turkish">التركية</string>
+    <string name="language_amharic">الأمهرية</string>
     <string name="menu_playlists">قوائم التشغيل</string>
     <string name="menu_no_playlists">لا توجد قوائم تشغيل بعد.</string>
     <string name="menu_import_file">استيراد قائمة من ملف</string>
