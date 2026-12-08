@@ -73,7 +73,9 @@ class NebulaRadioService : MediaSessionService() {
         })
         getSharedPreferences("nebula_radio_runtime", MODE_PRIVATE).edit()
             .putInt("audio_session_id", exoPlayer.audioSessionId).apply()
-        mediaSession = MediaSession.Builder(this, exoPlayer).build()
+        mediaSession = MediaSession.Builder(this, exoPlayer)
+            .setId("nebula_internet_radio_session")
+            .build()
         NebulaWidgetLog.write(this, "RADIO_SERVICE", "MediaSession created; audioSessionId=${exoPlayer.audioSessionId}")
     }
 
