@@ -43,4 +43,32 @@
     <string name="discovery_quick_test">ፈጣን ሙከራ</string>
     <string name="discovery_no_stream">የካታሎግ መዝገብ – ቀጥታ ስትሪም የለም።</string>
     <string name="discovery_open_source">በDOKsite ዋናውን ገጽ ክፈት</string>
+
+    <string name="browser_title">አሳሽ</string>
+    <string name="browser_detected_media">ሚዲያ ተገኝቷል</string>
+    <string name="browser_detected_intro">NEBULA በዚህ ገጽ ላይ የሚታዩ የሚዲያ ምንጮችን አግኝቷል፦</string>
+    <string name="browser_download">አውርድ</string>
+    <string name="browser_download_unsupported">ለስትሪሚንግ ዝርዝሮች ማውረድ ገና አይደገፍም</string>
+    <string name="browser_more_sources">ተጨማሪ ምንጮች፦</string>
+    <string name="browser_download_hint">ማውረድ እርስዎ ሲጫኑ ብቻ ይጀምራል። በቀጥታ የሚገኙ ፋይሎች በDownloads/NEBULA ይቀመጣሉ። የተጠበቁ ስትሪሞች አይታለፉም።</string>
+    <string name="browser_address_hint">የድር አድራሻ ወይም ፍለጋ</string>
+    <string name="browser_go">ሂድ</string>
+    <string name="browser_web_notice">የድረ-ገጽ ማስታወሻ፦</string>
+    <string name="browser_allow_http">ለዚህ ክፍለ ጊዜ HTTP ስትሪሞችን ፍቀድ</string>
+    <string name="browser_home">NEBULA መነሻ</string>
+    <string name="browser_favorites">NEBULA ተወዳጆች</string>
+    <string name="browser_favorites_empty">የተቀመጡ ድረ-ገጾችዎ እዚህ ይታያሉ።</string>
+    <string name="browser_remove">አስወግድ</string>
+    <string name="browser_delete_favorite">ተወዳጅን ሰርዝ?</string>
+    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_video_folder">የቪዲዮ አቃፊ</string>
+    <string name="divx_allow_access">የቪዲዮ መዳረሻ ፍቀድ</string>
+    <string name="divx_grant_permission">ፈቃድ ስጥ</string>
+    <string name="divx_device_codecs">የመሣሪያ ኮዴኮች</string>
+    <string name="divx_video_entries">የቪዲዮ መዝገቦች</string>
+    <string name="divx_audio_entries">የድምጽ መዝገቦች</string>
+    <string name="divx_hardware_decoders">የሃርድዌር ዲኮደሮች</string>
+    <string name="divx_software_decoders">የሶፍትዌር ዲኮደሮች</string>
+    <string name="divx_codec_note">ይህ ዝርዝር የAndroid ዲኮደሮችን ያሳያል። አንዳንድ ፋይሎች ገደቦች ሊኖሯቸው ይችላሉ።</string>
+    <string name="divx_close">ዝጋ</string>
 </resources>
