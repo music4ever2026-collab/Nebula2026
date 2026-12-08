@@ -37,11 +37,11 @@ object NebulaBassMeter {
     private fun publish(target: Float) {
         val next = (target * 1000f).toInt().coerceIn(0, 1000)
         val previous = level.get()
-        // Fast attack, smooth release: the visual pulse follows transients without jitter.
+        // Immediate attack preserves kick transients; only the release is smoothed.
         val smoothed = if (next >= previous) {
-            (previous + (next - previous) * 0.82f).toInt()
+            next
         } else {
-            (previous + (next - previous) * 0.28f).toInt()
+            (previous + (next - previous) * 0.42f).toInt()
         }
         level.set(smoothed.coerceIn(0, 1000))
     }
