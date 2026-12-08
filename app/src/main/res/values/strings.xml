@@ -216,4 +216,25 @@
     <string name="playlist_empty">Keine Playlist vorhanden</string>
     <string name="playlist_update">Aktualisieren</string>
     <string name="playlist_update_auto">Automatische Updates</string>
+
+    <string name="alarm_title">RADIO-WECKER</string>
+    <string name="alarm_subtitle">Mehrere unabhängige Wecker für alle NEBULA-Skins</string>
+    <string name="alarm_empty">Noch keine Wecker angelegt. Über „+ Wecker hinzufügen“ kannst du deinen ersten Wecker erstellen.</string>
+    <string name="alarm_edit">Bearbeiten</string>
+    <string name="alarm_new">NEUER WECKER</string>
+    <string name="alarm_active">Wecker aktiv</string>
+    <string name="alarm_time">WECKZEIT</string>
+    <string name="alarm_repeat">WIEDERHOLUNG</string>
+    <string name="alarm_once">Einmalig – der Wecker deaktiviert sich nach dem Klingeln.</string>
+    <string name="alarm_main_station">HAUPTSENDER</string>
+    <string name="alarm_choose_station">Radiosender aus Favoriten auswählen</string>
+    <string name="alarm_fallback">ERSATZTON BEI STREAM-AUSFALL</string>
+    <string name="alarm_exact_permission">Für minutengenaue Weckzeiten braucht NEBULA den Android-Zugriff „Alarme &amp; Erinnerungen“.</string>
+    <string name="alarm_open_permission">Exakte Wecker-Berechtigung öffnen</string>
+    <string name="alarm_notification_permission">Mitteilungen erlauben, damit Android den aktiven Wecker sichtbar anzeigen kann.</string>
+    <string name="alarm_allow_notifications">Mitteilungen erlauben</string>
+    <string name="alarm_choose_main_station">Hauptsender auswählen</string>
+    <string name="alarm_no_favorites">Noch keine Radiofavoriten vorhanden. Füge zuerst im Radio einen Sender zu deinen Favoriten hinzu.</string>
+    <string name="alarm_good_morning">GUTEN MORGEN</string>
+    <string name="alarm_stop">STOPP</string>
 </resources>
