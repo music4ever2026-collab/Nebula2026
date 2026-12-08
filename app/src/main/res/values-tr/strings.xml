@@ -307,4 +307,15 @@
     <string name="alarm_no_station_saved">Kayıtlı istasyon yok</string>
     <string name="alarm_add_button">+ Alarm ekle</string>
     <string name="alarm_android_tone">♫ Android yedek sesini seç</string>
+    <string name="sleep_timer_close">KAPAT</string>
+    <string name="sleep_timer_description">Süre dolduğunda oynatma otomatik olarak durdurulur.</string>
+    <string name="sleep_timer_hours">SAAT</string>
+    <string name="sleep_timer_minutes">DAKİKA</string>
+    <string name="sleep_timer_exit_app">Zamanlayıcı bitince NEBULA\'yı kapat</string>
+    <string name="sleep_timer_exit_app_hint">Oynatmayı durdur ve uygulama penceresini kapat</string>
+    <string name="sleep_timer_pause">Duraklat</string>
+    <string name="sleep_timer_resume">Sürdür</string>
+    <string name="sleep_timer_start">Zamanlayıcıyı başlat</string>
+    <string name="sleep_timer_cancel">İptal</string>
+    <string name="sleep_timer_running_hint">Zamanlayıcı, NEBULA görünümleri değiştirilse bile uygulama genelinde çalışır.</string>
 </resources>
