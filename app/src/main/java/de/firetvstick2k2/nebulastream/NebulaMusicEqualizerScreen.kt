@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -115,7 +116,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text("NEBULA AUDIO", color = MusicBlue, fontSize = 12.sp,
                     fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                Text("Parametric Equalizer", color = Color.White, fontSize = 22.sp,
+                Text(stringResource(R.string.eq_title), color = Color.White, fontSize = 22.sp,
                     fontWeight = FontWeight.Bold)
             }
             TextButton(onClick = onClose) { Text("SCHLIESSEN", color = MusicBlue) }
@@ -127,7 +128,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("EQUALIZER", color = Color.White, fontWeight = FontWeight.Bold)
-                        Text("Frequenzgang · 10 Hz bis 40 kHz", color = MusicMuted,
+                        Text(stringResource(R.string.eq_frequency_range), color = MusicMuted,
                             style = MaterialTheme.typography.labelSmall)
                     }
                     Switch(checked = eqEnabled, onCheckedChange = {
@@ -153,7 +154,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
         Card(colors = CardDefaults.cardColors(containerColor = MusicPanel),
             border = androidx.compose.foundation.BorderStroke(1.dp, MusicBlue.copy(alpha = 0.65f))) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("PREAMP", color = MusicBlue, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.eq_preamp), color = MusicBlue, fontWeight = FontWeight.Bold)
                 Text("Eingangspegel und Headroom vor Bass Lab und Equalizer",
                     color = MusicMuted, style = MaterialTheme.typography.labelSmall)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -192,7 +193,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
         Card(colors = CardDefaults.cardColors(containerColor = MusicPanel),
             border = androidx.compose.foundation.BorderStroke(1.dp, MusicBlue.copy(alpha = 0.65f))) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("LIMITER / CLIPPING PROTECTION", color = MusicBlue, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.eq_limiter), color = MusicBlue, fontWeight = FontWeight.Bold)
                 Text("Signalspitzenkontrolle hinter dem Booster · Stereo-gekoppelt",
                     color = MusicMuted, style = MaterialTheme.typography.labelSmall)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -248,7 +249,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                 Slider(value = punchGain, onValueChange = { updateBass("punch_gain", it) },
                     valueRange = -6f..9f, enabled = bassEnabled,
                     colors = SliderDefaults.colors(thumbColor = MusicBlue, activeTrackColor = MusicBlue))
-                Text("MUSIKPROFILE", color = MusicBlue, fontWeight = FontWeight.Bold,
+                Text(stringResource(R.string.eq_profiles), color = MusicBlue, fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.labelMedium)
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -280,7 +281,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                         Text("CLASSICAL", color = MusicBlue, fontSize = 10.sp)
                     }
                     OutlinedButton(onClick = { applyBassPreset(0f, 0f, 0f) }) {
-                        Text("NEUTRAL", color = MusicBlue, fontSize = 10.sp)
+                        Text(stringResource(R.string.eq_neutral), color = MusicBlue, fontSize = 10.sp)
                     }
                 }
                 Text("Sub Bass = Tiefbass-Fundament · Bass Body = Fülle · Kick Punch = Betonung des Kick-Bereichs. Die Regler arbeiten unabhängig vom normalen EQ-Bass.",
@@ -288,7 +289,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
             }
         }
 
-        Text("FREQUENZBÄNDER", color = MusicBlue, fontWeight = FontWeight.Bold,
+        Text(stringResource(R.string.eq_profiles), color = MusicBlue, fontWeight = FontWeight.Bold,
             letterSpacing = 1.5.sp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             bands.forEachIndexed { index, item ->
@@ -348,7 +349,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                     )
                 }
                 TextButton(onClick = { advanced = !advanced }) {
-                    Text(if (advanced) "WENIGER DETAILS" else "ERWEITERTE EINSTELLUNGEN",
+                    Text(if (advanced) stringResource(R.string.eq_less_details) else stringResource(R.string.eq_more_details),
                         color = MusicBlue)
                 }
             }
@@ -362,7 +363,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                     defaults.forEachIndexed { index, item -> updateBand(index, item) }
                 },
                 border = androidx.compose.foundation.BorderStroke(1.dp, MusicBlue.copy(alpha = 0.6f))
-            ) { Text("FLACH / RESET", color = MusicBlue) }
+            ) { Text(stringResource(R.string.eq_flat_reset), color = MusicBlue) }
             OutlinedButton(
                 modifier = Modifier.weight(1f),
                 onClick = {
@@ -373,7 +374,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                     prefs.edit().putBoolean("enabled", true).apply()
                 },
                 border = androidx.compose.foundation.BorderStroke(1.dp, MusicBlue.copy(alpha = 0.6f))
-            ) { Text("NEUTRAL", color = MusicBlue) }
+            ) { Text(stringResource(R.string.eq_neutral), color = MusicBlue) }
         }
 
         Text(
