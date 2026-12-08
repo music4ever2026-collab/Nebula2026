@@ -184,4 +184,26 @@
     <string name="eq_less_details">DAHA AZ AYRINTI</string>
     <string name="eq_flat_reset">DÜZ / SIFIRLA</string>
     <string name="eq_neutral">NÖTR</string>
+
+    <string name="tv_update_off">Otomatik güncellemeler: Kapalı</string>
+    <string name="tv_refresh_stations">İstasyon listesini yenile</string>
+    <string name="tv_search_hint">İstasyon veya terim ara …</string>
+    <string name="tv_loading_live">NEBULA Live TV yükleniyor …</string>
+    <string name="tv_loading_playlist">Çalma listesi okunuyor …</string>
+    <string name="tv_play">Oynat  ›</string>
+    <string name="playlist_add_url">URL ile çalma listesi ekle</string>
+    <string name="playlist_url_name">Çalma listesi adı</string>
+    <string name="playlist_url_hint">https://…/playlist.m3u</string>
+    <string name="playlist_import">İçe aktar</string>
+    <string name="playlist_name_title">Çalma listesini adlandır</string>
+    <string name="playlist_rename_title">Çalma listesini yeniden adlandır</string>
+    <string name="playlist_new_name">Yeni ad</string>
+    <string name="playlist_delete_confirm">Çalma listesi silinsin mi?</string>
+    <string name="playlist_delete_final">Kalıcı olarak sil</string>
+    <string name="playlist_cancel">İptal</string>
+    <string name="playlist_save">Kaydet</string>
+    <string name="playlist_import_error">İçe aktarma başarısız</string>
+    <string name="playlist_empty">Çalma listesi yok</string>
+    <string name="playlist_update">Yenile</string>
+    <string name="playlist_update_auto">Otomatik güncellemeler</string>
 </resources>
