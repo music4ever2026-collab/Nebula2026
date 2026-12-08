@@ -44,4 +44,17 @@
     <string name="action_timer">Zamanlayıcı</string>
     <string name="action_alarm">Alarm</string>
     <string name="radio_skins">Temalar</string>
+
+    <string name="discovery_title">NEBULA DISCOVERY</string>
+    <string name="discovery_subtitle">Belgeselleri, röportajları ve daha fazlasını keşfet</string>
+    <string name="discovery_search_hint">Belgesel ve bilgi ara</string>
+    <string name="discovery_example">örn. evren, okyanus, Mısır …</string>
+    <string name="discovery_searching">Aranıyor …</string>
+    <string name="discovery_reset">Sıfırla</string>
+    <string name="discovery_empty">Belgesel kitaplığın ilk keşiflerini bekliyor. Bir konu seç veya arama başlat.</string>
+    <string name="discovery_play">Oynat</string>
+    <string name="discovery_save">Kaydet</string>
+    <string name="discovery_quick_test">Hızlı test</string>
+    <string name="discovery_no_stream">Katalog kaydı – doğrudan yayın yok.</string>
+    <string name="discovery_open_source">DOKsite özgün sayfasını aç</string>
 </resources>
