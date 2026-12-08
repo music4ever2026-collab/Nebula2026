@@ -214,4 +214,6 @@
     <string name="alarm_good_morning">እንደምን አደርክ</string>
     <string name="alarm_stop">አቁም</string>
     <string name="action_save">አስቀምጥ</string>
+    <string name="mp3_no_title">ገና ምንም ዘፈን አልተመረጠም</string>
+    <string name="mp3_choose_music">ከሙዚቃ ማውጫዎ ሙዚቃ ይምረጡ</string>
 </resources>
