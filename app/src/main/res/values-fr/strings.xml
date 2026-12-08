@@ -228,4 +228,6 @@
     <string name="alarm_good_morning">BONJOUR</string>
     <string name="alarm_stop">ARRÊTER</string>
     <string name="action_save">Enregistrer</string>
+    <string name="mp3_no_title">Aucun titre sélectionné</string>
+    <string name="mp3_choose_music">Choisissez de la musique dans votre bibliothèque</string>
 </resources>
