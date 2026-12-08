@@ -206,4 +206,25 @@
     <string name="playlist_empty">لا توجد قائمة تشغيل</string>
     <string name="playlist_update">تحديث</string>
     <string name="playlist_update_auto">التحديثات التلقائية</string>
+
+    <string name="alarm_title">منبه الراديو</string>
+    <string name="alarm_subtitle">منبهات مستقلة متعددة لجميع سمات NEBULA</string>
+    <string name="alarm_empty">لا توجد منبهات. استخدم «+ إضافة منبه» لإنشاء أول منبه.</string>
+    <string name="alarm_edit">تعديل</string>
+    <string name="alarm_new">منبه جديد</string>
+    <string name="alarm_active">المنبه نشط</string>
+    <string name="alarm_time">وقت المنبه</string>
+    <string name="alarm_repeat">التكرار</string>
+    <string name="alarm_once">مرة واحدة – يتم إيقاف المنبه بعد الرنين.</string>
+    <string name="alarm_main_station">المحطة الرئيسية</string>
+    <string name="alarm_choose_station">اختر محطة راديو من المفضلة</string>
+    <string name="alarm_fallback">صوت احتياطي عند تعطل البث</string>
+    <string name="alarm_exact_permission">لضبط المنبه بالدقيقة، يحتاج NEBULA إلى إذن Android «المنبهات والتذكيرات».</string>
+    <string name="alarm_open_permission">فتح إذن المنبه الدقيق</string>
+    <string name="alarm_notification_permission">اسمح بالإشعارات ليعرض Android المنبه النشط.</string>
+    <string name="alarm_allow_notifications">السماح بالإشعارات</string>
+    <string name="alarm_choose_main_station">اختيار المحطة الرئيسية</string>
+    <string name="alarm_no_favorites">لا توجد مفضلات راديو. أضف محطة إلى المفضلة أولاً.</string>
+    <string name="alarm_good_morning">صباح الخير</string>
+    <string name="alarm_stop">إيقاف</string>
 </resources>
