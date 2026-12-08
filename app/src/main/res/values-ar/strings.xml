@@ -233,7 +233,7 @@
 
     <!-- NEBULA first-run permission assistant -->
     <string name="permissions_title">NEBULA – الأذونات</string>
-    <string name="permissions_intro">نشرح كل صلاحية على حدة. أنت من يقرر منحها. رفض أي صلاحية لا يمنع تشغيل التطبيق.</string>
+    <string name="permissions_intro">لكي تعمل جميع وظائف NEBULA بشكل صحيح، امنح الأذونات المطلوبة يدويًا من الإعدادات ← التطبيقات ← NEBULA ← الأذونات. يمكنك السماح بالميكروفون والموسيقى/الصوت والصور/الفيديو والإشعارات هناك. يتم تفعيل المنبهات الدقيقة والوصول الكامل إلى ملفات المستكشف بشكل منفصل من إعدادات الوصول الخاص في Android عند الحاجة. يمكنك فتح إعدادات التطبيق الآن أو القيام بذلك لاحقًا.</string>
     <string name="permission_microphone_title">الميكروفون</string>
     <string name="permission_microphone_body">يستخدم NEBULA الميكروفون لجعل السمات والرسوم المتحركة المتفاعلة مع الجهير تستجيب للصوت. ستكون هذه التأثيرات محدودة دون هذا الإذن.</string>
     <string name="permission_audio_title">الموسيقى والصوت</string>
@@ -257,4 +257,5 @@
     <string name="permission_not_granted">لم يُسمح به بعد</string>
     <string name="permissions_completed">اكتمل مساعد الأذونات. يمكنك منح الأذونات الناقصة لاحقًا من إعدادات التطبيق.</string>
     <string name="permissions_optional">اختياري – يظل التطبيق قابلًا للاستخدام دون هذا الوصول.</string>
+    <string name="permissions_open_app_settings">فتح إعدادات التطبيق</string>
 </resources>

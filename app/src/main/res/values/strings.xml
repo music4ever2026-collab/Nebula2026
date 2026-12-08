@@ -243,7 +243,7 @@
 
     <!-- NEBULA first-run permission assistant -->
     <string name="permissions_title">NEBULA – Berechtigungen</string>
-    <string name="permissions_intro">Wir erklären dir die Zugriffe einzeln. Du entscheidest bei jeder Berechtigung selbst. Ablehnen verhindert nicht den Start der App.</string>
+    <string name="permissions_intro">Damit alle NEBULA-Funktionen richtig arbeiten, erteile die benötigten Berechtigungen bitte manuell unter Einstellungen → Apps → NEBULA → Berechtigungen. Dort kannst du Mikrofon, Musik/Audio, Fotos/Videos und Benachrichtigungen freigeben. Exakte Alarme und der vollständige Dateizugriff für den Explorer werden bei Bedarf in den jeweiligen Android-Sondereinstellungen aktiviert. Du kannst das jetzt über „App-Einstellungen öffnen“ erledigen oder später nachholen.</string>
     <string name="permission_microphone_title">Mikrofon</string>
     <string name="permission_microphone_body">NEBULA nutzt das Mikrofon, um bassreaktive Skins und Animationen an den Klang anzupassen. Ohne diese Berechtigung bleiben diese Effekte eingeschränkt.</string>
     <string name="permission_audio_title">Musik und Audio</string>
@@ -267,4 +267,5 @@
     <string name="permission_not_granted">Noch nicht erlaubt</string>
     <string name="permissions_completed">Der Berechtigungsassistent ist abgeschlossen. Fehlende Berechtigungen kannst du später in den App-Einstellungen nachholen.</string>
     <string name="permissions_optional">Optional – die App bleibt auch ohne diese Freigabe nutzbar.</string>
+    <string name="permissions_open_app_settings">App-Einstellungen öffnen</string>
 </resources>

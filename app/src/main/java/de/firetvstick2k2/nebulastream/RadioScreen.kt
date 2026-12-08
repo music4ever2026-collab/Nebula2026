@@ -923,7 +923,7 @@ private fun NebulaRadioLandscapeCockpit(
             )
         }
 
-        if (selectedPage in setOf(RadioCockpitPage.NEBULA_VIKING, RadioCockpitPage.TIMER, RadioCockpitPage.ALARM)) {
+        if (BuildConfig.PERSONAL_EDITION && selectedPage in setOf(RadioCockpitPage.NEBULA_VIKING, RadioCockpitPage.TIMER, RadioCockpitPage.ALARM)) {
         // Viking control panel: independent overlay; it never replaces or recreates the player.
         Row(
             modifier = Modifier

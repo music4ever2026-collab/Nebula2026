@@ -219,7 +219,7 @@
 
     <!-- NEBULA first-run permission assistant -->
     <string name="permissions_title">NEBULA – ፈቃዶች</string>
-    <string name="permissions_intro">እያንዳንዱን መዳረሻ በተለይ እናብራራለን። መፍቀድ ወይም አለመፍቀድ የእርስዎ ውሳኔ ነው። መከልከል መተግበሪያውን ከመጀመር አያግድም።</string>
+    <string name="permissions_intro">ሁሉም የNEBULA ባህሪያት በትክክል እንዲሰሩ፣ አስፈላጊዎቹን ፈቃዶች በቅንብሮች → መተግበሪያዎች → NEBULA → ፈቃዶች ውስጥ በእጅ ይስጡ። ማይክሮፎን፣ ሙዚቃ/ድምፅ፣ ፎቶዎች/ቪዲዮዎች እና ማሳወቂያዎችን እዚያ መፍቀድ ይችላሉ። ትክክለኛ ማንቂያዎችና የአሳሹ ሙሉ የፋይል መዳረሻ ሲያስፈልግ በAndroid ልዩ የመተግበሪያ መዳረሻ ቅንብሮች ውስጥ በተለይ ይነቃሉ። የመተግበሪያ ቅንብሮችን አሁን መክፈት ወይም በኋላ ማድረግ ይችላሉ።</string>
     <string name="permission_microphone_title">ማይክሮፎን</string>
     <string name="permission_microphone_body">NEBULA የባስ ምላሽ የሚሰጡ ቆዳዎችና እንቅስቃሴዎች ለድምፅ እንዲመልሱ ማይክሮፎኑን ይጠቀማል። ያለዚህ ፈቃድ ውጤቶቹ ውስን ይሆናሉ።</string>
     <string name="permission_audio_title">ሙዚቃ እና ድምፅ</string>
@@ -243,4 +243,5 @@
     <string name="permission_not_granted">ገና አልተፈቀደም</string>
     <string name="permissions_completed">የፈቃድ አጋዡ ተጠናቋል። ያልተሰጡ ፈቃዶችን በኋላ በመተግበሪያ ቅንብሮች ውስጥ መስጠት ይችላሉ።</string>
     <string name="permissions_optional">አማራጭ ነው – ያለዚህ መዳረሻም መተግበሪያው ይሰራል።</string>
+    <string name="permissions_open_app_settings">የመተግበሪያ ቅንብሮችን ክፈት</string>
 </resources>
