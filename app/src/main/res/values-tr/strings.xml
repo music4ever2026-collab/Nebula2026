@@ -287,4 +287,18 @@
     <string name="player_volume_boost_help">%100 = yükseltme yok. %200\'e kadar ses sinyali NEBULA içinde yükseltilir; yüksek güçlendirme seste bozulmaya neden olabilir.</string>
     <string name="player_no_playlists">Henüz çalma listesi yok. Önce müzik kitaplığında bir çalma listesi oluşturun.</string>
     <string name="mp3_unknown_title">Bilinmeyen parça</string>
+
+    <!-- Localized home-screen widget labels and accessibility descriptions -->
+    <string name="widget_mp3_album_cover">Albüm kapağı</string>
+    <string name="widget_mp3_ready">Müzik için hazır</string>
+    <string name="widget_previous_track">Önceki parça</string>
+    <string name="widget_next_track">Sonraki parça</string>
+    <string name="widget_play_pause">Oynat veya duraklat</string>
+    <string name="widget_choose_playlist">Çalma listesi seç</string>
+    <string name="widget_sleep_timer_set">UYKU ZAMANLAYICISINI AYARLA</string>
+    <string name="widget_radio_logo">NEBULA İnternet Radyosu</string>
+    <string name="widget_radio_choose_station">İstasyon seç</string>
+    <string name="widget_radio_favorites_available">Favorileriniz kullanılabilir</string>
+    <string name="widget_radio_search_choose">İstasyon ara veya seç</string>
+    <string name="widget_radio_stop">Radyoyu durdur</string>
 </resources>
