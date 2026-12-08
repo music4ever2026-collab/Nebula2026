@@ -318,4 +318,9 @@
     <string name="sleep_timer_start">Zamanlayıcıyı başlat</string>
     <string name="sleep_timer_cancel">İptal</string>
     <string name="sleep_timer_running_hint">Zamanlayıcı, NEBULA görünümleri değiştirilse bile uygulama genelinde çalışır.</string>
+    <string name="sleep_timer_remaining">KALAN SÜRE</string>
+    <string name="sleep_timer_paused_status">ZAMANLAYICI DURAKLATILDI</string>
+    <string name="sleep_timer_ready">HAZIR</string>
+    <string name="sleep_timer_paused_hint">Zamanlayıcı duraklatıldı. Devam ettirebilir veya iptal edebilirsiniz.</string>
+    <string name="sleep_timer_shared_hint">Radyo, video ve ses için ortak bir zamanlayıcı. Şu anda radyo oynatımı bağlı.</string>
 </resources>
