@@ -227,4 +227,5 @@
     <string name="alarm_no_favorites">No radio favorites yet. Add a station to favorites in Radio first.</string>
     <string name="alarm_good_morning">GOOD MORNING</string>
     <string name="alarm_stop">STOP</string>
+    <string name="action_save">Save</string>
 </resources>
