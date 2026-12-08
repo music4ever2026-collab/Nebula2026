@@ -316,4 +316,15 @@
     <string name="alarm_no_station_saved">Kein Sender gespeichert</string>
     <string name="alarm_add_button">+ Wecker hinzufügen</string>
     <string name="alarm_android_tone">♫ Android-Ersatzton auswählen</string>
+    <string name="sleep_timer_close">SCHLIESSEN</string>
+    <string name="sleep_timer_description">Die Wiedergabe wird nach Ablauf automatisch beendet.</string>
+    <string name="sleep_timer_hours">STUNDEN</string>
+    <string name="sleep_timer_minutes">MINUTEN</string>
+    <string name="sleep_timer_exit_app">NEBULA nach Timer beenden</string>
+    <string name="sleep_timer_exit_app_hint">Wiedergabe stoppen und App-Fenster schließen</string>
+    <string name="sleep_timer_pause">Pause</string>
+    <string name="sleep_timer_resume">Fortsetzen</string>
+    <string name="sleep_timer_start">Timer starten</string>
+    <string name="sleep_timer_cancel">Abbrechen</string>
+    <string name="sleep_timer_running_hint">Der Timer läuft app-weit – auch beim Wechsel der NEBULA-Skins.</string>
 </resources>
