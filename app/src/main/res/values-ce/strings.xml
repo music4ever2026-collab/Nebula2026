@@ -289,4 +289,8 @@
     <string name="widget_radio_stop">Радио дӀакъовла</string>
     <string name="mp3_playlist_unavailable">Плейлист каро йиш яц</string>
     <string name="mp3_playlist_unreadable">Трекаш медиан библиотекара деша ца лоьху.</string>
+    <string name="alarm_enabled_count">%1$d активни</string>
+    <string name="alarm_no_station_saved">Станци дӀаязйина яц</string>
+    <string name="alarm_add_button">+ Будильник юкъаяккха</string>
+    <string name="alarm_android_tone">♫ Android резерван хезар талла</string>
 </resources>
