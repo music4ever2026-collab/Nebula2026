@@ -303,4 +303,8 @@
     <string name="widget_radio_stop">Radyoyu durdur</string>
     <string name="mp3_playlist_unavailable">Çalma listesi kullanılamıyor</string>
     <string name="mp3_playlist_unreadable">Parçalar medya kitaplığından okunamadı.</string>
+    <string name="alarm_enabled_count">%1$d etkin</string>
+    <string name="alarm_no_station_saved">Kayıtlı istasyon yok</string>
+    <string name="alarm_add_button">+ Alarm ekle</string>
+    <string name="alarm_android_tone">♫ Android yedek sesini seç</string>
 </resources>
