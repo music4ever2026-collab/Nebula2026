@@ -289,4 +289,8 @@
     <string name="widget_radio_stop">ሬዲዮን አቁም</string>
     <string name="mp3_playlist_unavailable">የማጫወቻ ዝርዝሩ አይገኝም</string>
     <string name="mp3_playlist_unreadable">ትራኮቹን ከሚዲያ ቤተ-መጻሕፍት ማንበብ አልተቻለም።</string>
+    <string name="alarm_enabled_count">%1$d ንቁ</string>
+    <string name="alarm_no_station_saved">ምንም ጣቢያ አልተቀመጠም</string>
+    <string name="alarm_add_button">+ ማንቂያ ጨምር</string>
+    <string name="alarm_android_tone">♫ የAndroid ተተኪ ድምፅ ምረጥ</string>
 </resources>
