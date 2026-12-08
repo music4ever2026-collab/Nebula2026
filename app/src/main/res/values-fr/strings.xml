@@ -227,4 +227,5 @@
     <string name="alarm_no_favorites">Aucun favori radio. Ajoutez d’abord une station aux favoris dans Radio.</string>
     <string name="alarm_good_morning">BONJOUR</string>
     <string name="alarm_stop">ARRÊTER</string>
+    <string name="action_save">Enregistrer</string>
 </resources>
