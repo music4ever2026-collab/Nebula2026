@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="widget_mp3_name">NEBULA · MP3 Player</string>
+    <string name="widget_radio_name">NEBULA · Internet Radio</string>
     <string name="menu_title">Menu</string>
     <string name="menu_close">Close</string>
     <string name="menu_back">Back</string>
@@ -10,8 +12,10 @@
     <string name="menu_language_hint">Your choice is saved and restored on the next launch.</string>
     <string name="language_german">German</string>
     <string name="language_english">English</string>
-    <string name="language_arabic">العربية</string>
-    <string name="language_french">Français</string>
+    <string name="language_arabic">Arabic</string>
+    <string name="language_french">French</string>
+    <string name="language_turkish">Turkish</string>
+    <string name="language_amharic">Amharic</string>
     <string name="menu_playlists">My playlists</string>
     <string name="menu_no_playlists">No playlists yet.</string>
     <string name="menu_import_file">Import playlist from file</string>
