@@ -287,4 +287,6 @@
     <string name="widget_radio_favorites_available">ተወዳጆችዎ ይገኛሉ</string>
     <string name="widget_radio_search_choose">ጣቢያ ፈልግ ወይም ምረጥ</string>
     <string name="widget_radio_stop">ሬዲዮን አቁም</string>
+    <string name="mp3_playlist_unavailable">የማጫወቻ ዝርዝሩ አይገኝም</string>
+    <string name="mp3_playlist_unreadable">ትራኮቹን ከሚዲያ ቤተ-መጻሕፍት ማንበብ አልተቻለም።</string>
 </resources>
