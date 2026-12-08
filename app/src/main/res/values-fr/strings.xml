@@ -27,4 +27,6 @@
     <string name="menu_library">Médiathèque et médias locaux</string>
     <string name="menu_vpn">Connexion VPN</string>
     <string name="menu_future_hint">Ces rubriques sont prévues pour une prochaine étape.</string>
+    <string name="language_russian">Russe</string>
+    <string name="language_chechen">Tchétchène</string>
 </resources>
