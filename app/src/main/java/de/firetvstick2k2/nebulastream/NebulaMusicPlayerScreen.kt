@@ -344,10 +344,10 @@ fun NebulaMusicPlayerScreen(
         Spacer(Modifier.height(20.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically) {
-            ToolIcon(Icons.Default.Equalizer, "EQ", onOpenEqualizer)
-            ToolIcon(Icons.Default.VolumeUp, "VOLUME", { openVolumePanel() })
-            ToolIcon(Icons.Default.Timer, "SLEEP", { showSleep = true })
-            ToolIcon(Icons.Default.QueueMusic, "TRACKS", { showPlaylist = true })
+            ToolIcon(Icons.Default.Equalizer, stringResource(R.string.mp3_tool_eq), onOpenEqualizer)
+            ToolIcon(Icons.Default.VolumeUp, stringResource(R.string.mp3_tool_volume), { openVolumePanel() })
+            ToolIcon(Icons.Default.Timer, stringResource(R.string.mp3_tool_sleep), { showSleep = true })
+            ToolIcon(Icons.Default.QueueMusic, stringResource(R.string.mp3_tool_tracks), { showPlaylist = true })
         }
         Spacer(Modifier.height(10.dp))
     }
@@ -491,7 +491,7 @@ fun NebulaMusicPlayerScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showPlaylistPicker = false }) {
-                    Text("SCHLIESSEN", color = PlayerCyan)
+                    Text(stringResource(R.string.mp3_close), color = PlayerCyan)
                 }
             }
         )
@@ -510,23 +510,23 @@ fun NebulaMusicPlayerScreen(
             },
             text = {
                 Column {
-                    Text("$sleepMinutes Minuten", color = PlayerCyan, fontSize = 24.sp)
+                    Text(stringResource(R.string.mp3_minutes, sleepMinutes), color = PlayerCyan, fontSize = 24.sp)
                     Slider(value = sleepMinutes.toFloat(), onValueChange = { sleepMinutes = it.toInt() },
                         valueRange = 5f..180f, steps = 34)
-                    Text(if (sleepActive) "Ein Sleep-Timer ist aktiv." else "Nach Ablauf wird die Musikwiedergabe angehalten.", color = PlayerMuted, fontSize = 11.sp)
+                    Text(stringResource(if (sleepActive) R.string.mp3_sleep_active else R.string.mp3_sleep_finished), color = PlayerMuted, fontSize = 11.sp)
                 }
             },
             confirmButton = {
                 Row {
                     if (sleepActive) TextButton(onClick = {
                         controlPreferences.edit().remove("sleep_deadline_ms").apply()
-                    }) { Text("TIMER AUS", color = Color(0xFFFF8A8A)) }
+                    }) { Text(stringResource(R.string.mp3_timer_off), color = Color(0xFFFF8A8A)) }
                     TextButton(onClick = {
                         val deadline = System.currentTimeMillis() + sleepMinutes * 60_000L
                         controlPreferences.edit().putLong("sleep_deadline_ms", deadline).apply()
                         showSleep = false
                     }) { Text(stringResource(R.string.player_start), color = PlayerCyan) }
-                    TextButton(onClick = { showSleep = false }) { Text("SCHLIESSEN", color = PlayerMuted) }
+                    TextButton(onClick = { showSleep = false }) { Text(stringResource(R.string.mp3_close), color = PlayerMuted) }
                 }
             }
         )
@@ -555,7 +555,7 @@ fun NebulaMusicPlayerScreen(
                                 Icon(if (active) Icons.Default.GraphicEq else Icons.Default.MusicNote, null,
                                     tint = if (active) PlayerCyan else PlayerMuted)
                                 Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                                    Text(item.mediaMetadata.title?.toString() ?: "Unbekannter Titel",
+                                    Text(item.mediaMetadata.title?.toString() ?: stringResource(R.string.mp3_unknown_title),
                                         color = if (active) PlayerCyan else Color.White, maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
@@ -570,7 +570,7 @@ fun NebulaMusicPlayerScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showPlaylist = false }) { Text("SCHLIESSEN", color = PlayerCyan) } }
+            confirmButton = { TextButton(onClick = { showPlaylist = false }) { Text(stringResource(R.string.mp3_close), color = PlayerCyan) } }
         )
     }
 }

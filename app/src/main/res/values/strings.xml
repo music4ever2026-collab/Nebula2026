@@ -352,4 +352,16 @@
     <string name="radio_no_favorites_saved">Es sind noch keine Radio-Favoriten gespeichert. Öffne NEBULA Radio und markiere Sender mit dem Herz.</string>
     <string name="radio_pick_favorite">RADIO-FAVORIT AUSWÄHLEN</string>
     <string name="radio_cancel">Abbrechen</string>
+    <string name="mp3_close">SCHLIESSEN</string>
+    <string name="mp3_timer_off">TIMER AUS</string>
+    <string name="mp3_sleep_active">Ein Sleep-Timer ist aktiv.</string>
+    <string name="mp3_sleep_finished">Nach Ablauf wird die Musikwiedergabe angehalten.</string>
+    <string name="mp3_minutes">%1$d Minuten</string>
+    <string name="mp3_tool_eq">EQ</string>
+    <string name="mp3_tool_volume">LAUTSTÄRKE</string>
+    <string name="mp3_tool_sleep">SLEEP</string>
+    <string name="mp3_tool_tracks">TITEL</string>
+    <string name="mp3_unknown_title">Unbekannter Titel</string>
+    <string name="language_persian">فارسی</string>
+    <string name="language_latvian">Latviešu</string>
 </resources>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp3_close">AIZVĒRT</string>
+    <string name="mp3_timer_off">IZSLĒGT TAIMERI</string>
+    <string name="mp3_sleep_active">Miega taimeris ir aktīvs.</string>
+    <string name="mp3_sleep_finished">Kad taimeris beigsies, mūzikas atskaņošana tiks apturēta.</string>
+    <string name="mp3_minutes">%1$d minūtes</string>
+    <string name="mp3_tool_eq">EKVALAIZERS</string>
+    <string name="mp3_tool_volume">SKAĻUMS</string>
+    <string name="mp3_tool_sleep">TAIMERIS</string>
+    <string name="mp3_tool_tracks">IERAKSTI</string>
+    <string name="mp3_unknown_title">Nezināms nosaukums</string>
+    <string name="language_persian">Persiešu</string>
+    <string name="language_latvian">Latviešu</string>
+    <string name="player_title">NEBULA MŪZIKA</string>
+    <string name="player_mp3">MP3 ATSKAŅOTĀJS</string>
+    <string name="player_open_library">Mūzikas bibliotēka</string>
+    <string name="player_shuffle">Jauktā atskaņošana</string>
+    <string name="player_repeat">Atkārtošanas režīms</string>
+    <string name="player_volume">NEBULA skaļums</string>
+    <string name="player_done">GATAVS</string>
+    <string name="player_sleep_timer">Miega taimeris</string>
+    <string name="player_start">SĀKT</string>
+    <string name="player_current_queue">Pašreizējais atskaņošanas saraksts</string>
+    <string name="player_no_queue">Atskaņošanas rindā vēl nav ierakstu.</string>
+    <string name="player_now">TAGAD</string>
+    <string name="mp3_no_title">Nav izvēlēts ieraksts</string>
+    <string name="mp3_choose_music">Izvēlieties mūziku no bibliotēkas</string>
+    <string name="menu_title">Izvēlne</string>
+    <string name="menu_close">Aizvērt</string>
+    <string name="menu_back">Atpakaļ</string>
+    <string name="menu_settings">Iestatījumi</string>
+    <string name="menu_language">Lietotnes valoda</string>
+    <string name="language_german">Vācu</string>
+    <string name="language_english">Angļu</string>
+    <string name="language_arabic">Arābu</string>
+    <string name="language_french">Franču</string>
+    <string name="language_turkish">Turku</string>
+    <string name="language_amharic">Amharu</string>
+    <string name="language_russian">Krievu</string>
+    <string name="language_chechen">Čečenu</string>
+</resources>
