@@ -903,7 +903,7 @@ private fun NebulaHome(
                 }
             }
 
-            if (!divxFullscreenActive && !playerFullscreen && !(selectedSection == "Aktuell" && isLandscape)) {
+            if (!divxFullscreenActive && !playerFullscreen) {
                 Row(
                     Modifier.fillMaxWidth()
                         .height(43.dp)
