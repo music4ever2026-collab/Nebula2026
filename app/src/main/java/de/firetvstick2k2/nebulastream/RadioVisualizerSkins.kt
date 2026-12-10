@@ -101,7 +101,7 @@ private fun NebulaVikingSkin(
         factory = { viewContext ->
             PlayerView(viewContext).apply {
                 useController = false
-                resizeMode = resizeMode
+                this.resizeMode = resizeMode
                 setShutterBackgroundColor(android.graphics.Color.BLACK)
                 this.player = player
             }
