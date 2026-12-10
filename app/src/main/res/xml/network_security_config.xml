@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<network-security-config>
-    <!-- Internet radio streams may legitimately use either HTTP or HTTPS.
-         Cleartext is enabled for stream compatibility; HTTPS remains preferred
-         whenever the provider offers it. -->
-    <base-config cleartextTrafficPermitted="true" />
-</network-security-config>

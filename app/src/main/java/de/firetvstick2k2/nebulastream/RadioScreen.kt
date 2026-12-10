@@ -726,17 +726,17 @@ private fun NebulaRadioLandscapeCockpit(
             Box(Modifier.fillMaxSize().background(Color(0xFF020711)))
         }
 
-        val skullFullscreen = selectedPage == RadioCockpitPage.NEBULA_SKULL_BASS
+        val artworkFullscreen = selectedPage in setOf(RadioCockpitPage.NEBULA_SKULL_BASS, RadioCockpitPage.NEBULA_VIKING)
         Column(
             Modifier.fillMaxSize().then(
-                if (skullFullscreen) Modifier else Modifier.padding(
+                if (artworkFullscreen) Modifier else Modifier.padding(
                     horizontal = cockpitWidth * 0.025f,
                     vertical = cockpitHeight * 0.025f
                 )
             ),
-            verticalArrangement = Arrangement.spacedBy(if (skullFullscreen) 0.dp else cockpitHeight * 0.018f)
+            verticalArrangement = Arrangement.spacedBy(if (artworkFullscreen) 0.dp else cockpitHeight * 0.018f)
         ) {
-            if (!skullFullscreen) Row(
+            if (!artworkFullscreen) Row(
                 Modifier.fillMaxWidth().weight(0.11f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -842,7 +842,7 @@ private fun NebulaRadioLandscapeCockpit(
                     }
                     Box(
                         Modifier.fillMaxWidth()
-                            .weight(if (skullFullscreen) 1f else 0.70f)
+                            .weight(if (artworkFullscreen) 1f else 0.70f)
                             .clipToBounds()
                     ) {
                         NebulaRadioVisualization(
@@ -850,7 +850,7 @@ private fun NebulaRadioLandscapeCockpit(
                             spectrum = spectrum,
                             skin = visualizerSkin,
                             landscape = true,
-                            resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+                            resizeMode = if (selectedPage == RadioCockpitPage.NEBULA_VIKING) androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT else androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
                             modifier = Modifier.fillMaxSize()
                         )
                     }

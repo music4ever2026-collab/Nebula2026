@@ -1,3 +1,0 @@
-[submodule "vendor/tvlogos"]
-	path = vendor/tvlogos
-	url = https://github.com/cytec/tvlogos.git

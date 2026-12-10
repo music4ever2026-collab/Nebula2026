@@ -66,7 +66,7 @@ fun NebulaRadioVisualization(
         RadioVisualizerSkin.DJANE -> NebulaDjaneSkin(
             channelName, spectrum, landscape, frameRatio, resizeMode, modifier
         )
-        RadioVisualizerSkin.NEBULA_VIKING -> NebulaVikingSkin(modifier = modifier)
+        RadioVisualizerSkin.NEBULA_VIKING -> NebulaVikingSkin(resizeMode = resizeMode, modifier = modifier)
         RadioVisualizerSkin.NEBULA_PULSE -> NebulaPulseSkin(
             spectrum = spectrum,
             landscape = landscape,
@@ -77,7 +77,10 @@ fun NebulaRadioVisualization(
 }
 
 @Composable
-private fun NebulaVikingSkin(modifier: Modifier = Modifier) {
+private fun NebulaVikingSkin(
+    resizeMode: Int,
+    modifier: Modifier = Modifier
+) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val player = remember(context) {
         ExoPlayer.Builder(context.applicationContext).build().apply {
@@ -98,7 +101,7 @@ private fun NebulaVikingSkin(modifier: Modifier = Modifier) {
         factory = { viewContext ->
             PlayerView(viewContext).apply {
                 useController = false
-                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                resizeMode = resizeMode
                 setShutterBackgroundColor(android.graphics.Color.BLACK)
                 this.player = player
             }

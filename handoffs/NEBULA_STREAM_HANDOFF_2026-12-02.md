@@ -1165,3 +1165,11 @@ Kurze, klare Statusmeldungen auf Deutsch; freundlich und locker. Bei roten Runs 
 - Logo-Zuordnungen funktionieren lokal bzw. mit Fallback.
 - Erst nach bestätigter Sicherung und erfolgreichem Restore-Test darf der Nutzer die App-Daten löschen und sauber neu installieren.
 - Der Nutzer priorisiert ausdrücklich Stabilität auf seinem Samsung Android 16 vor zusätzlicher Funktionsmenge.
+
+
+## NEBULA VIKING – echtes Vollbild und vollständiges Motiv (2026-12-10)
+- Nutzer meldet im Personal APK, dass der Viking-Cockpit-Skin nicht mehr vollflächig dargestellt wird; oben links erscheint „NEBULA VIKING“, oben rechts eine Uhrzeit. Das Motiv der DJane/Lady ist oben am Kopf beschnitten.
+- Gewünschtes Verhalten: Viking-Ansicht ohne Cockpit-Kopfzeile (Titel, Uhr und Schließen-Schaltfläche), Visualisierung über die gesamte Cockpit-Fläche; das vollständige Video-/Artwork-Motiv muss sichtbar bleiben.
+- Umsetzung: NEBULA VIKING wird wie die Vollbild-Artwork-Ansicht behandelt: keine Cockpit-Außenabstände, keine Kopfzeile/Uhr, Visualizer erhält die volle verfügbare Fläche. Viking-Video-Player verwendet RESIZE_MODE_FIT statt ZOOM, damit das Motiv nicht durch Zoom-Cropping abgeschnitten wird. Falls Seitenverhältnis abweicht, sind dezente schwarze Letterbox-Ränder dem Abschneiden des Motivs vorzuziehen.
+- Das linke Viking-Control-Panel bleibt als Bedien-Overlay erhalten; Share Edition und andere Skins sollen unverändert bleiben.
+- CI-Ergebnis und echter Gerätetest nach dem nächsten Build separat dokumentieren.
