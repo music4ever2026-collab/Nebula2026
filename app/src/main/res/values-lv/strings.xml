@@ -364,4 +364,15 @@
     <string name="radio_no_favorites_saved">No radio favorites saved yet. Open NEBULA Radio and tap the heart on a station.</string>
     <string name="radio_pick_favorite">CHOOSE RADIO FAVORITE</string>
     <string name="radio_cancel">Cancel</string>
+    <!-- License and edition labels -->
+    <string name="license_status_active">Licence ir aktīva</string>
+    <string name="license_status_expired">Licences derīguma termiņš ir beidzies</string>
+    <string name="license_status_inactive">Nav aktivizēta</string>
+    <string name="license_product">Produkts</string>
+    <string name="license_type">Licences veids</string>
+    <string name="license_expired_on">Beidzās</string>
+    <string name="license_valid_until">Derīga līdz</string>
+    <string name="license_readonly_note">Šajā lapā tiek rādīts tikai saglabātais un ar parakstu pārbaudītais licences statuss. Licences atslēga netiek rādīta.</string>
+    <string name="edition_personal">Personīgā</string>
+    <string name="edition_share">Koplietojamā</string>
 </resources>

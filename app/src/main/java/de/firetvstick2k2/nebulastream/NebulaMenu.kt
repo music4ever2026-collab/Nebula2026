@@ -187,21 +187,21 @@ fun NebulaMenuDialog(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(
-                                if (licenseInfo.activated) "✓ LIZENZ AKTIV" else if (licenseInfo.expired) "LIZENZ ABGELAUFEN" else "NICHT AKTIVIERT",
+                                if (licenseInfo.activated) "✓ " + stringResource(R.string.license_status_active) else if (licenseInfo.expired) stringResource(R.string.license_status_expired) else stringResource(R.string.license_status_inactive),
                                 color = if (licenseInfo.activated) Color(0xFF63D99A) else Color(0xFFFF8A80),
                                 fontWeight = FontWeight.Bold
                             )
                             HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
-                            LicenseInfoRow("Produkt", "NEBULA STREAM")
-                            LicenseInfoRow("Lizenztyp", licenseInfo.licenseType)
+                            LicenseInfoRow(stringResource(R.string.license_product), "NEBULA STREAM")
+                            LicenseInfoRow(stringResource(R.string.license_type), licenseInfo.licenseType)
                             licenseInfo.validUntil?.let { expiry ->
-                                LicenseInfoRow(if (licenseInfo.expired) "Abgelaufen am" else "Gültig bis", expiry)
+                                LicenseInfoRow(stringResource(if (licenseInfo.expired) R.string.license_expired_on else R.string.license_valid_until), expiry)
                             }
-                            LicenseInfoRow("Edition", if (isPersonal) "Personal" else "Share")
-                            LicenseInfoRow("App-Version", appVersion)
+                            LicenseInfoRow(stringResource(R.string.about_edition), stringResource(if (isPersonal) R.string.edition_personal else R.string.edition_share))
+                            LicenseInfoRow(stringResource(R.string.about_version), appVersion)
                         }
                         Text(
-                            "Die Anzeige liest ausschließlich den bereits gespeicherten und signaturgeprüften Lizenzstatus. Der Lizenzschlüssel wird nicht angezeigt.",
+                            stringResource(R.string.license_readonly_note),
                             color = MenuMuted,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -218,7 +218,7 @@ fun NebulaMenuDialog(
                             Column(Modifier.fillMaxWidth().background(MenuPanel, RoundedCornerShape(14.dp)).padding(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 LicenseInfoRow(stringResource(R.string.about_version), appVersion)
-                                LicenseInfoRow(stringResource(R.string.about_edition), if (BuildConfig.PERSONAL_EDITION) "Personal" else "Share")
+                                LicenseInfoRow(stringResource(R.string.about_edition), stringResource(if (BuildConfig.PERSONAL_EDITION) R.string.edition_personal else R.string.edition_share))
                                 LicenseInfoRow(stringResource(R.string.about_developer), "Andre Schlüter")
                             }
                             Text(stringResource(R.string.about_acknowledgements_title), color = MenuBlue, fontWeight = FontWeight.Bold)

@@ -340,4 +340,15 @@
     <string name="mp3_tool_volume">VOLUME</string>
     <string name="mp3_tool_sleep">SLEEP</string>
     <string name="mp3_tool_tracks">TRACKS</string>
+    <!-- License and edition labels -->
+    <string name="license_status_active">Лицензия активна</string>
+    <string name="license_status_expired">Срок действия лицензии истёк</string>
+    <string name="license_status_inactive">Не активирована</string>
+    <string name="license_product">Продукт</string>
+    <string name="license_type">Тип лицензии</string>
+    <string name="license_expired_on">Истекла</string>
+    <string name="license_valid_until">Действительна до</string>
+    <string name="license_readonly_note">На этой странице отображается только сохранённый статус лицензии, проверенный по подписи. Ключ лицензии не показывается.</string>
+    <string name="edition_personal">Личная</string>
+    <string name="edition_share">Общая</string>
 </resources>

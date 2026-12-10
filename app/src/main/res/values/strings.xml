@@ -364,4 +364,15 @@
 
 
 
+    <!-- License and edition labels -->
+    <string name="license_status_active">Lizenz aktiv</string>
+    <string name="license_status_expired">Lizenz abgelaufen</string>
+    <string name="license_status_inactive">Nicht aktiviert</string>
+    <string name="license_product">Produkt</string>
+    <string name="license_type">Lizenztyp</string>
+    <string name="license_expired_on">Abgelaufen am</string>
+    <string name="license_valid_until">Gültig bis</string>
+    <string name="license_readonly_note">Die Anzeige zeigt nur den gespeicherten und signaturgeprüften Lizenzstatus. Der Lizenzschlüssel wird nicht angezeigt.</string>
+    <string name="edition_personal">Personal</string>
+    <string name="edition_share">Share</string>
 </resources>

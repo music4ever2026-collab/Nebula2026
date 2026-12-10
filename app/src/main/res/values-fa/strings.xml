@@ -364,4 +364,15 @@
     <string name="radio_no_favorites_saved">No radio favorites saved yet. Open NEBULA Radio and tap the heart on a station.</string>
     <string name="radio_pick_favorite">CHOOSE RADIO FAVORITE</string>
     <string name="radio_cancel">Cancel</string>
+    <!-- License and edition labels -->
+    <string name="license_status_active">مجوز فعال است</string>
+    <string name="license_status_expired">اعتبار مجوز پایان یافته است</string>
+    <string name="license_status_inactive">فعال نشده است</string>
+    <string name="license_product">محصول</string>
+    <string name="license_type">نوع مجوز</string>
+    <string name="license_expired_on">تاریخ انقضا</string>
+    <string name="license_valid_until">معتبر تا</string>
+    <string name="license_readonly_note">این صفحه فقط وضعیت مجوز ذخیره‌شده و تأییدشده با امضا را نمایش می‌دهد. کلید مجوز نمایش داده نمی‌شود.</string>
+    <string name="edition_personal">شخصی</string>
+    <string name="edition_share">اشتراکی</string>
 </resources>

@@ -354,4 +354,15 @@
     <string name="mp3_tool_volume">VOLUME</string>
     <string name="mp3_tool_sleep">SLEEP</string>
     <string name="mp3_tool_tracks">TRACKS</string>
+    <!-- License and edition labels -->
+    <string name="license_status_active">Lisans etkin</string>
+    <string name="license_status_expired">Lisansın süresi doldu</string>
+    <string name="license_status_inactive">Etkinleştirilmedi</string>
+    <string name="license_product">Ürün</string>
+    <string name="license_type">Lisans türü</string>
+    <string name="license_expired_on">Bitiş tarihi</string>
+    <string name="license_valid_until">Geçerlilik tarihi</string>
+    <string name="license_readonly_note">Bu sayfada yalnızca kaydedilmiş ve imza doğrulaması yapılmış lisans durumu gösterilir. Lisans anahtarı gösterilmez.</string>
+    <string name="edition_personal">Kişisel</string>
+    <string name="edition_share">Paylaşımlı</string>
 </resources>

@@ -354,4 +354,15 @@
 
     <string name="language_persian">Persian</string>
     <string name="language_latvian">Latvian</string>
+    <!-- License and edition labels -->
+    <string name="license_status_active">License active</string>
+    <string name="license_status_expired">License expired</string>
+    <string name="license_status_inactive">Not activated</string>
+    <string name="license_product">Product</string>
+    <string name="license_type">License type</string>
+    <string name="license_expired_on">Expired on</string>
+    <string name="license_valid_until">Valid until</string>
+    <string name="license_readonly_note">This page only displays the stored, signature-verified license status. The license key is not shown.</string>
+    <string name="edition_personal">Personal</string>
+    <string name="edition_share">Share</string>
 </resources>

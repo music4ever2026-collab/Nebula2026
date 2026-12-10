@@ -354,4 +354,15 @@
     <string name="mp3_tool_volume">VOLUME</string>
     <string name="mp3_tool_sleep">SLEEP</string>
     <string name="mp3_tool_tracks">TRACKS</string>
+    <!-- License and edition labels -->
+    <string name="license_status_active">Licence active</string>
+    <string name="license_status_expired">Licence expirée</string>
+    <string name="license_status_inactive">Non activée</string>
+    <string name="license_product">Produit</string>
+    <string name="license_type">Type de licence</string>
+    <string name="license_expired_on">Expirée le</string>
+    <string name="license_valid_until">Valable jusqu’au</string>
+    <string name="license_readonly_note">Cette page affiche uniquement l’état de licence enregistré et vérifié par signature. La clé de licence n’est pas affichée.</string>
+    <string name="edition_personal">Personnel</string>
+    <string name="edition_share">Partage</string>
 </resources>

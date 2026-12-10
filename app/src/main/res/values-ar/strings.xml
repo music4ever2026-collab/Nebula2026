@@ -354,4 +354,15 @@
     <string name="mp3_tool_volume">VOLUME</string>
     <string name="mp3_tool_sleep">SLEEP</string>
     <string name="mp3_tool_tracks">TRACKS</string>
+    <!-- License and edition labels -->
+    <string name="license_status_active">الترخيص نشط</string>
+    <string name="license_status_expired">انتهت صلاحية الترخيص</string>
+    <string name="license_status_inactive">غير مفعل</string>
+    <string name="license_product">المنتج</string>
+    <string name="license_type">نوع الترخيص</string>
+    <string name="license_expired_on">انتهى في</string>
+    <string name="license_valid_until">صالح حتى</string>
+    <string name="license_readonly_note">تعرض هذه الصفحة حالة الترخيص المحفوظة والمتحقق من توقيعها فقط. لا يتم عرض مفتاح الترخيص.</string>
+    <string name="edition_personal">شخصي</string>
+    <string name="edition_share">مشاركة</string>
 </resources>

@@ -340,4 +340,15 @@
     <string name="mp3_tool_volume">VOLUME</string>
     <string name="mp3_tool_sleep">SLEEP</string>
     <string name="mp3_tool_tracks">TRACKS</string>
+    <!-- License and edition labels -->
+    <string name="license_status_active">Лицензи активна ю</string>
+    <string name="license_status_expired">Лицензи йокхалуш ю</string>
+    <string name="license_status_inactive">Активаци яц</string>
+    <string name="license_product">Продукт</string>
+    <string name="license_type">Лицензин тип</string>
+    <string name="license_expired_on">Чаккхаллин хан</string>
+    <string name="license_valid_until">Дерри ду кхаччалц</string>
+    <string name="license_readonly_note">ХӀокху агӀонан тӀехь билгалйина, дӀаязйина лицензин хьол бен гойту. Лицензин къастам бакъо йоцуш хетар яц.</string>
+    <string name="edition_personal">Лични</string>
+    <string name="edition_share">Юкъара</string>
 </resources>

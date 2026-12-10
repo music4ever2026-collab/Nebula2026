@@ -340,4 +340,15 @@
     <string name="mp3_tool_volume">VOLUME</string>
     <string name="mp3_tool_sleep">SLEEP</string>
     <string name="mp3_tool_tracks">TRACKS</string>
+    <!-- License and edition labels -->
+    <string name="license_status_active">ፈቃድ ንቁ ነው</string>
+    <string name="license_status_expired">ፈቃዱ ጊዜው አልፎበታል</string>
+    <string name="license_status_inactive">አልተነቃም</string>
+    <string name="license_product">ምርት</string>
+    <string name="license_type">የፈቃድ አይነት</string>
+    <string name="license_expired_on">የተጠናቀቀበት ቀን</string>
+    <string name="license_valid_until">እስከ የሚሰራበት ቀን</string>
+    <string name="license_readonly_note">ይህ ማሳያ የተቀመጠውን እና በፊርማ የተረጋገጠውን የፈቃድ ሁኔታ ብቻ ያሳያል። የፈቃድ ቁልፉ አይታይም።</string>
+    <string name="edition_personal">የግል</string>
+    <string name="edition_share">ማጋራት</string>
 </resources>
