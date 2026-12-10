@@ -78,14 +78,28 @@ jobs:
           cp app/build/outputs/apk/share/release/app-share-release.apk NEBULA-Share.apk
           cp app/build/outputs/apk/personal/release/app-personal-release.apk NEBULA-Personal.apk
 
+      - name: Set release metadata
+        if: github.event_name != 'pull_request'
+        id: release_meta
+        shell: bash
+        run: |
+          MESSAGE="$(jq -r '.head_commit.message // ""' "$GITHUB_EVENT_PATH")"
+          if [[ "$MESSAGE" == *"[release]"* ]]; then
+            echo "tag=v1.0" >> "$GITHUB_OUTPUT"
+            echo "release_name=NEBULA 1.0 – Erste offizielle Version" >> "$GITHUB_OUTPUT"
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=nebula-run-$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
+            echo "release_name=NEBULA – Build #$GITHUB_RUN_NUMBER (development)" >> "$GITHUB_OUTPUT"
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish NEBULA release
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          # The dedicated [release] commit creates the stable v1.0 release.
-          # Normal development commits continue to publish uniquely tagged pre-releases.
-          tag_name: ${{ contains(github.event.head_commit.message || '', '[release]') && 'v1.0' || format('nebula-run-{0}', github.run_id) }}
-          name: ${{ contains(github.event.head_commit.message || '', '[release]') && 'NEBULA 1.0 – Erste offizielle Version' || format('NEBULA – Build #{0} (development)', github.run_number) }}
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          name: ${{ steps.release_meta.outputs.release_name }}
           target_commitish: development
           body: |
             # NEBULA 1.0 – Dein Android-Mediacenter
@@ -181,5 +195,5 @@ jobs:
             NEBULA-Share.apk
             NEBULA-Personal.apk
           draft: false
-          prerelease: ${{ !contains(github.event.head_commit.message || '', '[release]') }}
+          prerelease: ${{ steps.release_meta.outputs.prerelease }}
           make_latest: true
