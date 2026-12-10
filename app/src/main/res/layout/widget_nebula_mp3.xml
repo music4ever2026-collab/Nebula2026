@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="14dp"
+    android:background="@drawable/widget_nebula_background">
+
+    <ImageView
+        android:id="@+id/mp3_widget_cover"
+        android:layout_width="104dp"
+        android:layout_height="104dp"
+        android:layout_marginEnd="16dp"
+        android:contentDescription="@string/widget_mp3_album_cover"
+        android:scaleType="centerCrop"
+        android:src="@mipmap/ic_launcher" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="NEBULA · MP3 PLAYER"
+            android:textColor="#087BFF"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/mp3_widget_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="NEBULA MP3"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/mp3_widget_artist"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="@string/widget_mp3_ready"
+            android:textColor="#9DB2C9"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="7dp">
+
+            <ImageButton
+                android:id="@+id/mp3_widget_previous"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:layout_marginEnd="16dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/widget_previous_track"
+                android:padding="8dp"
+                android:src="@android:drawable/ic_media_previous"
+                android:tint="#087BFF" />
+
+            <ImageButton
+                android:id="@+id/mp3_widget_play_pause"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:layout_marginEnd="16dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/widget_play_pause"
+                android:padding="8dp"
+                android:src="@android:drawable/ic_media_play"
+                android:tint="#087BFF" />
+
+            <ImageButton
+                android:id="@+id/mp3_widget_next"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:layout_marginEnd="18dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/widget_next_track"
+                android:padding="8dp"
+                android:src="@android:drawable/ic_media_next"
+                android:tint="#087BFF" />
+
+            <ImageButton
+                android:id="@+id/mp3_widget_playlist"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/widget_choose_playlist"
+                android:padding="8dp"
+                android:src="@android:drawable/ic_menu_sort_by_size"
+                android:tint="#087BFF" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="2dp">
+
+            <TextView
+                android:id="@+id/mp3_widget_elapsed"
+                android:layout_width="40dp"
+                android:layout_height="wrap_content"
+                android:text="00:00"
+                android:textColor="#9DB2C9"
+                android:textSize="10sp" />
+
+            <ProgressBar
+                android:id="@+id/mp3_widget_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_weight="1"
+                android:indeterminate="false"
+                android:max="1000"
+                android:progress="0"
+                android:progressTint="#087BFF"
+                android:progressBackgroundTint="#263449" />
+
+            <TextView
+                android:id="@+id/mp3_widget_duration"
+                android:layout_width="40dp"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:text="00:00"
+                android:textColor="#9DB2C9"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/mp3_widget_timer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="4dp"
+                android:text="@string/widget_sleep_timer_set"
+                android:textColor="#69C9FF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+            <Chronometer
+                android:id="@+id/mp3_widget_timer_countdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
