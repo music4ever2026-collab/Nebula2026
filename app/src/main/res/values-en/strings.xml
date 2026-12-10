@@ -351,7 +351,7 @@
     <string name="mp3_tool_volume">VOLUME</string>
     <string name="mp3_tool_sleep">SLEEP</string>
     <string name="mp3_tool_tracks">TRACKS</string>
-    <string name="mp3_unknown_title">Unknown title</string>
+
     <string name="language_persian">Persian</string>
     <string name="language_latvian">Latvian</string>
 </resources>
