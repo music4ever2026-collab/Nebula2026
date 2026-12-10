@@ -78,24 +78,108 @@ jobs:
           cp app/build/outputs/apk/share/release/app-share-release.apk NEBULA-Share.apk
           cp app/build/outputs/apk/personal/release/app-personal-release.apk NEBULA-Personal.apk
 
-      - name: Publish direct APK release
+      - name: Publish NEBULA release
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          # Use a unique tag per workflow execution so releases sort by actual creation time.
-          tag_name: nebula-run-${{ github.run_id }}
-          name: NEBULA – Build #${{ github.run_number }} (development)
+          # The dedicated [release] commit creates the stable v1.0 release.
+          # Normal development commits continue to publish uniquely tagged pre-releases.
+          tag_name: ${{ contains(github.event.head_commit.message || '', '[release]') && 'v1.0' || format('nebula-run-{0}', github.run_id) }}
+          name: ${{ contains(github.event.head_commit.message || '', '[release]') && 'NEBULA 1.0 – Erste offizielle Version' || format('NEBULA – Build #{0} (development)', github.run_number) }}
           target_commitish: development
           body: |
-            Automatisch veröffentlichter NEBULA-Testbuild.
-            Branch: development
-            Build: #${{ github.run_number }}
-            Run-ID: ${{ github.run_id }}
-            Commit: ${{ github.sha }}
-            Dieser Release wurde erst nach erfolgreichem Build und Signierung erstellt.
+            # NEBULA 1.0 – Dein Android-Mediacenter
+
+            **NEBULA Stream** vereint Live-TV, Internetradio, Musik, Medienverwaltung und Webzugriff in einer Android-App. Die Oberfläche basiert auf Kotlin und Jetpack Compose und ist für Smartphones und Tablets ausgelegt.
+
+            ## Funktionen im Überblick
+
+            ### Live-TV und Senderverwaltung
+            - M3U-Playlists aus einer lokalen Datei oder über eine URL importieren.
+            - Mehrere gespeicherte Playlists verwalten, auswählen und entfernen.
+            - Sender nach Kategorien bzw. Gruppen organisieren.
+            - TV-Senderverwaltung mit TV-Programm-/EPG-Bereich und anpassbarer Senderauswahl.
+            - Wiedergabe über den integrierten Media3-Player.
+
+            ### NEBULA Internet Radio
+            - Internetradio-Sender suchen – unter anderem nach Sendername, Land, Sprache oder Genre.
+            - Sender vor dem Speichern probehören und Favoriten anlegen.
+            - Eigene Stream-Adressen hinzufügen.
+            - Radio-Wiedergabe im Hintergrund über einen MediaSession-Dienst.
+            - Radio-Oberfläche mit Visualizer-/Skin-Auswahl sowie Radio-Widget.
+            - Radio-Wecker und Sleep-Timer.
+
+            ### Musik und lokale Medien
+            - Lokale Musikbibliothek mit Titeln, Künstlern, Alben und Ordnerinformationen.
+            - Eigene Musik-Playlists und Wiedergabesteuerung.
+            - Separater Equalizer mit parametrischer Audioverarbeitung.
+            - MP3-Player-Widget für den schnellen Zugriff.
+
+            ### NEBULA Discovery
+            - Suche nach Dokumentationen, Reportagen und Wissensthemen.
+            - Einbindung von Suchergebnissen aus MediathekViewWeb und DOKsite.
+            - Direkte Wiedergabe, sofern ein abspielbarer Stream vorhanden ist; reine Katalogeinträge können zur Originalseite führen.
+
+            ### Integrierter Browser
+            - Webseiten direkt in NEBULA öffnen und durchsuchen.
+            - Bis zu zehn Browser-Favoriten speichern.
+            - Öffentlich erkennbare, direkt erreichbare Medienquellen auf Webseiten erkennen.
+            - Direkte Dateidownloads nach ausdrücklicher Nutzeraktion.
+            - Geschützte Streams oder Bezahlschranken werden nicht umgangen; Downloads von Streaming-Playlists werden nicht unterstützt.
+
+            ### Explorer und Archivverwaltung
+            - Dateien und Ordner im zugänglichen Gerätespeicher verwalten.
+            - Listen- und Kachelansicht, Suche, Sortierung, Ordner erstellen und Dateien umbenennen, verschieben, kopieren oder löschen.
+            - Unterstützung für interne Speicher sowie – sofern vom Gerät und Android freigegeben – SD-Karten und USB-Speicher.
+            - Archive erstellen und entpacken; die verfügbaren Formate hängen vom Archivtyp ab. RAR wird als Extraktion unterstützt.
+            - Passwortgeschützte ZIP-Archive einschließlich AES-256-Unterstützung.
+
+            ### Weitere Werkzeuge
+            - Geräte-Codecübersicht mit erkannten Audio-/Videoeinträgen sowie Hardware- und Software-Decodern. Die Anzeige garantiert nicht, dass jedes Medienprofil auf jedem Gerät abspielbar ist.
+            - Diagnoseansicht und Protokolle zur Fehlersuche.
+            - Backup und Wiederherstellung ausgewählter App-Daten wie TV-Playlists, TV-Auswahl, Radio-Favoriten und Browser-Favoriten.
+            - Radio-Wecker, Sleep-Timer und Android-Mediensteuerung.
+            - Radio- und MP3-Startbildschirm-Widgets.
+
+            ### Sprachen
+            Die App enthält Sprachressourcen für Deutsch, Englisch, Arabisch, Französisch, Türkisch, Amharisch, Russisch, Tschetschenisch, Persisch und Lettisch. Der tatsächliche Übersetzungsumfang kann je nach Bereich noch variieren.
+
+            ## Editionen
+            - **NEBULA Share:** die Share-Ausgabe.
+            - **NEBULA Personal:** die persönliche Ausgabe mit editionsabhängigen Funktionen.
+            Beide APKs werden in diesem privaten Repository bereitgestellt.
+
+            ## Installation und Updates
+            1. Die passende APK herunterladen (Share oder Personal).
+            2. Die Installation aus dieser Quelle in Android erlauben, falls Android danach fragt.
+            3. APK öffnen und den Installationsdialog bestätigen.
+            4. Für spätere Updates dieselbe Edition verwenden. Die App muss mit der passenden Signatur aktualisiert werden; die Anwendungs-ID bleibt `de.firetvstick2k2.nebulastream`.
+
+            ## Berechtigungen
+            NEBULA kann – abhängig von den verwendeten Funktionen und der Android-Version – Internetzugriff, Medien-/Dateizugriff, Mikrofonzugriff für Audiofunktionen, Benachrichtigungen, genaue Wecker, Hintergrundwiedergabe und Start nach einem Neustart benötigen. Android zeigt Laufzeitberechtigungen bzw. Systemeinstellungen bei Bedarf an. Bitte erteile nur die Berechtigungen, die du für die gewünschten Funktionen freigeben möchtest.
+
+            ## Technische Angaben
+            - Version: **1.0**
+            - Android: **8.0 (API 26) oder neuer**
+            - Application ID: `de.firetvstick2k2.nebulastream`
+            - Ziel-SDK: Android 16 / API 36
+            - Beide Release-Varianten werden signiert erstellt.
+
+            ## Hinweise
+            NEBULA bündelt unterschiedliche Medienquellen und lokale Werkzeuge. Die Verfügbarkeit und Qualität einzelner Streams, EPG-Daten, Webseiten, Codecs und Archivfunktionen hängt auch von externen Anbietern, Dateiformaten, Gerätehardware und Android-Berechtigungen ab. Nicht jeder Stream oder Codec ist auf jedem Gerät garantiert nutzbar.
+
+            ---
+            **Build-Informationen**
+
+            Branch: `development`  
+            Build: #${{ github.run_number }}  
+            Run-ID: ${{ github.run_id }}  
+            Commit: ${{ github.sha }}  
+
+            Dieser Release wurde nur nach erfolgreichen Unit-Tests, signiertem Release-Build und Bereitstellung beider APKs veröffentlicht.
           files: |
             NEBULA-Share.apk
             NEBULA-Personal.apk
           draft: false
-          prerelease: true
+          prerelease: ${{ !contains(github.event.head_commit.message || '', '[release]') }}
           make_latest: true
