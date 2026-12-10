@@ -259,8 +259,8 @@
     <string name="permissions_optional">Optional – the app remains usable without this access.</string>
     <string name="permissions_open_app_settings">Open app settings</string>
 
-    <string name="language_persian">فارسی</string>
-    <string name="language_latvian">Latviešu</string>
+
+
     <string name="about_tagline">Your personal media center</string>
     <string name="about_version">App version</string>
     <string name="about_edition">Edition</string>
