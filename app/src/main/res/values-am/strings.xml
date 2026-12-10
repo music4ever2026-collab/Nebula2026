@@ -329,4 +329,15 @@
     <string name="radio_no_favorites_saved">እስካሁን የሬዲዮ ተወዳጆች አልተቀመጡም። NEBULA Radioን ከፍተው በጣቢያው ላይ የልብ ምልክትን ይጫኑ።</string>
     <string name="radio_pick_favorite">የሬዲዮ ተወዳጅ ይምረጡ</string>
     <string name="radio_cancel">ሰርዝ</string>
+
+    <!-- Added missing resource keys; English text prevents German fallback until reviewed. -->
+    <string name="mp3_close">CLOSE</string>
+    <string name="mp3_timer_off">TIMER OFF</string>
+    <string name="mp3_sleep_active">A sleep timer is active.</string>
+    <string name="mp3_sleep_finished">Music playback will stop when the timer expires.</string>
+    <string name="mp3_minutes">%1$d minutes</string>
+    <string name="mp3_tool_eq">EQ</string>
+    <string name="mp3_tool_volume">VOLUME</string>
+    <string name="mp3_tool_sleep">SLEEP</string>
+    <string name="mp3_tool_tracks">TRACKS</string>
 </resources>
