@@ -478,4 +478,18 @@
     <string name="divx_libvlc_log_hint">Zusätzliches Protokoll: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
     <string name="divx_libvlc_timeout">Diese Meldung verschwindet nach 15 Sekunden. Du kannst sie vorher schließen.</string>
     <string name="divx_close_playback">Wiedergabe schließen</string>
+
+    <!-- Music library localization -->
+    <string name="music_import_failed">Musikimport fehlgeschlagen.</string>
+    <string name="music_library_count">%1$d Titel in der Bibliothek</string>
+    <string name="music_folder_browser_open">Vollbild-Ordnerbrowser öffnen</string>
+    <string name="music_add_tracks">+ Titel hinzufügen</string>
+    <string name="music_move_to_playlist_count">%1$d Titel in Playlist übernehmen</string>
+    <string name="music_add_to_playlist_count">%1$d Titel zur Playlist hinzufügen</string>
+    <string name="music_file_matches">%1$d Dateitreffer</string>
+    <string name="music_select_matches">Treffer markieren</string>
+    <string name="music_add_folder">Ordner hinzufügen</string>
+    <string name="music_track_count">%1$d Titel</string>
+    <string name="music_backup_saved">Backup in Downloads/NEBULA gespeichert.</string>
+    <string name="music_export_failed">Musikexport fehlgeschlagen.</string>
 </resources>
