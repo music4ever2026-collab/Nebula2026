@@ -423,4 +423,25 @@
     <string name="private_pin_session_hint">PIN ларло. Сесси даннаш приватни меттиг йаккхича дӀадаьккхина.</string>
     <string name="private_browser_title">Хьан приватни браузер меттиг</string>
     <string name="private_browser_session_notice">Йаккхича, хӀокху приватни сесси cookie, кэш, истори а веб-лардар а дӀадаьккхина.</string>
+
+    <!-- TV guide localization -->
+    <string name="epg_manage_header">TV-ЗЕГАР / КАНАЛАШ</string>
+    <string name="epg_manage_title">Каналш ларъян</string>
+    <string name="epg_none">Цаь</string>
+    <string name="epg_search_station">Каналш лаха…</string>
+    <string name="epg_favorites_count">%1$d избранни · %2$d каналаш хӀоттам</string>
+    <string name="epg_favorites_order">Избранни цхьалха</string>
+    <string name="epg_search_program">Программаш лаха</string>
+    <string name="epg_title">TV-ЗЕГАР</string>
+    <string name="epg_subtitle">Хьан телевидени программа</string>
+    <string name="epg_empty">ХӀинца каналан избранни я программин даннаш яц. Настройкаш чу TV-зеґар хӀоттаде.</string>
+    <string name="epg_station_label">КАНАЛАШ</string>
+    <string name="epg_description_missing">ХӀокху программин дика хаам бац.</string>
+    <string name="epg_refreshing">FreeEPG юха хийца…</string>
+    <string name="epg_channels_loaded">%1$d канал йукъайелла.</string>
+    <string name="epg_update_failed">FreeEPG дӀаяхьа ца йиш йолуш.</string>
+    <string name="epg_searching">Программийн даннаш лаха…</string>
+    <string name="epg_programmes_saved">%1$d программа ларйина.</string>
+    <string name="epg_search_failed">EPG лахар ца хили.</string>
+    <string name="epg_favorites_saved">%1$d каналан избранни ларйина.</string>
 </resources>
