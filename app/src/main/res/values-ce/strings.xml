@@ -444,4 +444,14 @@
     <string name="epg_programmes_saved">%1$d программа ларйина.</string>
     <string name="epg_search_failed">EPG лахар ца хили.</string>
     <string name="epg_favorites_saved">%1$d каналан избранни ларйина.</string>
+
+    <!-- DivX diagnostics localization -->
+    <string name="divx_codec_counts">%1$d аппаратни декодераш · %2$d программни декодераш</string>
+    <string name="divx_video">ВИДЕО</string>
+    <string name="divx_audio">АУДИО</string>
+    <string name="divx_libvlc_error_title">LIBVLC ХЬАЛХА ХЬАЖАР</string>
+    <string name="divx_libvlc_failed">LibVLC тӀе хийцар мукъаза чекх ца делла.</string>
+    <string name="divx_libvlc_log_hint">Кхин протокол: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
+    <string name="divx_libvlc_timeout">ХӀара хаам 15 секундал тӀехь дӀадаьлла. Хьалха йаккха йиш ю.</string>
+    <string name="divx_close_playback">Плейбек йаккха</string>
 </resources>
