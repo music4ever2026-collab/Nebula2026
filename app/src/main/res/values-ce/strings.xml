@@ -360,4 +360,25 @@
     <string name="license_readonly_note">ХӀокху агӀонан тӀехь билгалйина, дӀаязйина лицензин хьол бен гойту. Лицензин къастам бакъо йоцуш хетар яц.</string>
     <string name="edition_personal">Лични</string>
     <string name="edition_share">Юкъара</string>
+
+    <!-- Backup and restore localization -->
+    <string name="backup_intro">Хьан NEBULA лични даннаш юхайаьлча хьалха ларде.</string>
+    <string name="backup_created">Резервни копи йина, тӀехьажийна. Файл NEBULA чуьра арахьа ларде.</string>
+    <string name="backup_create_failed">Резервни копи я ца йиш йолуш.</string>
+    <string name="backup_rejected">Резервни копи файл бакъ ца ду я тӀехьажийна дац.</string>
+    <string name="backup_title">NEBULA резервни копи а, юхадаккхар а</string>
+    <string name="backup_includes">TV-плейлисташ, NEBULA Live TV, TV-программа избранни каналаш, радио а, браузер избранни а юкъадогӀу.</string>
+    <string name="backup_excludes">EPG даннаш, кэш-файлаш, лицензин а активацин а даннаш юкъадогӀу дац.</string>
+    <string name="backup_create">Резервни копи дан</string>
+    <string name="backup_choose">Резервни копи харжа</string>
+    <string name="backup_restore_title">Резервни копи юхадаккха?</string>
+    <string name="backup_restore_description">ХӀокху даннаш меттахӀотто деза:\n\n%1$s\n\nФайл тӀехьажийна. Лицензин даннаш а, настройкаш а ца хийца.</string>
+    <string name="backup_restore_done">Юхадаккхар чекхделла. Дерриге секцешка даннаш юха дӀаяздан NEBULA юха хьалха йаккха.</string>
+    <string name="backup_restore_failed">Юхадаккхар ца хили.</string>
+    <string name="backup_restore">Юхадаккха</string>
+    <string name="backup_summary_playlists">TV-плейлисташ: %1$d</string>
+    <string name="backup_summary_live_tv">Live TV каналаш: %1$d</string>
+    <string name="backup_summary_epg">TV-программа избранни: %1$d</string>
+    <string name="backup_summary_radio">Радио избранни: %1$d</string>
+    <string name="backup_summary_browser">Браузер избранни: %1$d</string>
 </resources>
