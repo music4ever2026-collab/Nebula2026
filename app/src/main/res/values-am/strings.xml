@@ -468,4 +468,15 @@
     <string name="music_track_count">%1$d ትራኮች</string>
     <string name="music_backup_saved">ምትኬ በDownloads/NEBULA ተቀምጧል።</string>
     <string name="music_export_failed">የሙዚቃ ወደ ውጭ መላክ አልተሳካም።</string>
+
+    <!-- TV logo and media download localization -->
+    <string name="tv_logo_title">የTV አርማ ይምረጡ</string>
+    <string name="tv_logo_channel_id">የቻናል መለያ: %1$s</string>
+    <string name="tv_logo_search">አርማዎችን ይፈልጉ</string>
+    <string name="tv_logo_search_hint">የቻናል ስም ወይም የአርማ ፋይል</string>
+    <string name="tv_logo_auto_match">ራስ-ሰር ማዛመድን ተጠቀም</string>
+    <string name="tv_logo_none">የሚዛመድ አርማ አልተገኘም።</string>
+    <string name="media_download_unsupported">HLS/DASH ዥረቶችን አሁን እንደ ነጠላ ፋይል ማስቀመጥ አይቻልም።</string>
+    <string name="media_download_started">ማውረድ ተጀምሯል – መድረሻ: Downloads/NEBULA</string>
+    <string name="media_download_failed">ማውረድን መጀመር አልተቻለም።</string>
 </resources>
