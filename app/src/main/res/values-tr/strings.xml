@@ -430,4 +430,11 @@
     <string name="diagnostic_module_playlist">Oynatma listesi yöneticisi</string>
     <string name="diagnostic_module_network">Ağ</string>
     <string name="diagnostic_module_backup">Yedekleme</string>
+
+    <!-- Private browser localization -->
+    <string name="private_pin_prompt">PIN (4–12 rakam)</string>
+    <string name="private_pin_repeat">PIN’i tekrarla</string>
+    <string name="private_pin_session_hint">PIN’iniz kayıtlı kalır. Özel alan kapatıldığında oturum verileri silinir.</string>
+    <string name="private_browser_title">Özel tarayıcı alanınız</string>
+    <string name="private_browser_session_notice">Kapatıldığında bu özel oturumun çerezleri, önbelleği, geçmişi ve web depolama verileri silinir.</string>
 </resources>
