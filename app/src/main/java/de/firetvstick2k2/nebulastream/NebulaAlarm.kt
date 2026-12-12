@@ -438,7 +438,7 @@ class NebulaAlarmService : Service() {
         )
         return NotificationCompat.Builder(this, ALARM_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("NEBULA – Radio-Wecker")
+            .setContentTitle(context.getString(R.string.alarm_notification_title))
             .setContentText(message)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
