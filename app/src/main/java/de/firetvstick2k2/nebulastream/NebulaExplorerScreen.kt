@@ -176,7 +176,7 @@ fun NebulaExplorerScreen() {
                 rightItems = result.getOrDefault(emptyList())
                 rightLoading = false
             }
-            result.exceptionOrNull()?.let { status = "Ordner konnte nicht gelesen werden: ${it.message}" }
+            result.exceptionOrNull()?.let { status = context.getString(R.string.explorer_status_folder_read_failed) }
         }
     }
 
@@ -187,7 +187,7 @@ fun NebulaExplorerScreen() {
                 context.contentResolver.takePersistableUriPermission(uri, flags)
             }
             val rootId = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrDefault("")
-            val root = ExplorerPaneState(tree = uri.toString(), documentId = rootId, documentIds = listOf(rootId), rootName = uri.lastPathSegment?.substringAfterLast(':') ?: "Speicher")
+            val root = ExplorerPaneState(tree = uri.toString(), documentId = rootId, documentIds = listOf(rootId), rootName = uri.lastPathSegment?.substringAfterLast(':') ?: context.getString(R.string.explorer_storage))
             setPane(activePane, root)
             refreshPane(activePane, root)
         }
@@ -195,7 +195,7 @@ fun NebulaExplorerScreen() {
 
     LaunchedEffect(directStorageUsable, left.ready) {
         if (!directStorageUsable && !left.ready) {
-            status = "Interner Speicher ist nicht direkt lesbar. Bitte den Speicherordner freigeben."
+            status = context.getString(R.string.explorer_status_storage_unreadable)
             treePicker.launch(null)
         }
     }
@@ -203,12 +203,12 @@ fun NebulaExplorerScreen() {
     val requestManageStorage = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         storagePermissionGranted = hasExplorerStorageAccess(context)
         if (canUseDirectInternalStorage(context)) {
-            status = "Erweiterter Speicherzugriff freigegeben."
+            status = context.getString(R.string.explorer_status_storage_granted)
             val root = defaultExplorerInternalPane()
             setPane(activePane, root)
             refreshPane(activePane, root)
         } else {
-            status = "Direkter Speicherzugriff nicht verfügbar. Bitte den gewünschten Speicherordner auswählen."
+            status = context.getString(R.string.explorer_status_storage_unavailable)
             treePicker.launch(active.treeUri)
         }
     }
@@ -219,7 +219,7 @@ fun NebulaExplorerScreen() {
                 Uri.parse("package:" + context.packageName))
             runCatching { requestManageStorage.launch(intent) }
                 .onFailure {
-                    status = "Android-Einstellungsdialog nicht verfügbar. Bitte Speicherordner über SAF auswählen."
+                    status = context.getString(R.string.explorer_status_settings_unavailable)
                     treePicker.launch(active.treeUri)
                 }
         } else if (canUseDirectInternalStorage(context)) {
@@ -227,10 +227,10 @@ fun NebulaExplorerScreen() {
             val root = defaultExplorerInternalPane()
             setPane(activePane, root)
             refreshPane(activePane, root)
-            status = "Interner Speicher ist direkt verfügbar."
+            status = context.getString(R.string.explorer_status_storage_available)
         } else {
             storagePermissionGranted = hasExplorerStorageAccess(context)
-            status = "Direkter Zugriff nicht möglich. Bitte den gewünschten Speicherordner freigeben."
+            status = context.getString(R.string.explorer_status_storage_denied)
             treePicker.launch(active.treeUri)
         }
     }
@@ -244,7 +244,7 @@ fun NebulaExplorerScreen() {
         scope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { block() } }
             busy = false
-            status = result.fold({ "$label abgeschlossen." }, { "$label fehlgeschlagen: ${it.message ?: "Unbekannter Fehler"}" })
+            status = result.fold({ context.getString(R.string.explorer_status_operation_success, label) }, { context.getString(R.string.explorer_status_operation_failed, label) })
             if (result.isSuccess) onSuccess()
             refreshPane(activePane, active)
             if (destination.ready) refreshPane(1 - activePane, destination)
@@ -266,7 +266,7 @@ fun NebulaExplorerScreen() {
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
                         require(entry.size <= 2L * 1024L * 1024L || entry.size == 0L) {
-                            "Datei ist größer als 2 MB. Große Dateien werden zum Schutz des Arbeitsspeichers nicht im Editor geöffnet."
+                            context.getString(R.string.explorer_status_file_too_large)
                         }
                         openExplorerSourceInput(context, pane, entry).bufferedReader(Charsets.UTF_8).use { it.readText() }
                     }
@@ -276,9 +276,9 @@ fun NebulaExplorerScreen() {
                     editorPane = pane
                     editorText = it
                     editorPreview = false
-                }.onFailure { status = "Datei konnte nicht geöffnet werden: ${it.message}" }
+                }.onFailure { status = context.getString(R.string.explorer_status_file_open_failed) }
             }
-            else -> status = "Für diesen Dateityp ist noch keine integrierte Vorschau verfügbar: ${entry.name}"
+            else -> status = context.getString(R.string.explorer_status_preview_unavailable, entry.name)
         }
     }
 
@@ -312,7 +312,7 @@ fun NebulaExplorerScreen() {
                                         }
                                     }
                                     adbRoots = roots.getOrDefault(emptyList())
-                                    roots.exceptionOrNull()?.let { status = "ADB-Speicher konnten nicht ermittelt werden: ${it.message}" }
+                                    roots.exceptionOrNull()?.let { status = context.getString(R.string.explorer_status_adb_failed) }
                                 }
                             } else NebulaIadbBridge.connect(context)
                         }.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -342,7 +342,7 @@ fun NebulaExplorerScreen() {
             }
             Box {
                 IconButton(onClick = { showSortMenu = true }) {
-                    Icon(Icons.Default.MoreVert, "Sortieroptionen", tint = ExplorerMuted)
+                    Icon(Icons.Default.MoreVert, stringResource(R.string.explorer_action_sort_options), tint = ExplorerMuted)
                 }
                 DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false },
                     modifier = Modifier.background(ExplorerPanel)) {
@@ -426,36 +426,36 @@ fun NebulaExplorerScreen() {
         }
         Spacer(Modifier.height(7.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            ExplorerAction("Neu", Icons.Default.CreateNewFolder, enabled = active.ready && !busy) { nameValue = ""; dialog = "new" }
+            ExplorerAction(stringResource(R.string.explorer_action_new), Icons.Default.CreateNewFolder, enabled = active.ready && !busy) { nameValue = ""; dialog = "new" }
             ExplorerAction(stringResource(R.string.explorer_rename), Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
                 nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
             }
-            ExplorerAction("Kopieren", Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && !busy) {
+            ExplorerAction(stringResource(R.string.explorer_action_copy), Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && !busy) {
                 clipboardEntries = activeItems.filter { it.id in selectedIds }.map { active to it }
-                status = "${clipboardEntries.size} Element(e) in der Zwischenablage. Zielordner wählen und Einfügen drücken."
+                status = context.getString(R.string.explorer_status_clipboard_copied, clipboardEntries.size)
             }
-            ExplorerAction("Einfügen", Icons.Default.ContentCopy, enabled = clipboardEntries.isNotEmpty() && active.ready && !busy) {
-                runOperation("Einfügen") {
+            ExplorerAction(stringResource(R.string.explorer_action_paste), Icons.Default.ContentCopy, enabled = clipboardEntries.isNotEmpty() && active.ready && !busy) {
+                runOperation(context.getString(R.string.explorer_action_paste)) {
                     clipboardEntries.forEach { (sourcePane, entry) ->
                         copyExplorerEntryBetween(context, sourcePane, entry, active)
                     }
                 }
             }
-            ExplorerAction("Verschieben", Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
-                runOperation("Verschieben") {
+            ExplorerAction(stringResource(R.string.explorer_action_move), Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
+                runOperation(context.getString(R.string.explorer_action_move)) {
                     activeItems.filter { it.id in selectedIds }.forEach {
                         copyExplorerEntryBetween(context, active, it, destination)
                         deleteExplorerEntryFromPane(context, active, it)
                     }
                 }
             }
-            ExplorerAction("Info", Icons.Default.InsertDriveFile, enabled = selectedIds.size == 1) {
+            ExplorerAction(stringResource(R.string.explorer_action_info), Icons.Default.InsertDriveFile, enabled = selectedIds.size == 1) {
                 infoPane = active
                 infoDirectorySize = null
                 infoEntry = activeItems.firstOrNull { it.id in selectedIds }
             }
             ExplorerAction(stringResource(R.string.menu_delete), Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
-            ExplorerAction("Archiv", Icons.Default.Folder, enabled = selectedIds.isNotEmpty() && !busy) {
+            ExplorerAction(stringResource(R.string.explorer_action_archive), Icons.Default.Folder, enabled = selectedIds.isNotEmpty() && !busy) {
                 archiveName = activeItems.firstOrNull { it.id in selectedIds }?.name?.substringBeforeLast('.')?.ifBlank { "NEBULA_Archiv" } ?: "NEBULA_Archiv"
                 dialog = "archive"
             }
@@ -482,7 +482,7 @@ fun NebulaExplorerScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(currentEntry.name, color = ExplorerBlue, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(if (editorPreview && isHtml) stringResource(R.string.explorer_html_preview) else "Texteditor · UTF-8", color = ExplorerMuted, fontSize = 10.sp)
+                            Text(if (editorPreview && isHtml) stringResource(R.string.explorer_html_preview) else stringResource(R.string.explorer_editor_text_utf8), color = ExplorerMuted, fontSize = 10.sp)
                         }
                         if (isHtml) TextButton(onClick = { editorPreview = !editorPreview }) {
                             Text(if (editorPreview) stringResource(R.string.explorer_source) else stringResource(R.string.explorer_preview), color = ExplorerBlue)
@@ -520,7 +520,7 @@ fun NebulaExplorerScreen() {
                         }
                         TextButton(enabled = !editorPreview, onClick = {
                             val content = editorText
-                            runOperation("Speichern", onSuccess = { editorEntry = null; editorPane = null }) {
+                            runOperation(context.getString(R.string.action_save), onSuccess = { editorEntry = null; editorPane = null }) {
                                 if (currentPane.filePath.isNotBlank()) {
                                     File(currentEntry.id).outputStream().use { it.write(content.toByteArray(Charsets.UTF_8)) }
                                 } else if (currentPane.adbPath.isNotBlank()) {
@@ -567,7 +567,7 @@ fun NebulaExplorerScreen() {
             }
             infoDirectorySize = result.getOrNull()
             infoSizeLoading = false
-            result.exceptionOrNull()?.let { status = "Ordnergröße konnte nicht vollständig ermittelt werden: ${it.message}" }
+            result.exceptionOrNull()?.let { status = context.getString(R.string.explorer_status_directory_size_failed) }
         } else {
             infoDirectorySize = entry?.size
             infoSizeLoading = false
@@ -627,7 +627,7 @@ fun NebulaExplorerScreen() {
                     val action = dialog
                     val value = nameValue.trim()
                     dialog = null
-                    if (value.isNotBlank()) runOperation(if (action == "new") "Ordner anlegen" else "Umbenennen") {
+                    if (value.isNotBlank()) runOperation(context.getString(if (action == "new") R.string.explorer_new_folder else R.string.explorer_rename)) {
                         if (action == "new") {
                             when {
                                 active.filePath.isNotBlank() -> check(File(active.filePath, value).mkdirs()) { "Ordner konnte nicht angelegt werden" }
@@ -677,7 +677,7 @@ fun NebulaExplorerScreen() {
                         Divider(color = ExplorerBlue.copy(alpha = .25f))
                         TextButton(onClick = {
                             dialog = null
-                            runOperation("Archiv entpacken") {
+                            runOperation(context.getString(R.string.explorer_extract_here)) {
                                 val password = archivePassword.takeIf { it.isNotEmpty() }
                                 when {
                                     selectedArchive.name.endsWith(".7z", true) -> extractExplorerSevenZip(context, active, selectedArchive, password?.toCharArray())
@@ -693,7 +693,7 @@ fun NebulaExplorerScreen() {
                 val extension = if (archiveFormat == "7Z") ".7z" else ".zip"
                 val name = archiveName.trim().removeSuffix(".zip").removeSuffix(".7z").ifBlank { "NEBULA_Archiv" } + extension
                 dialog = null
-                runOperation("$archiveFormat packen") {
+                runOperation(context.getString(R.string.explorer_pack) + " " + archiveFormat) {
                     if (archiveFormat == "7Z") createExplorerSevenZip(context, active, selected, name, compressionLevel)
                     else createExplorerZip(context, active, selected, name, compressionLevel, archivePassword.takeIf { it.isNotEmpty() }?.toCharArray())
                 }
@@ -708,7 +708,7 @@ fun NebulaExplorerScreen() {
             text = { Text(stringResource(R.string.explorer_delete_confirm), color = ExplorerMuted) },
             confirmButton = { TextButton(onClick = {
                 dialog = null
-                runOperation("Löschen") {
+                runOperation(context.getString(R.string.menu_delete)) {
                     activeItems.filter { it.id in selectedIds }.forEach { deleteExplorerEntryFromPane(context, active, it) }
                 }
             }) { Text(stringResource(R.string.menu_delete), color = Color(0xFFFF6B6B)) } },
@@ -740,9 +740,9 @@ private fun ExplorerPane(
 ) {
     val visible = items.filter { it.name.contains(query, true) }.let { list ->
         val sorted = when (sortMode) {
-            "Größe" -> list.sortedBy { it.size }
-            "Datum" -> list.sortedBy { it.modified }
-            "Typ" -> list.sortedBy { it.mimeType.substringBefore('/').lowercase() + "/" + it.name.substringAfterLast('.', "").lowercase() }
+            "Size" -> list.sortedBy { it.size }
+            "Date" -> list.sortedBy { it.modified }
+            "Type" -> list.sortedBy { it.mimeType.substringBefore('/').lowercase() + "/" + it.name.substringAfterLast('.', "").lowercase() }
             else -> list.sortedBy { it.name.lowercase() }
         }
         val grouped = if (foldersFirst) sorted.sortedBy { !it.isDirectory } else sorted
@@ -755,12 +755,12 @@ private fun ExplorerPane(
             verticalAlignment = Alignment.CenterVertically) {
             Text(title, color = ExplorerBlue, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = onBack, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.ArrowBack, "Zurück", tint = ExplorerMuted, modifier = Modifier.size(17.dp)) }
-            IconButton(onClick = onRefresh, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Refresh, "Aktualisieren", tint = ExplorerMuted, modifier = Modifier.size(17.dp)) }
-            IconButton(onClick = onPickRoot, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Storage, "Speicher wählen", tint = ExplorerBlue, modifier = Modifier.size(17.dp)) }
+            IconButton(onClick = onBack, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.ArrowBack, stringResource(R.string.explorer_action_back), tint = ExplorerMuted, modifier = Modifier.size(17.dp)) }
+            IconButton(onClick = onRefresh, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Refresh, stringResource(R.string.explorer_action_refresh), tint = ExplorerMuted, modifier = Modifier.size(17.dp)) }
+            IconButton(onClick = onPickRoot, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Storage, stringResource(R.string.explorer_action_choose_storage), tint = ExplorerBlue, modifier = Modifier.size(17.dp)) }
         }
         Text(
-            if (!pane.ready) "Noch kein Speicher ausgewählt" else listOf(pane.rootName).plus(pane.pathNames).filter { it.isNotBlank() }.joinToString("  ›  "),
+            if (!pane.ready) stringResource(R.string.explorer_status_no_storage_selected) else listOf(pane.rootName).plus(pane.pathNames).filter { it.isNotBlank() }.joinToString("  ›  "),
             color = ExplorerMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 7.dp)
         )
@@ -820,7 +820,7 @@ private fun ExplorerEntryCard(entry: ExplorerEntry, selected: Boolean, grid: Boo
                 tint = if (entry.isDirectory) ExplorerBlue else ExplorerMuted, modifier = Modifier.size(54.dp).padding(8.dp))
             Text(entry.name, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(if (entry.isDirectory) "Ordner" else Formatter.formatFileSize(context, entry.size),
+            Text(if (entry.isDirectory) stringResource(R.string.explorer_folder) else Formatter.formatFileSize(context, entry.size),
                 color = ExplorerMuted, fontSize = 9.sp)
             Checkbox(checked = selected, onCheckedChange = { onSelect() },
                 colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue, uncheckedColor = ExplorerMuted))
@@ -839,7 +839,7 @@ private fun ExplorerEntryCard(entry: ExplorerEntry, selected: Boolean, grid: Boo
             Spacer(Modifier.width(9.dp))
             Column(Modifier.weight(1f)) {
                 Text(entry.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(if (entry.isDirectory) "Ordner" else Formatter.formatFileSize(context, entry.size),
+                Text(if (entry.isDirectory) stringResource(R.string.explorer_folder) else Formatter.formatFileSize(context, entry.size),
                     color = ExplorerMuted, fontSize = 9.sp)
             }
             Checkbox(checked = selected, onCheckedChange = { onSelect() },

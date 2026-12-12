@@ -25,7 +25,7 @@ The existing locale IDs are retained:
 
 ## Resource inventory
 
-All ten `strings.xml` files currently contain 372 string keys, with no missing or extra keys relative to the German default. This key-count parity does not mean the translations are complete.
+All ten `strings.xml` files now contain 625 string keys (598 before this Explorer pass plus 27 new Explorer resources), with no missing or extra keys relative to the German default. This key-count parity does not mean the translations are complete.
 
 A comparison against the English resource file found the following exact English-value matches in the non-English locales:
 
@@ -40,7 +40,7 @@ A comparison against the English resource file found the following exact English
 | Persian | 322 |
 | Latvian | 322 |
 
-These counts are exact string matches, not a full linguistic quality score. Product names, technical terms, URLs, and intentionally shared labels can legitimately remain unchanged. The Persian and Latvian counts nevertheless show a substantial translation gap.
+These counts are exact string matches, not a full linguistic quality score. The table reflects the earlier 372-key snapshot and must be recalculated against the current 625-key inventory. Product names, technical terms, URLs, and intentionally shared labels can legitimately remain unchanged. The Persian and Latvian counts nevertheless show a substantial translation gap.
 
 
 ## Chechen locale – additional language-quality finding

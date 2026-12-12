@@ -3,7 +3,7 @@
 **Zuletzt aktualisiert:** 12.12.2026  
 **Repository:** `music4ever2026-collab/Nebula2026`  
 **Aktiver Branch:** `development` (niemals `main`)  
-**Branch-Stand vor diesem Handoff-Update:** `dc8d1b15a04b92670c96b0c2cffbc68235ae75ef`
+**Branch-Stand vor diesem Handoff-Update:** `fa095cdfd460a897fe11a1f80f99706f0e5052ae`
 
 > **Aktueller Schwerpunkt:** Mehrsprachigkeit systematisch fertigstellen. Keine neuen Features beginnen, bevor der Lokalisierungs-Audit abgeschlossen und die Sprachressourcen sowie die wichtigsten UI-Flächen geprüft sind.
 
@@ -269,3 +269,13 @@ Der folgende Abschnitt stammt aus der vorherigen Übergabe vom 09.12.2026. Er bl
 - Der neue Actions-Lauf für diesen Fix muss noch geprüft werden. Bis zu einem erfolgreichen Lauf sind Build und Tests ausdrücklich **nicht bestätigt**.
 - Share-/Personal-Release-Schritte waren in Run #842 wegen des Kotlin-Fehlers übersprungen.
 - Branch-Regel bleibt unverändert: ausschließlich `development`; `main` wurde nicht geändert.
+
+
+## CI-Bestätigung und Explorer-Lokalisierungsrunde – 12.12.2026
+
+- **Run #844 erfolgreich verifiziert** auf Branch `development`, Head `fa095cdfd460a897fe11a1f80f99706f0e5052ae`: Unit-Tests, Share-/Personal-Kompilierung, Signierung, Edition-APKs und Release-Publikation erfolgreich. Actions: https://github.com/music4ever2026-collab/Nebula2026/actions/runs/49018516709
+- Explorer-Lokalisierungsrunde vorbereitet: 27 neue String-Ressourcen in allen zehn Locale-Dateien (de, en, ar, fr, tr, am, ru, ce, fa, lv). Sichtbare Aktionen, Speicherstatus, Fehler-/Erfolgsmeldungen, Editor-Hinweis und Dateikarten werden damit sprachabhängig.
+- Explorer-Fehlermeldungen zeigen keine rohen System-Exceptions mehr, sondern stabile lokalisierte Meldungen. Das verhindert, dass englische oder geräteabhängige technische Fehlertexte in der Oberfläche erscheinen.
+- Sortierlogik korrigiert: interne Schlüssel sind sprachneutral `Name/Date/Size/Type`; zuvor passten `Date/Size/Type` nicht zu den deutschen Vergleichswerten in der Sortierlogik.
+- **Vault-Ziel:** Nach Abschluss des Lokalisierungs-Audits als nächstes größeres Feature beginnen. Anforderungen bleiben in `docs/PRIVATE_VAULT_HANDOFF.md`: versteckter Explorer-Einstieg nach sechsmaligem Tippen oben rechts, PIN/Kennwort und optional Biometrie, portabler verschlüsselter Container `nebula.nfault`, sichere Wiederherstellung und keine unverschlüsselten Caches/Thumbnails. Vor Implementierung Sicherheitsarchitektur und Containerformat prüfen; keine Eigenbau-Kryptografie.
+- Qualitätsvorbehalt: Chechenisch ist Best-Effort und benötigt Sprachprüfung; Arabisch/Persisch benötigen RTL-/Layoutprüfung. Diese Punkte bleiben offen.
