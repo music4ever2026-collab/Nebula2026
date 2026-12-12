@@ -569,4 +569,8 @@
     <string name="discovery_source_label">منبع: %1$s</string>
     <string name="discovery_sources_note">منابع: MediathekViewWeb و DOKsite / Haus des Dokumentarfilms. ورودی‌های DOKsite صفحه اصلی را باز می‌کنند؛ فقط نشانی‌های جریان تأییدشده پخش می‌شوند.</string>
     <string name="alarm_notification_title">NEBULA – زنگ رادیو</string>
+    <string name="discovery_initial_status">جست‌وجو در مجموعه آلمانی‌زبان MediathekView.</string>
+    <string name="discovery_no_results">موردی مطابق پیدا نشد. عبارت دیگری را امتحان کنید.</string>
+    <string name="discovery_results_count">%1$d برنامه پیدا شد — در صورت نیاز آزمون پخش را آغاز کنید.</string>
+    <string name="discovery_search_failed">جست‌وجو ناموفق بود.</string>
 </resources>
