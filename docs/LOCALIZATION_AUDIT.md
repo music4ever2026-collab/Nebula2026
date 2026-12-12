@@ -168,3 +168,39 @@ These are candidate review items, not automatically translation errors: product 
 - Stable diagnostic module keys, logging behavior, storage paths, and backup/restore data scope were not changed.
 - Resource additions were committed across all ten locales. Chechen is a best-effort draft and still requires fluent native-speaker review.
 - Structural resource parity, placeholder parity, and a complete Android build remain to be verified after this batch.
+
+
+## Expanded localization implementation – 2026-12-12
+
+The following app-owned UI surfaces have now been moved to localized Android resources across all ten locales:
+
+- Private Space PIN prompts, session privacy notice, private browser description, and its media-detection/download prompts.
+- TV guide channel management, search, favorite ordering, update/search progress, result counts, empty states, and programme-description fallback.
+- NEBULA DIVX codec counts, video/audio headings, LibVLC diagnostic dialog, and playback accessibility label.
+- Music library counts, folder-browser actions, track selection, playlist transfer actions, export/import feedback, and backup toast.
+- TV logo picker labels, search, automatic matching, empty state, and media-download status/errors.
+- Equalizer/Bass Lab explanations and controls, player source/aspect-ratio/error controls, radio result counts and accessibility descriptions.
+- Widget headings now use existing localized resources; the Skull Bass visualizer accessibility description uses the localized player label.
+- The Persian language picker now uses a dedicated vector drawable of the historic Lion-and-Sun tricolor flag. The Persian locale tag remains `fa`; no other language flag or locale ID was changed.
+
+### Latest resource integrity check
+
+All ten locale resource files now contain 509 string keys each. The source-level check found:
+
+| Check | Result |
+|---|---:|
+| Keys per locale | 509 |
+| Missing/extra keys | 0 |
+| Duplicate keys | 0 |
+| Placeholder mismatches | 0 |
+
+This is structural validation only. It does not prove native-language quality or visual layout correctness. Chechen remains a best-effort draft pending review by a fluent speaker. Arabic and Persian still require runtime RTL/layout verification.
+
+### Remaining work before localization can be declared complete
+
+- Continue the hardcoded-text sweep in remaining screens and services, including other music/player, browser, settings, and accessibility paths.
+- Check notifications, widgets, manifest labels, dialogs, and dynamic status/error paths for remaining NEBULA-owned text.
+- Review exact-English candidates in every locale in context; do not translate product names, URLs, protocol names, codec names, or externally supplied media metadata blindly.
+- Validate Persian/Arabic RTL, truncation, and landscape/tablet layouts on device.
+- Obtain native Chechen review.
+- Run and verify the final Android unit tests, signed release APK build, and release workflow after the remaining implementation changes.
