@@ -360,4 +360,25 @@
     <string name="license_readonly_note">ይህ ማሳያ የተቀመጠውን እና በፊርማ የተረጋገጠውን የፈቃድ ሁኔታ ብቻ ያሳያል። የፈቃድ ቁልፉ አይታይም።</string>
     <string name="edition_personal">የግል</string>
     <string name="edition_share">ማጋራት</string>
+
+    <!-- Backup and restore localization -->
+    <string name="backup_intro">እንደገና ከመጫንዎ በፊት የግል NEBULA ውሂብዎን ይጠብቁ።</string>
+    <string name="backup_created">ምትኬው ተፈጥሮ ተረጋግጧል። ፋይሉን ከNEBULA ውጭ በደህና ያስቀምጡ።</string>
+    <string name="backup_create_failed">ምትኬውን መፍጠር አልተቻለም።</string>
+    <string name="backup_rejected">የምትኬ ፋይሉ ትክክል አይደለም ወይም አይደገፍም።</string>
+    <string name="backup_title">NEBULA ምትኬ እና መመለስ</string>
+    <string name="backup_includes">የTV ዝርዝሮች፣ NEBULA Live TV፣ የTV መመሪያ ተወዳጆች፣ የሬዲዮ እና የአሳሽ ተወዳጆች ይካተታሉ።</string>
+    <string name="backup_excludes">የEPG መረጃዎች፣ የመሸጎጫ ፋይሎች እና የፈቃድ ወይም ማግበሪያ መረጃዎች አይካተቱም።</string>
+    <string name="backup_create">ምትኬ ፍጠር</string>
+    <string name="backup_choose">ምትኬ ምረጥ</string>
+    <string name="backup_restore_title">ምትኬውን መመለስ?</string>
+    <string name="backup_restore_description">የሚከተሉት የተቀመጡ ውሂቦች ይተካሉ፦\n\n%1$s\n\nፋይሉ ተረጋግጧል። የፈቃድ ውሂብ እና ቅንብሮች አይቀየሩም።</string>
+    <string name="backup_restore_done">መመለሱ ተጠናቋል። NEBULAን እንደገና ያስጀምሩ።</string>
+    <string name="backup_restore_failed">መመለሱ አልተሳካም።</string>
+    <string name="backup_restore">መልስ</string>
+    <string name="backup_summary_playlists">የTV ዝርዝሮች: %1$d</string>
+    <string name="backup_summary_live_tv">የቀጥታ TV ቻናሎች: %1$d</string>
+    <string name="backup_summary_epg">የTV መመሪያ ተወዳጆች: %1$d</string>
+    <string name="backup_summary_radio">የሬዲዮ ተወዳጆች: %1$d</string>
+    <string name="backup_summary_browser">የአሳሽ ተወዳጆች: %1$d</string>
 </resources>
