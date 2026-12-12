@@ -416,4 +416,11 @@
     <string name="diagnostic_module_playlist">Менеджер плейлистов</string>
     <string name="diagnostic_module_network">Сеть</string>
     <string name="diagnostic_module_backup">Резервное копирование</string>
+
+    <!-- Private browser localization -->
+    <string name="private_pin_prompt">PIN (4–12 цифр)</string>
+    <string name="private_pin_repeat">Повторите PIN</string>
+    <string name="private_pin_session_hint">PIN останется сохранённым. Данные сеанса удаляются при закрытии приватного пространства.</string>
+    <string name="private_browser_title">Ваше приватное пространство браузера</string>
+    <string name="private_browser_session_notice">При закрытии удаляются cookie, кэш, история и веб-хранилище этого приватного сеанса.</string>
 </resources>
