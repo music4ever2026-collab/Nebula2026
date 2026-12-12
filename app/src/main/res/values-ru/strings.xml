@@ -545,4 +545,8 @@
     <string name="discovery_source_label">Источник: %1$s</string>
     <string name="discovery_sources_note">Источники: MediathekViewWeb и DOKsite / Haus des Dokumentarfilms. Записи DOKsite открывают исходную страницу; воспроизводятся только проверенные адреса потоков.</string>
     <string name="alarm_notification_title">NEBULA – Радиобудильник</string>
+    <string name="discovery_initial_status">Поиск в немецкоязычной коллекции MediathekView.</string>
+    <string name="discovery_no_results">Подходящие материалы не найдены. Попробуйте другой запрос.</string>
+    <string name="discovery_results_count">Найдено материалов: %1$d — при необходимости запустите проверку потоков.</string>
+    <string name="discovery_search_failed">Не удалось выполнить поиск.</string>
 </resources>
