@@ -539,4 +539,23 @@
     <string name="about_lib_junrar">RAR çıkarma</string>
     <string name="about_lib_iadb">ADB depolama entegrasyonu</string>
     <string name="radio_playback_failed">Oynatma başlatılamadı. Başka bir istasyon seçin veya yeniden deneyin.</string>
+
+    <!-- Explorer, browser and discovery localization -->
+    <string name="explorer_size_label">Boyut</string>
+    <string name="explorer_calculating">Hesaplanıyor…</string>
+    <string name="explorer_unavailable">Kullanılamıyor</string>
+    <string name="explorer_unknown_date">Bilinmiyor</string>
+    <string name="explorer_adb_open">ADB depolama alanını aç</string>
+    <string name="explorer_adb_empty">Ek ADB dizinine erişilemiyor. iAdb iznini ve Kablosuz hata ayıklamayı kontrol edin.</string>
+    <string name="explorer_compression_level">Sıkıştırma düzeyi %1$d · %2$s</string>
+    <string name="explorer_compression_store">Yalnızca kaydet</string>
+    <string name="explorer_compression_fast">Hızlı</string>
+    <string name="explorer_compression_normal">Normal</string>
+    <string name="explorer_compression_high">Yüksek</string>
+    <string name="explorer_compression_max">En yüksek</string>
+    <string name="explorer_7z_encryption_notice">Kullanılan kitaplık, şifreli 7z arşivi oluşturmayı desteklemiyor.</string>
+    <string name="explorer_items_count">%1$d öğe</string>
+    <string name="browser_search_button">Ara</string>
+    <string name="discovery_source_label">Kaynak: %1$s</string>
+    <string name="discovery_sources_note">Kaynaklar: MediathekViewWeb ve DOKsite / Haus des Dokumentarfilms. DOKsite kayıtları özgün sayfayı açar; yalnızca doğrulanmış akış adresleri oynatılır.</string>
 </resources>
