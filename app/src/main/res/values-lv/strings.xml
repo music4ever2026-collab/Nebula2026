@@ -405,4 +405,39 @@
     <string name="backup_summary_epg">TV programmas izlase: %1$d</string>
     <string name="backup_summary_radio">Radio izlase: %1$d</string>
     <string name="backup_summary_browser">Pārlūka izlase: %1$d</string>
+
+    <!-- Diagnostic screen localization -->
+    <string name="diagnostic_no_logs">Pagaidām nav žurnālu.</string>
+    <string name="diagnostic_log_open_failed">Nevar atvērt žurnāla failu.</string>
+    <string name="diagnostic_log_read_failed">Nevar nolasīt žurnāla failu.</string>
+    <string name="diagnostic_share_subject">NEBULA Stream – diagnostikas žurnāls</string>
+    <string name="diagnostic_share_chooser">Kopīgot NEBULA žurnālus</string>
+    <string name="diagnostic_heading">CENTRĀLĀ DIAGNOSTIKAS SISTĒMA</string>
+    <string name="diagnostic_logging">Kopējā reģistrēšana</string>
+    <string name="diagnostic_storage_hint">Žurnāli tiek glabāti lokāli mapē Downloads/NEBULA.</string>
+    <string name="diagnostic_modules">MODUĻI</string>
+    <string name="diagnostic_show">Rādīt</string>
+    <string name="diagnostic_export_done">Eksports saglabāts mapē Downloads/NEBULA.</string>
+    <string name="diagnostic_export_empty">Nav žurnālu eksportēšanai.</string>
+    <string name="diagnostic_export">Eksportēt</string>
+    <string name="diagnostic_share">Kopīgot</string>
+    <string name="diagnostic_delete">Dzēst</string>
+    <string name="diagnostic_redaction_hint">Pirms saglabāšanas paroles, pilnvaras un licences noslēpumi tiek maskēti.</string>
+    <string name="diagnostic_log_title">NEBULA žurnāls</string>
+    <string name="diagnostic_delete_title">Dzēst žurnālus?</string>
+    <string name="diagnostic_delete_description">NEBULA centrālie diagnostikas žurnāli tiks dzēsti.</string>
+    <string name="diagnostic_delete_done">Žurnāli dzēsti.</string>
+    <string name="diagnostic_module_app">Programma un navigācija</string>
+    <string name="diagnostic_module_crash">Avārijas un izņēmumi</string>
+    <string name="diagnostic_module_widgets">Logrīki</string>
+    <string name="diagnostic_module_audio_video">Audio un video atskaņotāji</string>
+    <string name="diagnostic_module_live_tv">Tiešraides TV un kanāli</string>
+    <string name="diagnostic_module_radio">Interneta radio</string>
+    <string name="diagnostic_module_browser">Pārlūks</string>
+    <string name="diagnostic_module_system">Sistēma un veiktspēja</string>
+    <string name="diagnostic_module_epg">EPG</string>
+    <string name="diagnostic_module_bluetooth">Bluetooth</string>
+    <string name="diagnostic_module_playlist">Atskaņošanas sarakstu pārvaldnieks</string>
+    <string name="diagnostic_module_network">Tīkls</string>
+    <string name="diagnostic_module_backup">Dublēšana</string>
 </resources>
