@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.io.File
@@ -72,6 +73,23 @@ internal object NebulaDiagnosticLogger {
         "NETWORK" to "Netzwerk",
         "BACKUP" to "Backup"
     )
+
+    fun localizedModuleLabel(context: Context, key: String): String = when (key) {
+        "APP" -> context.getString(R.string.diagnostic_module_app)
+        "CRASH" -> context.getString(R.string.diagnostic_module_crash)
+        "WIDGETS" -> context.getString(R.string.diagnostic_module_widgets)
+        "AUDIO_VIDEO" -> context.getString(R.string.diagnostic_module_audio_video)
+        "LIVE_TV" -> context.getString(R.string.diagnostic_module_live_tv)
+        "RADIO" -> context.getString(R.string.diagnostic_module_radio)
+        "BROWSER" -> context.getString(R.string.diagnostic_module_browser)
+        "SYSTEM" -> context.getString(R.string.diagnostic_module_system)
+        "EPG" -> context.getString(R.string.diagnostic_module_epg)
+        "BLUETOOTH" -> context.getString(R.string.diagnostic_module_bluetooth)
+        "PLAYLIST" -> context.getString(R.string.diagnostic_module_playlist)
+        "NETWORK" -> context.getString(R.string.diagnostic_module_network)
+        "BACKUP" -> context.getString(R.string.diagnostic_module_backup)
+        else -> modules.firstOrNull { it.first == key }?.second ?: key
+    }
 
     val modules: List<Pair<String, String>>
         get() = synchronized(registeredModules) { registeredModules.toList() }
@@ -234,21 +252,21 @@ internal object NebulaDiagnosticLogger {
 
     fun readLog(context: Context): String {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val uri = activeUri(context) ?: return "Noch keine Protokolle vorhanden."
+            val uri = activeUri(context) ?: return context.getString(R.string.diagnostic_no_logs)
             return runCatching {
                 context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                    ?: "Protokolldatei konnte nicht geöffnet werden."
-            }.getOrDefault("Protokolldatei konnte nicht gelesen werden.")
+                    ?: context.getString(R.string.diagnostic_log_open_failed)
+            }.getOrDefault(context.getString(R.string.diagnostic_log_read_failed))
         }
         val downloads = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
         val file = File(downloads, "NEBULA/" + FILE_NAME)
         return if (file.exists()) runCatching { file.readText() }.getOrDefault("Protokolldatei konnte nicht gelesen werden.")
-        else "Noch keine Protokolle vorhanden."
+        else context.getString(R.string.diagnostic_no_logs)
     }
 
     fun exportLogs(context: Context): Boolean {
         val contents = readLog(context)
-        if (contents.startsWith("Noch keine")) return false
+        if (contents == context.getString(R.string.diagnostic_no_logs)) return false
         return runCatching {
             val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
             val name = "NEBULA_Diagnostics_Export_" + stamp + ".txt"
@@ -305,16 +323,16 @@ internal object NebulaDiagnosticLogger {
 
     fun shareLogs(context: Context) {
         val contents = readLog(context)
-        if (contents.startsWith("Noch keine")) {
+        if (contents == context.getString(R.string.diagnostic_no_logs)) {
             Log.i(TAG, "No diagnostic log exists to share")
             return
         }
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "NEBULA Stream – Diagnoseprotokoll")
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.diagnostic_share_subject))
             putExtra(Intent.EXTRA_TEXT, contents)
         }
-        runCatching { context.startActivity(Intent.createChooser(intent, "NEBULA-Protokolle teilen").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        runCatching { context.startActivity(Intent.createChooser(intent, context.getString(R.string.diagnostic_share_chooser)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             .onFailure { Log.e(TAG, "Could not share diagnostics", it) }
     }
 }
@@ -337,12 +355,12 @@ fun NebulaDiagnosticsScreen(modifier: Modifier = Modifier) {
         modifier = modifier.padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("ZENTRALES DIAGNOSE-SYSTEM", color = MaterialTheme.colorScheme.primary,
+        Text(stringResource(R.string.diagnostic_heading), color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Logging insgesamt", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
-                Text("Speichert Protokolle lokal unter Downloads/NEBULA.", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Text(stringResource(R.string.diagnostic_logging), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.diagnostic_storage_hint), color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall)
             }
             Switch(checked = enabled, onCheckedChange = {
@@ -351,8 +369,8 @@ fun NebulaDiagnosticsScreen(modifier: Modifier = Modifier) {
             })
         }
         HorizontalDivider()
-        Text("MODULE", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-        NebulaDiagnosticLogger.modules.forEach { (key, label) ->
+        Text(stringResource(R.string.diagnostic_modules), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+        NebulaDiagnosticLogger.modules.forEach { (key, _) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(
                     checked = moduleStates[key] == true,
@@ -361,43 +379,43 @@ fun NebulaDiagnosticsScreen(modifier: Modifier = Modifier) {
                         NebulaDiagnosticLogger.setModuleEnabled(context, key, it)
                     }
                 )
-                Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+                Text(NebulaDiagnosticLogger.localizedModuleLabel(context, key), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
             }
         }
         HorizontalDivider()
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { logText = NebulaDiagnosticLogger.readLog(context); showLog = true }) { Text("Anzeigen") }
-            Button(onClick = { status = if (NebulaDiagnosticLogger.exportLogs(context)) "Export in Downloads/NEBULA gespeichert." else "Kein Protokoll zum Exportieren vorhanden." }) { Text("Exportieren") }
+            Button(onClick = { logText = NebulaDiagnosticLogger.readLog(context); showLog = true }) { Text(stringResource(R.string.diagnostic_show)) }
+            Button(onClick = { status = if (NebulaDiagnosticLogger.exportLogs(context)) context.getString(R.string.diagnostic_export_done) else context.getString(R.string.diagnostic_export_empty) }) { Text(stringResource(R.string.diagnostic_export)) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { NebulaDiagnosticLogger.shareLogs(context) }) { Text("Teilen") }
-            TextButton(onClick = { confirmDelete = true }) { Text("Löschen") }
+            Button(onClick = { NebulaDiagnosticLogger.shareLogs(context) }) { Text(stringResource(R.string.diagnostic_share)) }
+            TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.diagnostic_delete)) }
         }
         status?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
-        Text("Passwörter, Tokens und Lizenzgeheimnisse werden vor dem Speichern maskiert.",
+        Text(stringResource(R.string.diagnostic_redaction_hint),
             color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
 
     if (showLog) AlertDialog(
         onDismissRequest = { showLog = false },
-        title = { Text("NEBULA-Protokoll") },
+        title = { Text(stringResource(R.string.diagnostic_log_title)) },
         text = {
             Text(logText.takeLast(18000), modifier = Modifier.verticalScroll(rememberScrollState()),
                 style = MaterialTheme.typography.bodySmall)
         },
-        confirmButton = { TextButton(onClick = { showLog = false }) { Text("Schließen") } }
+        confirmButton = { TextButton(onClick = { showLog = false }) { Text(stringResource(R.string.action_close)) } }
     )
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
-        title = { Text("Protokolle löschen?") },
-        text = { Text("Die zentralen NEBULA-Diagnoseprotokolle werden gelöscht.") },
+        title = { Text(stringResource(R.string.diagnostic_delete_title)) },
+        text = { Text(stringResource(R.string.diagnostic_delete_description)) },
         confirmButton = {
             TextButton(onClick = {
                 NebulaDiagnosticLogger.deleteLogs(context)
-                status = "Protokolle gelöscht."
+                status = context.getString(R.string.diagnostic_delete_done)
                 confirmDelete = false
             }) { Text("Löschen") }
         },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } }
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } }
     )
 }
