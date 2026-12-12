@@ -102,7 +102,7 @@ fun NebulaMenuDialog(
                                 Row(Modifier.fillMaxWidth().background(MenuPanel, RoundedCornerShape(12.dp)).padding(start = 14.dp, end = 6.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f).clickable { onSelectPlaylist(playlist) }.padding(vertical = 7.dp)) {
                                         Text(playlist.name, color = if (activePlaylistId == playlist.id) MenuBlue else Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                        Text("${playlist.channels.size} Sender${if (activePlaylistId == playlist.id) " · aktiv" else ""}", color = MenuMuted, style = MaterialTheme.typography.labelSmall)
+                                        Text(stringResource(R.string.menu_playlist_channel_count, playlist.channels.size) + if (activePlaylistId == playlist.id) " · " + stringResource(R.string.menu_playlist_active) else ""), color = MenuMuted, style = MaterialTheme.typography.labelSmall)
                                     }
                                     TextButton(onClick = { onDeletePlaylist(playlist) }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text(stringResource(R.string.menu_delete), color = Color(0xFFFF8A80)) }
                                 }
