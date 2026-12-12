@@ -505,4 +505,15 @@
     <string name="eq_kick_punch">KICK VURUŞU · %1$s dB</string>
     <string name="eq_bass_lab_explainer">Alt Bas düşük frekans temelini sağlar, Bas Gövdesi dolgunluk katar, Kick Vuruşu kick aralığını vurgular. Bu kontroller normal EQ basından bağımsız çalışır.</string>
     <string name="eq_band_count">%1$d / %2$d bant</string>
+
+    <!-- Player screen localization -->
+    <string name="player_source_count">Kaynak %1$d/%2$d</string>
+    <string name="player_stream_name">%1$s · Akış %2$d</string>
+    <string name="player_stop">Durdur</string>
+    <string name="player_aspect_original">Orijinal / Otomatik</string>
+    <string name="player_aspect_fit">Sığdır</string>
+    <string name="player_aspect_fill">Doldur</string>
+    <string name="player_error_title">Oynatma sorunu</string>
+    <string name="player_retry">Yeniden dene</string>
+    <string name="player_back_to_channel_list">Kanal listesine dön</string>
 </resources>
