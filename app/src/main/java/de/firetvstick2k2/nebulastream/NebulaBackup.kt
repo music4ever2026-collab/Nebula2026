@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -190,14 +191,14 @@ private object NebulaBackupStore {
         }
     }
 
-    fun summary(root: JSONObject): String {
+    fun summary(context: Context, root: JSONObject): String {
         val d = root.getJSONObject("data")
         fun size(section: String, key: String): Int = runCatching { JSONArray(d.getJSONObject(section).optString(key, "[]")).length() }.getOrDefault(0)
-        return "TV-Playlists: ${size("tv_library", "playlists")}\n" +
-            "Live-TV-Sender: ${size("tv_library", "live_tv_cache")}\n" +
-            "TV-Zeitung-Favoriten: ${size("tv_guide", "selected_channel_order")}\n" +
-            "Radio-Favoriten: ${size("radio", "favorites")}\n" +
-            "Browser-Favoriten: ${size("browser", "items")}"
+        return context.getString(R.string.backup_summary_playlists, size("tv_library", "playlists")) + "\n" +
+            context.getString(R.string.backup_summary_live_tv, size("tv_library", "live_tv_cache")) + "\n" +
+            context.getString(R.string.backup_summary_epg, size("tv_guide", "selected_channel_order")) + "\n" +
+            context.getString(R.string.backup_summary_radio, size("radio", "favorites")) + "\n" +
+            context.getString(R.string.backup_summary_browser, size("browser", "items"))
     }
 }
 
@@ -205,7 +206,7 @@ private object NebulaBackupStore {
 fun NebulaBackupDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var status by remember { mutableStateOf("Sichere deine persönlichen NEBULA-Daten vor einer Neuinstallation.") }
+    var status by remember { mutableStateOf(context.getString(R.string.backup_intro)) }
     var busy by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<JSONObject?>(null) }
     var pendingSummary by remember { mutableStateOf("") }
@@ -215,7 +216,7 @@ fun NebulaBackupDialog(onDismiss: () -> Unit) {
             busy = true
             val result = withContext(Dispatchers.IO) { runCatching { NebulaBackupStore.create(context, uri) } }
             busy = false
-            status = result.fold({ "Backup wurde geschrieben und geprüft. Datei sicher außerhalb von NEBULA aufbewahren." }, { "Backup fehlgeschlagen: ${it.message}" })
+            status = result.fold({ context.getString(R.string.backup_created) }, { context.getString(R.string.backup_create_failed) })
         }
     }
     val openBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -225,18 +226,18 @@ fun NebulaBackupDialog(onDismiss: () -> Unit) {
             busy = false
             result.onSuccess {
                 pending = it
-                pendingSummary = NebulaBackupStore.summary(it)
-            }.onFailure { status = "Backup abgelehnt: ${it.message}" }
+                pendingSummary = NebulaBackupStore.summary(context, it)
+            }.onFailure { status = context.getString(R.string.backup_rejected) }
         }
     }
 
     AlertDialog(
         onDismissRequest = { if (!busy && pending == null) onDismiss() },
-        title = { Text("NEBULA Backup & Restore") },
+        title = { Text(stringResource(R.string.backup_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Enthalten sind TV-Playlists, NEBULA Live TV, die sortierte TV-Zeitung-Favoritenliste, Radio- und Browser-Favoriten.")
-                Text("Nicht enthalten sind neu abrufbare EPG-Programmdaten, Cache-Dateien oder Lizenz-/Aktivierungsdaten.")
+                Text(stringResource(R.string.backup_includes))
+                Text(stringResource(R.string.backup_excludes))
                 Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
@@ -246,11 +247,11 @@ fun NebulaBackupDialog(onDismiss: () -> Unit) {
                 Button(enabled = !busy && pending == null, onClick = {
                     val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
                     createBackup.launch("NEBULA-Backup-$stamp.json")
-                }) { Text("Backup erstellen") }
+                }) { Text(stringResource(R.string.backup_create)) }
                 OutlinedButton(enabled = !busy && pending == null, onClick = {
                     openBackup.launch(arrayOf("application/json", "text/*", "*/*"))
-                }) { Text("Backup auswählen") }
-                TextButton(enabled = !busy, onClick = onDismiss) { Text("Schließen") }
+                }) { Text(stringResource(R.string.backup_choose)) }
+                TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
             }
         }
     )
@@ -258,8 +259,8 @@ fun NebulaBackupDialog(onDismiss: () -> Unit) {
     pending?.let { backup ->
         AlertDialog(
             onDismissRequest = { pending = null },
-            title = { Text("Backup wiederherstellen?") },
-            text = { Text("Die folgenden gespeicherten Daten werden ersetzt:\n\n$pendingSummary\n\nDie Datei wurde geprüft. Lizenzdaten und Einstellungen bleiben unberührt.") },
+            title = { Text(stringResource(R.string.backup_restore_title)) },
+            text = { Text(stringResource(R.string.backup_restore_description, pendingSummary)) },
             confirmButton = {
                 TextButton(enabled = !busy, onClick = {
                     scope.launch {
@@ -267,11 +268,11 @@ fun NebulaBackupDialog(onDismiss: () -> Unit) {
                         val result = withContext(Dispatchers.IO) { runCatching { NebulaBackupStore.restore(context, backup) } }
                         busy = false
                         pending = null
-                        status = result.fold({ "Wiederherstellung abgeschlossen. Bitte NEBULA einmal neu starten, damit alle Bereiche die Daten neu einlesen." }, { "Wiederherstellung fehlgeschlagen: ${it.message}" })
+                        status = result.fold({ context.getString(R.string.backup_restore_done) }, { context.getString(R.string.backup_restore_failed) })
                     }
-                }) { Text("Wiederherstellen") }
+                }) { Text(stringResource(R.string.backup_restore)) }
             },
-            dismissButton = { TextButton(onClick = { pending = null }) { Text("Abbrechen") } }
+            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }
