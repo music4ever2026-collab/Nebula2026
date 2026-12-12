@@ -139,4 +139,8 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+
+    // NEBULA Vault crypto spike only: test classpath, never packaged in app APK.
+    testImplementation("com.google.crypto.tink:tink-android:1.24.0")
+    testImplementation("org.bouncycastle:bcprov-jdk18on:1.87")
 }
