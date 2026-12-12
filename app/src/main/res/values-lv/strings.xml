@@ -549,4 +549,23 @@
     <string name="about_lib_junrar">RAR izvilkšana</string>
     <string name="about_lib_iadb">ADB krātuves integrācija</string>
     <string name="radio_playback_failed">Neizdevās sākt atskaņošanu. Izvēlieties citu staciju vai mēģiniet vēlreiz.</string>
+
+    <!-- Explorer, browser and discovery localization -->
+    <string name="explorer_size_label">Izmērs</string>
+    <string name="explorer_calculating">Aprēķina…</string>
+    <string name="explorer_unavailable">Nav pieejams</string>
+    <string name="explorer_unknown_date">Nezināms</string>
+    <string name="explorer_adb_open">Atvērt ADB krātuvi</string>
+    <string name="explorer_adb_empty">Nav pieejamu papildu ADB direktoriju. Pārbaudiet iAdb atļauju un bezvadu atkļūdošanu.</string>
+    <string name="explorer_compression_level">Saspiešanas līmenis %1$d · %2$s</string>
+    <string name="explorer_compression_store">Saglabāt tikai</string>
+    <string name="explorer_compression_fast">Ātri</string>
+    <string name="explorer_compression_normal">Normāli</string>
+    <string name="explorer_compression_high">Augsti</string>
+    <string name="explorer_compression_max">Maksimums</string>
+    <string name="explorer_7z_encryption_notice">Izmantotā bibliotēka neatbalsta šifrētu 7z arhīvu izveidi.</string>
+    <string name="explorer_items_count">%1$d vienumi</string>
+    <string name="browser_search_button">Meklēt</string>
+    <string name="discovery_source_label">Avots: %1$s</string>
+    <string name="discovery_sources_note">Avoti: MediathekViewWeb un DOKsite / Haus des Dokumentarfilms. DOKsite ieraksti atver sākotnējo lapu; tiek atskaņotas tikai pārbaudītas straumju adreses.</string>
 </resources>
