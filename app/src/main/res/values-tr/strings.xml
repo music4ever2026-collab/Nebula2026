@@ -522,4 +522,8 @@
     <string name="radio_dab_background">DAB SPACE uzay arka planı</string>
     <string name="radio_station_logo_description">%1$s istasyonunun logosu</string>
     <string name="radio_placeholder_logo">NEBULA radyo yer tutucu logosu</string>
+
+    <!-- Playlist status localization -->
+    <string name="menu_playlist_channel_count">%1$d kanal</string>
+    <string name="menu_playlist_active">etkin</string>
 </resources>
