@@ -539,4 +539,23 @@
     <string name="about_lib_junrar">استخراج ملفات RAR</string>
     <string name="about_lib_iadb">تكامل تخزين ADB</string>
     <string name="radio_playback_failed">تعذر بدء التشغيل. اختر محطة أخرى أو حاول مرة أخرى.</string>
+
+    <!-- Explorer, browser and discovery localization -->
+    <string name="explorer_size_label">الحجم</string>
+    <string name="explorer_calculating">جارٍ الحساب…</string>
+    <string name="explorer_unavailable">غير متاح</string>
+    <string name="explorer_unknown_date">غير معروف</string>
+    <string name="explorer_adb_open">فتح مساحة تخزين ADB</string>
+    <string name="explorer_adb_empty">لا يمكن الوصول إلى أدلة ADB إضافية. تحقق من صلاحية iAdb وتصحيح الأخطاء اللاسلكي.</string>
+    <string name="explorer_compression_level">مستوى الضغط %1$d · %2$s</string>
+    <string name="explorer_compression_store">تخزين فقط</string>
+    <string name="explorer_compression_fast">سريع</string>
+    <string name="explorer_compression_normal">عادي</string>
+    <string name="explorer_compression_high">عالٍ</string>
+    <string name="explorer_compression_max">الحد الأقصى</string>
+    <string name="explorer_7z_encryption_notice">المكتبة المستخدمة لا تدعم إنشاء أرشيفات 7z مشفرة.</string>
+    <string name="explorer_items_count">%1$d عنصر</string>
+    <string name="browser_search_button">بحث</string>
+    <string name="discovery_source_label">المصدر: %1$s</string>
+    <string name="discovery_sources_note">المصادر: MediathekViewWeb وDOKsite / Haus des Dokumentarfilms. تفتح عناصر DOKsite الصفحة الأصلية؛ ويقتصر التشغيل على عناوين البث التي تم التحقق منها.</string>
 </resources>
