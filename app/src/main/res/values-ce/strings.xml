@@ -416,4 +416,11 @@
     <string name="diagnostic_module_playlist">Плейлист менеджер</string>
     <string name="diagnostic_module_network">Сеть</string>
     <string name="diagnostic_module_backup">Резервни копи</string>
+
+    <!-- Private browser localization -->
+    <string name="private_pin_prompt">PIN (4–12 цифр)</string>
+    <string name="private_pin_repeat">PIN юха язде</string>
+    <string name="private_pin_session_hint">PIN ларло. Сесси даннаш приватни меттиг йаккхича дӀадаьккхина.</string>
+    <string name="private_browser_title">Хьан приватни браузер меттиг</string>
+    <string name="private_browser_session_notice">Йаккхича, хӀокху приватни сесси cookie, кэш, истори а веб-лардар а дӀадаьккхина.</string>
 </resources>
