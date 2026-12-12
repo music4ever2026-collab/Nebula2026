@@ -400,3 +400,24 @@ Die Argon2id-Parameter dieses Unit-Tests bleiben absichtlich schwache Smoke-Test
 - Workflow-Korrektur Commit `f4200d6`: KVM-Berechtigungen werden vor Emulatorstart gesetzt; Emulator-Boot-Timeout 600 Sekunden; Gesamtjob-Timeout 35 Minuten.
 - Run #884 auf Commit `f4200d6` SUCCESS: Unit-Tests, Android API 26 und API 36 Krypto-Kompatibilität, signierter Release-Build und Release-Publish alle erfolgreich.
 - Ergebnis: Der isolierte Tink-/JCA-/Argon2id-Testpfad läuft auf den beiden Emulator-API-Ständen. Dies ersetzt weder reale Gerätetests noch die noch ausstehenden Format-, Recovery- und Sicherheitsprüfungen und ist keine Produktionsfreigabe.
+
+
+## 20. Key-Umschlag-Regressionstests – 13.12.2026
+
+- Run #886 für den vorherigen Stand eb809016 SUCCESS: Unit-Tests, Android-API-26- und API-36-Kompatibilität, signierter Release-Build sowie Veröffentlichung erfolgreich.
+- Neue isolierte Testdatei VaultKeyEnvelopeSpikeTest.kt (Commit a7184f4) ergänzt; keine Produktionsklassen und keine App-Runtime-Abhängigkeiten.
+- Passwortwechsel-Spike: Der bestehende VMK-Keyset wird mit neuem Salt/KEK neu umschlagen. Der alte Passwort-KEK muss scheitern; der neue muss den gleichen VMK wiederherstellen. Ein zuvor verschlüsseltes Dateiobjekt muss danach ohne Neuverschlüsselung weiterhin lesbar sein.
+- Vault-ID-Bindung: Ein VMK-Umschlag darf nicht mit abweichender Vault-ID geöffnet werden.
+- Integrität: Manipulationen am verschlüsselten Umschlag-Payload und am GCM-Authentifizierungstag müssen abgewiesen werden.
+- KDF-Header-Manipulation: Geänderte Argon2id-Iterationsparameter müssen einen anderen KEK ergeben und das Öffnen des bestehenden Umschlags verhindern.
+- Die KDF-Werte bleiben absichtlich schwache Testwerte (1 Iteration/8 MiB bzw. 2 Iterationen/8 MiB). Sie sind ausdrücklich keine Produktionsparameter.
+- Der Test simuliert Headerparameter und Schlüsselumschläge im isolierten API-Spike; es existiert weiterhin kein produktiver Containerheader und kein freigegebenes Byteformat.
+
+### Nächste Schritte
+
+1. GitHub Actions für Commit a7184f4 vollständig prüfen; Unit-Tests sowie API 26/36 müssen erfolgreich sein.
+2. Falls ein Test fehlschlägt, Ursache isolieren und korrigieren, bevor weitere Spikes ergänzt werden.
+3. Danach Argon2id-Parameter auf echten Zielgeräten benchmarken und Eingabenormalisierung/Parametergrenzen festlegen.
+4. Anschließend SAF-Random-Access, Flush/Sync, Wiederöffnen und Crash-Recovery prototypisch prüfen.
+
+Unverändert: Branch development; main unangetastet; Package/Application ID und geschützte Bereiche unverändert; Tink/Bouncy Castle nur im Test-Classpath.
