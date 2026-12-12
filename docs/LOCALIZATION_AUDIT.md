@@ -204,3 +204,15 @@ This is structural validation only. It does not prove native-language quality or
 - Validate Persian/Arabic RTL, truncation, and landscape/tablet layouts on device.
 - Obtain native Chechen review.
 - Run and verify the final Android unit tests, signed release APK build, and release workflow after the remaining implementation changes.
+
+
+## Additional screen sweep – 2026-12-12
+
+- Localized the remaining music-player album-cover description and playlist track count, plus the active playlist/channel count in the main menu.
+- Localized the open-source acknowledgement purpose descriptions while preserving library and project names.
+- Replaced raw radio playback exception text in the dialog with a localized user-facing message.
+- Added the approved historic Lion-and-Sun tricolor as a dedicated vector drawable in the Persian language picker; the locale remains `fa`.
+
+### Updated resource integrity
+
+After this additional sweep, all ten locales contain **522 string keys each**, with zero missing keys, zero extra keys, zero duplicates, and zero format-placeholder mismatches. Chechen remains provisional pending fluent-speaker review. RTL and device-level layout validation remain outstanding.
