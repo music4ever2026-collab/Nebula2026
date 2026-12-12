@@ -594,4 +594,21 @@
     <string name="private_pin_incorrect">PIN kods nav pareizs.</string>
     <string name="private_pin_save_open">Saglabāt PIN kodu un atvērt</string>
     <string name="private_pin_unlock">Atbloķēt</string>
+    <string name="sleep_timer_title">NEBULA miega taimeris</string>
+    <string name="private_space_title">Privātā telpa</string>
+    <string name="license_title">NEBULA licence</string>
+    <string name="license_prompt">Ievadiet derīgu licences atslēgu, lai atbloķētu NEBULA.</string>
+    <string name="license_serial_label">Licences atslēga</string>
+    <string name="license_serial_placeholder">Ielīmējiet licences atslēgu šeit</string>
+    <string name="license_invalid_or_expired">Licences atslēga nav derīga vai tās derīguma termiņš ir beidzies.</string>
+    <string name="license_save_failed">Licences atslēgu neizdevās droši saglabāt.</string>
+    <string name="license_unlock">Atbloķēt</string>
+    <string name="license_security_note">Jūsu licences atslēga šajā ierīcē tiek glabāta šifrētā veidā.</string>
+    <string name="music_playlist_track_count">%1$d ieraksti</string>
+    <string name="discovery_stream_invalid_protocol">Pārbaudīt var tikai publiskas HTTP(S) straumes.</string>
+    <string name="discovery_stream_http_error">HTTP kļūda: %1$d</string>
+    <string name="discovery_stream_invalid_hls">Atbilde nav nolasāms HLS atskaņošanas saraksts.</string>
+    <string name="discovery_stream_hls_ok">HLS atskaņošanas saraksts ir sasniedzams</string>
+    <string name="discovery_stream_video_ok">Video straume ir sasniedzama</string>
+    <string name="discovery_stream_connection_error">Savienojums neizdevās</string>
 </resources>

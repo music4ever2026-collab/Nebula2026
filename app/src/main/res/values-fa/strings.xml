@@ -594,4 +594,21 @@
     <string name="private_pin_incorrect">پین نادرست است.</string>
     <string name="private_pin_save_open">ذخیره پین و باز کردن</string>
     <string name="private_pin_unlock">باز کردن قفل</string>
+    <string name="sleep_timer_title">زمان‌سنج خواب NEBULA</string>
+    <string name="private_space_title">فضای خصوصی</string>
+    <string name="license_title">مجوز NEBULA</string>
+    <string name="license_prompt">برای باز کردن قفل NEBULA، کلید مجوز معتبر خود را وارد کنید.</string>
+    <string name="license_serial_label">کلید مجوز</string>
+    <string name="license_serial_placeholder">کلید مجوز را اینجا جای‌گذاری کنید</string>
+    <string name="license_invalid_or_expired">کلید مجوز نامعتبر است یا اعتبار آن پایان یافته است.</string>
+    <string name="license_save_failed">ذخیره امن کلید مجوز ممکن نشد.</string>
+    <string name="license_unlock">باز کردن قفل</string>
+    <string name="license_security_note">کلید مجوز شما به‌صورت رمزگذاری‌شده در این دستگاه ذخیره می‌شود.</string>
+    <string name="music_playlist_track_count">%1$d قطعه</string>
+    <string name="discovery_stream_invalid_protocol">فقط جریان‌های عمومی HTTP(S) بررسی می‌شوند.</string>
+    <string name="discovery_stream_http_error">خطای HTTP: %1$d</string>
+    <string name="discovery_stream_invalid_hls">پاسخ، فهرست پخش HLS قابل خواندن نیست.</string>
+    <string name="discovery_stream_hls_ok">فهرست پخش HLS در دسترس است</string>
+    <string name="discovery_stream_video_ok">جریان ویدیو در دسترس است</string>
+    <string name="discovery_stream_connection_error">اتصال ناموفق بود</string>
 </resources>

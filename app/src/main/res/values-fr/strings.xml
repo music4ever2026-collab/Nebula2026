@@ -293,7 +293,7 @@
     <string name="player_android_volume">VOLUME MULTIMÉDIA ANDROID</string>
     <string name="player_android_volume_help">Contrôle le volume multimédia Android et affiche l’indicateur de volume natif.</string>
     <string name="player_volume_booster">AMPLIFICATEUR DE VOLUME NEBULA</string>
-    <string name="player_volume_boost_help">100 % = niveau d’origine. Jusqu’à 200 %, le signal audio est amplifié dans NEBULA ; une forte amplification peut provoquer de la distorsion.</string>
+    <string name="player_volume_boost_help" formatted="false">100 % = niveau d’origine. Jusqu’à 200 %, le signal audio est amplifié dans NEBULA ; une forte amplification peut provoquer de la distorsion.</string>
     <string name="player_no_playlists">Aucune playlist pour le moment. Créez d’abord une playlist dans la bibliothèque musicale.</string>
     <string name="mp3_unknown_title">Titre inconnu</string>
 
@@ -584,4 +584,21 @@
     <string name="private_pin_incorrect">Le code PIN est incorrect.</string>
     <string name="private_pin_save_open">Enregistrer le code PIN et ouvrir</string>
     <string name="private_pin_unlock">Déverrouiller</string>
+    <string name="sleep_timer_title">MINUTEUR DE VEILLE NEBULA</string>
+    <string name="private_space_title">ESPACE PRIVÉ</string>
+    <string name="license_title">LICENCE NEBULA</string>
+    <string name="license_prompt">Saisissez votre clé de licence valide pour déverrouiller NEBULA.</string>
+    <string name="license_serial_label">Clé de licence</string>
+    <string name="license_serial_placeholder">Collez votre clé de licence ici</string>
+    <string name="license_invalid_or_expired">La clé de licence est invalide ou a expiré.</string>
+    <string name="license_save_failed">La clé de licence n’a pas pu être enregistrée de manière sécurisée.</string>
+    <string name="license_unlock">Déverrouiller</string>
+    <string name="license_security_note">Votre clé de licence est stockée sous forme chiffrée sur cet appareil.</string>
+    <string name="music_playlist_track_count">%1$d titres</string>
+    <string name="discovery_stream_invalid_protocol">Seuls les flux HTTP(S) publics peuvent être vérifiés.</string>
+    <string name="discovery_stream_http_error">Erreur HTTP : %1$d</string>
+    <string name="discovery_stream_invalid_hls">La réponse n’est pas une liste de lecture HLS lisible.</string>
+    <string name="discovery_stream_hls_ok">Liste de lecture HLS accessible</string>
+    <string name="discovery_stream_video_ok">Flux vidéo accessible</string>
+    <string name="discovery_stream_connection_error">Échec de la connexion</string>
 </resources>

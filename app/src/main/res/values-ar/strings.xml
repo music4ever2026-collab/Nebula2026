@@ -293,7 +293,7 @@
     <string name="player_android_volume">مستوى صوت الوسائط في ANDROID</string>
     <string name="player_android_volume_help">يتحكم في مستوى صوت الوسائط في Android ويعرض مؤشر الصوت الأصلي.</string>
     <string name="player_volume_booster">معزز الصوت NEBULA</string>
-    <string name="player_volume_boost_help">100٪ = دون تعزيز. حتى 200٪ يتم رفع الإشارة الصوتية داخل NEBULA؛ وقد يؤدي التعزيز القوي إلى تشويه الصوت.</string>
+    <string name="player_volume_boost_help" formatted="false">100٪ = دون تعزيز. حتى 200٪ يتم رفع الإشارة الصوتية داخل NEBULA؛ وقد يؤدي التعزيز القوي إلى تشويه الصوت.</string>
     <string name="player_no_playlists">لا توجد قوائم تشغيل بعد. أنشئ قائمة أولاً في مكتبة الموسيقى.</string>
     <string name="mp3_unknown_title">عنوان غير معروف</string>
 
@@ -584,4 +584,21 @@
     <string name="private_pin_incorrect">رقم PIN غير صحيح.</string>
     <string name="private_pin_save_open">حفظ PIN وفتح المساحة</string>
     <string name="private_pin_unlock">إلغاء القفل</string>
+    <string name="sleep_timer_title">مؤقت النوم من NEBULA</string>
+    <string name="private_space_title">المساحة الخاصة</string>
+    <string name="license_title">ترخيص NEBULA</string>
+    <string name="license_prompt">أدخل مفتاح الترخيص الصالح لفتح NEBULA.</string>
+    <string name="license_serial_label">مفتاح الترخيص</string>
+    <string name="license_serial_placeholder">ألصق مفتاح الترخيص هنا</string>
+    <string name="license_invalid_or_expired">مفتاح الترخيص غير صالح أو منتهي الصلاحية.</string>
+    <string name="license_save_failed">تعذر حفظ مفتاح الترخيص بشكل آمن.</string>
+    <string name="license_unlock">فتح القفل</string>
+    <string name="license_security_note">يُحفظ مفتاح الترخيص مشفرًا على هذا الجهاز.</string>
+    <string name="music_playlist_track_count">%1$d مقطعًا</string>
+    <string name="discovery_stream_invalid_protocol">يمكن فحص تدفقات HTTP(S) العامة فقط.</string>
+    <string name="discovery_stream_http_error">خطأ HTTP: %1$d</string>
+    <string name="discovery_stream_invalid_hls">الاستجابة ليست قائمة تشغيل HLS قابلة للقراءة.</string>
+    <string name="discovery_stream_hls_ok">قائمة تشغيل HLS متاحة</string>
+    <string name="discovery_stream_video_ok">بث الفيديو متاح</string>
+    <string name="discovery_stream_connection_error">فشل الاتصال</string>
 </resources>

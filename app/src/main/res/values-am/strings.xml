@@ -279,7 +279,7 @@
     <string name="player_android_volume">የANDROID ሚዲያ ድምፅ</string>
     <string name="player_android_volume_help">የAndroid ሚዲያ ድምፅን ይቆጣጠራል እና የስርዓቱን የድምፅ ማሳያ ያሳያል።</string>
     <string name="player_volume_booster">NEBULA የድምፅ ማጠናከሪያ</string>
-    <string name="player_volume_boost_help">100% = ምንም ማጠናከር የለም። እስከ 200% ድረስ የድምፅ ምልክቱ በNEBULA ውስጥ ይጨምራል፤ ከፍተኛ ማጠናከር የድምፅ መዛባት ሊያመጣ ይችላል።</string>
+    <string name="player_volume_boost_help" formatted="false">100% = ምንም ማጠናከር የለም። እስከ 200% ድረስ የድምፅ ምልክቱ በNEBULA ውስጥ ይጨምራል፤ ከፍተኛ ማጠናከር የድምፅ መዛባት ሊያመጣ ይችላል።</string>
     <string name="player_no_playlists">እስካሁን የማጫወቻ ዝርዝር የለም። በመጀመሪያ በሙዚቃ ቤተ-መጻሕፍት ውስጥ ዝርዝር ይፍጠሩ።</string>
     <string name="mp3_unknown_title">ያልታወቀ ርዕስ</string>
 
@@ -570,4 +570,21 @@
     <string name="private_pin_incorrect">PINው ትክክል አይደለም።</string>
     <string name="private_pin_save_open">PIN አስቀምጥ እና ክፈት</string>
     <string name="private_pin_unlock">ክፈት</string>
+    <string name="sleep_timer_title">የNEBULA የእንቅልፍ ሰዓት ቆጣሪ</string>
+    <string name="private_space_title">የግል ቦታ</string>
+    <string name="license_title">የNEBULA ፈቃድ</string>
+    <string name="license_prompt">NEBULAን ለመክፈት ትክክለኛውን የፈቃድ ቁልፍ ያስገቡ።</string>
+    <string name="license_serial_label">የፈቃድ ቁልፍ</string>
+    <string name="license_serial_placeholder">የፈቃድ ቁልፍዎን እዚህ ይለጥፉ</string>
+    <string name="license_invalid_or_expired">የፈቃድ ቁልፉ ልክ ያልሆነ ወይም ጊዜው ያለፈ ነው።</string>
+    <string name="license_save_failed">የፈቃድ ቁልፉን በደህና ማስቀመጥ አልተቻለም።</string>
+    <string name="license_unlock">ክፈት</string>
+    <string name="license_security_note">የፈቃድ ቁልፍዎ በዚህ መሣሪያ ላይ በምስጢር ይቀመጣል።</string>
+    <string name="music_playlist_track_count">%1$d ትራኮች</string>
+    <string name="discovery_stream_invalid_protocol">የሕዝብ HTTP(S) ዥረቶች ብቻ ሊመረመሩ ይችላሉ።</string>
+    <string name="discovery_stream_http_error">የHTTP ስህተት፦ %1$d</string>
+    <string name="discovery_stream_invalid_hls">ምላሹ ሊነበብ የሚችል የHLS ዝርዝር አይደለም።</string>
+    <string name="discovery_stream_hls_ok">የHLS ዝርዝሩ ይገኛል</string>
+    <string name="discovery_stream_video_ok">የቪዲዮ ዥረቱ ይገኛል</string>
+    <string name="discovery_stream_connection_error">ግንኙነት አልተሳካም</string>
 </resources>

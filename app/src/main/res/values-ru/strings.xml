@@ -279,7 +279,7 @@
     <string name="player_android_volume">ГРОМКОСТЬ МЕДИА ANDROID</string>
     <string name="player_android_volume_help">Управляет громкостью мультимедиа Android и показывает системный индикатор громкости.</string>
     <string name="player_volume_booster">УСИЛИТЕЛЬ ГРОМКОСТИ NEBULA</string>
-    <string name="player_volume_boost_help">100 % = без усиления. До 200 % аудиосигнал усиливается непосредственно в NEBULA; сильное усиление может вызвать искажения.</string>
+    <string name="player_volume_boost_help" formatted="false">100 % = без усиления. До 200 % аудиосигнал усиливается непосредственно в NEBULA; сильное усиление может вызвать искажения.</string>
     <string name="player_no_playlists">Плейлистов пока нет. Сначала создайте плейлист в музыкальной библиотеке.</string>
     <string name="mp3_unknown_title">Неизвестная композиция</string>
 
@@ -570,4 +570,21 @@
     <string name="private_pin_incorrect">Неверный PIN-код.</string>
     <string name="private_pin_save_open">Сохранить PIN-код и открыть</string>
     <string name="private_pin_unlock">Разблокировать</string>
+    <string name="sleep_timer_title">ТАЙМЕР СНА NEBULA</string>
+    <string name="private_space_title">ЛИЧНОЕ ПРОСТРАНСТВО</string>
+    <string name="license_title">ЛИЦЕНЗИЯ NEBULA</string>
+    <string name="license_prompt">Введите действительный лицензионный ключ, чтобы разблокировать NEBULA.</string>
+    <string name="license_serial_label">Лицензионный ключ</string>
+    <string name="license_serial_placeholder">Вставьте лицензионный ключ сюда</string>
+    <string name="license_invalid_or_expired">Лицензионный ключ недействителен или срок его действия истёк.</string>
+    <string name="license_save_failed">Не удалось безопасно сохранить лицензионный ключ.</string>
+    <string name="license_unlock">Разблокировать</string>
+    <string name="license_security_note">Лицензионный ключ хранится на этом устройстве в зашифрованном виде.</string>
+    <string name="music_playlist_track_count">%1$d треков</string>
+    <string name="discovery_stream_invalid_protocol">Проверяются только общедоступные потоки HTTP(S).</string>
+    <string name="discovery_stream_http_error">Ошибка HTTP: %1$d</string>
+    <string name="discovery_stream_invalid_hls">Ответ не является читаемым списком воспроизведения HLS.</string>
+    <string name="discovery_stream_hls_ok">Список воспроизведения HLS доступен</string>
+    <string name="discovery_stream_video_ok">Видеопоток доступен</string>
+    <string name="discovery_stream_connection_error">Не удалось подключиться</string>
 </resources>

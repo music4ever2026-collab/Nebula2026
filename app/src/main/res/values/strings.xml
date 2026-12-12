@@ -302,7 +302,7 @@
     <string name="player_android_volume">ANDROID-MEDIENLAUTSTÄRKE</string>
     <string name="player_android_volume_help">Steuert die Android-Medienlautstärke und zeigt dabei die native Lautstärkeanzeige.</string>
     <string name="player_volume_booster">NEBULA VOLUME BOOSTER</string>
-    <string name="player_volume_boost_help">100 % = unverstärkt. Bis 200 % wird das Audiosignal direkt in NEBULA angehoben; starke Verstärkung kann hörbar verzerren.</string>
+    <string name="player_volume_boost_help" formatted="false">100 % = unverstärkt. Bis 200 % wird das Audiosignal direkt in NEBULA angehoben; starke Verstärkung kann hörbar verzerren.</string>
     <string name="player_no_playlists">Noch keine Playlists vorhanden. Erstelle zuerst eine Playlist in der Musik-Kartei.</string>
     <string name="mp3_unknown_title">Unbekannter Titel</string>
 
@@ -594,4 +594,21 @@
     <string name="private_pin_incorrect">PIN ist nicht korrekt.</string>
     <string name="private_pin_save_open">PIN speichern und öffnen</string>
     <string name="private_pin_unlock">Entsperren</string>
+    <string name="sleep_timer_title">NEBULA SLEEP TIMER</string>
+    <string name="private_space_title">PRIVATER BEREICH</string>
+    <string name="license_title">NEBULA-LIZENZ</string>
+    <string name="license_prompt">Bitte gib deinen gültigen Lizenzschlüssel ein, um NEBULA zu entsperren.</string>
+    <string name="license_serial_label">Lizenzschlüssel</string>
+    <string name="license_serial_placeholder">Lizenzschlüssel hier einfügen</string>
+    <string name="license_invalid_or_expired">Der Lizenzschlüssel ist ungültig oder abgelaufen.</string>
+    <string name="license_save_failed">Der Lizenzschlüssel konnte nicht sicher gespeichert werden.</string>
+    <string name="license_unlock">Entsperren</string>
+    <string name="license_security_note">Dein Lizenzschlüssel wird verschlüsselt auf diesem Gerät gespeichert.</string>
+    <string name="music_playlist_track_count">%1$d Titel</string>
+    <string name="discovery_stream_invalid_protocol">Nur öffentliche HTTP(S)-Streams werden geprüft.</string>
+    <string name="discovery_stream_http_error">HTTP-Fehler: %1$d</string>
+    <string name="discovery_stream_invalid_hls">Die Antwort ist keine lesbare HLS-Playlist.</string>
+    <string name="discovery_stream_hls_ok">HLS-Playlist erreichbar</string>
+    <string name="discovery_stream_video_ok">Videostream erreichbar</string>
+    <string name="discovery_stream_connection_error">Verbindung fehlgeschlagen</string>
 </resources>

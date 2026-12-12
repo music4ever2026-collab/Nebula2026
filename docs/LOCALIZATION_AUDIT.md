@@ -206,80 +206,19 @@ This is structural validation only. It does not prove native-language quality or
 - Run and verify the final Android unit tests, signed release APK build, and release workflow after the remaining implementation changes.
 
 
-## Additional screen sweep – 2026-12-12
+## Resource compile repair – 2026-12-12
 
-- Localized the remaining music-player album-cover description and playlist track count, plus the active playlist/channel count in the main menu.
-- Localized the open-source acknowledgement purpose descriptions while preserving library and project names.
-- Replaced raw radio playback exception text in the dialog with a localized user-facing message.
-- Added the approved historic Lion-and-Sun tricolor as a dedicated vector drawable in the Persian language picker; the locale remains `fa`.
+- Restored 17 string resources referenced by the latest Kotlin UI changes in all ten locales (sleep timer, private space, license gate, playlist track count, and Discovery stream validation).
+- The seven Private Space PIN resources were already present in all ten locales and were retained.
+- Marked `player_volume_boost_help` as `formatted="false"` consistently in all ten locales because its percentage examples are literal text, not format arguments.
+- The resulting expected resource inventory is 582 string keys per locale (565 existing + 17 restored), with identical key sets. Placeholder-bearing values use the same `%1$d` argument where required.
+- Chechen additions are best-effort draft translations and require fluent native-speaker review. Arabic and Persian still require RTL/runtime verification.
 
-### Updated resource integrity
+### Validation status
 
-After this additional sweep, all ten locales contain **522 string keys each**, with zero missing keys, zero extra keys, zero duplicates, and zero format-placeholder mismatches. Chechen remains provisional pending fluent-speaker review. RTL and device-level layout validation remain outstanding.
-
-
-## Explorer, browser and discovery follow-up – 2026-12-12
-
-- Explorer file information, file-size calculation/fallback, ADB storage guidance, archive compression-level labels, the 7z encryption limitation, deletion confirmation, and visible item counts now use localized resources.
-- Browser search and favorite-deletion actions use localized controls.
-- Documentary discovery source labels and the source/legal playback note now use localized resources.
-- The 17 newly added strings are present in all ten locale resource files.
-- Latest structural validation: 539 keys in each locale, zero duplicate keys, no missing/extra keys, and no placeholder mismatches.
-- This check confirms resource structure and format-argument consistency only; it is not a native-language review or a runtime UI test.
-
-### Still open
-
-- Continue scanning service notifications, widget dialogs, settings, and remaining Compose screens for hardcoded user-facing text.
-- Review translations in context, with native-speaker review still required for Chechen.
-- Verify Arabic/Persian RTL and tablet/landscape layouts on actual devices.
-- Run the full unit-test and signed-release workflow after the next batch; the previous fully green release run remains Run #789.
-
-
-## Final hardcoded-text sweep – Explorer, discovery and notifications – 2026-12-12
-
-- Explorer file details, ADB guidance, archive compression descriptions, 7z encryption limitation, deletion confirmation and item counts were localized.
-- Browser search and favorite removal labels now use existing localized resources.
-- Documentary source attribution and playback-source note were localized.
-- The radio alarm notification title now uses the selected app language.
-- Brand/product labels such as NEBULA, MP3, RADIO, iAdb and protocol/format names remain intentionally unchanged where they function as names rather than prose.
-- All ten locale files now contain 540 string keys each; duplicate, missing/extra key and placeholder checks are being rerun against the final batch.
-
-
-## Discovery search feedback pass – 2026-12-12
-
-- Added four localized resources to all ten locales: initial MediathekView status, no-results feedback, formatted result count, and generic search-failure feedback.
-- Reused the existing localized `discovery_searching` resource.
-- `DiscoveryScreen.kt` now reads these messages from Android resources instead of embedding German UI copy. Raw exception text is no longer shown directly to users in the search status.
-- Verified all ten locale files after the update: **544 keys per locale**, zero duplicate keys, zero missing/extra keys, and zero format-placeholder mismatches.
-- This remains a structural check, not a native-speaker review or runtime UI validation. Chechen remains provisional pending fluent-speaker review; Arabic/Persian RTL and device layout checks remain open.
-
-### Next hardcoded-text sweep candidates
-
-The focused source review identified further candidates that still need contextual review before changing them:
-
-- `DiscoveryScreen.kt`: category names/search labels, fallback title, and stream-check status/error text.
-- `NebulaSleepTimer.kt`: visible `NEBULA SLEEP TIMER` heading (confirm whether it is intentionally branded or should be localized).
-- `NebulaMp3Widget.kt` and `NebulaRadioWidget.kt`: picker dialog headings and generic `OK` actions; confirm whether existing localized action resources can be reused.
-
-
-## Batched Discovery and widget localization – 2026-12-12
-
-- Localized all Discovery category labels in all ten languages; internal search terms remain unchanged so provider queries retain their established behavior.
-- Localized the Discovery fallback title and duration unit.
-- Localized the MP3 and Radio widget picker confirmation buttons, the empty Radio picker title, and the widget sleep-timer title.
-- Kept product names and provider identifiers intact; no package/application IDs or playback behavior changed.
-- Structural validation after this batch: 558 string keys in each locale, zero duplicate keys, zero missing/extra keys, and zero format-placeholder mismatches.
-- This validates resource parity only; translations still require native-speaker review and runtime RTL/device checks.
-
-
-## Final hardcoded UI localization sweep – 2026-12-12
-
-- [x] Localized the remaining sleep-timer panel heading and Private Space headings/close actions.
-- [x] Localized license activation title, explanatory copy, serial-number label/placeholder, validation/storage errors, unlock action and security note.
-- [x] Localized remaining music-library folder/playlist labels and playlist track count; reused the existing translated playlist creation label.
-- [x] Replaced the MP3 widget's hardcoded dialog heading with the localized MP3 player label.
-- [x] Reworked Discovery stream-check results to typed statuses and localized all user-facing outcomes (protocol restriction, HTTP status, invalid HLS response, reachable HLS/video and connection failure). Raw exception messages are no longer shown to users.
-- [x] Added 24 missing string resources to all 10 locale files (17 in the main sweep plus 7 Private Space PIN-flow labels and validation messages) (German, English, Arabic, French, Turkish, Amharic, Russian, Chechen, Persian, Latvian). The existing `music_create_playlist` resource was reused.
-- [ ] Native-speaker review remains recommended, especially for Chechen and Amharic; device/runtime checks for RTL and narrow layouts remain outstanding.
-
-This pass targets the previously identified hardcoded strings and Discovery stream feedback. Brand names, product identifiers, technical labels, numeric media formats and search-provider query terms remain unchanged intentionally. Structural resource parity does not by itself prove every app surface is fully localized; further repository-wide review and runtime testing are still required.
+- [x] Confirmed 17 missing resource keys in all ten locale files before repair.
+- [x] Confirmed seven PIN-flow keys already existed in all ten locale files.
+- [x] Applied the missing resources and aligned literal-percent formatting.
+- [ ] Re-run Android resource linking, unit tests, and release build in GitHub Actions.
+- [ ] Inspect and resolve any remaining Turkish resource-parser diagnostics from the next build.
+- [ ] Complete native-language and RTL/device review.

@@ -279,7 +279,7 @@
     <string name="player_android_volume">ANDROID МЕДИА ДӀАЬХХАРА</string>
     <string name="player_android_volume_help">Android медиа дӀаьххьара нисъйо а, системан дӀаьххьаран индикатор гойту а.</string>
     <string name="player_volume_booster">NEBULA ДӀАЬХХАРА ЧӀАГӀДАР</string>
-    <string name="player_volume_boost_help">100 % = чӀагӀдар дац. 200 % тӀекхаччалц аудио сигнал NEBULA чохь чӀагӀдо; чӀогӀа чӀагӀдарца хезар гӀалат хила мегар ду.</string>
+    <string name="player_volume_boost_help" formatted="false">100 % = чӀагӀдар дац. 200 % тӀекхаччалц аудио сигнал NEBULA чохь чӀагӀдо; чӀогӀа чӀагӀдарца хезар гӀалат хила мегар ду.</string>
     <string name="player_no_playlists">ХӀинца плейлисташ яц. Хьалха музыкан библиотекахь плейлист кхоьлла.</string>
     <string name="mp3_unknown_title">Ца хаьржина трек</string>
 
@@ -570,4 +570,21 @@
     <string name="private_pin_incorrect">PIN бакъ яц.</string>
     <string name="private_pin_save_open">PIN ларъян а, чуяла а</string>
     <string name="private_pin_unlock">Чулаца</string>
+    <string name="sleep_timer_title">NEBULA — САХЬТИЙН ДЕКЪА</string>
+    <string name="private_space_title">ХЬАКЪБОЛУ ДЕКЪА</string>
+    <string name="license_title">NEBULA ЛИЦЕНЗИ</string>
+    <string name="license_prompt">NEBULA чулаца, цхьаьна лицензин къепашка кхочушдеш долу код язде.</string>
+    <string name="license_serial_label">Лицензин код</string>
+    <string name="license_serial_placeholder">Лицензин код хьажа тӀе язде</string>
+    <string name="license_invalid_or_expired">Лицензин код бакъдоцу я цуьнан хан йоьлла.</string>
+    <string name="license_save_failed">Лицензин код ларъян ца луш.</string>
+    <string name="license_unlock">Чулаца</string>
+    <string name="license_security_note">Хьан лицензин код хьан төхөөрөмжехь шифр юкъара ларъян.</string>
+    <string name="music_playlist_track_count">%1$d трек</string>
+    <string name="discovery_stream_invalid_protocol">Ткъаьра HTTP(S) потокаш юкъаралла дӀахӀоттош ду.</string>
+    <string name="discovery_stream_http_error">HTTP гӀалат: %1$d</string>
+    <string name="discovery_stream_invalid_hls">Жоп HLS плейлистехь йоза хила йиш йоцу.</string>
+    <string name="discovery_stream_hls_ok">HLS плейлист кхочуш ю</string>
+    <string name="discovery_stream_video_ok">Видео поток кхочуш ю</string>
+    <string name="discovery_stream_connection_error">Байлахь йоцу</string>
 </resources>

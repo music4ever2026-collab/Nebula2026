@@ -584,4 +584,21 @@
     <string name="private_pin_incorrect">The PIN is incorrect.</string>
     <string name="private_pin_save_open">Save PIN and open</string>
     <string name="private_pin_unlock">Unlock</string>
+    <string name="sleep_timer_title">NEBULA SLEEP TIMER</string>
+    <string name="private_space_title">PRIVATE SPACE</string>
+    <string name="license_title">NEBULA LICENSE</string>
+    <string name="license_prompt">Enter your valid license key to unlock NEBULA.</string>
+    <string name="license_serial_label">License key</string>
+    <string name="license_serial_placeholder">Paste your license key here</string>
+    <string name="license_invalid_or_expired">The license key is invalid or has expired.</string>
+    <string name="license_save_failed">The license key could not be stored securely.</string>
+    <string name="license_unlock">Unlock</string>
+    <string name="license_security_note">Your license key is stored encrypted on this device.</string>
+    <string name="music_playlist_track_count">%1$d tracks</string>
+    <string name="discovery_stream_invalid_protocol">Only public HTTP(S) streams can be checked.</string>
+    <string name="discovery_stream_http_error">HTTP error: %1$d</string>
+    <string name="discovery_stream_invalid_hls">The response is not a readable HLS playlist.</string>
+    <string name="discovery_stream_hls_ok">HLS playlist reachable</string>
+    <string name="discovery_stream_video_ok">Video stream reachable</string>
+    <string name="discovery_stream_connection_error">Connection failed</string>
 </resources>

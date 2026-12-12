@@ -584,4 +584,21 @@
     <string name="private_pin_incorrect">PIN yanlış.</string>
     <string name="private_pin_save_open">PIN'i kaydet ve aç</string>
     <string name="private_pin_unlock">Kilidi aç</string>
+    <string name="sleep_timer_title">NEBULA UYKU ZAMANLAYICISI</string>
+    <string name="private_space_title">ÖZEL ALAN</string>
+    <string name="license_title">NEBULA LİSANSI</string>
+    <string name="license_prompt">NEBULA'nın kilidini açmak için geçerli lisans anahtarınızı girin.</string>
+    <string name="license_serial_label">Lisans anahtarı</string>
+    <string name="license_serial_placeholder">Lisans anahtarınızı buraya yapıştırın</string>
+    <string name="license_invalid_or_expired">Lisans anahtarı geçersiz veya süresi dolmuş.</string>
+    <string name="license_save_failed">Lisans anahtarı güvenli şekilde kaydedilemedi.</string>
+    <string name="license_unlock">Kilidi aç</string>
+    <string name="license_security_note">Lisans anahtarınız bu cihazda şifrelenerek saklanır.</string>
+    <string name="music_playlist_track_count">%1$d parça</string>
+    <string name="discovery_stream_invalid_protocol">Yalnızca herkese açık HTTP(S) akışları denetlenebilir.</string>
+    <string name="discovery_stream_http_error">HTTP hatası: %1$d</string>
+    <string name="discovery_stream_invalid_hls">Yanıt okunabilir bir HLS oynatma listesi değil.</string>
+    <string name="discovery_stream_hls_ok">HLS oynatma listesine erişilebiliyor</string>
+    <string name="discovery_stream_video_ok">Video akışına erişilebiliyor</string>
+    <string name="discovery_stream_connection_error">Bağlantı başarısız</string>
 </resources>
