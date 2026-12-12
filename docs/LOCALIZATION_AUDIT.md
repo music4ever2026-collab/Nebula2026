@@ -260,3 +260,9 @@ Exact English/German value matches were reviewed as candidates rather than autom
 - [ ] Re-run Android resource linking, unit tests, and release build after this source-only cleanup.
 - [ ] Continue the exhaustive scan through remaining source subpackages, XML layouts, manifest, notifications, and widgets.
 - [ ] Complete Chechen native-speaker review and Arabic/Persian RTL/device testing.
+
+
+### Manifest app label follow-up
+
+- The Android launcher/application label is now backed by the shared `app_name` resource rather than a hardcoded manifest literal.
+- The brand name `Nebula Stream` is intentionally identical across all locales; the resource indirection keeps the manifest localization-ready without translating the product name.

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Nebula Stream</string>
     <string name="widget_mp3_name">NEBULA · MP3 Player</string>
     <string name="widget_radio_name">NEBULA · Internet Radio</string>
     <string name="menu_title">Menü</string>

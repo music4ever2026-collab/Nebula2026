@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Nebula Stream</string>
     <string name="mp3_close">بستن</string>
     <string name="mp3_timer_off">خاموش کردن زمان‌سنج</string>
     <string name="mp3_sleep_active">زمان‌سنج خواب فعال است.</string>
