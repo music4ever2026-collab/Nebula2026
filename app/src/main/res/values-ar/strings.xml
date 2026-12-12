@@ -482,4 +482,15 @@
     <string name="music_track_count">%1$d مقطعًا</string>
     <string name="music_backup_saved">تم حفظ النسخة الاحتياطية في Downloads/NEBULA.</string>
     <string name="music_export_failed">فشل تصدير الموسيقى.</string>
+
+    <!-- TV logo and media download localization -->
+    <string name="tv_logo_title">اختيار شعار التلفزيون</string>
+    <string name="tv_logo_channel_id">معرّف القناة: %1$s</string>
+    <string name="tv_logo_search">البحث عن الشعارات</string>
+    <string name="tv_logo_search_hint">اسم القناة أو ملف الشعار</string>
+    <string name="tv_logo_auto_match">استخدام المطابقة التلقائية</string>
+    <string name="tv_logo_none">لم يتم العثور على شعارات مطابقة.</string>
+    <string name="media_download_unsupported">لا يمكن حاليًا حفظ تدفقات HLS/DASH كملفات منفردة.</string>
+    <string name="media_download_started">بدأ التنزيل – الوجهة: Downloads/NEBULA</string>
+    <string name="media_download_failed">تعذر بدء التنزيل.</string>
 </resources>
