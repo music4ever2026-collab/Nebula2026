@@ -526,4 +526,10 @@
     <string name="player_error_title">Wiedergabeproblem</string>
     <string name="player_retry">Erneut versuchen</string>
     <string name="player_back_to_channel_list">Zur Senderliste</string>
+
+    <!-- Radio accessibility localization -->
+    <string name="radio_results_count">%1$d Sender gefunden</string>
+    <string name="radio_dab_background">DAB SPACE Weltraum-Hintergrund</string>
+    <string name="radio_station_logo_description">Senderlogo von %1$s</string>
+    <string name="radio_placeholder_logo">NEBULA Radio-Platzhalterlogo</string>
 </resources>
