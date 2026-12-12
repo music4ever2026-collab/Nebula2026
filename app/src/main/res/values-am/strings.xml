@@ -544,4 +544,5 @@
     <string name="browser_search_button">ፈልግ</string>
     <string name="discovery_source_label">ምንጭ: %1$s</string>
     <string name="discovery_sources_note">ምንጮች: MediathekViewWeb እና DOKsite / Haus des Dokumentarfilms። የDOKsite ግቤቶች ዋናውን ገጽ ይከፍታሉ፤ የሚጫወቱት የተረጋገጡ የዥረት አድራሻዎች ብቻ ናቸው።</string>
+    <string name="alarm_notification_title">NEBULA – የሬዲዮ ማንቂያ</string>
 </resources>
