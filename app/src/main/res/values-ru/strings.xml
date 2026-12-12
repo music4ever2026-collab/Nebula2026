@@ -479,4 +479,16 @@
     <string name="media_download_unsupported">Потоки HLS/DASH пока нельзя сохранять как отдельные файлы.</string>
     <string name="media_download_started">Загрузка началась – папка: Downloads/NEBULA</string>
     <string name="media_download_failed">Не удалось начать загрузку.</string>
+
+    <!-- Equalizer and Bass Lab localization -->
+    <string name="eq_input_headroom_hint">Входной уровень и запас до Bass Lab и эквалайзера</string>
+    <string name="eq_manual_level">РУЧНОЙ УРОВЕНЬ · %1$s дБ</string>
+    <string name="eq_limiter_hint">Контроль пиков после усилителя · стереосвязь</string>
+    <string name="eq_bass_lab_title">BASS LAB · MOMENTUM 4</string>
+    <string name="eq_bass_lab_hint">Отдельная настройка баса в дополнение к 6-полосному эквалайзеру</string>
+    <string name="eq_sub_bass">SUB BASS · %1$s дБ</string>
+    <string name="eq_bass_body">ПЛОТНОСТЬ БАСА · %1$s дБ</string>
+    <string name="eq_kick_punch">УДАР БАС-БАРАБАНА · %1$s дБ</string>
+    <string name="eq_bass_lab_explainer">Sub Bass задаёт основу низких частот, Bass Body добавляет плотность, Kick Punch подчёркивает область бочки. Эти регуляторы работают независимо от обычного баса эквалайзера.</string>
+    <string name="eq_band_count">Полоса %1$d из %2$d</string>
 </resources>
