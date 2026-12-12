@@ -236,7 +236,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                     Button(onClick = { navigate(homeSearch); homeSearch = "" },
                         enabled = homeSearch.isNotBlank(),
                         colors = ButtonDefaults.buttonColors(containerColor = BrowserBlue, contentColor = BrowserBlack)) {
-                        Text("Suchen")
+                        Text(stringResource(R.string.browser_search_button))
                     }
                 }
                 Text(stringResource(R.string.browser_favorites), color = BrowserBlue, style = MaterialTheme.typography.titleMedium)
@@ -252,7 +252,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                             TextButton(onClick = { askDelete = true }) { Text(stringResource(R.string.browser_remove), color = Color(0xFFFF7B7B)) }
                         }
                     }
-                    if (askDelete) AlertDialog(onDismissRequest = { askDelete = false }, title = { Text(stringResource(R.string.browser_delete_favorite)) }, text = { Text(favorite.title) }, confirmButton = { TextButton(onClick = { favorites.remove(favorite); saveFavorites(); askDelete = false }) { Text("Löschen") } }, dismissButton = { TextButton(onClick = { askDelete = false }) { Text("Abbrechen") } })
+                    if (askDelete) AlertDialog(onDismissRequest = { askDelete = false }, title = { Text(stringResource(R.string.browser_delete_favorite)) }, text = { Text(favorite.title) }, confirmButton = { TextButton(onClick = { favorites.remove(favorite); saveFavorites(); askDelete = false }) { Text(stringResource(R.string.action_delete)) } }, dismissButton = { TextButton(onClick = { askDelete = false }) { Text(stringResource(R.string.action_cancel)) } })
                 }
             }
         } else AndroidView(
