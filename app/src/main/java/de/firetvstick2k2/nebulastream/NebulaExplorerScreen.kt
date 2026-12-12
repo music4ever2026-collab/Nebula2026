@@ -705,7 +705,7 @@ fun NebulaExplorerScreen() {
         AlertDialog(
             onDismissRequest = { dialog = null }, containerColor = ExplorerPanel,
             title = { Text(stringResource(R.string.explorer_delete_selected), color = Color.White) },
-            text = { Text(stringResource(R.string.explorer_delete_confirm, selectedIds.size), color = ExplorerMuted) },
+            text = { Text(stringResource(R.string.explorer_delete_confirm), color = ExplorerMuted) },
             confirmButton = { TextButton(onClick = {
                 dialog = null
                 runOperation("Löschen") {
