@@ -2,28 +2,27 @@
 
 **Current audit update:** 2026-12-12  
 **Branch:** `development`  
-**Current verified head:** `a807f3fbf7e153ff0a2f037f9e753ab5bd0ea01d`  
-**Latest verified CI:** Run #847 – SUCCESS  
+**Current verified head:** `<NEW_HEAD>`  
+**Latest fully verified CI before this batch:** Run #847 – SUCCESS  
 https://github.com/music4ever2026-collab/Nebula2026/actions/runs/49020494440
 
-## Latest Explorer localization pass
+## Latest Private Browser localization pass
 
-- 27 Explorer action/status/editor resource keys were added across all ten locales.
-- Current resource inventory: **625 keys per locale**.
-- Structural parity check: 0 missing keys, 0 extra keys, 0 duplicate keys, 0 placeholder-signature mismatches.
-- Turkish XML resource compilation initially failed because two apostrophes were not escaped. Both were corrected in commit `a807f3fbf7e153ff0a2f037f9e753ab5bd0ea01d`.
-- Run #847 verified Unit Tests, Share and Personal builds, signed release APK, edition APK preparation, and release publication successfully.
-- Structural parity does not certify translation quality. Chechen still requires fluent-speaker review; Arabic and Persian still require RTL/runtime layout checks. All locales still need representative-device and truncation checks.
+- Four browser error messages in `PrivateSpaceActivity.kt` now use Android string resources: unsupported link scheme, page-load error, HTTP server response, and invalid SSL certificate.
+- The second hardcoded HTTP/HTTPS validation message in the navigation helper now reuses the localized unsupported-link resource.
+- Four new keys were added across all ten locales. Current resource inventory: **629 keys per locale**.
+- Structural validation: identical key sets, zero missing/extra keys, zero duplicate keys, and matching placeholder signatures for formatted error messages.
+- The newest final CI run for the combined source/resource/doc state must be checked before declaring this batch build-verified.
+- Chechen remains a best-effort draft requiring fluent-speaker review. Arabic and Persian still require RTL/runtime layout checks.
 
 ## Current checklist update
 
-- [x] Explorer actions and statuses moved to resources.
-- [x] Explorer resources added consistently to all ten locales.
-- [x] Ten-locale key-set, duplicate-key, and placeholder parity check.
-- [x] Turkish XML apostrophe escaping repaired.
-- [x] Android unit tests and full release workflow verified green in Run #847.
+- [x] Private Browser error messages moved into localized resources.
+- [x] Unsupported URL scheme validation reuses the localized resource.
+- [x] Ten-locale key-set, duplicate-key, and placeholder parity check at 629 keys per locale.
+- [ ] Verify the final Android unit tests and release workflow for this combined commit.
 - [ ] Continue hardcoded UI-text sweep in remaining Kotlin/Compose, XML, notification, widget, accessibility, and manifest surfaces.
-- [ ] Recalculate exact-English candidate counts against the current 625-key inventory; older tables below refer to earlier snapshots and are historical.
+- [ ] Recalculate exact-English candidate counts against the current 629-key inventory; older tables below refer to earlier snapshots and are historical.
 - [ ] Complete Chechen native-speaker review.
 - [ ] Verify Arabic/Persian RTL and text truncation on devices.
 - [ ] Complete all-language phone/tablet/landscape UI review before declaring localization complete.

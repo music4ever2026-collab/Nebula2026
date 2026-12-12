@@ -109,6 +109,7 @@ class PrivateSpaceActivity : ComponentActivity() {
 
     @Composable
     private fun PrivateSpaceContent() {
+        val browserUnsupportedLink = stringResource(R.string.private_browser_error_unsupported_link)
         val pinSetupHint = stringResource(R.string.private_pin_setup_hint)
         val pinRequiredHint = stringResource(R.string.private_pin_required_hint)
         val pinTooShort = stringResource(R.string.private_pin_too_short)
@@ -143,7 +144,7 @@ class PrivateSpaceActivity : ComponentActivity() {
                 else "https://www.google.com/search?q=" + Uri.encode(value)
             val uri = runCatching { Uri.parse(candidate) }.getOrNull() ?: return
             if (uri.scheme != "http" && uri.scheme != "https") {
-                browserError = "Nur normale HTTP- und HTTPS-Webseiten werden geöffnet."
+                browserError = browserUnsupportedLink
                 return
             }
             browserError = null
