@@ -559,4 +559,8 @@
     <string name="discovery_source_label">المصدر: %1$s</string>
     <string name="discovery_sources_note">المصادر: MediathekViewWeb وDOKsite / Haus des Dokumentarfilms. تفتح عناصر DOKsite الصفحة الأصلية؛ ويقتصر التشغيل على عناوين البث التي تم التحقق منها.</string>
     <string name="alarm_notification_title">NEBULA – منبه الراديو</string>
+    <string name="discovery_initial_status">ابحث في مجموعة MediathekView الناطقة بالألمانية.</string>
+    <string name="discovery_no_results">لم يتم العثور على مواد مطابقة. جرّب عبارة أخرى.</string>
+    <string name="discovery_results_count">تم العثور على %1$d مادة – يمكنك بدء اختبار البث عند الحاجة.</string>
+    <string name="discovery_search_failed">فشل البحث.</string>
 </resources>
