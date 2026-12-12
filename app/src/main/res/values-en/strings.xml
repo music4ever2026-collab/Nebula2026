@@ -522,4 +522,8 @@
     <string name="radio_dab_background">DAB SPACE space background</string>
     <string name="radio_station_logo_description">Station logo for %1$s</string>
     <string name="radio_placeholder_logo">NEBULA radio placeholder logo</string>
+
+    <!-- Playlist status localization -->
+    <string name="menu_playlist_channel_count">%1$d channels</string>
+    <string name="menu_playlist_active">active</string>
 </resources>
