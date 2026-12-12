@@ -548,4 +548,5 @@
     <string name="about_lib_zip4j">ZIP-Archive und AES-Verschlüsselung</string>
     <string name="about_lib_junrar">RAR-Entpacken</string>
     <string name="about_lib_iadb">ADB-Speicherintegration</string>
+    <string name="radio_playback_failed">Die Wiedergabe konnte nicht gestartet werden. Bitte wähle einen anderen Sender oder versuche es erneut.</string>
 </resources>
