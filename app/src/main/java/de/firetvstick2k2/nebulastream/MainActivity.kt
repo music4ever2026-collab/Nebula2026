@@ -735,7 +735,7 @@ private fun NebulaHome(
                                         if (liveUpdatedAt > 0L) stringResource(R.string.tv_live_last_updated, java.text.DateFormat.getDateTimeInstance(
                                                 java.text.DateFormat.SHORT,
                                                 java.text.DateFormat.SHORT
-                                            ).format(java.util.Date(liveUpdatedAt))
+                                            ).format(java.util.Date(liveUpdatedAt)))
                                         else stringResource(R.string.tv_live_not_saved),
                                         color = MutedText,
                                         style = MaterialTheme.typography.labelSmall
