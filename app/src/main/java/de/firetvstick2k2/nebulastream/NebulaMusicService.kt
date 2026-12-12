@@ -42,7 +42,14 @@ class NebulaMusicService : MediaSessionService() {
     }
     private val widgetPlayerListener = object : Player.Listener {
         override fun onMediaMetadataChanged(mediaMetadata: androidx.media3.common.MediaMetadata) {
-            player?.let { NebulaMp3WidgetProvider.refreshAll(this@NebulaMusicService, it) }
+            player?.let {
+                NebulaMp3WidgetProvider.refreshAll(this@NebulaMusicService, it)
+                persistPlaybackState(it)
+            }
+        }
+
+        override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
+            player?.let(::persistPlaybackState)
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
