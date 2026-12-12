@@ -346,7 +346,7 @@ internal fun NebulaDiscoveryScreen(
                                     Text(item.description, color = DiscoveryMuted, maxLines = 3,
                                         style = MaterialTheme.typography.bodySmall)
                                 }
-                                Text("Quelle: ${item.source}", color = DiscoveryBlue, style = MaterialTheme.typography.labelSmall)
+                                Text(stringResource(R.string.discovery_source_label, item.source), color = DiscoveryBlue, style = MaterialTheme.typography.labelSmall)
                                 if (item.streamUrl.isNotBlank()) {
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp),
                                         verticalAlignment = Alignment.CenterVertically) {
@@ -385,7 +385,7 @@ internal fun NebulaDiscoveryScreen(
                     }
                 }
             }
-            Text("Quellen: MediathekViewWeb und DOKsite / Haus des Dokumentarfilms. DOKsite-Einträge führen zur Originalseite; abgespielt werden nur bestätigte Stream-Adressen.",
+            Text(stringResource(R.string.discovery_sources_note),
                 color = DiscoveryMuted, style = MaterialTheme.typography.labelSmall)
         }
     }
