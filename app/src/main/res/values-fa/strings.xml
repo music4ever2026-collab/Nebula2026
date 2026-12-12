@@ -440,4 +440,11 @@
     <string name="diagnostic_module_playlist">مدیر فهرست پخش</string>
     <string name="diagnostic_module_network">شبکه</string>
     <string name="diagnostic_module_backup">پشتیبان‌گیری</string>
+
+    <!-- Private browser localization -->
+    <string name="private_pin_prompt">رمز PIN (۴ تا ۱۲ رقم)</string>
+    <string name="private_pin_repeat">تکرار رمز PIN</string>
+    <string name="private_pin_session_hint">رمز PIN شما ذخیره می‌ماند. با بستن فضای خصوصی، داده‌های نشست حذف می‌شوند.</string>
+    <string name="private_browser_title">فضای مرورگر خصوصی شما</string>
+    <string name="private_browser_session_notice">با بستن این فضا، کوکی‌ها، حافظه نهان، تاریخچه و فضای ذخیره‌سازی وب این نشست خصوصی حذف می‌شوند.</string>
 </resources>
