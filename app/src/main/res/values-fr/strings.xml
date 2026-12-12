@@ -522,4 +522,8 @@
     <string name="radio_dab_background">Arrière-plan spatial DAB SPACE</string>
     <string name="radio_station_logo_description">Logo de la station %1$s</string>
     <string name="radio_placeholder_logo">Logo radio NEBULA par défaut</string>
+
+    <!-- Playlist status localization -->
+    <string name="menu_playlist_channel_count">%1$d chaînes</string>
+    <string name="menu_playlist_active">active</string>
 </resources>
