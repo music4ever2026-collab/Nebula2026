@@ -602,4 +602,19 @@
     <string name="discovery_stream_hls_ok">قائمة تشغيل HLS متاحة</string>
     <string name="discovery_stream_video_ok">بث الفيديو متاح</string>
     <string name="discovery_stream_connection_error">فشل الاتصال</string>
+    <string name="tv_live_section_header">القنوات</string>
+    <string name="tv_live_count">%1$d قناة</string>
+    <string name="tv_live_saved_count">%1$d محفوظ</string>
+    <string name="tv_live_last_updated">آخر تحديث: %1$s</string>
+    <string name="tv_live_not_saved">لم تُحفظ قائمة قنوات بعد</string>
+    <string name="tv_live_refresh_started">جارٍ تحديث قائمة القنوات يدويًا …</string>
+    <string name="tv_live_refresh_success">تم حفظ %1$d قناة · اكتمل التحديث</string>
+    <string name="tv_live_refresh_failed_preserved">فشل التحديث. لا تزال القائمة المحفوظة السابقة متاحة.</string>
+    <string name="tv_live_no_search_results">لم يتم العثور على قنوات لـ «%1$s».</string>
+    <string name="tv_live_load_failed">تعذّر على NEBULA Live TV تحميل القنوات.\nيرجى التحقق من اتصال الإنترنت.</string>
+    <string name="tv_playlist_empty_state">لا توجد قائمة تشغيل بعد.\nيمكنك استيرادها من القائمة.</string>
+    <string name="tv_category_empty_state">لا توجد قنوات في هذه الفئة.</string>
+    <string name="tv_live_no_saved_list_prompt">لم تُحفظ قائمة قنوات بعد. يرجى تحديثها يدويًا.</string>
+    <string name="tv_live_cached_list_status">%1$d قناة محفوظة · التحديث التلقائي معطّل</string>
+    <string name="tv_live_stream_sources">%1$s · %2$d من مصادر البث</string>
 </resources>

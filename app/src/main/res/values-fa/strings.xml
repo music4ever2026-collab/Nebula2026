@@ -612,4 +612,19 @@
     <string name="discovery_stream_hls_ok">فهرست پخش HLS در دسترس است</string>
     <string name="discovery_stream_video_ok">جریان ویدیو در دسترس است</string>
     <string name="discovery_stream_connection_error">اتصال ناموفق بود</string>
+    <string name="tv_live_section_header">کانال‌ها</string>
+    <string name="tv_live_count">%1$d کانال</string>
+    <string name="tv_live_saved_count">%1$d ذخیره‌شده</string>
+    <string name="tv_live_last_updated">آخرین به‌روزرسانی: %1$s</string>
+    <string name="tv_live_not_saved">هنوز فهرست کانالی ذخیره نشده است</string>
+    <string name="tv_live_refresh_started">فهرست کانال‌ها به‌صورت دستی در حال به‌روزرسانی است …</string>
+    <string name="tv_live_refresh_success">%1$d کانال ذخیره شد · به‌روزرسانی کامل شد</string>
+    <string name="tv_live_refresh_failed_preserved">به‌روزرسانی ناموفق بود. فهرست ذخیره‌شده قبلی همچنان در دسترس است.</string>
+    <string name="tv_live_no_search_results">برای «%1$s» کانالی پیدا نشد.</string>
+    <string name="tv_live_load_failed">NEBULA Live TV نتوانست کانالی بارگیری کند.\nلطفاً اتصال اینترنت را بررسی کنید.</string>
+    <string name="tv_playlist_empty_state">هنوز فهرست پخشی وجود ندارد.\nمی‌توانید از منو آن را وارد کنید.</string>
+    <string name="tv_category_empty_state">در این دسته کانالی وجود ندارد.</string>
+    <string name="tv_live_no_saved_list_prompt">هنوز فهرست کانالی ذخیره نشده است. لطفاً آن را دستی به‌روزرسانی کنید.</string>
+    <string name="tv_live_cached_list_status">%1$d کانال ذخیره‌شده · به‌روزرسانی خودکار غیرفعال است</string>
+    <string name="tv_live_stream_sources">%1$s · %2$d منبع پخش</string>
 </resources>

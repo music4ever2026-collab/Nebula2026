@@ -588,4 +588,19 @@
     <string name="discovery_stream_hls_ok">የHLS ዝርዝሩ ይገኛል</string>
     <string name="discovery_stream_video_ok">የቪዲዮ ዥረቱ ይገኛል</string>
     <string name="discovery_stream_connection_error">ግንኙነት አልተሳካም</string>
+    <string name="tv_live_section_header">ቻናሎች</string>
+    <string name="tv_live_count">%1$d ቻናሎች</string>
+    <string name="tv_live_saved_count">%1$d ተቀምጠዋል</string>
+    <string name="tv_live_last_updated">ለመጨረሻ ጊዜ የተዘመነው፦ %1$s</string>
+    <string name="tv_live_not_saved">የቻናል ዝርዝር ገና አልተቀመጠም</string>
+    <string name="tv_live_refresh_started">የቻናል ዝርዝሩ በእጅ እየተዘመነ ነው …</string>
+    <string name="tv_live_refresh_success">%1$d ቻናሎች ተቀምጠዋል · ማዘመን ተጠናቋል</string>
+    <string name="tv_live_refresh_failed_preserved">ማዘመን አልተሳካም። ቀድሞ የተቀመጠው ዝርዝር አሁንም ይገኛል።</string>
+    <string name="tv_live_no_search_results">ለ«%1$s» ምንም ቻናል አልተገኘም።</string>
+    <string name="tv_live_load_failed">NEBULA Live TV ቻናሎችን መጫን አልቻለም።\nእባክዎ የኢንተርኔት ግንኙነትዎን ያረጋግጡ።</string>
+    <string name="tv_playlist_empty_state">ገና የማጫወቻ ዝርዝር የለም።\nከምናሌው ማስገባት ይችላሉ።</string>
+    <string name="tv_category_empty_state">በዚህ ምድብ ውስጥ ምንም ቻናል የለም።</string>
+    <string name="tv_live_no_saved_list_prompt">ገና የተቀመጠ የቻናል ዝርዝር የለም። እባክዎ በእጅ ያዘምኑ።</string>
+    <string name="tv_live_cached_list_status">%1$d የተቀመጡ ቻናሎች · ራስ-ሰር ማዘመን ተሰናክሏል</string>
+    <string name="tv_live_stream_sources">%1$s · %2$d የዥረት ምንጮች</string>
 </resources>

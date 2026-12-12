@@ -7,6 +7,14 @@
 
 > **Aktueller Schwerpunkt:** Mehrsprachigkeit systematisch fertigstellen. Keine neuen Features beginnen, bevor der Lokalisierungs-Audit abgeschlossen und die Sprachressourcen sowie die wichtigsten UI-Flächen geprüft sind.
 
+## Fortschritt – Live-TV-Lokalisierungsrunde (12.12.2026)
+
+- Den NEBULA-Live-TV-Bereich in `MainActivity.kt` weiter lokalisiert: Statusmeldungen, Aktualisierungsablauf, Zähler, Zeitstempel, Such-Leerzustand, Fehlerzustand, leere Playlist/Kategorie und Stream-Quellen verwenden jetzt Ressourcen statt hartcodierter deutscher UI-Texte.
+- Fehlertexte aus technischen Exceptions werden nicht mehr direkt im UI angezeigt; die bisher gespeicherte Senderliste bleibt bei fehlgeschlagenem Update erhalten.
+- 15 neue String-Ressourcen in allen zehn Locale-Dateien ergänzt. Erwarteter Stand: 598 Schlüssel je Sprache; CI muss dies noch durch Resource-Linking und Tests bestätigen.
+- Tschetschenisch bleibt ein nicht zertifizierter Best-Effort-Entwurf; native Sprachprüfung ist weiterhin offen. RTL-/Layoutprüfung für Arabisch und Persisch ebenfalls offen.
+- Run #840 wird durch diesen Commit voraussichtlich abgelöst; den neuen Actions-Lauf nach dem Commit prüfen. Keine Build-Freigabe vor grünem Ergebnis.
+
 ## Schnellstart für den nächsten Chat
 
 1. Zuerst diesen aktuellen Abschnitt und danach die unten erhaltene ältere Übergabe lesen.

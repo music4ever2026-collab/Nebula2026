@@ -271,3 +271,12 @@ Exact English/German value matches were reviewed as candidates rather than autom
 ### Final resource-count reconciliation for this audit slice
 
 After moving the Android application label into the resource system, the current inventory is **583 string keys in each of the ten locales**. The latest source-level check confirms identical key sets and zero placeholder-signature mismatches in all ten files. The shared `app_name` value is intentionally `Nebula Stream` in every locale because it is the product name.
+
+
+## Live-TV panel localization pass – 2026-12-12
+
+- Moved the NEBULA Live TV panel's remaining user-visible status, empty-state, search-result, channel-count, refresh, and stream-source labels from hardcoded German strings into Android string resources.
+- Refresh failures now show a localized, stable message and preserve the previous cached channel list; raw exception text is no longer exposed as user-facing copy.
+- Added 15 matching resource keys to all ten locales (German, English, Arabic, French, Turkish, Amharic, Russian, Chechen, Persian, Latvian).
+- Expected resource inventory after this pass: 598 keys per locale. Verify through XML parsing/resource linking, key-set and placeholder comparison, and the Android CI build.
+- Chechen remains a best-effort draft and is not certified without fluent-speaker review. Arabic/Persian RTL and visual truncation checks remain pending.

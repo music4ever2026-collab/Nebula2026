@@ -697,9 +697,9 @@ private fun NebulaHome(
                                         isNebulaLiveTv = true
                                         selectedGroup = "Alle"
                                         liveMessage = if (liveChannels.isEmpty()) {
-                                            "Noch keine gespeicherte Senderliste. Bitte manuell aktualisieren."
+                                            context.getString(R.string.tv_live_no_saved_list_prompt)
                                         } else {
-                                            "${liveChannels.size} gespeicherte Sender · automatisches Update deaktiviert"
+                                            context.getString(R.string.tv_live_cached_list_status, liveChannels.size)
                                         }
                                     }.padding(horizontal = 13.dp, vertical = 9.dp),
                                     style = MaterialTheme.typography.labelMedium
@@ -720,8 +720,8 @@ private fun NebulaHome(
                         Spacer(Modifier.height(10.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (isNebulaLiveTv) "NEBULA LIVE TV" else "SENDER", color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                            Text(if (isNebulaLiveTv) "${channels.size} Sender" else "${channels.size} gespeichert", color = MutedText,
+                            Text(if (isNebulaLiveTv) "NEBULA LIVE TV" else stringResource(R.string.tv_live_section_header), color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                            Text(if (isNebulaLiveTv) stringResource(R.string.tv_live_count, channels.size) else stringResource(R.string.tv_live_saved_count, channels.size), color = MutedText,
                                 style = MaterialTheme.typography.labelMedium)
                         }
                         if (isNebulaLiveTv) {
@@ -732,12 +732,11 @@ private fun NebulaHome(
                             ) {
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        if (liveUpdatedAt > 0L) "Zuletzt aktualisiert: " +
-                                            java.text.DateFormat.getDateTimeInstance(
+                                        if (liveUpdatedAt > 0L) stringResource(R.string.tv_live_last_updated, java.text.DateFormat.getDateTimeInstance(
                                                 java.text.DateFormat.SHORT,
                                                 java.text.DateFormat.SHORT
                                             ).format(java.util.Date(liveUpdatedAt))
-                                        else "Noch keine Senderliste gespeichert",
+                                        else stringResource(R.string.tv_live_not_saved),
                                         color = MutedText,
                                         style = MaterialTheme.typography.labelSmall
                                     )
@@ -748,16 +747,15 @@ private fun NebulaHome(
                                     enabled = !liveLoading,
                                     onClick = {
                                         liveLoading = true
-                                        liveMessage = "Senderliste wird manuell aktualisiert …"
+                                        liveMessage = context.getString(R.string.tv_live_refresh_started)
                                         onLoadLiveTv { result ->
                                             liveLoading = false
                                             result.onSuccess {
                                                 liveChannels = it
                                                 liveUpdatedAt = System.currentTimeMillis()
-                                                liveMessage = "${it.size} Sender gespeichert · Update abgeschlossen"
+                                                liveMessage = context.getString(R.string.tv_live_refresh_success, it.size)
                                             }.onFailure {
-                                                liveMessage = (it.message ?: "Update fehlgeschlagen.") +
-                                                    " Die bisher gespeicherte Liste bleibt erhalten."
+                                                liveMessage = context.getString(R.string.tv_live_refresh_failed_preserved)
                                             }
                                         }
                                     },
@@ -824,10 +822,10 @@ private fun NebulaHome(
                         if (visibleChannels.isEmpty() && !liveLoading) {
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                                 Text(
-                                    if (isNebulaLiveTv && searchTerm.isNotBlank()) "Keine Sender für „$searchTerm“ gefunden."
-                                    else if (isNebulaLiveTv) "NEBULA Live TV konnte keine Sender laden.\nBitte Internetverbindung prüfen."
-                                    else if (playlists.isEmpty()) "Noch keine Playlist vorhanden.\nImport über das Menü möglich."
-                                    else "In dieser Kategorie sind keine Sender vorhanden.",
+                                    if (isNebulaLiveTv && searchTerm.isNotBlank()) stringResource(R.string.tv_live_no_search_results, searchTerm)
+                                    else if (isNebulaLiveTv) stringResource(R.string.tv_live_load_failed)
+                                    else if (playlists.isEmpty()) stringResource(R.string.tv_playlist_empty_state)
+                                    else stringResource(R.string.tv_category_empty_state),
                                     color = MutedText
                                 )
                             }
@@ -852,7 +850,7 @@ private fun NebulaHome(
                                                 Text(channel.name, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                                 Text(
                                                     if (isNebulaLiveTv && channel.sources.size > 1)
-                                                        "${channel.group} · ${channel.sources.size} Stream-Quellen"
+                                                        stringResource(R.string.tv_live_stream_sources, channel.group, channel.sources.size)
                                                     else channel.group,
                                                     color = NeonBlueSoft,
                                                     style = MaterialTheme.typography.labelSmall

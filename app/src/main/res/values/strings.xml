@@ -612,4 +612,19 @@
     <string name="discovery_stream_hls_ok">HLS-Playlist erreichbar</string>
     <string name="discovery_stream_video_ok">Videostream erreichbar</string>
     <string name="discovery_stream_connection_error">Verbindung fehlgeschlagen</string>
+    <string name="tv_live_section_header">SENDER</string>
+    <string name="tv_live_count">%1$d Sender</string>
+    <string name="tv_live_saved_count">%1$d gespeichert</string>
+    <string name="tv_live_last_updated">Zuletzt aktualisiert: %1$s</string>
+    <string name="tv_live_not_saved">Noch keine Senderliste gespeichert</string>
+    <string name="tv_live_refresh_started">Senderliste wird manuell aktualisiert …</string>
+    <string name="tv_live_refresh_success">%1$d Sender gespeichert · Update abgeschlossen</string>
+    <string name="tv_live_refresh_failed_preserved">Update fehlgeschlagen. Die bisher gespeicherte Liste bleibt erhalten.</string>
+    <string name="tv_live_no_search_results">Keine Sender für „%1$s“ gefunden.</string>
+    <string name="tv_live_load_failed">NEBULA Live TV konnte keine Sender laden.\nBitte Internetverbindung prüfen.</string>
+    <string name="tv_playlist_empty_state">Noch keine Playlist vorhanden.\nImport über das Menü möglich.</string>
+    <string name="tv_category_empty_state">In dieser Kategorie sind keine Sender vorhanden.</string>
+    <string name="tv_live_no_saved_list_prompt">Noch keine gespeicherte Senderliste. Bitte manuell aktualisieren.</string>
+    <string name="tv_live_cached_list_status">%1$d gespeicherte Sender · automatisches Update deaktiviert</string>
+    <string name="tv_live_stream_sources">%1$s · %2$d Stream-Quellen</string>
 </resources>

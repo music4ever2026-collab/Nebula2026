@@ -602,4 +602,19 @@
     <string name="discovery_stream_hls_ok">Liste de lecture HLS accessible</string>
     <string name="discovery_stream_video_ok">Flux vidéo accessible</string>
     <string name="discovery_stream_connection_error">Échec de la connexion</string>
+    <string name="tv_live_section_header">CHAÎNES</string>
+    <string name="tv_live_count">%1$d chaînes</string>
+    <string name="tv_live_saved_count">%1$d enregistrées</string>
+    <string name="tv_live_last_updated">Dernière mise à jour : %1$s</string>
+    <string name="tv_live_not_saved">Aucune liste de chaînes enregistrée</string>
+    <string name="tv_live_refresh_started">Mise à jour manuelle de la liste …</string>
+    <string name="tv_live_refresh_success">%1$d chaînes enregistrées · mise à jour terminée</string>
+    <string name="tv_live_refresh_failed_preserved">Échec de la mise à jour. La liste précédemment enregistrée est conservée.</string>
+    <string name="tv_live_no_search_results">Aucune chaîne trouvée pour « %1$s ».</string>
+    <string name="tv_live_load_failed">NEBULA Live TV n’a pas pu charger de chaînes.\nVérifiez votre connexion Internet.</string>
+    <string name="tv_playlist_empty_state">Aucune playlist pour le moment.\nVous pouvez en importer une depuis le menu.</string>
+    <string name="tv_category_empty_state">Aucune chaîne dans cette catégorie.</string>
+    <string name="tv_live_no_saved_list_prompt">Aucune liste de chaînes enregistrée. Veuillez la mettre à jour manuellement.</string>
+    <string name="tv_live_cached_list_status">%1$d chaînes enregistrées · mises à jour automatiques désactivées</string>
+    <string name="tv_live_stream_sources">%1$s · %2$d sources de flux</string>
 </resources>

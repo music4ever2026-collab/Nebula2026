@@ -612,4 +612,19 @@
     <string name="discovery_stream_hls_ok">HLS atskaņošanas saraksts ir sasniedzams</string>
     <string name="discovery_stream_video_ok">Video straume ir sasniedzama</string>
     <string name="discovery_stream_connection_error">Savienojums neizdevās</string>
+    <string name="tv_live_section_header">KANĀLI</string>
+    <string name="tv_live_count">%1$d kanāli</string>
+    <string name="tv_live_saved_count">Saglabāti: %1$d</string>
+    <string name="tv_live_last_updated">Pēdējoreiz atjaunināts: %1$s</string>
+    <string name="tv_live_not_saved">Kanālu saraksts vēl nav saglabāts</string>
+    <string name="tv_live_refresh_started">Kanālu saraksts tiek atjaunināts manuāli …</string>
+    <string name="tv_live_refresh_success">Saglabāti %1$d kanāli · atjaunināšana pabeigta</string>
+    <string name="tv_live_refresh_failed_preserved">Atjaunināšana neizdevās. Iepriekš saglabātais saraksts joprojām ir pieejams.</string>
+    <string name="tv_live_no_search_results">Kanāli vaicājumam “%1$s” nav atrasti.</string>
+    <string name="tv_live_load_failed">NEBULA Live TV neizdevās ielādēt kanālus.\nPārbaudiet interneta savienojumu.</string>
+    <string name="tv_playlist_empty_state">Pagaidām nav neviena atskaņošanas saraksta.\nTo var importēt izvēlnē.</string>
+    <string name="tv_category_empty_state">Šajā kategorijā nav kanālu.</string>
+    <string name="tv_live_no_saved_list_prompt">Kanālu saraksts vēl nav saglabāts. Lūdzu, atjauniniet to manuāli.</string>
+    <string name="tv_live_cached_list_status">Saglabāti %1$d kanāli · automātiskā atjaunināšana izslēgta</string>
+    <string name="tv_live_stream_sources">%1$s · %2$d straumes avoti</string>
 </resources>
