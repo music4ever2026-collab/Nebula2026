@@ -468,4 +468,14 @@
     <string name="epg_programmes_saved">%1$d برنامه ذخیره شد.</string>
     <string name="epg_search_failed">جستجوی EPG ناموفق بود.</string>
     <string name="epg_favorites_saved">%1$d کانال دلخواه ذخیره شد.</string>
+
+    <!-- DivX diagnostics localization -->
+    <string name="divx_codec_counts">%1$d رمزگشای سخت‌افزاری · %2$d رمزگشای نرم‌افزاری</string>
+    <string name="divx_video">ویدیو</string>
+    <string name="divx_audio">صدا</string>
+    <string name="divx_libvlc_error_title">عیب‌یابی خطای LIBVLC</string>
+    <string name="divx_libvlc_failed">تغییر به LibVLC با موفقیت کامل نشد.</string>
+    <string name="divx_libvlc_log_hint">گزارش تکمیلی: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
+    <string name="divx_libvlc_timeout">این پیام پس از ۱۵ ثانیه ناپدید می‌شود. می‌توانید زودتر آن را ببندید.</string>
+    <string name="divx_close_playback">بستن پخش</string>
 </resources>
