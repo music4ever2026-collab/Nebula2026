@@ -292,3 +292,26 @@ Der Testadapter delegiert AES-GCM an JCA; er implementiert keine eigene AES-/GCM
 - Keine produktiven Vault-Klassen, keine Manifeständerungen, keine Änderung an Package/Application ID.
 - Tink und Bouncy Castle bleiben testImplementation; keine Vault-Kryptografie ist in die App-Laufzeit eingebunden.
 - Neue Test- und Dokumentationsänderungen müssen noch durch den aktuellen GitHub Actions Run bestätigt werden.
+
+
+## 19. Android-Krypto-Kompatibilität auf Emulatoren – 12.12.2026
+
+- CI-Run #883 (Commit `5893347`) schlug nicht wegen eines Kryptotests fehl: Der API-26-Emulator wurde vom Runner nicht als ADB-Gerät bereitgestellt und lief in den Boot-Timeout. Unit-Tests waren erfolgreich; Emulator- und Release-Schritte wurden dadurch übersprungen.
+- Workflow-Fix in Commit `f4200d6`: KVM-Gruppenberechtigungen vor dem Emulatorstart setzen, Emulator-Boot-Timeout auf 600 Sekunden und Job-Timeout auf 35 Minuten begrenzen.
+- CI-Run #884 für Commit `f4200d6` SUCCESS. Vollständig bestätigt: Unit-Tests, Android-API-26-Krypto-Kompatibilität, Android-API-36-Krypto-Kompatibilität, signierter Release-Build, Edition-APKs, Release-Metadaten und Veröffentlichung.
+- Damit ist der aktuelle Tink-/JCA-/Argon2id-Testpfad auf API 26 und API 36 im Emulator erfolgreich. Das ist ein Kompatibilitätsnachweis für die isolierten Test-Spikes, keine Freigabe der noch nicht implementierten Vault-Produktionsarchitektur.
+
+### Nächste Schritte
+
+1. Kryptotest-Spike um Passwortwechsel, manipulierten Header, falsche Vault-ID und beschädigten Key-Umschlag erweitern.
+2. Argon2id-Parameter auf echten Zielgeräten benchmarken; Smoke-Testwerte keinesfalls übernehmen.
+3. Passwortnormalisierung, binäre AAD-Kodierung, GCM-Nonce-Regeln und Schlüssel-Nutzungsgrenzen festlegen.
+4. SAF-/Random-Access-Backend auf Seek, Write, Flush/Sync, Reopen und Rename prüfen; unsichere Provider-Fähigkeiten müssen fail closed behandelt werden.
+5. Crash-Recovery und Commit-Slots mit gezielter Unterbrechung testen.
+6. Erst nach Sicherheitsreview die Formatversion finalisieren und produktive Vault-Klassen beginnen.
+
+### Unverändert geltende Grenzen
+
+- Branch `development` bleibt aktiv; `main` wurde nicht verändert.
+- Keine produktiven Vault-Klassen und keine Vault-Kryptografie im App-Runtime-Classpath.
+- Package/Application ID und geschützte Lizenz-/Aktivierungsbereiche bleiben unverändert.
