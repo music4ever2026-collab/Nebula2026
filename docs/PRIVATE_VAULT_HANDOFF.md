@@ -233,3 +233,17 @@ Vor Implementierung vorhandene NEBULA-Architektur untersuchen und Schnittstellen
 4. SAF-/Datei-Backend-Prototyp für Seek, Write, Flush/Sync, Reopen und Rename planen; bei nicht unterstützten Provider-Fähigkeiten fail closed.
 5. Crash-Injection für jeden Commit-Schritt und Recovery des vorherigen gültigen Manifests ergänzen.
 6. Erst danach Byteformat finalisieren und Implementierung nach Sicherheitsreview beginnen.
+
+
+## 17. Keyset-Persistenz-Spike – 12.12.2026
+
+- Neuer isolierter Unit-Test ergänzt: Tink-Keyset wird mit separatem AEAD-Wrapping-Key verschlüsselt serialisiert, wieder eingelesen und anschließend zum Streaming-Ver-/Entschlüsseln genutzt.
+- Negativtest ergänzt: Ein anderes Wrapping-Keyset kann das gespeicherte Keyset nicht öffnen.
+- Das ist noch keine produktive Master-Key-Speicherung: Der Wrapping-Key liegt im Test nur im Arbeitsspeicher. Passwort-KDF, portable Schlüsselhülle und Wiederherstellung bleiben offen.
+- Gradle-Abhängigkeiten bleiben `testImplementation`; keine Vault-Kryptografie ist in die App-Laufzeit eingebunden.
+
+### Nächster Prüfpunkt
+
+1. CI-Ergebnis für den neuen Keyset-Persistenztest abwarten und alle Schritte prüfen.
+2. Bei Erfolg den Entwurf der Schlüsselhierarchie (Passwort → Argon2id → KEK → VMK sowie getrennte Daten-Keysets) gegen portable Wiederherstellung und Passwortwechsel prüfen.
+3. Danach SAF-Backend-Prototyp und dessen Provider-Fähigkeiten untersuchen; keine Produktionsschreibvorgänge, bevor Crash-Recovery und sichere Commit-Semantik nachgewiesen sind.
