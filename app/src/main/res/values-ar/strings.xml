@@ -374,4 +374,25 @@
     <string name="license_readonly_note">تعرض هذه الصفحة حالة الترخيص المحفوظة والمتحقق من توقيعها فقط. لا يتم عرض مفتاح الترخيص.</string>
     <string name="edition_personal">شخصي</string>
     <string name="edition_share">مشاركة</string>
+
+    <!-- Backup and restore localization -->
+    <string name="backup_intro">احمِ بيانات NEBULA الشخصية قبل إعادة التثبيت.</string>
+    <string name="backup_created">تم إنشاء النسخة الاحتياطية والتحقق منها. احتفظ بالملف بأمان خارج NEBULA.</string>
+    <string name="backup_create_failed">تعذر إنشاء النسخة الاحتياطية.</string>
+    <string name="backup_rejected">ملف النسخة الاحتياطية غير صالح أو غير مدعوم.</string>
+    <string name="backup_title">النسخ الاحتياطي والاستعادة في NEBULA</string>
+    <string name="backup_includes">تتضمن قوائم تشغيل التلفزيون وNEBULA Live TV وقنوات دليل التلفزيون المفضلة المرتبة ومفضلات الراديو والمتصفح.</string>
+    <string name="backup_excludes">لا تتضمن بيانات EPG القابلة لإعادة التنزيل أو ملفات التخزين المؤقت أو بيانات الترخيص والتفعيل.</string>
+    <string name="backup_create">إنشاء نسخة احتياطية</string>
+    <string name="backup_choose">اختيار نسخة احتياطية</string>
+    <string name="backup_restore_title">استعادة النسخة الاحتياطية؟</string>
+    <string name="backup_restore_description">سيتم استبدال البيانات المحفوظة التالية:\n\n%1$s\n\nتم التحقق من الملف. لن تتغير بيانات الترخيص والإعدادات.</string>
+    <string name="backup_restore_done">اكتملت الاستعادة. أعد تشغيل NEBULA مرة واحدة لكي تعيد جميع الأقسام تحميل البيانات.</string>
+    <string name="backup_restore_failed">فشلت عملية الاستعادة.</string>
+    <string name="backup_restore">استعادة</string>
+    <string name="backup_summary_playlists">قوائم تشغيل التلفزيون: %1$d</string>
+    <string name="backup_summary_live_tv">قنوات التلفزيون المباشر: %1$d</string>
+    <string name="backup_summary_epg">مفضلات دليل التلفزيون: %1$d</string>
+    <string name="backup_summary_radio">مفضلات الراديو: %1$d</string>
+    <string name="backup_summary_browser">مفضلات المتصفح: %1$d</string>
 </resources>
