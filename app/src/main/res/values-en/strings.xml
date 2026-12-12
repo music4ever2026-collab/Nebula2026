@@ -493,4 +493,16 @@
     <string name="media_download_unsupported">HLS/DASH streams cannot currently be saved as individual files.</string>
     <string name="media_download_started">Download started – destination: Downloads/NEBULA</string>
     <string name="media_download_failed">Could not start the download.</string>
+
+    <!-- Equalizer and Bass Lab localization -->
+    <string name="eq_input_headroom_hint">Input level and headroom before Bass Lab and Equalizer</string>
+    <string name="eq_manual_level">MANUAL LEVEL · %1$s dB</string>
+    <string name="eq_limiter_hint">Peak control after the booster · stereo-linked</string>
+    <string name="eq_bass_lab_title">BASS LAB · MOMENTUM 4</string>
+    <string name="eq_bass_lab_hint">Independent bass shaping · in addition to the 6-band EQ</string>
+    <string name="eq_sub_bass">SUB BASS · %1$s dB</string>
+    <string name="eq_bass_body">BASS BODY · %1$s dB</string>
+    <string name="eq_kick_punch">KICK PUNCH · %1$s dB</string>
+    <string name="eq_bass_lab_explainer">Sub Bass provides the low-end foundation · Bass Body adds fullness · Kick Punch emphasizes the kick range. These controls operate independently of the regular EQ bass.</string>
+    <string name="eq_band_count">Band %1$d of %2$d</string>
 </resources>
