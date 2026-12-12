@@ -516,4 +516,10 @@
     <string name="player_error_title">مشكلة في التشغيل</string>
     <string name="player_retry">إعادة المحاولة</string>
     <string name="player_back_to_channel_list">العودة إلى قائمة القنوات</string>
+
+    <!-- Radio accessibility localization -->
+    <string name="radio_results_count">تم العثور على %1$d محطة</string>
+    <string name="radio_dab_background">خلفية فضائية DAB SPACE</string>
+    <string name="radio_station_logo_description">شعار محطة %1$s</string>
+    <string name="radio_placeholder_logo">شعار NEBULA Radio افتراضي</string>
 </resources>
