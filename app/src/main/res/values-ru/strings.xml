@@ -381,4 +381,39 @@
     <string name="backup_summary_epg">Избранное телепрограммы: %1$d</string>
     <string name="backup_summary_radio">Избранное радио: %1$d</string>
     <string name="backup_summary_browser">Избранное браузера: %1$d</string>
+
+    <!-- Diagnostic screen localization -->
+    <string name="diagnostic_no_logs">Журналы пока отсутствуют.</string>
+    <string name="diagnostic_log_open_failed">Не удалось открыть файл журнала.</string>
+    <string name="diagnostic_log_read_failed">Не удалось прочитать файл журнала.</string>
+    <string name="diagnostic_share_subject">NEBULA Stream – журнал диагностики</string>
+    <string name="diagnostic_share_chooser">Поделиться журналами NEBULA</string>
+    <string name="diagnostic_heading">ЦЕНТРАЛЬНАЯ СИСТЕМА ДИАГНОСТИКИ</string>
+    <string name="diagnostic_logging">Общее ведение журнала</string>
+    <string name="diagnostic_storage_hint">Журналы хранятся локально в Downloads/NEBULA.</string>
+    <string name="diagnostic_modules">МОДУЛИ</string>
+    <string name="diagnostic_show">Показать</string>
+    <string name="diagnostic_export_done">Экспорт сохранён в Downloads/NEBULA.</string>
+    <string name="diagnostic_export_empty">Нет журналов для экспорта.</string>
+    <string name="diagnostic_export">Экспорт</string>
+    <string name="diagnostic_share">Поделиться</string>
+    <string name="diagnostic_delete">Удалить</string>
+    <string name="diagnostic_redaction_hint">Пароли, токены и секреты лицензий маскируются перед сохранением.</string>
+    <string name="diagnostic_log_title">Журнал NEBULA</string>
+    <string name="diagnostic_delete_title">Удалить журналы?</string>
+    <string name="diagnostic_delete_description">Центральные журналы диагностики NEBULA будут удалены.</string>
+    <string name="diagnostic_delete_done">Журналы удалены.</string>
+    <string name="diagnostic_module_app">Приложение и навигация</string>
+    <string name="diagnostic_module_crash">Сбои и исключения</string>
+    <string name="diagnostic_module_widgets">Виджеты</string>
+    <string name="diagnostic_module_audio_video">Аудио- и видеоплееры</string>
+    <string name="diagnostic_module_live_tv">Live TV и каналы</string>
+    <string name="diagnostic_module_radio">Интернет-радио</string>
+    <string name="diagnostic_module_browser">Браузер</string>
+    <string name="diagnostic_module_system">Система и производительность</string>
+    <string name="diagnostic_module_epg">EPG</string>
+    <string name="diagnostic_module_bluetooth">Bluetooth</string>
+    <string name="diagnostic_module_playlist">Менеджер плейлистов</string>
+    <string name="diagnostic_module_network">Сеть</string>
+    <string name="diagnostic_module_backup">Резервное копирование</string>
 </resources>
