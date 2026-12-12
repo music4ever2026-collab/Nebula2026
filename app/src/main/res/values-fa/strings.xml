@@ -384,4 +384,25 @@
     <string name="license_readonly_note">این صفحه فقط وضعیت مجوز ذخیره‌شده و تأییدشده با امضا را نمایش می‌دهد. کلید مجوز نمایش داده نمی‌شود.</string>
     <string name="edition_personal">شخصی</string>
     <string name="edition_share">اشتراکی</string>
+
+    <!-- Backup and restore localization -->
+    <string name="backup_intro">پیش از نصب دوباره، از داده‌های شخصی NEBULA محافظت کنید.</string>
+    <string name="backup_created">نسخه پشتیبان ایجاد و بررسی شد. فایل را در مکانی امن خارج از NEBULA نگه دارید.</string>
+    <string name="backup_create_failed">ایجاد نسخه پشتیبان ناموفق بود.</string>
+    <string name="backup_rejected">فایل پشتیبان نامعتبر است یا پشتیبانی نمی‌شود.</string>
+    <string name="backup_title">پشتیبان‌گیری و بازیابی NEBULA</string>
+    <string name="backup_includes">فهرست‌های پخش تلویزیون، NEBULA Live TV، موارد دلخواه راهنمای تلویزیون، رادیو و مرورگر گنجانده شده‌اند.</string>
+    <string name="backup_excludes">داده‌های EPG، فایل‌های حافظه نهان و اطلاعات مجوز یا فعال‌سازی شامل نمی‌شوند.</string>
+    <string name="backup_create">ایجاد نسخه پشتیبان</string>
+    <string name="backup_choose">انتخاب نسخه پشتیبان</string>
+    <string name="backup_restore_title">بازیابی نسخه پشتیبان؟</string>
+    <string name="backup_restore_description">داده‌های ذخیره‌شده زیر جایگزین می‌شوند:\n\n%1$s\n\nفایل بررسی شده است. اطلاعات مجوز و تنظیمات بدون تغییر می‌مانند.</string>
+    <string name="backup_restore_done">بازیابی کامل شد. برای بارگذاری دوباره داده‌ها، NEBULA را راه‌اندازی مجدد کنید.</string>
+    <string name="backup_restore_failed">بازیابی ناموفق بود.</string>
+    <string name="backup_restore">بازیابی</string>
+    <string name="backup_summary_playlists">فهرست‌های پخش تلویزیون: %1$d</string>
+    <string name="backup_summary_live_tv">کانال‌های تلویزیون زنده: %1$d</string>
+    <string name="backup_summary_epg">موارد دلخواه راهنمای تلویزیون: %1$d</string>
+    <string name="backup_summary_radio">موارد دلخواه رادیو: %1$d</string>
+    <string name="backup_summary_browser">موارد دلخواه مرورگر: %1$d</string>
 </resources>
