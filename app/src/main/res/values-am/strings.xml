@@ -525,4 +525,23 @@
     <string name="about_lib_junrar">RAR ማውጣት</string>
     <string name="about_lib_iadb">የADB ማከማቻ ውህደት</string>
     <string name="radio_playback_failed">ማጫወት ማስጀመር አልተቻለም። ሌላ ጣቢያ ይምረጡ ወይም እንደገና ይሞክሩ።</string>
+
+    <!-- Explorer, browser and discovery localization -->
+    <string name="explorer_size_label">መጠን</string>
+    <string name="explorer_calculating">በማስላት ላይ…</string>
+    <string name="explorer_unavailable">አይገኝም</string>
+    <string name="explorer_unknown_date">ያልታወቀ</string>
+    <string name="explorer_adb_open">የADB ማከማቻ ክፈት</string>
+    <string name="explorer_adb_empty">ተጨማሪ የADB ማውጫዎች አይገኙም። የiAdb ፈቃድን እና የገመድ አልባ ማረሚያን ያረጋግጡ።</string>
+    <string name="explorer_compression_level">የመጭመቂያ ደረጃ %1$d · %2$s</string>
+    <string name="explorer_compression_store">ብቻ አስቀምጥ</string>
+    <string name="explorer_compression_fast">ፈጣን</string>
+    <string name="explorer_compression_normal">መደበኛ</string>
+    <string name="explorer_compression_high">ከፍተኛ</string>
+    <string name="explorer_compression_max">ከፍተኛው</string>
+    <string name="explorer_7z_encryption_notice">የተጠቀመው ቤተ-መጽሐፍት የተመሰጠሩ 7z ማህደሮችን መፍጠር አይደግፍም።</string>
+    <string name="explorer_items_count">%1$d ንጥሎች</string>
+    <string name="browser_search_button">ፈልግ</string>
+    <string name="discovery_source_label">ምንጭ: %1$s</string>
+    <string name="discovery_sources_note">ምንጮች: MediathekViewWeb እና DOKsite / Haus des Dokumentarfilms። የDOKsite ግቤቶች ዋናውን ገጽ ይከፍታሉ፤ የሚጫወቱት የተረጋገጡ የዥረት አድራሻዎች ብቻ ናቸው።</string>
 </resources>
