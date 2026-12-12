@@ -491,4 +491,15 @@
     <string name="eq_kick_punch">УДАР БАС-БАРАБАНА · %1$s дБ</string>
     <string name="eq_bass_lab_explainer">Sub Bass задаёт основу низких частот, Bass Body добавляет плотность, Kick Punch подчёркивает область бочки. Эти регуляторы работают независимо от обычного баса эквалайзера.</string>
     <string name="eq_band_count">Полоса %1$d из %2$d</string>
+
+    <!-- Player screen localization -->
+    <string name="player_source_count">Источник %1$d/%2$d</string>
+    <string name="player_stream_name">%1$s · Поток %2$d</string>
+    <string name="player_stop">Стоп</string>
+    <string name="player_aspect_original">Оригинал / Авто</string>
+    <string name="player_aspect_fit">Вписать</string>
+    <string name="player_aspect_fill">Заполнить</string>
+    <string name="player_error_title">Проблема воспроизведения</string>
+    <string name="player_retry">Повторить</string>
+    <string name="player_back_to_channel_list">Назад к списку каналов</string>
 </resources>
