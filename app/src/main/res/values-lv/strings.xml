@@ -492,4 +492,15 @@
     <string name="music_track_count">%1$d ieraksti</string>
     <string name="music_backup_saved">Dublējums saglabāts mapē Downloads/NEBULA.</string>
     <string name="music_export_failed">Mūzikas eksportēšana neizdevās.</string>
+
+    <!-- TV logo and media download localization -->
+    <string name="tv_logo_title">IZVĒLĒTIES TV LOGOTIPU</string>
+    <string name="tv_logo_channel_id">Kanāla ID: %1$s</string>
+    <string name="tv_logo_search">Meklēt logotipus</string>
+    <string name="tv_logo_search_hint">Kanāla nosaukums vai logotipa fails</string>
+    <string name="tv_logo_auto_match">Izmantot automātisko atbilstību</string>
+    <string name="tv_logo_none">Atbilstoši logotipi nav atrasti.</string>
+    <string name="media_download_unsupported">HLS/DASH straumes pašlaik nevar saglabāt kā atsevišķus failus.</string>
+    <string name="media_download_started">Lejupielāde sākta – mērķis: Downloads/NEBULA</string>
+    <string name="media_download_failed">Neizdevās sākt lejupielādi.</string>
 </resources>
