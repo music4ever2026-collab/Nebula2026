@@ -522,4 +522,8 @@
     <string name="radio_dab_background">خلفية فضائية DAB SPACE</string>
     <string name="radio_station_logo_description">شعار محطة %1$s</string>
     <string name="radio_placeholder_logo">شعار NEBULA Radio افتراضي</string>
+
+    <!-- Playlist status localization -->
+    <string name="menu_playlist_channel_count">%1$d قناة</string>
+    <string name="menu_playlist_active">نشط</string>
 </resources>
