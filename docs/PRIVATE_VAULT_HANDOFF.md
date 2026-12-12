@@ -237,9 +237,9 @@ Vor Implementierung vorhandene NEBULA-Architektur untersuchen und Schnittstellen
 
 ## 17. Keyset-Persistenz-Spike – 12.12.2026
 
-- Neuer isolierter Unit-Test ergänzt: Tink-Keyset wird mit separatem AEAD-Wrapping-Key verschlüsselt serialisiert, wieder eingelesen und anschließend zum Streaming-Ver-/Entschlüsseln genutzt.
-- Negativtest ergänzt: Ein anderes Wrapping-Keyset kann das gespeicherte Keyset nicht öffnen.
-- Das ist noch keine produktive Master-Key-Speicherung: Der Wrapping-Key liegt im Test nur im Arbeitsspeicher. Passwort-KDF, portable Schlüsselhülle und Wiederherstellung bleiben offen.
+- Isolierter Tink-Keyset-Persistenztest ergänzt: verschlüsselte Serialisierung, Wiederherstellung und Ablehnung eines falschen Wrapping-Keys.
+- GitHub Actions Run #876 (Commit `5b5a315`) SUCCESS. Run #875 schlug wegen fehlender `AeadConfig.register()`-Initialisierung im Test fehl; Registrierung ergänzt und bestätigt.
+- Der Keyset-Test allein ist noch keine produktive Master-Key-Speicherung. Die vorgeschlagene Passwort-/KEK-/VMK-Hierarchie und der neue Test-Spike stehen in Abschnitt 18.
 - Gradle-Abhängigkeiten bleiben `testImplementation`; keine Vault-Kryptografie ist in die App-Laufzeit eingebunden.
 
 ### Nächster Prüfpunkt
@@ -247,3 +247,48 @@ Vor Implementierung vorhandene NEBULA-Architektur untersuchen und Schnittstellen
 1. CI-Ergebnis für den neuen Keyset-Persistenztest abwarten und alle Schritte prüfen.
 2. Bei Erfolg den Entwurf der Schlüsselhierarchie (Passwort → Argon2id → KEK → VMK sowie getrennte Daten-Keysets) gegen portable Wiederherstellung und Passwortwechsel prüfen.
 3. Danach SAF-Backend-Prototyp und dessen Provider-Fähigkeiten untersuchen; keine Produktionsschreibvorgänge, bevor Crash-Recovery und sichere Commit-Semantik nachgewiesen sind.
+
+
+
+## 18. Schlüsselhierarchie und neuer Test-Spike – 12.12.2026
+
+### Vorgeschlagene portable Schlüsselhierarchie
+
+- Benutzerkennwort (Eingabenormalisierung/UTF-8 muss versioniert festgelegt werden).
+- Argon2id v1.3 + individueller 16-Byte-Salt und begrenzte, versionierte Parameter → 32-Byte KEK.
+- KEK schützt ausschließlich den zufällig erzeugten Tink-VMK-Keyset mit AES-256-GCM über Android/JVM JCA (96-Bit-Nonce, 128-Bit-Tag).
+- VMK-Keyset schützt getrennte Tink-Keysets für Dateiobjekte und Protokollzwecke.
+- Jedes Dateiobjekt erhält einen eigenen Tink Streaming-AEAD-Keyset.
+- Associated Data bindet Umschläge an Formatversion, Vault-ID, Schlüsselzweck und Objekt-ID.
+- Passwortwechsel soll nur den VMK-Umschlag mit neuem Salt/KEK erneuern; Dateien und Objekt-Keysets bleiben unverändert.
+- Android-Keystore/Biometrie ist nur optionaler lokaler Komfortzugang. Die portable Wiederherstellung bleibt über Containerdatei + Benutzerkennwort möglich.
+
+Details und Grenzen stehen in docs/PRIVATE_VAULT_FORMAT_SPEC.md, Abschnitt 18. Die Hierarchie ist noch ein Entwurf, keine Produktionsfreigabe.
+
+### Test-Spike ergänzt
+
+Der Test passwordDerivedKekWrapsVmkAndVmkWrapsObjectKeyset prüft:
+- Argon2id-Test-KEK verpackt den zufälligen VMK-Keyset über einen JCA-AES-GCM-Adapter.
+- Korrektes Passwort stellt VMK wieder her; falsches Passwort wird abgewiesen.
+- VMK verpackt einen separaten Streaming-AEAD-Datei-Keyset.
+- Wiederhergestellter Datei-Keyset besteht den Stream-Roundtrip.
+- Falscher Objektkontext wird abgewiesen.
+
+Der Testadapter delegiert AES-GCM an JCA; er implementiert keine eigene AES-/GCM-Primitive. Die Argon2id-Testparameter bleiben absichtlich schwache Smoke-Test-Werte (1 Iteration, 8 MiB), ausdrücklich keine Produktionsparameter.
+
+### Nächste Schritte
+
+1. CI für den neuen Test-Spike prüfen und eventuelle Fehler korrigieren.
+2. JCA AES-GCM/Tink auf API 26 und aktuellen Android-Geräten testen.
+3. Argon2id-Parameter auf realen Zielgeräten benchmarken; Headerwerte strikt begrenzen.
+4. Passwortnormalisierung, binäre AAD-Kodierung, GCM-Nonce-Regeln und Schlüssel-Nutzungsgrenzen festlegen.
+5. Tests für Passwortwechsel, manipulierten Header, falsche Vault-ID und beschädigten Umschlag ergänzen.
+6. Danach SAF-/Random-Access-Backend und Crash-Recovery-Spike fortsetzen.
+7. Keine Produktions-Vault-Klassen und keine Laufzeit-Kryptoabhängigkeiten vor Abschluss der Sicherheitsprüfung.
+
+### Aktueller Stand nach diesem Arbeitspaket
+
+- Aktiver Branch bleibt development; main wurde nicht verändert.
+- Keine produktiven Vault-Klassen, keine Manifeständerungen, keine Änderung an Package/Application ID.
+- Tink und Bouncy Castle bleiben testImplementation; keine Vault-Kryptografie ist in die App-Laufzeit eingebunden.
+- Neue Test- und Dokumentationsänderungen müssen noch durch den aktuellen GitHub Actions Run bestätigt werden.
