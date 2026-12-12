@@ -374,4 +374,25 @@
     <string name="license_readonly_note">Cette page affiche uniquement l’état de licence enregistré et vérifié par signature. La clé de licence n’est pas affichée.</string>
     <string name="edition_personal">Personnel</string>
     <string name="edition_share">Partage</string>
+
+    <!-- Backup and restore localization -->
+    <string name="backup_intro">Protégez vos données personnelles NEBULA avant une réinstallation.</string>
+    <string name="backup_created">La sauvegarde a été créée et vérifiée. Conservez le fichier en lieu sûr, hors de NEBULA.</string>
+    <string name="backup_create_failed">La sauvegarde n’a pas pu être créée.</string>
+    <string name="backup_rejected">Le fichier de sauvegarde est invalide ou non pris en charge.</string>
+    <string name="backup_title">Sauvegarde et restauration NEBULA</string>
+    <string name="backup_includes">Contient les playlists TV, NEBULA Live TV, les favoris triés du guide TV, les favoris radio et navigateur.</string>
+    <string name="backup_excludes">Les données EPG récupérables, les fichiers cache et les données de licence ou d’activation ne sont pas inclus.</string>
+    <string name="backup_create">Créer une sauvegarde</string>
+    <string name="backup_choose">Choisir une sauvegarde</string>
+    <string name="backup_restore_title">Restaurer la sauvegarde ?</string>
+    <string name="backup_restore_description">Les données enregistrées suivantes seront remplacées :\n\n%1$s\n\nLe fichier a été vérifié. Les licences et les paramètres restent inchangés.</string>
+    <string name="backup_restore_done">Restauration terminée. Redémarrez NEBULA pour recharger les données dans toutes les sections.</string>
+    <string name="backup_restore_failed">Échec de la restauration.</string>
+    <string name="backup_restore">Restaurer</string>
+    <string name="backup_summary_playlists">Playlists TV : %1$d</string>
+    <string name="backup_summary_live_tv">Chaînes TV en direct : %1$d</string>
+    <string name="backup_summary_epg">Favoris du guide TV : %1$d</string>
+    <string name="backup_summary_radio">Favoris radio : %1$d</string>
+    <string name="backup_summary_browser">Favoris du navigateur : %1$d</string>
 </resources>
