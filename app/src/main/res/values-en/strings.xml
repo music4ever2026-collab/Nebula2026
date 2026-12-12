@@ -516,4 +516,10 @@
     <string name="player_error_title">Playback problem</string>
     <string name="player_retry">Try again</string>
     <string name="player_back_to_channel_list">Back to channel list</string>
+
+    <!-- Radio accessibility localization -->
+    <string name="radio_results_count">%1$d stations found</string>
+    <string name="radio_dab_background">DAB SPACE space background</string>
+    <string name="radio_station_logo_description">Station logo for %1$s</string>
+    <string name="radio_placeholder_logo">NEBULA radio placeholder logo</string>
 </resources>
