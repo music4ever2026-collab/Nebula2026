@@ -644,4 +644,8 @@
     <string name="explorer_status_clipboard_copied">%1$d élément(s) copié(s). Choisissez le dossier de destination puis appuyez sur Coller.</string>
     <string name="explorer_status_directory_size_failed">Impossible de calculer la taille complète du dossier.</string>
     <string name="explorer_editor_text_utf8">Éditeur de texte · UTF-8</string>
+    <string name="private_browser_error_unsupported_link">Ce navigateur ne peut ouvrir que les liens HTTP et HTTPS.</string>
+    <string name="private_browser_error_page_load">Impossible de charger la page (code d’erreur %1$d).</string>
+    <string name="private_browser_error_server_response">Réponse du serveur : HTTP %1$d %2$s</string>
+    <string name="private_browser_error_ssl">La connexion sécurisée a été refusée, car le certificat SSL de la page est invalide.</string>
 </resources>
