@@ -559,4 +559,8 @@
     <string name="discovery_source_label">Source : %1$s</string>
     <string name="discovery_sources_note">Sources : MediathekViewWeb et DOKsite / Haus des Dokumentarfilms. Les entrées DOKsite ouvrent la page d’origine ; seules les adresses de flux vérifiées sont lues.</string>
     <string name="alarm_notification_title">NEBULA – Réveil radio</string>
+    <string name="discovery_initial_status">Recherche dans la collection MediathekView germanophone.</string>
+    <string name="discovery_no_results">Aucun programme correspondant trouvé. Essayez un autre terme.</string>
+    <string name="discovery_results_count">%1$d programmes trouvés – lancez les tests de flux si nécessaire.</string>
+    <string name="discovery_search_failed">Échec de la recherche.</string>
 </resources>
