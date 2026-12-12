@@ -512,4 +512,16 @@
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">Каналов: %1$d</string>
     <string name="menu_playlist_active">активный</string>
+
+    <!-- Open-source acknowledgement descriptions -->
+    <string name="about_lib_androidx">Компоненты платформы Android и инструменты интерфейса</string>
+    <string name="about_lib_media3">Воспроизведение медиа и медиасеансы</string>
+    <string name="about_lib_room">Основа локальной базы данных</string>
+    <string name="about_lib_coil">Загрузка изображений</string>
+    <string name="about_lib_libvlc">Альтернативный движок воспроизведения медиа</string>
+    <string name="about_lib_compress">Поддержка архивов 7z</string>
+    <string name="about_lib_xz">Поддержка сжатия LZMA2</string>
+    <string name="about_lib_zip4j">Архивы ZIP и шифрование AES</string>
+    <string name="about_lib_junrar">Извлечение RAR</string>
+    <string name="about_lib_iadb">Интеграция хранилища ADB</string>
 </resources>
