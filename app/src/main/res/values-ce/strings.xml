@@ -512,4 +512,16 @@
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">%1$d каналаш</string>
     <string name="menu_playlist_active">активни</string>
+
+    <!-- Open-source acknowledgement descriptions -->
+    <string name="about_lib_androidx">Android платформи компонентш а интерфейс инструментш а</string>
+    <string name="about_lib_media3">Медиа плейбек а медиа сесси а</string>
+    <string name="about_lib_room">Локальни база даннан фундамент</string>
+    <string name="about_lib_coil">Сурт дӀаяхьа</string>
+    <string name="about_lib_libvlc">Альтернативни медиа плейбек движок</string>
+    <string name="about_lib_compress">7z архиваш тӀехьажар</string>
+    <string name="about_lib_xz">LZMA2 компресси тӀехьажар</string>
+    <string name="about_lib_zip4j">ZIP архивш а AES шифрировани а</string>
+    <string name="about_lib_junrar">RAR дӀадаккхар</string>
+    <string name="about_lib_iadb">ADB хранилище интеграци</string>
 </resources>
