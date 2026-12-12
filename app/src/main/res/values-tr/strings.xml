@@ -637,11 +637,11 @@
     <string name="explorer_status_storage_denied">Doğrudan erişim mümkün değil. Lütfen istediğiniz klasöre erişim izni verin.</string>
     <string name="explorer_status_operation_success">%1$s tamamlandı.</string>
     <string name="explorer_status_operation_failed">%1$s başarısız oldu.</string>
-    <string name="explorer_status_file_too_large">Dosya 2 MB'tan büyük. Belleği korumak için büyük dosyalar düzenleyicide açılmaz.</string>
+    <string name="explorer_status_file_too_large">Dosya 2 MB\'tan büyük. Belleği korumak için büyük dosyalar düzenleyicide açılmaz.</string>
     <string name="explorer_status_file_open_failed">Dosya açılamadı.</string>
     <string name="explorer_status_preview_unavailable">Bu dosya türü için yerleşik önizleme yok: %1$s</string>
     <string name="explorer_status_adb_failed">ADB depolama konumları alınamadı.</string>
-    <string name="explorer_status_clipboard_copied">%1$d öğe panoya kopyalandı. Hedef klasörü seçip Yapıştır'a dokunun.</string>
+    <string name="explorer_status_clipboard_copied">%1$d öğe panoya kopyalandı. Hedef klasörü seçip Yapıştır\'a dokunun.</string>
     <string name="explorer_status_directory_size_failed">Klasörün toplam boyutu belirlenemedi.</string>
     <string name="explorer_editor_text_utf8">Metin düzenleyici · UTF-8</string>
 </resources>
