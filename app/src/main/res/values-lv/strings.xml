@@ -573,4 +573,18 @@
     <string name="discovery_no_results">Atbilstoši raidījumi nav atrasti. Izmēģiniet citu vārdu.</string>
     <string name="discovery_results_count">Atrasti %1$d raidījumi — ja nepieciešams, sāciet straumes pārbaudi.</string>
     <string name="discovery_search_failed">Meklēšana neizdevās.</string>
+    <string name="action_ok">Labi</string>
+    <string name="discovery_category_science">Zinātne</string>
+    <string name="discovery_category_space">Kosmoss</string>
+    <string name="discovery_category_ufo">NLO un citplanētieši</string>
+    <string name="discovery_category_mystery">Noslēpumi</string>
+    <string name="discovery_category_secret_places">Slepenas vietas</string>
+    <string name="discovery_category_history">Vēsture</string>
+    <string name="discovery_category_nature_oceans">Daba un okeāni</string>
+    <string name="discovery_category_technology">Tehnoloģijas</string>
+    <string name="discovery_category_reports">Dokumentālās filmas</string>
+    <string name="discovery_category_true_crime">Patiesi noziegumi</string>
+    <string name="discovery_unknown_title">Bez nosaukuma</string>
+    <string name="discovery_duration_minutes">%1$d min</string>
+    <string name="widget_timer_title">NEBULA %1$s · MIEGA TAIMERIS</string>
 </resources>

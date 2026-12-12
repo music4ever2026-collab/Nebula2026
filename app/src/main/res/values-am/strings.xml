@@ -549,4 +549,18 @@
     <string name="discovery_no_results">ተዛማጅ ፕሮግራሞች አልተገኙም። ሌላ ቃል ይሞክሩ።</string>
     <string name="discovery_results_count">%1$d ፕሮግራሞች ተገኝተዋል – ካስፈለገ የስትሪም ሙከራዎችን ያስጀምሩ።</string>
     <string name="discovery_search_failed">ፍለጋው አልተሳካም።</string>
+    <string name="action_ok">እሺ</string>
+    <string name="discovery_category_science">ሳይንስ</string>
+    <string name="discovery_category_space">ህዋ</string>
+    <string name="discovery_category_ufo">UFO እና እንግዳ ፍጥረታት</string>
+    <string name="discovery_category_mystery">ምስጢር</string>
+    <string name="discovery_category_secret_places">ሚስጥራዊ ቦታዎች</string>
+    <string name="discovery_category_history">ታሪክ</string>
+    <string name="discovery_category_nature_oceans">ተፈጥሮ እና ውቅያኖሶች</string>
+    <string name="discovery_category_technology">ቴክኖሎጂ</string>
+    <string name="discovery_category_reports">ዘጋቢ ፊልሞች</string>
+    <string name="discovery_category_true_crime">እውነተኛ ወንጀል</string>
+    <string name="discovery_unknown_title">ርዕስ የለም</string>
+    <string name="discovery_duration_minutes">%1$d ደቂቃ</string>
+    <string name="widget_timer_title">NEBULA %1$s · የእንቅልፍ ቆጣሪ</string>
 </resources>

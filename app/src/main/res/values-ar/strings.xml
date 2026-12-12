@@ -563,4 +563,18 @@
     <string name="discovery_no_results">لم يتم العثور على مواد مطابقة. جرّب عبارة أخرى.</string>
     <string name="discovery_results_count">تم العثور على %1$d مادة – يمكنك بدء اختبار البث عند الحاجة.</string>
     <string name="discovery_search_failed">فشل البحث.</string>
+    <string name="action_ok">موافق</string>
+    <string name="discovery_category_science">العلوم</string>
+    <string name="discovery_category_space">الفضاء</string>
+    <string name="discovery_category_ufo">الأجسام الطائرة والكائنات الفضائية</string>
+    <string name="discovery_category_mystery">الغموض</string>
+    <string name="discovery_category_secret_places">أماكن سرية</string>
+    <string name="discovery_category_history">التاريخ</string>
+    <string name="discovery_category_nature_oceans">الطبيعة والمحيطات</string>
+    <string name="discovery_category_technology">التكنولوجيا</string>
+    <string name="discovery_category_reports">أفلام وثائقية</string>
+    <string name="discovery_category_true_crime">جرائم حقيقية</string>
+    <string name="discovery_unknown_title">بلا عنوان</string>
+    <string name="discovery_duration_minutes">%1$d دقيقة</string>
+    <string name="widget_timer_title">مؤقت نوم NEBULA · %1$s</string>
 </resources>

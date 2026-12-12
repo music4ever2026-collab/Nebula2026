@@ -549,4 +549,18 @@
     <string name="discovery_no_results">ДогӀуш йолу материалаш яц. Кхин термин хьажа.</string>
     <string name="discovery_results_count">%1$d материал карийна — хьажа деза, стримаш талла.</string>
     <string name="discovery_search_failed">Лахар кхиамца далийна дац.</string>
+    <string name="action_ok">ХӀаъ</string>
+    <string name="discovery_category_science">Ӏилма</string>
+    <string name="discovery_category_space">Космос</string>
+    <string name="discovery_category_ufo">НЛО а, кхин йолу дуьненан хӀуманаш</string>
+    <string name="discovery_category_mystery">Секреташ</string>
+    <string name="discovery_category_secret_places">Дика ца хууш меттигаш</string>
+    <string name="discovery_category_history">Истори</string>
+    <string name="discovery_category_nature_oceans">ТабигӀат а, океанаш а</string>
+    <string name="discovery_category_technology">Технологи</string>
+    <string name="discovery_category_reports">Документальни фильмаш</string>
+    <string name="discovery_category_true_crime">Бакъдерг йолу къинош</string>
+    <string name="discovery_unknown_title">ЦӀе йоцу</string>
+    <string name="discovery_duration_minutes">%1$d минут</string>
+    <string name="widget_timer_title">NEBULA %1$s · Сона таймер</string>
 </resources>

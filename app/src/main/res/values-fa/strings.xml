@@ -573,4 +573,18 @@
     <string name="discovery_no_results">موردی مطابق پیدا نشد. عبارت دیگری را امتحان کنید.</string>
     <string name="discovery_results_count">%1$d برنامه پیدا شد — در صورت نیاز آزمون پخش را آغاز کنید.</string>
     <string name="discovery_search_failed">جست‌وجو ناموفق بود.</string>
+    <string name="action_ok">تأیید</string>
+    <string name="discovery_category_science">علم</string>
+    <string name="discovery_category_space">فضا</string>
+    <string name="discovery_category_ufo">یوفو و موجودات فرازمینی</string>
+    <string name="discovery_category_mystery">رازآلود</string>
+    <string name="discovery_category_secret_places">مکان‌های مخفی</string>
+    <string name="discovery_category_history">تاریخ</string>
+    <string name="discovery_category_nature_oceans">طبیعت و اقیانوس‌ها</string>
+    <string name="discovery_category_technology">فناوری</string>
+    <string name="discovery_category_reports">مستندها</string>
+    <string name="discovery_category_true_crime">جنایت واقعی</string>
+    <string name="discovery_unknown_title">بدون عنوان</string>
+    <string name="discovery_duration_minutes">%1$d دقیقه</string>
+    <string name="widget_timer_title">تایمر خواب NEBULA · %1$s</string>
 </resources>

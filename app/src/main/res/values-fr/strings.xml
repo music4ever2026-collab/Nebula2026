@@ -563,4 +563,18 @@
     <string name="discovery_no_results">Aucun programme correspondant trouvé. Essayez un autre terme.</string>
     <string name="discovery_results_count">%1$d programmes trouvés – lancez les tests de flux si nécessaire.</string>
     <string name="discovery_search_failed">Échec de la recherche.</string>
+    <string name="action_ok">OK</string>
+    <string name="discovery_category_science">Sciences</string>
+    <string name="discovery_category_space">Espace</string>
+    <string name="discovery_category_ufo">OVNI et extraterrestres</string>
+    <string name="discovery_category_mystery">Mystère</string>
+    <string name="discovery_category_secret_places">Lieux secrets</string>
+    <string name="discovery_category_history">Histoire</string>
+    <string name="discovery_category_nature_oceans">Nature et océans</string>
+    <string name="discovery_category_technology">Technologie</string>
+    <string name="discovery_category_reports">Documentaires</string>
+    <string name="discovery_category_true_crime">True Crime</string>
+    <string name="discovery_unknown_title">Sans titre</string>
+    <string name="discovery_duration_minutes">%1$d min</string>
+    <string name="widget_timer_title">NEBULA %1$s · MINUTEUR DE VEILLE</string>
 </resources>

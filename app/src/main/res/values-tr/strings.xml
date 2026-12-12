@@ -563,4 +563,18 @@
     <string name="discovery_no_results">Eşleşen içerik bulunamadı. Başka bir terim deneyin.</string>
     <string name="discovery_results_count">%1$d içerik bulundu – gerekirse akış testlerini başlatın.</string>
     <string name="discovery_search_failed">Arama başarısız oldu.</string>
+    <string name="action_ok">Tamam</string>
+    <string name="discovery_category_science">Bilim</string>
+    <string name="discovery_category_space">Uzay</string>
+    <string name="discovery_category_ufo">UFO ve uzaylılar</string>
+    <string name="discovery_category_mystery">Gizem</string>
+    <string name="discovery_category_secret_places">Gizli yerler</string>
+    <string name="discovery_category_history">Tarih</string>
+    <string name="discovery_category_nature_oceans">Doğa ve okyanuslar</string>
+    <string name="discovery_category_technology">Teknoloji</string>
+    <string name="discovery_category_reports">Belgeseller</string>
+    <string name="discovery_category_true_crime">Gerçek suç</string>
+    <string name="discovery_unknown_title">Başlıksız</string>
+    <string name="discovery_duration_minutes">%1$d dk</string>
+    <string name="widget_timer_title">NEBULA %1$s · UYKU ZAMANLAYICISI</string>
 </resources>

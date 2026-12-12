@@ -172,7 +172,7 @@ internal object DocumentaryDiscoveryRepository {
                     val stream = sequenceOf("url_video_hd", "url_video", "url_video_low")
                         .map { row.optString(it) }.firstOrNull { it.startsWith("http") }.orEmpty()
                     if (stream.isBlank()) return@mapNotNull null
-                    val title = row.optString("title").ifBlank { "Ohne Titel" }
+                    val title = row.optString("title").ifBlank { "" }
                     DocumentaryItem(
                         title = title,
                         topic = row.optString("topic"),
@@ -240,24 +240,24 @@ internal fun NebulaDiscoveryScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf("Medien") }
+    var selectedCategory by remember { mutableStateOf("media") }
     var results by remember { mutableStateOf<List<DocumentaryItem>>(emptyList()) }
     var checks by remember { mutableStateOf<Map<String, StreamCheckResult>>(emptyMap()) }
     var searching by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf(context.getString(R.string.discovery_initial_status)) }
 
     val categories = listOf(
-        stringResource(R.string.menu_media) to stringResource(R.string.discovery_search_hint),
-        "Wissenschaft" to "Wissenschaft Forschung",
-        "Weltraum" to "Weltraum Universum Astronomie",
-        "UFO & Aliens" to "UFO UAP Aliens außerirdisches Leben",
-        "Mystery" to "Mystery Geister paranormal unerklärlich",
-        "Geheime Orte" to "Area 51 Geheimprojekte Militärbasis",
-        "Geschichte" to "Geschichte Archäologie alte Zivilisationen",
-        "Natur & Ozeane" to "Natur Tierwelt Tiefsee Ozeane",
-        "Technik" to "Technik Forschung Zukunft",
-        "Reportagen" to "Reportage Hintergrund",
-        "True Crime" to "True Crime Kriminalfall"
+        Triple("media", stringResource(R.string.menu_media), stringResource(R.string.discovery_search_hint)),
+        Triple("science", stringResource(R.string.discovery_category_science), "Wissenschaft Forschung"),
+        Triple("space", stringResource(R.string.discovery_category_space), "Weltraum Universum Astronomie"),
+        Triple("ufo", stringResource(R.string.discovery_category_ufo), "UFO UAP Aliens außerirdisches Leben"),
+        Triple("mystery", stringResource(R.string.discovery_category_mystery), "Mystery Geister paranormal unerklärlich"),
+        Triple("secret_places", stringResource(R.string.discovery_category_secret_places), "Area 51 Geheimprojekte Militärbasis"),
+        Triple("history", stringResource(R.string.discovery_category_history), "Geschichte Archäologie alte Zivilisationen"),
+        Triple("nature_oceans", stringResource(R.string.discovery_category_nature_oceans), "Natur Tierwelt Tiefsee Ozeane"),
+        Triple("technology", stringResource(R.string.discovery_category_technology), "Technik Forschung Zukunft"),
+        Triple("reports", stringResource(R.string.discovery_category_reports), "Reportage Hintergrund"),
+        Triple("true_crime", stringResource(R.string.discovery_category_true_crime), "True Crime Kriminalfall")
     )
 
     fun runSearch(term: String) {
@@ -305,15 +305,15 @@ internal fun NebulaDiscoveryScreen(
                     enabled = !searching && query.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(containerColor = DiscoveryBlue, contentColor = Color.Black)
                 ) { Text(if (searching) stringResource(R.string.discovery_searching) else stringResource(R.string.action_search)) }
-                TextButton(onClick = { query = ""; selectedCategory = "Medien"; runSearch("") }) {
+                TextButton(onClick = { query = ""; selectedCategory = "media"; runSearch("") }) {
                     Text(stringResource(R.string.discovery_reset), color = DiscoveryBlue)
                 }
             }
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                items(categories) { (label, term) ->
+                items(categories) { (categoryId, label, term) ->
                     FilterChip(
-                        selected = selectedCategory == label,
-                        onClick = { selectedCategory = label; query = term; runSearch(term) },
+                        selected = selectedCategory == categoryId,
+                        onClick = { selectedCategory = categoryId; query = term; runSearch(term) },
                         label = { Text(label) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = DiscoveryBlue,
@@ -338,8 +338,8 @@ internal fun NebulaDiscoveryScreen(
                             shape = RoundedCornerShape(13.dp)
                         ) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(item.title, color = Color.White, fontWeight = FontWeight.SemiBold)
-                                Text(listOf(item.channel, item.topic, durationLabel(item.durationSeconds))
+                                Text(item.title.ifBlank { stringResource(R.string.discovery_unknown_title) }, color = Color.White, fontWeight = FontWeight.SemiBold)
+                                Text(listOf(item.channel, item.topic, if (item.durationSeconds > 0) stringResource(R.string.discovery_duration_minutes, item.durationSeconds / 60) else "")
                                     .filter { it.isNotBlank() }.joinToString("  •  "),
                                     color = DiscoveryBlue, style = MaterialTheme.typography.labelSmall)
                                 if (item.description.isNotBlank()) {
@@ -391,5 +391,4 @@ internal fun NebulaDiscoveryScreen(
     }
 }
 
-private fun durationLabel(seconds: Int): String =
-    if (seconds <= 0) "" else "${seconds / 60} Min."
+

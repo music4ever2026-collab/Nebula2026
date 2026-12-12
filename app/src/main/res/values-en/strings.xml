@@ -563,4 +563,18 @@
     <string name="discovery_no_results">No matching programmes found. Try a different term.</string>
     <string name="discovery_results_count">%1$d programmes found – run stream tests if needed.</string>
     <string name="discovery_search_failed">Search failed.</string>
+    <string name="action_ok">OK</string>
+    <string name="discovery_category_science">Science</string>
+    <string name="discovery_category_space">Space</string>
+    <string name="discovery_category_ufo">UFOs &amp; Aliens</string>
+    <string name="discovery_category_mystery">Mystery</string>
+    <string name="discovery_category_secret_places">Secret Places</string>
+    <string name="discovery_category_history">History</string>
+    <string name="discovery_category_nature_oceans">Nature &amp; Oceans</string>
+    <string name="discovery_category_technology">Technology</string>
+    <string name="discovery_category_reports">Documentaries</string>
+    <string name="discovery_category_true_crime">True Crime</string>
+    <string name="discovery_unknown_title">Untitled</string>
+    <string name="discovery_duration_minutes">%1$d min</string>
+    <string name="widget_timer_title">NEBULA %1$s · SLEEP TIMER</string>
 </resources>

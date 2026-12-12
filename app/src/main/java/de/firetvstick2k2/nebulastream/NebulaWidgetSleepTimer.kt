@@ -89,7 +89,7 @@ class NebulaWidgetSleepTimerActivity : Activity() {
 
     private fun showTimerDialog() {
         val state = NebulaWidgetSleepTimer.state(this, type)
-        val title = "NEBULA " + type.label + " · SLEEP TIMER"
+        val title = getString(R.string.widget_timer_title, if (type == WidgetPlayback.MP3) getString(R.string.player_mp3) else getString(R.string.radio_title))
         if (state.active) {
             AlertDialog.Builder(this).setTitle(title)
                 .setMessage(getString(R.string.widget_timer_remaining, NebulaWidgetSleepTimer.formatRemaining(state.remaining)))

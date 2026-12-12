@@ -274,9 +274,9 @@ class NebulaRadioFavoritePickerActivity : Activity() {
         val favorites = readRadioWidgetFavorites(this)
         NebulaWidgetLog.write(this, "RADIO_PICKER", "opened favoritesCount=${favorites.size}")
         if (favorites.isEmpty()) {
-            AlertDialog.Builder(this).setTitle("NEBULA RADIO")
+            AlertDialog.Builder(this).setTitle(R.string.radio_title)
                 .setMessage(R.string.radio_no_favorites_saved)
-                .setPositiveButton("OK") { _, _ -> finish() }
+                .setPositiveButton(R.string.action_ok) { _, _ -> finish() }
                 .setOnCancelListener { finish() }.show()
             return
         }

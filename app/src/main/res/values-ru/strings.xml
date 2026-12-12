@@ -549,4 +549,18 @@
     <string name="discovery_no_results">Подходящие материалы не найдены. Попробуйте другой запрос.</string>
     <string name="discovery_results_count">Найдено материалов: %1$d — при необходимости запустите проверку потоков.</string>
     <string name="discovery_search_failed">Не удалось выполнить поиск.</string>
+    <string name="action_ok">ОК</string>
+    <string name="discovery_category_science">Наука</string>
+    <string name="discovery_category_space">Космос</string>
+    <string name="discovery_category_ufo">НЛО и пришельцы</string>
+    <string name="discovery_category_mystery">Тайны</string>
+    <string name="discovery_category_secret_places">Тайные места</string>
+    <string name="discovery_category_history">История</string>
+    <string name="discovery_category_nature_oceans">Природа и океаны</string>
+    <string name="discovery_category_technology">Технологии</string>
+    <string name="discovery_category_reports">Документальные фильмы</string>
+    <string name="discovery_category_true_crime">Настоящие преступления</string>
+    <string name="discovery_unknown_title">Без названия</string>
+    <string name="discovery_duration_minutes">%1$d мин</string>
+    <string name="widget_timer_title">NEBULA %1$s · ТАЙМЕР СНА</string>
 </resources>

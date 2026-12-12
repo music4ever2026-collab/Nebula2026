@@ -227,7 +227,7 @@ class NebulaMp3PlaylistPickerActivity : Activity() {
         if (playlists.isEmpty()) {
             AlertDialog.Builder(this).setTitle("NEBULA · MP3")
                 .setMessage(getString(R.string.player_no_playlists))
-                .setPositiveButton("OK") { _, _ -> finish() }.setOnCancelListener { finish() }.show()
+                .setPositiveButton(R.string.action_ok) { _, _ -> finish() }.setOnCancelListener { finish() }.show()
             return
         }
 
@@ -283,7 +283,7 @@ class NebulaMp3PlaylistPickerActivity : Activity() {
         if (tracks.isEmpty()) {
             AlertDialog.Builder(this).setTitle(getString(R.string.mp3_playlist_unavailable))
                 .setMessage(getString(R.string.mp3_playlist_unreadable))
-                .setPositiveButton("OK") { _, _ -> finish() }.show()
+                .setPositiveButton(R.string.action_ok) { _, _ -> finish() }.show()
             return
         }
         val future = MediaController.Builder(this,

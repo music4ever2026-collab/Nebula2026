@@ -573,4 +573,18 @@
     <string name="discovery_no_results">Keine passenden Beiträge gefunden. Probiere einen anderen Begriff.</string>
     <string name="discovery_results_count">%1$d Beiträge gefunden – Streamtests bei Bedarf starten.</string>
     <string name="discovery_search_failed">Suche fehlgeschlagen.</string>
+    <string name="action_ok">OK</string>
+    <string name="discovery_category_science">Wissenschaft</string>
+    <string name="discovery_category_space">Weltraum</string>
+    <string name="discovery_category_ufo">UFO &amp; Aliens</string>
+    <string name="discovery_category_mystery">Mystery</string>
+    <string name="discovery_category_secret_places">Geheime Orte</string>
+    <string name="discovery_category_history">Geschichte</string>
+    <string name="discovery_category_nature_oceans">Natur &amp; Ozeane</string>
+    <string name="discovery_category_technology">Technik</string>
+    <string name="discovery_category_reports">Reportagen</string>
+    <string name="discovery_category_true_crime">True Crime</string>
+    <string name="discovery_unknown_title">Ohne Titel</string>
+    <string name="discovery_duration_minutes">%1$d Min.</string>
+    <string name="widget_timer_title">NEBULA %1$s · SCHLAF-TIMER</string>
 </resources>

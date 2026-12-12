@@ -260,3 +260,13 @@ The focused source review identified further candidates that still need contextu
 - `DiscoveryScreen.kt`: category names/search labels, fallback title, and stream-check status/error text.
 - `NebulaSleepTimer.kt`: visible `NEBULA SLEEP TIMER` heading (confirm whether it is intentionally branded or should be localized).
 - `NebulaMp3Widget.kt` and `NebulaRadioWidget.kt`: picker dialog headings and generic `OK` actions; confirm whether existing localized action resources can be reused.
+
+
+## Batched Discovery and widget localization – 2026-12-12
+
+- Localized all Discovery category labels in all ten languages; internal search terms remain unchanged so provider queries retain their established behavior.
+- Localized the Discovery fallback title and duration unit.
+- Localized the MP3 and Radio widget picker confirmation buttons, the empty Radio picker title, and the widget sleep-timer title.
+- Kept product names and provider identifiers intact; no package/application IDs or playback behavior changed.
+- Structural validation after this batch: 558 string keys in each locale, zero duplicate keys, zero missing/extra keys, and zero format-placeholder mismatches.
+- This validates resource parity only; translations still require native-speaker review and runtime RTL/device checks.
