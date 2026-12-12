@@ -279,7 +279,7 @@ The focused source review identified further candidates that still need contextu
 - [x] Localized remaining music-library folder/playlist labels and playlist track count; reused the existing translated playlist creation label.
 - [x] Replaced the MP3 widget's hardcoded dialog heading with the localized MP3 player label.
 - [x] Reworked Discovery stream-check results to typed statuses and localized all user-facing outcomes (protocol restriction, HTTP status, invalid HLS response, reachable HLS/video and connection failure). Raw exception messages are no longer shown to users.
-- [x] Added 17 missing string resources to all 10 locale files (German, English, Arabic, French, Turkish, Amharic, Russian, Chechen, Persian, Latvian). The existing `music_create_playlist` resource was reused.
+- [x] Added 24 missing string resources to all 10 locale files (17 in the main sweep plus 7 Private Space PIN-flow labels and validation messages) (German, English, Arabic, French, Turkish, Amharic, Russian, Chechen, Persian, Latvian). The existing `music_create_playlist` resource was reused.
 - [ ] Native-speaker review remains recommended, especially for Chechen and Amharic; device/runtime checks for RTL and narrow layouts remain outstanding.
 
 This pass targets the previously identified hardcoded strings and Discovery stream feedback. Brand names, product identifiers, technical labels, numeric media formats and search-provider query terms remain unchanged intentionally. Structural resource parity does not by itself prove every app surface is fully localized; further repository-wide review and runtime testing are still required.
