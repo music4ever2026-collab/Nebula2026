@@ -1,0 +1,299 @@
+# NEBULA Vault – Containerformat und Sicherheitsarchitektur
+
+**Dokumentstatus:** Technischer Architekturentwurf – vor Implementierung zu validieren  
+**Stand:** 12.12.2026  
+**Repository:** `music4ever2026-collab/Nebula2026`  
+**Zielbranch:** `development`  
+**Ausgangs-Head:** `b6bcac97968cda32e3d8b39eb7e5d5a0922b1bbd`  
+**Containername:** `nebula.nfault`  
+**Implementierungsstatus:** Nicht implementiert. Dieses Dokument legt Architekturentscheidungen und notwendige technische Prüfungen fest.
+
+---
+
+## 1. Ziel und nicht verhandelbare Eigenschaften
+
+NEBULA Vault ist ein portabler, verschlüsselter Dateicontainer in genau einer Datei. Die Datei muss kopiert und außerhalb der App gesichert werden können. Nach einer NEBULA-Neuinstallation oder auf einem anderen kompatiblen Android-Gerät muss der Container ausschließlich mit dem Benutzerkennwort wiederherstellbar sein.
+
+Verbindliche Eigenschaften:
+
+- Keine Abhängigkeit von einem ausschließlich lokal vorhandenen Android-Keystore-Schlüssel.
+- Keine unverschlüsselten Dateiinhalte, Namen, Vorschaubilder oder Medien-Caches außerhalb des Vault.
+- Authentizität und Integrität jeder verschlüsselten Dateneinheit.
+- Absturzsichere, nachvollziehbare Metadaten-Commits; vorhandene Container niemals stillschweigend neu initialisieren.
+- Große Dateien müssen gestreamt werden können; keine vollständige Datei und kein kompletter Container im RAM.
+- Neue UI-Texte ab dem ersten Implementierungsschritt in allen zehn vorhandenen Sprachen.
+- Bestehende Explorer-, Player-, Backup- und geschützte Lizenzbereiche nicht unnötig verändern.
+
+## 2. Befund aus dem bestehenden Repository
+
+Prüfstand: Branch `development`, Head `b6bcac97968cda32e3d8b39eb7e5d5a0922b1bbd`.
+
+| Datei / Bereich | Befund |
+|---|---|
+| `NebulaExplorerScreen.kt` | Compose-Explorer; unterstützt direkten Dateizugriff und SAF-Baum-URIs. |
+| Explorer-Speicherzugriff | Persistente SAF-URI-Berechtigungen werden bereits verwendet. Direkter Zugriff hängt von Android-Version und All-Files-Zugriff ab. |
+| `NebulaPlayerScreen.kt` | Bestehender Media3-/ExoPlayer-Pfad für normale Wiedergabe. |
+| `MainActivity.kt` | Explorer wird als Bereich der Hauptoberfläche eingebunden; Lifecycle-Callbacks sind vorhanden. |
+| `AndroidManifest.xml` | minSdk 26, targetSdk 36; vorhandene Storage-Berechtigungen; `PrivateSpaceActivity` läuft in einem separaten Prozess. |
+| `app/build.gradle.kts` | Media3 ist vorhanden; keine erkennbare Tink-, Argon2- oder Biometric-Abhängigkeit in diesem Prüfstand. |
+
+Relevante geprüfte Datei-SHAs:
+
+- `NebulaExplorerScreen.kt`: `50e7b0887201ca2fb668ebb981f205c3df7f4c98`
+- `NebulaPlayerScreen.kt`: `9b095e1ca196c7d8ae8d19b9bdae99e90a1a2f68`
+- `MainActivity.kt`: `2017ab3f90f041910f739c85620ae62b72845f3b`
+- `AndroidManifest.xml`: `5064381ea30d830a6e17fc3db19b81c6959410f0`
+- `app/build.gradle.kts`: `ab4e2d002a8633b8f030d32a4397d9293b9fff3f`
+
+Die bestehende Explorer-Implementierung ist kein Grund, den Vault in den Explorer-Dateioperationen zu verankern. Der Vault soll eine eigene Storage-Abstraktion und eigene Dateiverwaltung erhalten. Der Explorer dient zunächst nur als versteckter Einstiegspunkt.
+
+## 3. Vorgeschlagene Containerarchitektur
+
+### 3.1 Grundmodell: append-only Container mit verschlüsselten Objekten
+
+Vorgeschlagen wird ein versioniertes Containerformat mit:
+
+1. einem kleinen öffentlichen Header,
+2. zwei abwechselnd verwendeten, authentifizierten Commit-Slots,
+3. einem append-only Datenbereich mit verschlüsselten Dateiobjekten,
+4. verschlüsselten Manifest-Versionen, die den aktuellen Verzeichnisbaum und die Objektpositionen enthalten.
+
+Die Containerdatei wächst dynamisch. Die gewählte Kapazität ist eine logische Obergrenze; sie wird nicht beim Erstellen vollständig auf dem Datenträger reserviert.
+
+Dateien werden beim Import als neue verschlüsselte Objekte angehängt. Eine Änderung an einer Datei erzeugt zunächst ein neues Objekt. Erst nach erfolgreichem Schreiben und Prüfen wird ein neues Manifest veröffentlicht. Löschen und Umbenennen ändern zunächst nur das verschlüsselte Manifest. Alte, nicht mehr referenzierte Daten bleiben bis zu einer späteren sicheren Komprimierung/Neuaufbau-Operation im Container und werden nicht voreilig überschrieben.
+
+### 3.2 Logischer Aufbau
+
+| Bereich | Inhalt | Vertraulichkeit |
+|---|---|---|
+| Header | Magic, Formatversion, KDF-Kennung und Parameter, Salt, zufällige Vault-ID, logische Kapazität, Schlüsselumschlag | Einige technische Parameter sichtbar; keine Namen oder Dateipfade |
+| Commit-Slot A/B | Generation, Manifest-Offset und -Länge, Authentifizierungsdaten | Keine Dateinamen; kryptografisch authentifiziert |
+| Objektbereich | Verschlüsselte Dateiobjekte und verschlüsselte Manifest-Blobs | Inhalt und Metadaten verschlüsselt |
+| Manifest | Ordnerbaum, Dateinamen, MIME-/Typinformationen, Größen, Zeitstempel, Objekt-IDs und Schlüsselreferenzen | Vollständig verschlüsselt |
+
+Die endgültigen Byte-Offsets, Feldbreiten, Endianness, Alignment-Regeln und die Format-Magic werden erst nach einem Parser-/Writer-Prototyp festgeschrieben. Das Format erhält eine explizite Versionsnummer und Regeln für zukünftige Migrationen.
+
+### 3.3 Commit- und Wiederherstellungsprinzip
+
+Vorgesehener Schreibablauf:
+
+1. Neue verschlüsselte Objektdaten vollständig anhängen.
+2. Datenbereich synchronisieren und Schreibfehler prüfen.
+3. Neue verschlüsselte Manifest-Version anhängen.
+4. Manifest synchronisieren und kryptografisch prüfen.
+5. Den jeweils inaktiven Commit-Slot mit höherer Generation aktualisieren.
+6. Slot zurücklesen und authentifizieren.
+7. Erst dann den Vorgang in der UI als abgeschlossen melden.
+
+Beim Öffnen werden beide Slots unabhängig geprüft. Der höchste gültige Commit, dessen Manifest vollständig authentifiziert und lesbar ist, ist maßgeblich. Ein beschädigter neuer Slot darf den vorherigen gültigen Commit nicht zerstören.
+
+**Wichtig:** Das ist ein Protokollentwurf, keine Garantie für jeden Android-Dokumentanbieter. Ob ein Provider Positionsschreibzugriffe, Synchronisierung und verlässliches Zurücklesen unterstützt, muss zur Laufzeit geprüft werden. Ohne geeignete Schreibsemantik darf der Vault keine Änderungen als sicher abgeschlossen melden.
+
+## 4. Kryptografie und Schlüsselhierarchie
+
+### 4.1 Benutzerkennwort und Master-Key
+
+Empfohlener Ansatz:
+
+- Bei der Erstellung wird ein kryptografisch zufälliger Vault-Master-Key (VMK) erzeugt.
+- Ein individuelles Salt wird im Header gespeichert.
+- Das Benutzerkennwort wird mit Argon2id und versionierten Parametern in einen Schlüsselableitungsschlüssel (KEK) umgewandelt.
+- Der KEK verschlüsselt/authentifiziert den VMK in einem Schlüsselumschlag.
+- Aus dem VMK werden mit HKDF-SHA-256 getrennte Schlüssel für Manifest-Authentifizierung, Commit-Slots und weitere klar getrennte Zwecke abgeleitet.
+- Kennwortänderungen können den VMK neu umschlagen, ohne alle Dateiobjekte neu zu verschlüsseln.
+
+Das Kennwort wird weder gespeichert noch protokolliert. Temporäre Kennwort- und Schlüssel-Arrays werden nach Möglichkeit überschrieben; JVM-/Android-Speicherkopien und Garbage Collection verhindern jedoch eine absolute Garantie des Löschens aus RAM.
+
+### 4.2 KDF-Parameter
+
+Argon2id ist der bevorzugte Kandidat. Eine gepflegte Java-/Android-Implementierung, ihre genaue Version, Lizenz, API-26-Kompatibilität und ihr Verhalten auf schwächeren Geräten müssen vor Aufnahme in Gradle geprüft werden.
+
+Parameter werden im Container versioniert gespeichert und bei der Entsperrung gegen sichere Mindest- und Höchstwerte validiert. Das verhindert, dass manipulierte Header beliebig hohe Speicher- oder Rechenanforderungen erzwingen.
+
+Die endgültigen Parameter werden auf realen Zielgeräten gemessen und festgelegt. Kein stiller Wechsel auf eine schwächere KDF bei Fehlern. Falls Argon2id nicht zuverlässig verfügbar ist, wird die Alternative ausdrücklich dokumentiert und vor Implementierung entschieden.
+
+### 4.3 Datenverschlüsselung
+
+Google Tink ist der bevorzugte Bibliothekskandidat für AEAD und Streaming AEAD. Für große Dateiobjekte wird insbesondere `AES256_GCM_HKDF_1MB` als Kandidat geprüft.
+
+Vorteile des Streaming-AEAD-Ansatzes:
+
+- Daten werden in authentifizierten Segmenten verarbeitet.
+- Große Videos müssen nicht vollständig in den Speicher geladen werden.
+- Segmente sind an ihre Position gebunden; Manipulation und Umordnung werden erkannt.
+- Für jedes Dateiobjekt kann ein eigener zufälliger Tink-Keyset erzeugt werden; das Keyset wird nur verschlüsselt im Manifest abgelegt.
+
+Tink-Dokumentation weist darauf hin, dass Streaming-AEAD für Änderungen an einem verschlüsselten Stream eine vollständige Neuverschlüsselung dieses Streams erfordert. Deshalb werden importierte Dateien als unveränderliche Objekte behandelt; Änderungen erzeugen ein neues Objekt. Das passt zum append-only Container.
+
+Vor Freigabe müssen konkrete Tink-Version, Android-API-26-Unterstützung, AES-256-Template, Seekable-Decrypt-Unterstützung und Lizenz geprüft werden. Es wird keine eigene AES-/GCM-/Nonce-Implementierung geschrieben.
+
+### 4.4 Nonces und Schlüsseltrennung
+
+Nonce-Erzeugung und -Verwaltung wird vollständig der geprüften Kryptobibliothek überlassen, soweit deren API das vorsieht. Ein Schlüssel darf nicht für unabhängige Protokollzwecke wiederverwendet werden. Jeder Dateiobjekt-Keyset wird nur für ein Objekt verwendet. Schlüsselzwecke werden durch getrennte HKDF-Labels getrennt.
+
+### 4.5 Sichtbare Metadaten und Größenlecks
+
+Dateinamen, Verzeichnisstruktur, MIME-Typen, Zeitstempel und exakte logische Dateigrößen gehören ausschließlich ins verschlüsselte Manifest.
+
+Ein dynamisch wachsender Container verrät von außen zumindest seine aktuelle physische Dateigröße und damit eine ungefähre belegte Datenmenge. Vollständiges Verbergen dieses Seitenkanals würde Padding oder feste Containergrößen erfordern und Speicherbedarf/Performance verändern. Vorgeschlagen wird zunächst Padding auf Segmentgrenzen; der verbleibende Größen-Seitenkanal wird dokumentiert.
+
+## 5. Android-Speicherzugriff und SAF
+
+### 5.1 Bevorzugte Ablage
+
+Bevorzugter Ort bleibt `Download/nebula.nfault`. Es darf jedoch nicht angenommen werden, dass jeder Android-Dokumentanbieter denselben Funktionsumfang bietet.
+
+- `ACTION_CREATE_DOCUMENT` zur erstmaligen Dateierstellung.
+- `ACTION_OPEN_DOCUMENT` zur Wiederherstellung/Auswahl einer vorhandenen Datei.
+- Persistierbare URI-Berechtigungen mit `takePersistableUriPermission`, soweit vom Picker erteilt.
+- URI und Berechtigungsstatus lokal als Komfortinformation speichern, niemals als einzige Wiederherstellungsgrundlage.
+
+### 5.2 Kritische SAF-Grenze: vorhandene Dateien überschreiben
+
+Android dokumentiert, dass `ACTION_CREATE_DOCUMENT` keine vorhandene Datei überschreibt, sondern bei Namenskonflikten einen nummerierten Namen anlegt. Daher ist dieser Intent allein kein Update-/Commit-Verfahren.
+
+Vor jeder Erstellung muss NEBULA prüfen, ob bereits ein Container ausgewählt oder bekannt ist. Ein existierender Container darf nicht durch einen neuen Container ersetzt werden. Bei unklarer Provider-Semantik muss NEBULA abbrechen und den Benutzer informieren, statt eine zweite Datei oder einen Datenverlust zu riskieren.
+
+### 5.3 Storage-Backend mit Fähigkeitenprüfung
+
+Vorgesehen ist eine Schnittstelle wie `NebulaVaultStorage` mit getrennten Implementierungen für:
+
+- lokale Datei mit nachgewiesenen seek-/positionierten Schreibzugriffen und Synchronisierung,
+- SAF-URI nur dann, wenn der konkrete Provider die benötigten Operationen zuverlässig unterstützt,
+- optionaler sicherer Import-/Exportpfad für Provider, die nur sequenzielle Streams anbieten.
+
+Beim Öffnen werden Lese-/Schreibmodus, Seek-Fähigkeit, Dateilänge, Provider-Flags, Synchronisierung und Fehlerverhalten geprüft. Ein reiner sequenzieller Stream reicht für das vorgeschlagene Commit-Verfahren nicht aus.
+
+**Fallback:** Wenn ein Provider keine sicheren Updates unterstützt, kann NEBULA den Container lesend öffnen oder einen separaten Export/Backup anbieten. Es darf nicht heimlich eine unverschlüsselte Kopie anlegen und darf keine vermeintlich sichere Schreiboperation vortäuschen.
+
+### 5.4 Wiederherstellung nach Neuinstallation
+
+Der portable Schlüsselumschlag im Container ist maßgeblich. Ein zuvor persistiertes SAF-URI kann nach Deinstallation oder Berechtigungsänderungen ungültig sein. Deshalb muss die manuelle Dateiauswahl immer möglich sein. Nach Auswahl wird der Container-Header geprüft und erst danach eine Kennwortabfrage angezeigt.
+
+Ein verlorener Android-Keystore-Schlüssel darf die Kennwort-Wiederherstellung nicht verhindern.
+
+## 6. PIN, Fingerabdruck und lokaler Komfortzugang
+
+Das Containerkennwort bleibt immer der portable Wiederherstellungsweg.
+
+Eine kurze numerische PIN ist als alleiniger Schutz eines kopierten Containers nicht ausreichend, da sie offline erraten werden könnte. Deshalb gilt:
+
+- Ein starkes Kennwort schützt den portablen VMK-Umschlag.
+- Biometrie darf nur einen zusätzlichen lokalen, gerätegebundenen Komfortweg freigeben.
+- Ein Keystore-geschützter lokaler Umschlag darf verloren gehen, ohne den Container unbrauchbar zu machen.
+- Eine lokale PIN darf nur als zusätzliche App-Sperre mit sicherer Begrenzung von Versuchen und geeigneter Gerätebindung dienen; sie ersetzt nicht das Kennwort.
+- Bei Gerätewechsel, Neuinstallation oder Keystore-Verlust wird das Kennwort verwendet.
+
+Die konkrete BiometricPrompt-/Keystore-Implementierung wird separat auf API 26 bis aktuelle Android-Versionen geprüft. Biometrie darf nicht als alleiniger Wiederherstellungsfaktor eingesetzt werden.
+
+## 7. Vault-Dateiverwaltung und Medien
+
+Der Vault erhält eine eigene Dateiverwaltung. Importierte Dateien werden direkt in verschlüsselte Streams geschrieben. Es wird kein unverschlüsseltes Zwischenfile erzeugt.
+
+Für Media3 wird ein eigener DataSource-Adapter geprüft, der aus dem Containerobjekt streamt bzw. seekable entschlüsselt. Der bestehende normale Player bleibt unverändert.
+
+- Alle Vault-Videos starten stumm.
+- Eine explizite Bestätigung ist erforderlich, bevor Audio aktiviert wird.
+- Jedes folgende Video startet wieder stumm.
+- Export in externe Apps erfolgt ausschließlich nach ausdrücklicher Benutzeraktion.
+
+Thumbnails und Vorschauen müssen entweder aus entschlüsselten Daten nur im RAM entstehen und beim Sperren verworfen werden oder in einem eigenen verschlüsselten Cache liegen. Coil-/MediaStore-/System-Caches dürfen keine Klartextkopien erhalten.
+
+## 8. Sperrung, Lifecycle und Anzeige
+
+- Vault beim Verlassen der geschützten Ansicht sperren.
+- Bei App-Wechsel und konfigurierbarer Inaktivität sperren.
+- Beim Sperren Wiedergabe beenden, offene Streams/Channels schließen, Schlüsselreferenzen verwerfen und temporäre RAM-Puffer überschreiben, soweit möglich.
+- `FLAG_SECURE` für geschützte Vault-Fenster setzen, um Screenshots und unsichere Displays zu blockieren.
+- Keine sensiblen Inhalte in App-Vorschauen/Recent-Screens anzeigen.
+- Prozessabbruch muss denselben Sicherheitszustand wie ein gesperrter Vault hinterlassen: Schlüssel nicht persistent im Klartext speichern.
+
+`FLAG_SECURE` ist eine Schutzmaßnahme, keine Garantie gegen Root, kompromittierte Geräte, externe Kameras oder alle Arten von Bildschirmaufzeichnung.
+
+## 9. Geplante Modulgrenzen
+
+Die Namen sind Vorschläge; die endgültigen Klassen folgen der vorhandenen NEBULA-Konvention.
+
+- `NebulaVaultManager`: Zustandsmaschine, Öffnen, Sperren, Lebenszyklus.
+- `NebulaVaultContainer`: Header, Commit-Slots, Manifest-Versionen, Formatversion.
+- `NebulaVaultCrypto`: KDF-Orchestrierung, Schlüsselumschlag, Tink-Adapter.
+- `NebulaVaultStorage`: File-/SAF-Backends und Fähigkeitenprüfung.
+- `NebulaVaultAuthentication`: Kennwort und optionale lokale Biometrie.
+- `NebulaVaultFileManager`: Verzeichnisbaum, Import, Export, Umbenennen, Löschen.
+- `NebulaVaultMediaPlayer`: Media3-Integration und standardmäßig stumme Wiedergabe.
+
+Kein bestehender geschützter Lizenzbereich wird für den Vault wiederverwendet oder verändert.
+
+## 10. Offene technische Spikes vor Formatfreigabe
+
+Diese Punkte müssen mit kleinem isoliertem Prototyp beantwortet werden, bevor das Dateiformat als stabil gilt:
+
+1. Tink-Version und `AES256_GCM_HKDF_1MB` auf minSdk 26 und aktuellen Geräten.
+2. Tink-Keyset-Erzeugung, sichere Serialisierung und verschlüsseltes Ablegen pro Dateiobjekt.
+3. Argon2id-Bibliothek: gepflegte Version, API-26-Kompatibilität, Paketgröße, Lizenz, Benchmark und Parametergrenzen.
+4. Positioniertes Lesen/Schreiben und Synchronisierung für lokale Datei sowie verbreitete SAF-Provider.
+5. Verhalten bei Prozessabbruch/Stromausfall zwischen jedem Commit-Schritt.
+6. Große Container (1/5/10/20 GB), Speicherplatzmangel und sehr große Einzeldateien.
+7. Seekable Media3-Wiedergabe ohne Klartextdatei und ohne Klartext-Cache.
+8. Neuinstallation, Gerätewechsel, erneute Dateiauswahl und Kennwort-Wiederherstellung.
+9. Manipulierter Header/KDF-Parameter, beschädigte Segmente, falsches Kennwort und Rollback auf ältere gültige Containerstände.
+
+Erst nach diesen Ergebnissen werden Magic, Byte-Layout, KDF-Parameter, Segmentgrößen, Commit-Slot-Größe und Formatversion endgültig eingefroren.
+
+## 11. Risiken und Grenzen
+
+| Risiko | Gegenmaßnahme / ehrliche Grenze |
+|---|---|
+| SAF-Provider unterstützt keine sicheren Random-Access-Updates | Provider-Fähigkeit prüfen; Updates verweigern oder sicheren Export anbieten. |
+| Stromausfall während eines Commits | Append-only Daten, zwei authentifizierte Commit-Slots, Synchronisierung und Crash-Tests; Provider kann trotzdem Garantien begrenzen. |
+| Kennwort vergessen | Keine Hintertür; ohne Kennwort ist der Container nicht wiederherstellbar. |
+| Android-Keystore verloren | Kennwort bleibt unabhängig nutzbar. |
+| Dynamische Datei verrät belegte Größe | Segment-Padding; vollständige Größenverschleierung ist ein eigener Modus mit Speicher-Nachteil. |
+| Android beendet Prozess oder App | Schlüssel nur im Arbeitsspeicher; Lifecycle-Sperre und erneutes Kennwort nach Neustart. |
+| Geräte-Root/Malware | Verschlüsselung schützt ruhende Kopien, nicht zuverlässig ein bereits entsperrtes/kompromittiertes Gerät. |
+| Medienbibliotheken legen Caches an | Eigener DataSource-/Cachepfad; Tests auf Dateisystem und MediaStore. |
+
+## 12. Test- und Freigabekriterien
+
+Vor einer Produktfreigabe mindestens:
+
+- Round-trip-Tests für leeren Container, Ordner, kleine Dateien und große Dateien.
+- Falsches Kennwort und manipulierte Header müssen sauber scheitern.
+- Jede Segmentmanipulation, Vertauschung, Kürzung und falsche Position muss erkannt werden.
+- Crash-Injection vor/nach Objekt-, Manifest- und Commit-Slot-Schreibvorgängen.
+- Vorheriger gültiger Commit muss nach unterbrochenem neuen Commit weiterhin lesbar sein.
+- Bestehender Container wird niemals ohne ausdrückliche Bestätigung initialisiert oder ersetzt.
+- 1/5/10/20-GB-Kapazitätsgrenzen und Speicherplatzmangel testen.
+- Export erzeugt nur nach Benutzeraktion Klartext.
+- Neuinstallation und Wiederherstellung auf zweitem Gerät ohne alten Keystore testen.
+- App-Wechsel, Recent-Screens, Screenshots, Cache-Verzeichnisse und Prozessbeendigung testen.
+- Alle neuen Strings in zehn Sprachen; RTL-Prüfung Arabisch/Persisch.
+- GitHub Actions für den tatsächlich letzten Commit prüfen.
+
+## 13. Nächste Schritte
+
+- [x] Bestehende Vault-Handoff-Dokumentation gelesen.
+- [x] Branch-Head und relevante Datei-SHAs geprüft.
+- [x] Explorer-, Player-, Manifest- und Gradle-Architektur untersucht.
+- [x] Android-SAF- und Streaming-AEAD-Risiken recherchiert.
+- [ ] Kryptobibliotheken und exakte Versionen prüfen.
+- [ ] Isolierten Storage-/Crash-Prototyp planen.
+- [ ] Container-Byteformat nach Prototyp-Ergebnissen finalisieren.
+- [ ] Sicherheitsreview und Wiederherstellungsmodell freigeben.
+- [ ] Erst danach Vault-Code implementieren.
+
+---
+
+## 14. Quellen und technische Referenzen
+
+- Android Storage Access Framework – Dokumente und Dateien: https://developer.android.com/training/data-storage/shared/documents-files
+- Android `ACTION_OPEN_DOCUMENT`: https://developer.android.com/reference/android/content/Intent#ACTION_OPEN_DOCUMENT
+- Android `ACTION_CREATE_DOCUMENT`: https://developer.android.com/reference/android/content/Intent#ACTION_CREATE_DOCUMENT
+- Android Secure Activities / `FLAG_SECURE`: https://developer.android.com/security/fraud-prevention/activities
+- Google Tink – Streaming AEAD für große Dateien: https://developers.google.com/tink/encrypt-large-files-or-data-streams
+- Google Tink – AEAD: https://developers.google.com/tink/aead
+- Google Tink – unterstützte Schlüsseltypen: https://developers.google.com/tink/supported-key-types
+- Google Tink – bekannte Probleme: https://developers.google.com/tink/known-issues
+- Bouncy Castle Java – Download und Dokumentation: https://www.bouncycastle.org/download/bouncy-castle-java/
+
+**Wichtige Einordnung:** Dieses Dokument ist eine technische Entwurfs- und Prüfgrundlage. Es behauptet weder, dass ein fertiges Containerformat implementiert wurde, noch dass die vorgeschlagenen Bibliotheken bereits in NEBULA eingebunden oder auf allen Zielgeräten getestet sind.
