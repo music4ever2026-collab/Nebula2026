@@ -491,4 +491,15 @@
     <string name="eq_kick_punch">KICK PUNCH · %1$s dB</string>
     <string name="eq_bass_lab_explainer">Sub Bass лаьцна бас фундамент йо, Bass Body толам тӀетоху, Kick Punch кик диапазон къасто. ХӀара регуляторш EQ бассанан аьтту ца ду.</string>
     <string name="eq_band_count">Банд %1$d / %2$d</string>
+
+    <!-- Player screen localization -->
+    <string name="player_source_count">Хьажаран йоза %1$d/%2$d</string>
+    <string name="player_stream_name">%1$s · поток %2$d</string>
+    <string name="player_stop">ТӀаьхь</string>
+    <string name="player_aspect_original">Оригинал / Автоматически</string>
+    <string name="player_aspect_fit">ДӀахӀотта</string>
+    <string name="player_aspect_fill">ТӀетоха</string>
+    <string name="player_error_title">Плейбекан проблема</string>
+    <string name="player_retry">Юха хьажа</string>
+    <string name="player_back_to_channel_list">Каналийн лист тӀе юха</string>
 </resources>
