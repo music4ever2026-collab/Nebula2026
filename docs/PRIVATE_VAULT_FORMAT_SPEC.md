@@ -297,3 +297,21 @@ Vor einer Produktfreigabe mindestens:
 - Bouncy Castle Java – Download und Dokumentation: https://www.bouncycastle.org/download/bouncy-castle-java/
 
 **Wichtige Einordnung:** Dieses Dokument ist eine technische Entwurfs- und Prüfgrundlage. Es behauptet weder, dass ein fertiges Containerformat implementiert wurde, noch dass die vorgeschlagenen Bibliotheken bereits in NEBULA eingebunden oder auf allen Zielgeräten getestet sind.
+
+
+## 15. Bibliothekensichtung – 12.12.2026
+
+Erste aktuelle Versionsprüfung (noch kein Gradle-Eintrag, keine Abhängigkeit eingebunden):
+
+| Zweck | Kandidat | Bewertung |
+|---|---|---|
+| Streaming-AEAD / AEAD | Google Tink Android `1.24.0` | Kandidat für `AES256_GCM_HKDF_1MB` und AEAD. Tink Android wird offiziell ab API 24 vollständig unterstützt; NEBULA minSdk 26 liegt darüber. |
+| Argon2id KDF | Bouncy Castle `bcprov-jdk18on:1.87` | Kandidat für Argon2id über die Java-API. Aktuelle Maven-Central-Angabe; genaue API, APK-Größe, Laufzeit und Security-Advisories müssen vor Einbindung nochmals geprüft werden. |
+
+**Vorläufige Richtung:** Tink `1.24.0` plus Bouncy Castle `1.87` ist ein plausibler Prototyp-Stack. Das ist noch keine endgültige Abhängigkeitsfreigabe. Insbesondere müssen Tink-Keyset-Verpackung, Streaming-/Seekable-APIs und Argon2id-Parameter auf Android API 26 und realen Geräten getestet werden. Keine Bibliothek wird eingebunden, bevor diese Tests und ein Lizenz-/Security-Check abgeschlossen sind.
+
+Referenzen:
+- Tink Android Setup / API-Level: https://developers.google.com/tink/setup/java
+- Tink Streaming AEAD: https://developers.google.com/tink/encrypt-large-files-or-data-streams
+- Tink Schlüsseltypen: https://developers.google.com/tink/supported-key-types
+- Bouncy Castle Maven Central: https://central.sonatype.com/artifact/org.bouncycastle/bcprov-jdk18on
