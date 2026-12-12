@@ -430,4 +430,11 @@
     <string name="diagnostic_module_playlist">Gestionnaire de playlists</string>
     <string name="diagnostic_module_network">Réseau</string>
     <string name="diagnostic_module_backup">Sauvegarde</string>
+
+    <!-- Private browser localization -->
+    <string name="private_pin_prompt">Code PIN (4 à 12 chiffres)</string>
+    <string name="private_pin_repeat">Répéter le code PIN</string>
+    <string name="private_pin_session_hint">Le code PIN reste enregistré. Les données de session sont supprimées à la fermeture de l’espace privé.</string>
+    <string name="private_browser_title">Votre espace de navigation privé</string>
+    <string name="private_browser_session_notice">À la fermeture, les cookies, le cache, l’historique et le stockage Web de cette session privée sont supprimés.</string>
 </resources>
