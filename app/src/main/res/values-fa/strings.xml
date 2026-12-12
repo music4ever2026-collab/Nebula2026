@@ -405,4 +405,39 @@
     <string name="backup_summary_epg">موارد دلخواه راهنمای تلویزیون: %1$d</string>
     <string name="backup_summary_radio">موارد دلخواه رادیو: %1$d</string>
     <string name="backup_summary_browser">موارد دلخواه مرورگر: %1$d</string>
+
+    <!-- Diagnostic screen localization -->
+    <string name="diagnostic_no_logs">هنوز گزارشی وجود ندارد.</string>
+    <string name="diagnostic_log_open_failed">باز کردن فایل گزارش ممکن نیست.</string>
+    <string name="diagnostic_log_read_failed">خواندن فایل گزارش ممکن نیست.</string>
+    <string name="diagnostic_share_subject">NEBULA Stream – گزارش عیب‌یابی</string>
+    <string name="diagnostic_share_chooser">اشتراک‌گذاری گزارش‌های NEBULA</string>
+    <string name="diagnostic_heading">سامانه مرکزی عیب‌یابی</string>
+    <string name="diagnostic_logging">ثبت گزارش کلی</string>
+    <string name="diagnostic_storage_hint">گزارش‌ها در Downloads/NEBULA ذخیره می‌شوند.</string>
+    <string name="diagnostic_modules">ماژول‌ها</string>
+    <string name="diagnostic_show">نمایش</string>
+    <string name="diagnostic_export_done">خروجی در Downloads/NEBULA ذخیره شد.</string>
+    <string name="diagnostic_export_empty">گزارشی برای خروجی گرفتن وجود ندارد.</string>
+    <string name="diagnostic_export">خروجی گرفتن</string>
+    <string name="diagnostic_share">اشتراک‌گذاری</string>
+    <string name="diagnostic_delete">حذف</string>
+    <string name="diagnostic_redaction_hint">گذرواژه‌ها، توکن‌ها و اسرار مجوز پیش از ذخیره‌سازی پوشانده می‌شوند.</string>
+    <string name="diagnostic_log_title">گزارش NEBULA</string>
+    <string name="diagnostic_delete_title">گزارش‌ها حذف شوند؟</string>
+    <string name="diagnostic_delete_description">گزارش‌های مرکزی عیب‌یابی NEBULA حذف خواهند شد.</string>
+    <string name="diagnostic_delete_done">گزارش‌ها حذف شدند.</string>
+    <string name="diagnostic_module_app">برنامه و پیمایش</string>
+    <string name="diagnostic_module_crash">ازکارافتادگی‌ها و استثناها</string>
+    <string name="diagnostic_module_widgets">ابزارک‌ها</string>
+    <string name="diagnostic_module_audio_video">پخش‌کننده‌های صوتی و تصویری</string>
+    <string name="diagnostic_module_live_tv">تلویزیون زنده و کانال‌ها</string>
+    <string name="diagnostic_module_radio">رادیوی اینترنتی</string>
+    <string name="diagnostic_module_browser">مرورگر</string>
+    <string name="diagnostic_module_system">سیستم و کارایی</string>
+    <string name="diagnostic_module_epg">EPG</string>
+    <string name="diagnostic_module_bluetooth">Bluetooth</string>
+    <string name="diagnostic_module_playlist">مدیر فهرست پخش</string>
+    <string name="diagnostic_module_network">شبکه</string>
+    <string name="diagnostic_module_backup">پشتیبان‌گیری</string>
 </resources>
