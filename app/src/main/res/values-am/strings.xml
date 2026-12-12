@@ -502,4 +502,10 @@
     <string name="player_error_title">የማጫወት ችግር</string>
     <string name="player_retry">እንደገና ሞክር</string>
     <string name="player_back_to_channel_list">ወደ ቻናል ዝርዝር ተመለስ</string>
+
+    <!-- Radio accessibility localization -->
+    <string name="radio_results_count">%1$d ጣቢያዎች ተገኝተዋል</string>
+    <string name="radio_dab_background">DAB SPACE የጠፈር ጀርባ</string>
+    <string name="radio_station_logo_description">የ%1$s ጣቢያ አርማ</string>
+    <string name="radio_placeholder_logo">NEBULA ሬዲዮ ጊዜያዊ አርማ</string>
 </resources>
