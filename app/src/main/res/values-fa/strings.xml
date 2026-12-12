@@ -311,7 +311,6 @@
     <string name="player_android_volume_help">تنظیم صدای سیستم اندروید</string>
     <string name="player_volume_booster">تقویت‌کننده صدا</string>
     <string name="player_volume_boost_help" formatted="false">در ۱۰۰٪، صدا تقویت نمی‌شود. NEBULA می‌تواند سیگنال صوتی را تا ۲۰۰٪ مستقیماً تقویت کند؛ تقویت زیاد ممکن است باعث اعوجاج شنیداری شود.</string>
-    <string name="player_volume_boost_help" formatted="false">100% is unamplified. Up to 200%, NEBULA boosts the audio signal directly; high amplification may cause audible distortion.</string>
     <string name="player_no_playlists">هنوز فهرست پخشی وجود ندارد.</string>
     <string name="widget_mp3_album_cover">جلد آلبوم</string>
     <string name="widget_mp3_ready">آماده پخش</string>

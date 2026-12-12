@@ -284,7 +284,6 @@
     <string name="player_android_volume_help">Controls Android media volume and displays the native volume indicator.</string>
     <string name="player_volume_booster">NEBULA VOLUME BOOSTER</string>
     <string name="player_volume_boost_help" formatted="false">100% is unamplified. Up to 200%, NEBULA boosts the audio signal directly; high amplification may cause audible distortion.</string>
-    <string name="player_volume_boost_help" formatted="false">100% is unamplified. Up to 200%, NEBULA boosts the audio signal directly; high amplification may cause audible distortion.</string>
     <string name="player_no_playlists">No playlists yet. Create a playlist in the music library first.</string>
     <string name="mp3_unknown_title">Unknown title</string>
 

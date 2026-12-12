@@ -310,8 +310,7 @@
     <string name="player_android_volume">Android skaļums</string>
     <string name="player_android_volume_help">Pielāgot Android sistēmas skaļumu</string>
     <string name="player_volume_booster">Skaļuma pastiprinātājs</string>
-    <string name="player_volume_boost_help">100% nozīmē skaņu bez pastiprinājuma. NEBULA tieši pastiprina audio signālu līdz 200%; liels pastiprinājums var radīt dzirdamus kropļojumus.</string>
-    <string name="player_volume_boost_help" formatted="false">100% is unamplified. Up to 200%, NEBULA boosts the audio signal directly; high amplification may cause audible distortion.</string>
+    <string name="player_volume_boost_help" formatted="false">100% nozīmē skaņu bez pastiprinājuma. NEBULA tieši pastiprina audio signālu līdz 200%; liels pastiprinājums var radīt dzirdamus kropļojumus.</string>
     <string name="player_no_playlists">Atskaņošanas sarakstu vēl nav.</string>
     <string name="widget_mp3_album_cover">Albuma vāks</string>
     <string name="widget_mp3_ready">Gatavs atskaņošanai</string>
@@ -342,7 +341,7 @@
     <string name="sleep_timer_start">Sākt taimeri</string>
     <string name="sleep_timer_cancel">Atcelt taimeri</string>
     <string name="sleep_timer_running_hint">Taimeris darbojas.</string>
-    <string name="sleep_timer_remaining">Atlikušais laiks: %1$s</string>
+    <string name="sleep_timer_remaining">ATLIKUŠAIS LAIKS</string>
     <string name="sleep_timer_paused_status">Taimeris ir pauzēts</string>
     <string name="sleep_timer_ready">Taimeris ir gatavs</string>
     <string name="sleep_timer_paused_hint">Lai turpinātu, nospiediet turpināšanas pogu.</string>
