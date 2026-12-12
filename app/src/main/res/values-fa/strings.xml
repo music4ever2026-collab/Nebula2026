@@ -532,4 +532,8 @@
     <string name="radio_dab_background">پس‌زمینه فضایی DAB SPACE</string>
     <string name="radio_station_logo_description">نشان ایستگاه %1$s</string>
     <string name="radio_placeholder_logo">نشان جایگزین NEBULA Radio</string>
+
+    <!-- Playlist status localization -->
+    <string name="menu_playlist_channel_count">%1$d کانال</string>
+    <string name="menu_playlist_active">فعال</string>
 </resources>
