@@ -644,4 +644,8 @@
     <string name="explorer_status_clipboard_copied">%1$d item(s) copied to the clipboard. Choose a destination folder and tap Paste.</string>
     <string name="explorer_status_directory_size_failed">Could not determine the complete folder size.</string>
     <string name="explorer_editor_text_utf8">Text editor · UTF-8</string>
+    <string name="private_browser_error_unsupported_link">Only HTTP and HTTPS links can be opened in this browser.</string>
+    <string name="private_browser_error_page_load">The page could not be loaded (error code %1$d).</string>
+    <string name="private_browser_error_server_response">Server response: HTTP %1$d %2$s</string>
+    <string name="private_browser_error_ssl">The secure connection was rejected because the page has an invalid SSL certificate.</string>
 </resources>
