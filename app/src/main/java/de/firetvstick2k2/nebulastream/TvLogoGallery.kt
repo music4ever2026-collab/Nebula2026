@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,23 +66,23 @@ fun TvLogoGalleryDialog(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("TV-LOGO AUSWÄHLEN", color = Color(0xFF087BFF),
+                        Text(stringResource(R.string.tv_logo_title), color = Color(0xFF087BFF),
                             fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                         Text(channel.name, color = Color.White, style = MaterialTheme.typography.titleLarge, maxLines = 1)
                         if (channel.tvgId.isNotBlank()) {
-                            Text("Sender-ID: " + channel.tvgId, color = Color(0xFF9AA9B8),
+                            Text(stringResource(R.string.tv_logo_channel_id, channel.tvgId), color = Color(0xFF9AA9B8),
                                 style = MaterialTheme.typography.labelSmall, maxLines = 1)
                         }
                     }
-                    TextButton(onClick = onDismiss) { Text("Schließen", color = Color(0xFF69C9FF)) }
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close), color = Color(0xFF69C9FF)) }
                 }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    label = { Text("Logo suchen") },
-                    placeholder = { Text("Sendername oder Logo-Datei") }
+                    label = { Text(stringResource(R.string.tv_logo_search)) },
+                    placeholder = { Text(stringResource(R.string.tv_logo_search_hint)) }
                 )
                 Button(
                     onClick = {
@@ -90,7 +91,7 @@ fun TvLogoGalleryDialog(
                         onDismiss()
                     },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("Automatische Zuordnung verwenden") }
+                ) { Text(stringResource(R.string.tv_logo_auto_match)) }
                 Text(
                     if (current == null) "Aktuell: automatische Erkennung"
                     else "Manuell zugeordnet: " + current.substringBeforeLast('.'),
@@ -98,7 +99,7 @@ fun TvLogoGalleryDialog(
                 )
                 if (filtered.isEmpty()) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Text("Keine passenden Logos gefunden.", color = Color(0xFF9AA9B8))
+                        Text(stringResource(R.string.tv_logo_none), color = Color(0xFF9AA9B8))
                     }
                 } else {
                     LazyVerticalGrid(
@@ -145,7 +146,7 @@ fun TvLogoGalleryDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Abbrechen", color = Color(0xFF9AA9B8))
+                        Text(stringResource(R.string.action_cancel), color = Color(0xFF9AA9B8))
                     }
                     Button(
                         enabled = selected != null,
@@ -156,7 +157,7 @@ fun TvLogoGalleryDialog(
                                 onDismiss()
                             }
                         }
-                    ) { Text("OK") }
+                    ) { Text(stringResource(R.string.action_close)) }
                 }
             }
         }
