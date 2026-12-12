@@ -502,4 +502,10 @@
     <string name="player_error_title">Плейбекан проблема</string>
     <string name="player_retry">Юха хьажа</string>
     <string name="player_back_to_channel_list">Каналийн лист тӀе юха</string>
+
+    <!-- Radio accessibility localization -->
+    <string name="radio_results_count">%1$d станци карийна</string>
+    <string name="radio_dab_background">DAB SPACE космосан фона</string>
+    <string name="radio_station_logo_description">%1$s станцин лого</string>
+    <string name="radio_placeholder_logo">NEBULA Radio лого</string>
 </resources>
