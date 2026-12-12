@@ -458,4 +458,14 @@
     <string name="epg_programmes_saved">تم حفظ %1$d برنامجًا.</string>
     <string name="epg_search_failed">فشل البحث في دليل البرامج.</string>
     <string name="epg_favorites_saved">تم حفظ %1$d من القنوات المفضلة.</string>
+
+    <!-- DivX diagnostics localization -->
+    <string name="divx_codec_counts">%1$d وحدات فك ترميز عتادية · %2$d وحدات فك ترميز برمجية</string>
+    <string name="divx_video">فيديو</string>
+    <string name="divx_audio">صوت</string>
+    <string name="divx_libvlc_error_title">تشخيص أخطاء LIBVLC</string>
+    <string name="divx_libvlc_failed">لم يكتمل الانتقال إلى LibVLC بنجاح.</string>
+    <string name="divx_libvlc_log_hint">سجل إضافي: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
+    <string name="divx_libvlc_timeout">ستختفي هذه الرسالة بعد 15 ثانية. يمكنك إغلاقها قبل ذلك.</string>
+    <string name="divx_close_playback">إغلاق التشغيل</string>
 </resources>
