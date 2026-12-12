@@ -478,4 +478,18 @@
     <string name="divx_libvlc_log_hint">Papildu žurnāls: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
     <string name="divx_libvlc_timeout">Šis ziņojums pazudīs pēc 15 sekundēm. Varat to aizvērt agrāk.</string>
     <string name="divx_close_playback">Aizvērt atskaņošanu</string>
+
+    <!-- Music library localization -->
+    <string name="music_import_failed">Mūzikas importēšana neizdevās.</string>
+    <string name="music_library_count">Bibliotēkā ir %1$d ieraksti</string>
+    <string name="music_folder_browser_open">Atvērt pilnekrāna mapju pārlūku</string>
+    <string name="music_add_tracks">+ Pievienot ierakstus</string>
+    <string name="music_move_to_playlist_count">Pārvietot %1$d ierakstus uz atskaņošanas sarakstu</string>
+    <string name="music_add_to_playlist_count">Pievienot %1$d ierakstus atskaņošanas sarakstam</string>
+    <string name="music_file_matches">Failu atbilstības: %1$d</string>
+    <string name="music_select_matches">Atlasīt atbilstības</string>
+    <string name="music_add_folder">Pievienot mapi</string>
+    <string name="music_track_count">%1$d ieraksti</string>
+    <string name="music_backup_saved">Dublējums saglabāts mapē Downloads/NEBULA.</string>
+    <string name="music_export_failed">Mūzikas eksportēšana neizdevās.</string>
 </resources>
