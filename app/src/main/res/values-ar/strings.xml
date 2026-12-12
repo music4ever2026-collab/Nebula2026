@@ -526,4 +526,16 @@
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">%1$d قناة</string>
     <string name="menu_playlist_active">نشط</string>
+
+    <!-- Open-source acknowledgement descriptions -->
+    <string name="about_lib_androidx">مكونات منصة Android ومجموعة أدوات الواجهة</string>
+    <string name="about_lib_media3">تشغيل الوسائط وجلسات الوسائط</string>
+    <string name="about_lib_room">أساس قاعدة البيانات المحلية</string>
+    <string name="about_lib_coil">تحميل الصور</string>
+    <string name="about_lib_libvlc">محرك بديل لتشغيل الوسائط</string>
+    <string name="about_lib_compress">دعم أرشيفات 7z</string>
+    <string name="about_lib_xz">دعم ضغط LZMA2</string>
+    <string name="about_lib_zip4j">أرشيفات ZIP وتشفير AES</string>
+    <string name="about_lib_junrar">استخراج ملفات RAR</string>
+    <string name="about_lib_iadb">تكامل تخزين ADB</string>
 </resources>
