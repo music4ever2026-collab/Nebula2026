@@ -305,7 +305,7 @@ class PrivateSpaceActivity : ComponentActivity() {
                                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                                             val scheme = request.url.scheme?.lowercase()
                                             if (scheme != "http" && scheme != "https") {
-                                                browserError = "Dieser Linktyp wird im Browser nicht geöffnet."
+                                                browserError = ctx.getString(R.string.private_browser_error_unsupported_link)
                                                 return true
                                             }
                                             return false
@@ -335,16 +335,16 @@ class PrivateSpaceActivity : ComponentActivity() {
                                         }
                                         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                                             if (request.isForMainFrame) {
-                                                browserError = "Seite konnte nicht geladen werden: ${error.description} (Code ${error.errorCode})"
+                                                browserError = ctx.getString(R.string.private_browser_error_page_load, error.errorCode)
                                                 progress = 100
                                             }
                                         }
                                         override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: android.webkit.WebResourceResponse) {
-                                            if (request.isForMainFrame) browserError = "Serverantwort: HTTP ${errorResponse.statusCode} ${errorResponse.reasonPhrase}"
+                                            if (request.isForMainFrame) browserError = ctx.getString(R.string.private_browser_error_server_response, errorResponse.statusCode, errorResponse.reasonPhrase)
                                         }
                                         override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: android.net.http.SslError) {
                                             handler.cancel()
-                                            browserError = "Sichere Verbindung abgelehnt: Das SSL-Zertifikat der Seite ist ungültig."
+                                            browserError = ctx.getString(R.string.private_browser_error_ssl)
                                         }
                                     }
                                     webChromeClient = object : WebChromeClient() {
