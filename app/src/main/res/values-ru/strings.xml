@@ -454,4 +454,18 @@
     <string name="divx_libvlc_log_hint">Дополнительный журнал: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
     <string name="divx_libvlc_timeout">Это сообщение исчезнет через 15 секунд. Его можно закрыть раньше.</string>
     <string name="divx_close_playback">Закрыть воспроизведение</string>
+
+    <!-- Music library localization -->
+    <string name="music_import_failed">Не удалось импортировать музыку.</string>
+    <string name="music_library_count">Треков в библиотеке: %1$d</string>
+    <string name="music_folder_browser_open">Открыть полноэкранный обозреватель папок</string>
+    <string name="music_add_tracks">+ Добавить треки</string>
+    <string name="music_move_to_playlist_count">Переместить треки в плейлист: %1$d</string>
+    <string name="music_add_to_playlist_count">Добавить треки в плейлист: %1$d</string>
+    <string name="music_file_matches">Совпадений файлов: %1$d</string>
+    <string name="music_select_matches">Выбрать совпадения</string>
+    <string name="music_add_folder">Добавить папку</string>
+    <string name="music_track_count">Треков: %1$d</string>
+    <string name="music_backup_saved">Резервная копия сохранена в Downloads/NEBULA.</string>
+    <string name="music_export_failed">Не удалось экспортировать музыку.</string>
 </resources>
