@@ -654,4 +654,8 @@
     <string name="explorer_status_clipboard_copied">%1$d Element(e) in der Zwischenablage. Zielordner wählen und Einfügen drücken.</string>
     <string name="explorer_status_directory_size_failed">Ordnergröße konnte nicht vollständig ermittelt werden.</string>
     <string name="explorer_editor_text_utf8">Texteditor · UTF-8</string>
+    <string name="private_browser_error_unsupported_link">Der Browser öffnet nur HTTP- und HTTPS-Links.</string>
+    <string name="private_browser_error_page_load">Seite konnte nicht geladen werden (Fehlercode %1$d).</string>
+    <string name="private_browser_error_server_response">Serverantwort: HTTP %1$d %2$s</string>
+    <string name="private_browser_error_ssl">Die sichere Verbindung wurde abgelehnt. Das SSL-Zertifikat der Seite ist ungültig.</string>
 </resources>
