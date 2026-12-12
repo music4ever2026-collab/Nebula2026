@@ -516,4 +516,10 @@
     <string name="player_error_title">Oynatma sorunu</string>
     <string name="player_retry">Yeniden dene</string>
     <string name="player_back_to_channel_list">Kanal listesine dön</string>
+
+    <!-- Radio accessibility localization -->
+    <string name="radio_results_count">%1$d istasyon bulundu</string>
+    <string name="radio_dab_background">DAB SPACE uzay arka planı</string>
+    <string name="radio_station_logo_description">%1$s istasyonunun logosu</string>
+    <string name="radio_placeholder_logo">NEBULA radyo yer tutucu logosu</string>
 </resources>
