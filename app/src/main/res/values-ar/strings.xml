@@ -538,4 +538,5 @@
     <string name="about_lib_zip4j">أرشيفات ZIP وتشفير AES</string>
     <string name="about_lib_junrar">استخراج ملفات RAR</string>
     <string name="about_lib_iadb">تكامل تخزين ADB</string>
+    <string name="radio_playback_failed">تعذر بدء التشغيل. اختر محطة أخرى أو حاول مرة أخرى.</string>
 </resources>
