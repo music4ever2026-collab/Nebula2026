@@ -479,4 +479,16 @@
     <string name="media_download_unsupported">HLS/DASH потокаш хӀинца цхьана файлан хьалха лардан ца йиш йолуш.</string>
     <string name="media_download_started">ДӀаяхьа йолийна – Downloads/NEBULA</string>
     <string name="media_download_failed">ДӀаяхьа ца йиш йолуш.</string>
+
+    <!-- Equalizer and Bass Lab localization -->
+    <string name="eq_input_headroom_hint">ДӀАЯЗДАРАН ДАРАЖА а Headroom Bass Lab а Equalizer хьалха</string>
+    <string name="eq_manual_level">ХЬАЛХАРА ДАРАЖА · %1$s dB</string>
+    <string name="eq_limiter_hint">Сигналан цхьаьнакхетар Booster тӀехь · стерео</string>
+    <string name="eq_bass_lab_title">BASS LAB · MOMENTUM 4</string>
+    <string name="eq_bass_lab_hint">6-банд EQ кхетамца басс хӀотто</string>
+    <string name="eq_sub_bass">SUB BASS · %1$s dB</string>
+    <string name="eq_bass_body">BASS BODY · %1$s dB</string>
+    <string name="eq_kick_punch">KICK PUNCH · %1$s dB</string>
+    <string name="eq_bass_lab_explainer">Sub Bass лаьцна бас фундамент йо, Bass Body толам тӀетоху, Kick Punch кик диапазон къасто. ХӀара регуляторш EQ бассанан аьтту ца ду.</string>
+    <string name="eq_band_count">Банд %1$d / %2$d</string>
 </resources>
