@@ -345,15 +345,15 @@
     <string name="radio_cancel">إلغاء</string>
 
     <!-- Added missing resource keys; English text prevents German fallback until reviewed. -->
-    <string name="mp3_close">CLOSE</string>
-    <string name="mp3_timer_off">TIMER OFF</string>
-    <string name="mp3_sleep_active">A sleep timer is active.</string>
-    <string name="mp3_sleep_finished">Music playback will stop when the timer expires.</string>
-    <string name="mp3_minutes">%1$d minutes</string>
-    <string name="mp3_tool_eq">EQ</string>
-    <string name="mp3_tool_volume">VOLUME</string>
-    <string name="mp3_tool_sleep">SLEEP</string>
-    <string name="mp3_tool_tracks">TRACKS</string>
+    <string name="mp3_close">إغلاق</string>
+    <string name="mp3_timer_off">إيقاف المؤقت</string>
+    <string name="mp3_sleep_active">مؤقت النوم نشط.</string>
+    <string name="mp3_sleep_finished">سيتوقف تشغيل الموسيقى عند انتهاء المؤقت.</string>
+    <string name="mp3_minutes">%1$d دقيقة</string>
+    <string name="mp3_tool_eq">المعادل الصوتي</string>
+    <string name="mp3_tool_volume">مستوى الصوت</string>
+    <string name="mp3_tool_sleep">مؤقت النوم</string>
+    <string name="mp3_tool_tracks">المقطوعات</string>
     <!-- License and edition labels -->
     <string name="license_status_active">الترخيص نشط</string>
     <string name="license_status_expired">انتهت صلاحية الترخيص</string>
