@@ -143,4 +143,10 @@ dependencies {
     // NEBULA Vault crypto spike only: test classpath, never packaged in app APK.
     testImplementation("com.google.crypto.tink:tink-android:1.24.0")
     testImplementation("org.bouncycastle:bcprov-jdk18on:1.87")
+
+    // Android-device compatibility tests; these dependencies are test APK only.
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("com.google.crypto.tink:tink-android:1.24.0")
+    androidTestImplementation("org.bouncycastle:bcprov-jdk18on:1.87")
 }
