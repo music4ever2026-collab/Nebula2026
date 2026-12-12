@@ -468,4 +468,18 @@
     <string name="divx_libvlc_log_hint">Ek günlük: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
     <string name="divx_libvlc_timeout">Bu mesaj 15 saniye sonra kaybolur. Daha önce kapatabilirsiniz.</string>
     <string name="divx_close_playback">Oynatmayı kapat</string>
+
+    <!-- Music library localization -->
+    <string name="music_import_failed">Müzik içe aktarma başarısız oldu.</string>
+    <string name="music_library_count">Kitaplıkta %1$d parça</string>
+    <string name="music_folder_browser_open">Tam ekran klasör tarayıcısını aç</string>
+    <string name="music_add_tracks">+ Parça ekle</string>
+    <string name="music_move_to_playlist_count">%1$d parçayı oynatma listesine taşı</string>
+    <string name="music_add_to_playlist_count">Oynatma listesine %1$d parça ekle</string>
+    <string name="music_file_matches">%1$d dosya eşleşmesi</string>
+    <string name="music_select_matches">Eşleşmeleri seç</string>
+    <string name="music_add_folder">Klasör ekle</string>
+    <string name="music_track_count">%1$d parça</string>
+    <string name="music_backup_saved">Yedek Downloads/NEBULA konumuna kaydedildi.</string>
+    <string name="music_export_failed">Müzik dışa aktarma başarısız oldu.</string>
 </resources>
