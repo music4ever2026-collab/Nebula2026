@@ -44,6 +44,26 @@ jobs:
       - name: Run unit tests
         run: gradle --no-daemon testShareDebugUnitTest testPersonalDebugUnitTest
 
+      - name: Android API 26 crypto compatibility test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 26
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: gradle --no-daemon connectedShareDebugAndroidTest
+
+      - name: Android API 36 crypto compatibility test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: gradle --no-daemon connectedShareDebugAndroidTest
+
       - name: Prepare release signing key
         if: github.event_name != 'pull_request'
         env:
