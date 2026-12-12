@@ -226,16 +226,16 @@ fun NebulaMenuDialog(
                             Text(stringResource(R.string.about_acknowledgements_title), color = MenuBlue, fontWeight = FontWeight.Bold)
                             Text(stringResource(R.string.about_acknowledgements_intro), color = MenuMuted)
                             listOf(
-                                "AndroidX & Jetpack Compose" to "Android platform components and UI toolkit",
-                                "AndroidX Media3 (ExoPlayer)" to "Media playback and media sessions",
-                                "Room" to "Local database foundation",
-                                "Coil" to "Image loading",
-                                "LibVLC" to "Alternative media playback engine",
-                                "Apache Commons Compress" to "7z archive support",
-                                "XZ for Java" to "LZMA2 compression support",
-                                "Zip4j" to "ZIP archives and AES encryption",
-                                "Junrar" to "RAR extraction",
-                                "FileContainer – iAdb API" to "ADB storage integration"
+                                "AndroidX & Jetpack Compose" to stringResource(R.string.about_lib_androidx),
+                                "AndroidX Media3 (ExoPlayer)" to stringResource(R.string.about_lib_media3),
+                                "Room" to stringResource(R.string.about_lib_room),
+                                "Coil" to stringResource(R.string.about_lib_coil),
+                                "LibVLC" to stringResource(R.string.about_lib_libvlc),
+                                "Apache Commons Compress" to stringResource(R.string.about_lib_compress),
+                                "XZ for Java" to stringResource(R.string.about_lib_xz),
+                                "Zip4j" to stringResource(R.string.about_lib_zip4j),
+                                "Junrar" to stringResource(R.string.about_lib_junrar),
+                                "FileContainer – iAdb API" to stringResource(R.string.about_lib_iadb)
                             ).forEach { (name, purpose) ->
                                 Column(Modifier.fillMaxWidth().background(MenuPanel, RoundedCornerShape(10.dp)).padding(11.dp)) {
                                     Text(name, color = Color.White, fontWeight = FontWeight.SemiBold)
