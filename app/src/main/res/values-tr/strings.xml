@@ -526,4 +526,16 @@
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">%1$d kanal</string>
     <string name="menu_playlist_active">etkin</string>
+
+    <!-- Open-source acknowledgement descriptions -->
+    <string name="about_lib_androidx">Android platform bileşenleri ve kullanıcı arayüzü araç takımı</string>
+    <string name="about_lib_media3">Medya oynatma ve medya oturumları</string>
+    <string name="about_lib_room">Yerel veritabanı temeli</string>
+    <string name="about_lib_coil">Görsel yükleme</string>
+    <string name="about_lib_libvlc">Alternatif medya oynatma motoru</string>
+    <string name="about_lib_compress">7z arşiv desteği</string>
+    <string name="about_lib_xz">LZMA2 sıkıştırma desteği</string>
+    <string name="about_lib_zip4j">ZIP arşivleri ve AES şifrelemesi</string>
+    <string name="about_lib_junrar">RAR çıkarma</string>
+    <string name="about_lib_iadb">ADB depolama entegrasyonu</string>
 </resources>
