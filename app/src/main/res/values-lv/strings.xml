@@ -384,4 +384,25 @@
     <string name="license_readonly_note">Šajā lapā tiek rādīts tikai saglabātais un ar parakstu pārbaudītais licences statuss. Licences atslēga netiek rādīta.</string>
     <string name="edition_personal">Personīgā</string>
     <string name="edition_share">Koplietojamā</string>
+
+    <!-- Backup and restore localization -->
+    <string name="backup_intro">Aizsargājiet savus NEBULA personas datus pirms atkārtotas instalēšanas.</string>
+    <string name="backup_created">Dublējums ir izveidots un pārbaudīts. Glabājiet failu drošā vietā ārpus NEBULA.</string>
+    <string name="backup_create_failed">Neizdevās izveidot dublējumu.</string>
+    <string name="backup_rejected">Dublējuma fails nav derīgs vai netiek atbalstīts.</string>
+    <string name="backup_title">NEBULA dublēšana un atjaunošana</string>
+    <string name="backup_includes">Iekļauti TV atskaņošanas saraksti, NEBULA Live TV, TV programmas izlase, radio un pārlūka izlase.</string>
+    <string name="backup_excludes">EPG dati, kešatmiņas faili un licences vai aktivizācijas dati nav iekļauti.</string>
+    <string name="backup_create">Izveidot dublējumu</string>
+    <string name="backup_choose">Izvēlēties dublējumu</string>
+    <string name="backup_restore_title">Atjaunot dublējumu?</string>
+    <string name="backup_restore_description">Tiks aizstāti šādi saglabātie dati:\n\n%1$s\n\nFails ir pārbaudīts. Licences dati un iestatījumi netiks mainīti.</string>
+    <string name="backup_restore_done">Atjaunošana pabeigta. Restartējiet NEBULA, lai sadaļas atkārtoti ielādētu datus.</string>
+    <string name="backup_restore_failed">Atjaunošana neizdevās.</string>
+    <string name="backup_restore">Atjaunot</string>
+    <string name="backup_summary_playlists">TV atskaņošanas saraksti: %1$d</string>
+    <string name="backup_summary_live_tv">Tiešraides TV kanāli: %1$d</string>
+    <string name="backup_summary_epg">TV programmas izlase: %1$d</string>
+    <string name="backup_summary_radio">Radio izlase: %1$d</string>
+    <string name="backup_summary_browser">Pārlūka izlase: %1$d</string>
 </resources>
