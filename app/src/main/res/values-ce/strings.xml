@@ -524,4 +524,5 @@
     <string name="about_lib_zip4j">ZIP архивш а AES шифрировани а</string>
     <string name="about_lib_junrar">RAR дӀадаккхар</string>
     <string name="about_lib_iadb">ADB хранилище интеграци</string>
+    <string name="radio_playback_failed">Плейбек йо ца хили. Кхин станци харжа я юха хьажа.</string>
 </resources>
