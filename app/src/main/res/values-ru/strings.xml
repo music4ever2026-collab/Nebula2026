@@ -502,4 +502,10 @@
     <string name="player_error_title">Проблема воспроизведения</string>
     <string name="player_retry">Повторить</string>
     <string name="player_back_to_channel_list">Назад к списку каналов</string>
+
+    <!-- Radio accessibility localization -->
+    <string name="radio_results_count">Найдено станций: %1$d</string>
+    <string name="radio_dab_background">Космический фон DAB SPACE</string>
+    <string name="radio_station_logo_description">Логотип станции %1$s</string>
+    <string name="radio_placeholder_logo">Логотип-заполнитель NEBULA Radio</string>
 </resources>
