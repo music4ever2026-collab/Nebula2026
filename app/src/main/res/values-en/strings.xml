@@ -395,4 +395,39 @@
     <string name="backup_summary_epg">TV guide favorites: %1$d</string>
     <string name="backup_summary_radio">Radio favorites: %1$d</string>
     <string name="backup_summary_browser">Browser favorites: %1$d</string>
+
+    <!-- Diagnostic screen localization -->
+    <string name="diagnostic_no_logs">No logs available yet.</string>
+    <string name="diagnostic_log_open_failed">The log file could not be opened.</string>
+    <string name="diagnostic_log_read_failed">The log file could not be read.</string>
+    <string name="diagnostic_share_subject">NEBULA Stream – Diagnostic log</string>
+    <string name="diagnostic_share_chooser">Share NEBULA logs</string>
+    <string name="diagnostic_heading">CENTRAL DIAGNOSTICS</string>
+    <string name="diagnostic_logging">Logging enabled</string>
+    <string name="diagnostic_storage_hint">Logs are stored locally in Downloads/NEBULA.</string>
+    <string name="diagnostic_modules">MODULES</string>
+    <string name="diagnostic_show">View</string>
+    <string name="diagnostic_export_done">Export saved to Downloads/NEBULA.</string>
+    <string name="diagnostic_export_empty">There are no logs to export.</string>
+    <string name="diagnostic_export">Export</string>
+    <string name="diagnostic_share">Share</string>
+    <string name="diagnostic_delete">Delete</string>
+    <string name="diagnostic_redaction_hint">Passwords, tokens, and license secrets are masked before storage.</string>
+    <string name="diagnostic_log_title">NEBULA log</string>
+    <string name="diagnostic_delete_title">Delete logs?</string>
+    <string name="diagnostic_delete_description">The central NEBULA diagnostic logs will be deleted.</string>
+    <string name="diagnostic_delete_done">Logs deleted.</string>
+    <string name="diagnostic_module_app">App and navigation</string>
+    <string name="diagnostic_module_crash">Crashes and exceptions</string>
+    <string name="diagnostic_module_widgets">Widgets</string>
+    <string name="diagnostic_module_audio_video">Audio and video players</string>
+    <string name="diagnostic_module_live_tv">Live TV and channels</string>
+    <string name="diagnostic_module_radio">Internet radio</string>
+    <string name="diagnostic_module_browser">Browser</string>
+    <string name="diagnostic_module_system">System and performance</string>
+    <string name="diagnostic_module_epg">EPG</string>
+    <string name="diagnostic_module_bluetooth">Bluetooth</string>
+    <string name="diagnostic_module_playlist">Playlist manager</string>
+    <string name="diagnostic_module_network">Network</string>
+    <string name="diagnostic_module_backup">Backup</string>
 </resources>
