@@ -216,8 +216,8 @@ class VaultCryptoSpikeTest {
             }.exceptionOrNull()
             assertNotNull("An object keyset must remain bound to its vault and object context", wrongContextFailure)
         } finally {
-            password.fill('\\u0000')
-            wrongPassword.fill('\\u0000')
+            password.fill('\u0000')
+            wrongPassword.fill('\u0000')
             kek.fill(0)
             wrongKek.fill(0)
         }
