@@ -544,4 +544,5 @@
     <string name="browser_search_button">Лаха</string>
     <string name="discovery_source_label">Хьажар: %1$s</string>
     <string name="discovery_sources_note">Хьажарш: MediathekViewWeb а DOKsite / Haus des Dokumentarfilms. DOKsite запись оригинал сайт чу йо; плейбеканна тешам болуш поток адресаш йиш ю.</string>
+    <string name="alarm_notification_title">NEBULA – Radio alarm</string>
 </resources>
