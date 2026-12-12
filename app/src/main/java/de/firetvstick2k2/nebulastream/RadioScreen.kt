@@ -363,7 +363,7 @@ fun NebulaRadioScreen() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.radio_favorites).uppercase(), color = RadioBlue, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Spacer(Modifier.weight(1f))
-            Text("${favorites.size} gespeichert", color = RadioMuted, fontSize = 12.sp)
+            Text(stringResource(R.string.radio_favorites_count, favorites.size), color = RadioMuted, fontSize = 12.sp)
         }
         if (favorites.isEmpty()) {
             Surface(color = RadioPanel, shape = RoundedCornerShape(14.dp)) {
@@ -504,7 +504,7 @@ fun NebulaRadioScreen() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.radio_search_results).uppercase(), color = RadioBlue, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                        Text("${results.size} Sender gefunden", color = RadioMuted, fontSize = 12.sp)
+                        Text(stringResource(R.string.radio_results_count, results.size), color = RadioMuted, fontSize = 12.sp)
                     }
                     TextButton(onClick = { showResults = false }) { Text(stringResource(R.string.action_close), color = RadioBlue) }
                 }
@@ -565,7 +565,7 @@ fun NebulaRadioScreen() {
 
     playbackError?.let { error ->
         AlertDialog(onDismissRequest = { playbackError = null }, title = { Text(stringResource(R.string.radio_stream)) },
-            text = { Text(error) }, confirmButton = { TextButton(onClick = { playbackError = null }) { Text("OK") } })
+            text = { Text(error) }, confirmButton = { TextButton(onClick = { playbackError = null }) { Text(stringResource(R.string.action_close)) } })
     }
 }
 
@@ -718,7 +718,7 @@ private fun NebulaRadioLandscapeCockpit(
         if (selectedPage == RadioCockpitPage.DAB_SPACE) {
             Image(
                 painter = painterResource(id = R.drawable.nebula_radio_landscape_background),
-                contentDescription = "DAB SPACE Weltraum-Hintergrund",
+                contentDescription = stringResource(R.string.radio_dab_background),
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
@@ -792,7 +792,7 @@ private fun NebulaRadioLandscapeCockpit(
                             if (!logoLoadFailed) {
                                 AsyncImage(
                                     model = favicon,
-                                    contentDescription = "Senderlogo von $stationName",
+                                    contentDescription = stringResource(R.string.radio_station_logo_description, stationName),
                                     modifier = Modifier.fillMaxSize().padding(10.dp)
                                         .clip(RoundedCornerShape(12.dp)),
                                     contentScale = ContentScale.Fit,
@@ -801,7 +801,7 @@ private fun NebulaRadioLandscapeCockpit(
                             } else {
                                 Image(
                                     painter = painterResource(id = R.drawable.nebula_radio_placeholder),
-                                    contentDescription = "NEBULA Radio-Platzhalterlogo",
+                                    contentDescription = stringResource(R.string.radio_placeholder_logo),
                                     modifier = Modifier.fillMaxSize().padding(4.dp)
                                         .clip(RoundedCornerShape(14.dp)),
                                     contentScale = ContentScale.Fit
