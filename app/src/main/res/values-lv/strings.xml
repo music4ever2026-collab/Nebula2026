@@ -568,4 +568,5 @@
     <string name="browser_search_button">Meklēt</string>
     <string name="discovery_source_label">Avots: %1$s</string>
     <string name="discovery_sources_note">Avoti: MediathekViewWeb un DOKsite / Haus des Dokumentarfilms. DOKsite ieraksti atver sākotnējo lapu; tiek atskaņotas tikai pārbaudītas straumju adreses.</string>
+    <string name="alarm_notification_title">NEBULA – Radio modinātājs</string>
 </resources>
