@@ -94,7 +94,7 @@ internal object NebulaMediaDownload {
         if (uri.scheme != "https" && uri.scheme != "http") return false
         val mediaType = NebulaMediaDetection.typeForUrl(url) ?: return false
         if (mediaType == "Streaming-Quelle") {
-            Toast.makeText(context, "HLS/DASH-Streams können derzeit nicht als einzelne Datei gespeichert werden.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, context.getString(R.string.media_download_unsupported), Toast.LENGTH_LONG).show()
             return false
         }
         return runCatching {
@@ -111,10 +111,10 @@ internal object NebulaMediaDownload {
             CookieManager.getInstance().getCookie(url)?.let { request.addRequestHeader("Cookie", it) }
             val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
             manager.enqueue(request)
-            Toast.makeText(context, "Download gestartet – Ziel: Downloads/NEBULA", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, context.getString(R.string.media_download_started), Toast.LENGTH_LONG).show()
             true
         }.getOrElse {
-            Toast.makeText(context, "Download konnte nicht gestartet werden: ${it.message ?: "unbekannter Fehler"}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, context.getString(R.string.media_download_failed), Toast.LENGTH_LONG).show()
             false
         }
     }
