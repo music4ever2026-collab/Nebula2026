@@ -468,4 +468,15 @@
     <string name="music_track_count">Треков: %1$d</string>
     <string name="music_backup_saved">Резервная копия сохранена в Downloads/NEBULA.</string>
     <string name="music_export_failed">Не удалось экспортировать музыку.</string>
+
+    <!-- TV logo and media download localization -->
+    <string name="tv_logo_title">ВЫБРАТЬ ЛОГОТИП ТВ</string>
+    <string name="tv_logo_channel_id">ID канала: %1$s</string>
+    <string name="tv_logo_search">Поиск логотипов</string>
+    <string name="tv_logo_search_hint">Название канала или файл логотипа</string>
+    <string name="tv_logo_auto_match">Использовать автоматическое сопоставление</string>
+    <string name="tv_logo_none">Подходящие логотипы не найдены.</string>
+    <string name="media_download_unsupported">Потоки HLS/DASH пока нельзя сохранять как отдельные файлы.</string>
+    <string name="media_download_started">Загрузка началась – папка: Downloads/NEBULA</string>
+    <string name="media_download_failed">Не удалось начать загрузку.</string>
 </resources>
