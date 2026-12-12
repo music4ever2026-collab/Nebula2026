@@ -630,4 +630,8 @@
     <string name="explorer_status_clipboard_copied">Элементов в буфере обмена: %1$d. Выберите целевую папку и нажмите «Вставить».</string>
     <string name="explorer_status_directory_size_failed">Не удалось полностью определить размер папки.</string>
     <string name="explorer_editor_text_utf8">Текстовый редактор · UTF-8</string>
+    <string name="private_browser_error_unsupported_link">В этом браузере можно открывать только ссылки HTTP и HTTPS.</string>
+    <string name="private_browser_error_page_load">Не удалось загрузить страницу (код ошибки %1$d).</string>
+    <string name="private_browser_error_server_response">Ответ сервера: HTTP %1$d %2$s</string>
+    <string name="private_browser_error_ssl">Защищённое соединение отклонено: сертификат SSL страницы недействителен.</string>
 </resources>
