@@ -360,4 +360,25 @@
     <string name="license_readonly_note">На этой странице отображается только сохранённый статус лицензии, проверенный по подписи. Ключ лицензии не показывается.</string>
     <string name="edition_personal">Личная</string>
     <string name="edition_share">Общая</string>
+
+    <!-- Backup and restore localization -->
+    <string name="backup_intro">Защитите личные данные NEBULA перед переустановкой.</string>
+    <string name="backup_created">Резервная копия создана и проверена. Храните файл в безопасном месте вне NEBULA.</string>
+    <string name="backup_create_failed">Не удалось создать резервную копию.</string>
+    <string name="backup_rejected">Файл резервной копии недействителен или не поддерживается.</string>
+    <string name="backup_title">Резервное копирование и восстановление NEBULA</string>
+    <string name="backup_includes">Включены TV-плейлисты, NEBULA Live TV, избранные каналы телепрограммы, избранное радио и браузера.</string>
+    <string name="backup_excludes">Данные EPG, файлы кэша и данные лицензии или активации не включены.</string>
+    <string name="backup_create">Создать резервную копию</string>
+    <string name="backup_choose">Выбрать резервную копию</string>
+    <string name="backup_restore_title">Восстановить резервную копию?</string>
+    <string name="backup_restore_description">Следующие сохранённые данные будут заменены:\n\n%1$s\n\nФайл проверен. Данные лицензии и настройки не изменятся.</string>
+    <string name="backup_restore_done">Восстановление завершено. Перезапустите NEBULA, чтобы разделы заново загрузили данные.</string>
+    <string name="backup_restore_failed">Не удалось восстановить данные.</string>
+    <string name="backup_restore">Восстановить</string>
+    <string name="backup_summary_playlists">TV-плейлисты: %1$d</string>
+    <string name="backup_summary_live_tv">Каналы Live TV: %1$d</string>
+    <string name="backup_summary_epg">Избранное телепрограммы: %1$d</string>
+    <string name="backup_summary_radio">Избранное радио: %1$d</string>
+    <string name="backup_summary_browser">Избранное браузера: %1$d</string>
 </resources>
