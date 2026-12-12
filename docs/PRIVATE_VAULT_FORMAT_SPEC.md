@@ -5,7 +5,7 @@
 **Repository:** `music4ever2026-collab/Nebula2026`  
 **Zielbranch:** `development`  
 **Ausgangs-Head:** `b6bcac97968cda32e3d8b39eb7e5d5a0922b1bbd`  
-**Containername:** `nebula.nfault`  
+**Standard-Containername:** `nebula.nfault`  
 **Implementierungsstatus:** Nicht implementiert. Dieses Dokument legt Architekturentscheidungen und notwendige technische Prüfungen fest.
 
 ---
@@ -17,6 +17,7 @@ NEBULA Vault ist ein portabler, verschlüsselter Dateicontainer in genau einer D
 Verbindliche Eigenschaften:
 
 - Keine Abhängigkeit von einem ausschließlich lokal vorhandenen Android-Keystore-Schlüssel.
+- Benutzerdefinierter Containerdateiname; Standard `nebula.nfault`, Dateiendung `.nfault` bleibt fest. Ein späteres Umbenennen der Containerdatei darf keine Neuverschlüsselung auslösen.
 - Keine unverschlüsselten Dateiinhalte, Namen, Vorschaubilder oder Medien-Caches außerhalb des Vault.
 - Authentizität und Integrität jeder verschlüsselten Dateneinheit.
 - Absturzsichere, nachvollziehbare Metadaten-Commits; vorhandene Container niemals stillschweigend neu initialisieren.
@@ -165,6 +166,14 @@ Vorgesehen ist eine Schnittstelle wie `NebulaVaultStorage` mit getrennten Implem
 Beim Öffnen werden Lese-/Schreibmodus, Seek-Fähigkeit, Dateilänge, Provider-Flags, Synchronisierung und Fehlerverhalten geprüft. Ein reiner sequenzieller Stream reicht für das vorgeschlagene Commit-Verfahren nicht aus.
 
 **Fallback:** Wenn ein Provider keine sicheren Updates unterstützt, kann NEBULA den Container lesend öffnen oder einen separaten Export/Backup anbieten. Es darf nicht heimlich eine unverschlüsselte Kopie anlegen und darf keine vermeintlich sichere Schreiboperation vortäuschen.
+
+### 5.4 Dateiname und Umbenennen des Containers
+
+Bei der Ersteinrichtung ist `nebula` als Standardname vorgeschlagen. Der Benutzer darf einen eigenen Basisnamen wählen; die Endung `.nfault` wird von NEBULA fest angefügt und bleibt erhalten. Der Standard-Speicherort ist `Download/`, ein anderer Speicherort kann über SAF gewählt werden.
+
+Das spätere Umbenennen der äußeren Containerdatei ändert keine verschlüsselten Nutzdaten und erfordert daher keine Neuverschlüsselung. Zuerst wird die native Rename-Funktion des konkreten Providers geprüft. Unterstützt der Provider sie nicht zuverlässig, ist nur ein sicherer Fallback zulässig: vollständige Kopie in eine neue Zieldatei, Größen-/Inhaltsprüfung und erfolgreiche Wiederöffnung des Zielcontainers; erst danach darf die Quelldatei nach ausdrücklicher Bestätigung gelöscht werden. Niemals eine vorhandene Zieldatei stillschweigend überschreiben. Bei Unsicherheit bleibt die Quelldatei unverändert erhalten.
+
+Dieses äußere Umbenennen ist von internen Datei-/Ordnernamen im verschlüsselten Manifest zu unterscheiden; letztere werden nur durch einen neuen authentifizierten Manifest-Commit geändert.
 
 ### 5.4 Wiederherstellung nach Neuinstallation
 
@@ -315,3 +324,13 @@ Referenzen:
 - Tink Streaming AEAD: https://developers.google.com/tink/encrypt-large-files-or-data-streams
 - Tink Schlüsseltypen: https://developers.google.com/tink/supported-key-types
 - Bouncy Castle Maven Central: https://central.sonatype.com/artifact/org.bouncycastle/bcprov-jdk18on
+
+
+## 16. Technischer Spike-Status – 12.12.2026
+
+- Die Abhängigkeiten `com.google.crypto.tink:tink-android:1.24.0` und `org.bouncycastle:bcprov-jdk18on:1.87` sind derzeit ausschließlich als `testImplementation` eingebunden. Sie werden nicht in die App-APK gepackt und sind noch keine Freigabe für die Produktionsarchitektur.
+- `VaultCryptoSpikeTest` bestätigt im CI einen Streaming-AEAD-Roundtrip über mehr als ein 1-MB-Segment, die Ablehnung veränderter Ciphertextdaten und einen Argon2id-Salt-Sanity-Check.
+- Zusätzliche Negativtests prüfen abweichende Associated Data und abgeschnittene Ciphertext-Streams. Diese Tests sind API-/Bibliotheks-Smoke-Tests, keine vollständige Sicherheitsprüfung.
+- Run #868 (Commit `1c7c77c6755ac0b7a7d59d7a652324db8eae6598`) war SUCCESS; alle Workflow-Schritte einschließlich Unit-Tests und Release-APK waren erfolgreich.
+- Produktionsparameter für Argon2id sind ausdrücklich noch nicht festgelegt. Die derzeitigen Smoke-Test-Parameter sind nicht für reale Vault-Passwörter geeignet.
+- Weiterhin offen: Seekable-/Random-Access-Verhalten, Keyset-Serialisierung und -Persistenz, API-26-Gerätetest, SAF-Provider-Schreib-/Sync-/Rename-Tests, Crash-Injection und Wiederherstellung.
