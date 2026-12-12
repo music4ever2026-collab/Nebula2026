@@ -545,4 +545,8 @@
     <string name="discovery_source_label">ምንጭ: %1$s</string>
     <string name="discovery_sources_note">ምንጮች: MediathekViewWeb እና DOKsite / Haus des Dokumentarfilms። የDOKsite ግቤቶች ዋናውን ገጽ ይከፍታሉ፤ የሚጫወቱት የተረጋገጡ የዥረት አድራሻዎች ብቻ ናቸው።</string>
     <string name="alarm_notification_title">NEBULA – የሬዲዮ ማንቂያ</string>
+    <string name="discovery_initial_status">በጀርመንኛው MediathekView ስብስብ ውስጥ በመፈለግ ላይ።</string>
+    <string name="discovery_no_results">ተዛማጅ ፕሮግራሞች አልተገኙም። ሌላ ቃል ይሞክሩ።</string>
+    <string name="discovery_results_count">%1$d ፕሮግራሞች ተገኝተዋል – ካስፈለገ የስትሪም ሙከራዎችን ያስጀምሩ።</string>
+    <string name="discovery_search_failed">ፍለጋው አልተሳካም።</string>
 </resources>
