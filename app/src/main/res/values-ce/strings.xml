@@ -468,4 +468,15 @@
     <string name="music_track_count">Трекаш: %1$d</string>
     <string name="music_backup_saved">Резервни копи Downloads/NEBULA чуьра ларйина.</string>
     <string name="music_export_failed">Музыка экспорт йо ца хили.</string>
+
+    <!-- TV logo and media download localization -->
+    <string name="tv_logo_title">TV-ЛОГО ХАРЖА</string>
+    <string name="tv_logo_channel_id">Канал ID: %1$s</string>
+    <string name="tv_logo_search">Лого лаха</string>
+    <string name="tv_logo_search_hint">Канал цӀе я лого файл</string>
+    <string name="tv_logo_auto_match">Автоматически дӀахӀотта</string>
+    <string name="tv_logo_none">Цхьа лого а ца карийна.</string>
+    <string name="media_download_unsupported">HLS/DASH потокаш хӀинца цхьана файлан хьалха лардан ца йиш йолуш.</string>
+    <string name="media_download_started">ДӀаяхьа йолийна – Downloads/NEBULA</string>
+    <string name="media_download_failed">ДӀаяхьа ца йиш йолуш.</string>
 </resources>
