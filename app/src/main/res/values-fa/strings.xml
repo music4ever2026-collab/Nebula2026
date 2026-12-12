@@ -447,4 +447,25 @@
     <string name="private_pin_session_hint">رمز PIN شما ذخیره می‌ماند. با بستن فضای خصوصی، داده‌های نشست حذف می‌شوند.</string>
     <string name="private_browser_title">فضای مرورگر خصوصی شما</string>
     <string name="private_browser_session_notice">با بستن این فضا، کوکی‌ها، حافظه نهان، تاریخچه و فضای ذخیره‌سازی وب این نشست خصوصی حذف می‌شوند.</string>
+
+    <!-- TV guide localization -->
+    <string name="epg_manage_header">راهنمای تلویزیون / کانال‌ها</string>
+    <string name="epg_manage_title">مدیریت کانال‌ها</string>
+    <string name="epg_none">هیچ‌کدام</string>
+    <string name="epg_search_station">جستجوی کانال‌ها…</string>
+    <string name="epg_favorites_count">%1$d مورد دلخواه · %2$d کانال موجود</string>
+    <string name="epg_favorites_order">ترتیب موارد دلخواه</string>
+    <string name="epg_search_program">جستجوی برنامه‌ها</string>
+    <string name="epg_title">راهنمای تلویزیون</string>
+    <string name="epg_subtitle">برنامه تلویزیونی شما</string>
+    <string name="epg_empty">هنوز کانال دلخواه یا داده برنامه‌ای وجود ندارد. راهنمای تلویزیون را در تنظیمات راه‌اندازی کنید.</string>
+    <string name="epg_station_label">کانال‌ها</string>
+    <string name="epg_description_missing">توضیحات مفصلی برای این برنامه موجود نیست.</string>
+    <string name="epg_refreshing">در حال به‌روزرسانی FreeEPG…</string>
+    <string name="epg_channels_loaded">%1$d کانال بارگیری شد.</string>
+    <string name="epg_update_failed">بارگیری FreeEPG ممکن نشد.</string>
+    <string name="epg_searching">در حال جستجوی داده‌های برنامه…</string>
+    <string name="epg_programmes_saved">%1$d برنامه ذخیره شد.</string>
+    <string name="epg_search_failed">جستجوی EPG ناموفق بود.</string>
+    <string name="epg_favorites_saved">%1$d کانال دلخواه ذخیره شد.</string>
 </resources>
