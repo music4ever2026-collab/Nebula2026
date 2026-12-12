@@ -482,4 +482,15 @@
     <string name="music_track_count">%1$d tracks</string>
     <string name="music_backup_saved">Backup saved to Downloads/NEBULA.</string>
     <string name="music_export_failed">Music export failed.</string>
+
+    <!-- TV logo and media download localization -->
+    <string name="tv_logo_title">SELECT TV LOGO</string>
+    <string name="tv_logo_channel_id">Channel ID: %1$s</string>
+    <string name="tv_logo_search">Search logos</string>
+    <string name="tv_logo_search_hint">Channel name or logo file</string>
+    <string name="tv_logo_auto_match">Use automatic matching</string>
+    <string name="tv_logo_none">No matching logos found.</string>
+    <string name="media_download_unsupported">HLS/DASH streams cannot currently be saved as individual files.</string>
+    <string name="media_download_started">Download started – destination: Downloads/NEBULA</string>
+    <string name="media_download_failed">Could not start the download.</string>
 </resources>
