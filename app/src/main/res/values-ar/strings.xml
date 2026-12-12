@@ -644,4 +644,8 @@
     <string name="explorer_status_clipboard_copied">تم نسخ %1$d عنصرًا إلى الحافظة. اختر مجلد الوجهة ثم اضغط على لصق.</string>
     <string name="explorer_status_directory_size_failed">تعذر تحديد الحجم الكامل للمجلد.</string>
     <string name="explorer_editor_text_utf8">محرر نصوص · UTF-8</string>
+    <string name="private_browser_error_unsupported_link">يمكن لهذا المتصفح فتح روابط HTTP وHTTPS فقط.</string>
+    <string name="private_browser_error_page_load">تعذر تحميل الصفحة (رمز الخطأ %1$d).</string>
+    <string name="private_browser_error_server_response">استجابة الخادم: HTTP %1$d %2$s</string>
+    <string name="private_browser_error_ssl">تم رفض الاتصال الآمن لأن شهادة SSL للصفحة غير صالحة.</string>
 </resources>
