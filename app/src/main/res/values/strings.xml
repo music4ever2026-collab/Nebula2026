@@ -532,4 +532,8 @@
     <string name="radio_dab_background">DAB SPACE Weltraum-Hintergrund</string>
     <string name="radio_station_logo_description">Senderlogo von %1$s</string>
     <string name="radio_placeholder_logo">NEBULA Radio-Platzhalterlogo</string>
+
+    <!-- Playlist status localization -->
+    <string name="menu_playlist_channel_count">%1$d Sender</string>
+    <string name="menu_playlist_active">aktiv</string>
 </resources>
