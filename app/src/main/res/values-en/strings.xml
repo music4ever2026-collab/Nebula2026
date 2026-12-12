@@ -539,4 +539,23 @@
     <string name="about_lib_junrar">RAR extraction</string>
     <string name="about_lib_iadb">ADB storage integration</string>
     <string name="radio_playback_failed">Playback could not start. Choose another station or try again.</string>
+
+    <!-- Explorer, browser and discovery localization -->
+    <string name="explorer_size_label">Size</string>
+    <string name="explorer_calculating">Calculating…</string>
+    <string name="explorer_unavailable">Unavailable</string>
+    <string name="explorer_unknown_date">Unknown</string>
+    <string name="explorer_adb_open">Open ADB storage</string>
+    <string name="explorer_adb_empty">No additional ADB directories are reachable. Check iAdb access and Wireless Debugging.</string>
+    <string name="explorer_compression_level">Compression level %1$d · %2$s</string>
+    <string name="explorer_compression_store">Store only</string>
+    <string name="explorer_compression_fast">Fast</string>
+    <string name="explorer_compression_normal">Normal</string>
+    <string name="explorer_compression_high">High</string>
+    <string name="explorer_compression_max">Maximum</string>
+    <string name="explorer_7z_encryption_notice">The library used does not support creating encrypted 7z archives.</string>
+    <string name="explorer_items_count">%1$d items</string>
+    <string name="browser_search_button">Search</string>
+    <string name="discovery_source_label">Source: %1$s</string>
+    <string name="discovery_sources_note">Sources: MediathekViewWeb and DOKsite / Haus des Dokumentarfilms. DOKsite entries open the original page; playback is limited to verified stream addresses.</string>
 </resources>
