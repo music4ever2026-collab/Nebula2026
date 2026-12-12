@@ -102,11 +102,11 @@ class VaultCryptoSpikeTest {
         )
         val plaintext = "portable encrypted keyset test".toByteArray(Charsets.UTF_8)
         val ciphertext = ByteArrayOutputStream().use { output ->
-            restoredStreamingAead.newEncryptingStream(output, null).use { it.write(plaintext) }
+            restoredStreamingAead.newEncryptingStream(output, ByteArray(0)).use { it.write(plaintext) }
             output.toByteArray()
         }
         val roundTrip = restoredStreamingAead.newDecryptingStream(
-            ByteArrayInputStream(ciphertext), null
+            ByteArrayInputStream(ciphertext), ByteArray(0)
         ).use { it.readBytes() }
         assertArrayEquals(plaintext, roundTrip)
 
