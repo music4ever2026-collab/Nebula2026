@@ -252,7 +252,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                             TextButton(onClick = { askDelete = true }) { Text(stringResource(R.string.browser_remove), color = Color(0xFFFF7B7B)) }
                         }
                     }
-                    if (askDelete) AlertDialog(onDismissRequest = { askDelete = false }, title = { Text(stringResource(R.string.browser_delete_favorite)) }, text = { Text(favorite.title) }, confirmButton = { TextButton(onClick = { favorites.remove(favorite); saveFavorites(); askDelete = false }) { Text(stringResource(R.string.action_delete)) } }, dismissButton = { TextButton(onClick = { askDelete = false }) { Text(stringResource(R.string.action_cancel)) } })
+                    if (askDelete) AlertDialog(onDismissRequest = { askDelete = false }, title = { Text(stringResource(R.string.browser_delete_favorite)) }, text = { Text(favorite.title) }, confirmButton = { TextButton(onClick = { favorites.remove(favorite); saveFavorites(); askDelete = false }) { Text(stringResource(R.string.menu_delete)) } }, dismissButton = { TextButton(onClick = { askDelete = false }) { Text(stringResource(R.string.action_cancel)) } })
                 }
             }
         } else AndroidView(
