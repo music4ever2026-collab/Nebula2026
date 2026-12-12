@@ -468,4 +468,14 @@
     <string name="epg_programmes_saved">Saglabātas %1$d pārraides.</string>
     <string name="epg_search_failed">EPG meklēšana neizdevās.</string>
     <string name="epg_favorites_saved">Saglabāti %1$d kanālu izlases vienumi.</string>
+
+    <!-- DivX diagnostics localization -->
+    <string name="divx_codec_counts">%1$d aparatūras dekoderi · %2$d programmatūras dekoderi</string>
+    <string name="divx_video">VIDEO</string>
+    <string name="divx_audio">AUDIO</string>
+    <string name="divx_libvlc_error_title">LIBVLC KĻŪDU DIAGNOSTIKA</string>
+    <string name="divx_libvlc_failed">Pāreju uz LibVLC neizdevās veiksmīgi pabeigt.</string>
+    <string name="divx_libvlc_log_hint">Papildu žurnāls: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
+    <string name="divx_libvlc_timeout">Šis ziņojums pazudīs pēc 15 sekundēm. Varat to aizvērt agrāk.</string>
+    <string name="divx_close_playback">Aizvērt atskaņošanu</string>
 </resources>
