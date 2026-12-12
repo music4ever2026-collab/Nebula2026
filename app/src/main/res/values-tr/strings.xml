@@ -395,4 +395,39 @@
     <string name="backup_summary_epg">TV rehberi favorileri: %1$d</string>
     <string name="backup_summary_radio">Radyo favorileri: %1$d</string>
     <string name="backup_summary_browser">Tarayıcı favorileri: %1$d</string>
+
+    <!-- Diagnostic screen localization -->
+    <string name="diagnostic_no_logs">Henüz günlük kaydı yok.</string>
+    <string name="diagnostic_log_open_failed">Günlük dosyası açılamadı.</string>
+    <string name="diagnostic_log_read_failed">Günlük dosyası okunamadı.</string>
+    <string name="diagnostic_share_subject">NEBULA Stream – Tanılama günlüğü</string>
+    <string name="diagnostic_share_chooser">NEBULA günlüklerini paylaş</string>
+    <string name="diagnostic_heading">MERKEZİ TANILAMA SİSTEMİ</string>
+    <string name="diagnostic_logging">Genel günlük kaydı</string>
+    <string name="diagnostic_storage_hint">Günlükler Downloads/NEBULA konumunda saklanır.</string>
+    <string name="diagnostic_modules">MODÜLLER</string>
+    <string name="diagnostic_show">Göster</string>
+    <string name="diagnostic_export_done">Dışa aktarma Downloads/NEBULA konumuna kaydedildi.</string>
+    <string name="diagnostic_export_empty">Dışa aktarılacak günlük yok.</string>
+    <string name="diagnostic_export">Dışa aktar</string>
+    <string name="diagnostic_share">Paylaş</string>
+    <string name="diagnostic_delete">Sil</string>
+    <string name="diagnostic_redaction_hint">Parolalar, belirteçler ve lisans sırları kaydedilmeden önce maskelenir.</string>
+    <string name="diagnostic_log_title">NEBULA günlüğü</string>
+    <string name="diagnostic_delete_title">Günlükler silinsin mi?</string>
+    <string name="diagnostic_delete_description">Merkezi NEBULA tanılama günlükleri silinecek.</string>
+    <string name="diagnostic_delete_done">Günlükler silindi.</string>
+    <string name="diagnostic_module_app">Uygulama ve gezinme</string>
+    <string name="diagnostic_module_crash">Çökmeler ve istisnalar</string>
+    <string name="diagnostic_module_widgets">Widget’lar</string>
+    <string name="diagnostic_module_audio_video">Ses ve video oynatıcıları</string>
+    <string name="diagnostic_module_live_tv">Canlı TV ve kanallar</string>
+    <string name="diagnostic_module_radio">İnternet radyosu</string>
+    <string name="diagnostic_module_browser">Tarayıcı</string>
+    <string name="diagnostic_module_system">Sistem ve performans</string>
+    <string name="diagnostic_module_epg">EPG</string>
+    <string name="diagnostic_module_bluetooth">Bluetooth</string>
+    <string name="diagnostic_module_playlist">Oynatma listesi yöneticisi</string>
+    <string name="diagnostic_module_network">Ağ</string>
+    <string name="diagnostic_module_backup">Yedekleme</string>
 </resources>
