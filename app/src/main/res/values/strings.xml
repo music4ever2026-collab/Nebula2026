@@ -384,4 +384,25 @@
     <string name="license_readonly_note">Die Anzeige zeigt nur den gespeicherten und signaturgeprüften Lizenzstatus. Der Lizenzschlüssel wird nicht angezeigt.</string>
     <string name="edition_personal">Personal</string>
     <string name="edition_share">Share</string>
+
+    <!-- Backup and restore localization -->
+    <string name="backup_intro">Sichere deine persönlichen NEBULA-Daten vor einer Neuinstallation.</string>
+    <string name="backup_created">Backup wurde erstellt und geprüft. Bewahre die Datei sicher außerhalb von NEBULA auf.</string>
+    <string name="backup_create_failed">Backup konnte nicht erstellt werden.</string>
+    <string name="backup_rejected">Die Backup-Datei ist ungültig oder wird nicht unterstützt.</string>
+    <string name="backup_title">NEBULA Backup und Wiederherstellung</string>
+    <string name="backup_includes">Enthalten sind TV-Playlists, NEBULA Live TV, die sortierte TV-Zeitung-Favoritenliste sowie Radio- und Browser-Favoriten.</string>
+    <string name="backup_excludes">Nicht enthalten sind erneut abrufbare EPG-Programmdaten, Cache-Dateien oder Lizenz- und Aktivierungsdaten.</string>
+    <string name="backup_create">Backup erstellen</string>
+    <string name="backup_choose">Backup auswählen</string>
+    <string name="backup_restore_title">Backup wiederherstellen?</string>
+    <string name="backup_restore_description">Folgende gespeicherte Daten werden ersetzt:\n\n%1$s\n\nDie Datei wurde geprüft. Lizenzdaten und Einstellungen bleiben unberührt.</string>
+    <string name="backup_restore_done">Wiederherstellung abgeschlossen. Bitte starte NEBULA neu, damit alle Bereiche die Daten neu einlesen.</string>
+    <string name="backup_restore_failed">Wiederherstellung fehlgeschlagen.</string>
+    <string name="backup_restore">Wiederherstellen</string>
+    <string name="backup_summary_playlists">TV-Playlists: %1$d</string>
+    <string name="backup_summary_live_tv">Live-TV-Sender: %1$d</string>
+    <string name="backup_summary_epg">TV-Zeitung-Favoriten: %1$d</string>
+    <string name="backup_summary_radio">Radio-Favoriten: %1$d</string>
+    <string name="backup_summary_browser">Browser-Favoriten: %1$d</string>
 </resources>
