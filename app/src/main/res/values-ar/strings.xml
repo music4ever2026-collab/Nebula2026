@@ -430,4 +430,11 @@
     <string name="diagnostic_module_playlist">مدير قوائم التشغيل</string>
     <string name="diagnostic_module_network">الشبكة</string>
     <string name="diagnostic_module_backup">النسخ الاحتياطي</string>
+
+    <!-- Private browser localization -->
+    <string name="private_pin_prompt">رمز PIN (من 4 إلى 12 رقمًا)</string>
+    <string name="private_pin_repeat">أعد إدخال رمز PIN</string>
+    <string name="private_pin_session_hint">يبقى رمز PIN محفوظًا. تُحذف بيانات الجلسة عند إغلاق المساحة الخاصة.</string>
+    <string name="private_browser_title">مساحة التصفح الخاصة بك</string>
+    <string name="private_browser_session_notice">عند الإغلاق، تُحذف ملفات تعريف الارتباط وذاكرة التخزين المؤقت والسجل وبيانات الويب لهذه الجلسة الخاصة.</string>
 </resources>
