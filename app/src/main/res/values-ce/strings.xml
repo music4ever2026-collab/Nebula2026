@@ -381,4 +381,39 @@
     <string name="backup_summary_epg">TV-программа избранни: %1$d</string>
     <string name="backup_summary_radio">Радио избранни: %1$d</string>
     <string name="backup_summary_browser">Браузер избранни: %1$d</string>
+
+    <!-- Diagnostic screen localization -->
+    <string name="diagnostic_no_logs">ХӀинца протоколаш яц.</string>
+    <string name="diagnostic_log_open_failed">Протоколан файл дӀаяхьа ца йиш йолуш.</string>
+    <string name="diagnostic_log_read_failed">Протоколан файл дӀаяхьа ца йиш йолуш.</string>
+    <string name="diagnostic_share_subject">NEBULA Stream – диагностикин протокол</string>
+    <string name="diagnostic_share_chooser">NEBULA протоколаш декъашхалла</string>
+    <string name="diagnostic_heading">ЦЕНТРАЛЬНИ ДИАГНОСТИКИН СИСТЕМА</string>
+    <string name="diagnostic_logging">Дерриге логировани</string>
+    <string name="diagnostic_storage_hint">Протоколаш Downloads/NEBULA чуьра локальни ларло.</string>
+    <string name="diagnostic_modules">МОДУЛЬШ</string>
+    <string name="diagnostic_show">Гойту</string>
+    <string name="diagnostic_export_done">Экспорт Downloads/NEBULA чуьра лардина.</string>
+    <string name="diagnostic_export_empty">Экспортан протокол яц.</string>
+    <string name="diagnostic_export">Экспорт</string>
+    <string name="diagnostic_share">Декъашхалла</string>
+    <string name="diagnostic_delete">ДӀаяккха</string>
+    <string name="diagnostic_redaction_hint">Паролаш, токенаш а, лицензин сирла даннаш а лардар хьалха маскировка йо.</string>
+    <string name="diagnostic_log_title">NEBULA протокол</string>
+    <string name="diagnostic_delete_title">Протоколаш дӀаяккха?</string>
+    <string name="diagnostic_delete_description">NEBULA централин диагностикин протоколаш дӀаяккха.</string>
+    <string name="diagnostic_delete_done">Протоколаш дӀаяккхина.</string>
+    <string name="diagnostic_module_app">Программа а навигаци а</string>
+    <string name="diagnostic_module_crash">Къастамаш а исключенеш а</string>
+    <string name="diagnostic_module_widgets">Виджеташ</string>
+    <string name="diagnostic_module_audio_video">Аудио а видео а плеераш</string>
+    <string name="diagnostic_module_live_tv">Live TV а каналаш а</string>
+    <string name="diagnostic_module_radio">Интернет-радио</string>
+    <string name="diagnostic_module_browser">Браузер</string>
+    <string name="diagnostic_module_system">Система а производительность а</string>
+    <string name="diagnostic_module_epg">EPG</string>
+    <string name="diagnostic_module_bluetooth">Bluetooth</string>
+    <string name="diagnostic_module_playlist">Плейлист менеджер</string>
+    <string name="diagnostic_module_network">Сеть</string>
+    <string name="diagnostic_module_backup">Резервни копи</string>
 </resources>
