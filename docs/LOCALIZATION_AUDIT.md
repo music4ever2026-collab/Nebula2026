@@ -233,3 +233,13 @@ After this additional sweep, all ten locales contain **522 string keys each**, w
 - Review translations in context, with native-speaker review still required for Chechen.
 - Verify Arabic/Persian RTL and tablet/landscape layouts on actual devices.
 - Run the full unit-test and signed-release workflow after the next batch; the previous fully green release run remains Run #789.
+
+
+## Final hardcoded-text sweep – Explorer, discovery and notifications – 2026-12-12
+
+- Explorer file details, ADB guidance, archive compression descriptions, 7z encryption limitation, deletion confirmation and item counts were localized.
+- Browser search and favorite removal labels now use existing localized resources.
+- Documentary source attribution and playback-source note were localized.
+- The radio alarm notification title now uses the selected app language.
+- Brand/product labels such as NEBULA, MP3, RADIO, iAdb and protocol/format names remain intentionally unchanged where they function as names rather than prose.
+- All ten locale files now contain 540 string keys each; duplicate, missing/extra key and placeholder checks are being rerun against the final batch.
