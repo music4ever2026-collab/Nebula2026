@@ -381,4 +381,39 @@
     <string name="backup_summary_epg">የTV መመሪያ ተወዳጆች: %1$d</string>
     <string name="backup_summary_radio">የሬዲዮ ተወዳጆች: %1$d</string>
     <string name="backup_summary_browser">የአሳሽ ተወዳጆች: %1$d</string>
+
+    <!-- Diagnostic screen localization -->
+    <string name="diagnostic_no_logs">ገና ምንም መዝገብ የለም።</string>
+    <string name="diagnostic_log_open_failed">የመዝገብ ፋይሉን መክፈት አልተቻለም።</string>
+    <string name="diagnostic_log_read_failed">የመዝገብ ፋይሉን ማንበብ አልተቻለም።</string>
+    <string name="diagnostic_share_subject">NEBULA Stream – የምርመራ መዝገብ</string>
+    <string name="diagnostic_share_chooser">የNEBULA መዝገቦችን አጋራ</string>
+    <string name="diagnostic_heading">ማዕከላዊ የምርመራ ስርዓት</string>
+    <string name="diagnostic_logging">አጠቃላይ መዝገብ</string>
+    <string name="diagnostic_storage_hint">መዝገቦች Downloads/NEBULA ውስጥ ይቀመጣሉ።</string>
+    <string name="diagnostic_modules">ሞጁሎች</string>
+    <string name="diagnostic_show">አሳይ</string>
+    <string name="diagnostic_export_done">ወደ Downloads/NEBULA ተልኳል።</string>
+    <string name="diagnostic_export_empty">ለመላክ ምንም መዝገብ የለም።</string>
+    <string name="diagnostic_export">ወደ ውጭ ላክ</string>
+    <string name="diagnostic_share">አጋራ</string>
+    <string name="diagnostic_delete">ሰርዝ</string>
+    <string name="diagnostic_redaction_hint">የይለፍ ቃሎች፣ ቶከኖች እና የፈቃድ ሚስጥሮች ከመቀመጣቸው በፊት ይሸፈናሉ።</string>
+    <string name="diagnostic_log_title">የNEBULA መዝገብ</string>
+    <string name="diagnostic_delete_title">መዝገቦችን ሰርዝ?</string>
+    <string name="diagnostic_delete_description">የNEBULA የምርመራ መዝገቦች ይሰረዛሉ።</string>
+    <string name="diagnostic_delete_done">መዝገቦች ተሰርዘዋል።</string>
+    <string name="diagnostic_module_app">መተግበሪያ እና አሰሳ</string>
+    <string name="diagnostic_module_crash">ብልሽቶች እና ልዩ ሁኔታዎች</string>
+    <string name="diagnostic_module_widgets">ዊጅቶች</string>
+    <string name="diagnostic_module_audio_video">የድምፅ እና ቪዲዮ ማጫወቻዎች</string>
+    <string name="diagnostic_module_live_tv">ቀጥታ TV እና ቻናሎች</string>
+    <string name="diagnostic_module_radio">የኢንተርኔት ሬዲዮ</string>
+    <string name="diagnostic_module_browser">አሳሽ</string>
+    <string name="diagnostic_module_system">ስርዓት እና አፈጻጸም</string>
+    <string name="diagnostic_module_epg">EPG</string>
+    <string name="diagnostic_module_bluetooth">Bluetooth</string>
+    <string name="diagnostic_module_playlist">የዝርዝር አስተዳዳሪ</string>
+    <string name="diagnostic_module_network">ኔትወርክ</string>
+    <string name="diagnostic_module_backup">ምትኬ</string>
 </resources>
