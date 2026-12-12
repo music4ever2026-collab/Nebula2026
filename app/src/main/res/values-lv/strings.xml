@@ -654,4 +654,8 @@
     <string name="explorer_status_clipboard_copied">Kopēto vienumu skaits: %1$d. Izvēlieties mērķa mapi un nospiediet Ielīmēt.</string>
     <string name="explorer_status_directory_size_failed">Neizdevās noteikt pilnu mapes lielumu.</string>
     <string name="explorer_editor_text_utf8">Teksta redaktors · UTF-8</string>
+    <string name="private_browser_error_unsupported_link">Šajā pārlūkā var atvērt tikai HTTP un HTTPS saites.</string>
+    <string name="private_browser_error_page_load">Lapu neizdevās ielādēt (kļūdas kods %1$d).</string>
+    <string name="private_browser_error_server_response">Servera atbilde: HTTP %1$d %2$s</string>
+    <string name="private_browser_error_ssl">Šifrētais savienojums tika noraidīts, jo lapas SSL sertifikāts nav derīgs.</string>
 </resources>
