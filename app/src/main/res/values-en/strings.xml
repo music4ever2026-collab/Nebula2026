@@ -437,4 +437,25 @@
     <string name="private_pin_session_hint">Your PIN remains saved. Session data is deleted when you close the private space.</string>
     <string name="private_browser_title">Your private browser space</string>
     <string name="private_browser_session_notice">When closed, cookies, cache, history, and web storage for this private session are deleted.</string>
+
+    <!-- TV guide localization -->
+    <string name="epg_manage_header">TV GUIDE / CHANNELS</string>
+    <string name="epg_manage_title">Manage channels</string>
+    <string name="epg_none">None</string>
+    <string name="epg_search_station">Search channels …</string>
+    <string name="epg_favorites_count">%1$d favorites · %2$d channels available</string>
+    <string name="epg_favorites_order">Favorite order</string>
+    <string name="epg_search_program">Search programmes</string>
+    <string name="epg_title">TV GUIDE</string>
+    <string name="epg_subtitle">Your television guide</string>
+    <string name="epg_empty">No channel favorites or programme data yet. Set up the TV guide in Settings.</string>
+    <string name="epg_station_label">CHANNELS</string>
+    <string name="epg_description_missing">No detailed description is available for this programme.</string>
+    <string name="epg_refreshing">Updating FreeEPG …</string>
+    <string name="epg_channels_loaded">Loaded %1$d channels.</string>
+    <string name="epg_update_failed">Could not load FreeEPG.</string>
+    <string name="epg_searching">Searching programme data …</string>
+    <string name="epg_programmes_saved">Saved %1$d programmes.</string>
+    <string name="epg_search_failed">EPG search failed.</string>
+    <string name="epg_favorites_saved">Saved %1$d channel favorites.</string>
 </resources>
