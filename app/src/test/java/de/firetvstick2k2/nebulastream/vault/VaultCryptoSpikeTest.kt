@@ -1,7 +1,10 @@
 package de.firetvstick2k2.nebulastream.vault
 
+import com.google.crypto.tink.Aead
 import com.google.crypto.tink.KeyTemplates
 import com.google.crypto.tink.KeysetHandle
+import com.google.crypto.tink.JsonKeysetReader
+import com.google.crypto.tink.JsonKeysetWriter
 import com.google.crypto.tink.RegistryConfiguration
 import com.google.crypto.tink.StreamingAead
 import com.google.crypto.tink.streamingaead.StreamingAeadConfig
@@ -75,6 +78,49 @@ class VaultCryptoSpikeTest {
             ).use { it.readBytes() }
         }.exceptionOrNull()
         assertNotNull("Truncated ciphertext must not be accepted as a complete stream", truncationFailure)
+    }
+
+    @Test
+    fun tinkKeysetCanBePersistedEncryptedAndRestoredWithWrappingAead() {
+        StreamingAeadConfig.register()
+        val wrappingKeyset = KeysetHandle.generateNew(KeyTemplates.get("AES256_GCM"))
+        val wrappingAead = wrappingKeyset.getPrimitive(RegistryConfiguration.get(), Aead::class.java)
+        val dataKeyset = KeysetHandle.generateNew(KeyTemplates.get("AES256_GCM_HKDF_1MB"))
+
+        // The serialized keyset is encrypted by Tink with a separate wrapping AEAD.
+        val encryptedKeyset = ByteArrayOutputStream().use { output ->
+            dataKeyset.write(JsonKeysetWriter.withOutputStream(output), wrappingAead)
+            output.toByteArray()
+        }
+
+        val restoredKeyset = KeysetHandle.read(
+            JsonKeysetReader.withInputStream(ByteArrayInputStream(encryptedKeyset)),
+            wrappingAead
+        )
+        val restoredStreamingAead = restoredKeyset.getPrimitive(
+            RegistryConfiguration.get(), StreamingAead::class.java
+        )
+        val plaintext = "portable encrypted keyset test".toByteArray(Charsets.UTF_8)
+        val ciphertext = ByteArrayOutputStream().use { output ->
+            restoredStreamingAead.newEncryptingStream(output, null).use { it.write(plaintext) }
+            output.toByteArray()
+        }
+        val roundTrip = restoredStreamingAead.newDecryptingStream(
+            ByteArrayInputStream(ciphertext), null
+        ).use { it.readBytes() }
+        assertArrayEquals(plaintext, roundTrip)
+
+        val wrongWrappingKeyset = KeysetHandle.generateNew(KeyTemplates.get("AES256_GCM"))
+        val wrongWrappingAead = wrongWrappingKeyset.getPrimitive(
+            RegistryConfiguration.get(), Aead::class.java
+        )
+        val wrongKeyFailure = runCatching {
+            KeysetHandle.read(
+                JsonKeysetReader.withInputStream(ByteArrayInputStream(encryptedKeyset)),
+                wrongWrappingAead
+            )
+        }.exceptionOrNull()
+        assertNotNull("Encrypted keyset must not open with a different wrapping key", wrongKeyFailure)
     }
 
     @Test
