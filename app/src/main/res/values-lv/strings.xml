@@ -526,4 +526,10 @@
     <string name="player_error_title">Atskaņošanas problēma</string>
     <string name="player_retry">Mēģināt vēlreiz</string>
     <string name="player_back_to_channel_list">Atpakaļ uz kanālu sarakstu</string>
+
+    <!-- Radio accessibility localization -->
+    <string name="radio_results_count">Atrastas stacijas: %1$d</string>
+    <string name="radio_dab_background">DAB SPACE kosmosa fons</string>
+    <string name="radio_station_logo_description">Stacijas %1$s logotips</string>
+    <string name="radio_placeholder_logo">NEBULA Radio viettura logotips</string>
 </resources>
