@@ -493,4 +493,16 @@
     <string name="media_download_unsupported">HLS/DASH akışları şu anda tek dosya olarak kaydedilemiyor.</string>
     <string name="media_download_started">İndirme başladı – hedef: Downloads/NEBULA</string>
     <string name="media_download_failed">İndirme başlatılamadı.</string>
+
+    <!-- Equalizer and Bass Lab localization -->
+    <string name="eq_input_headroom_hint">Bass Lab ve ekolayzır öncesi giriş seviyesi ve boşluk</string>
+    <string name="eq_manual_level">MANUEL SEVİYE · %1$s dB</string>
+    <string name="eq_limiter_hint">Güçlendirici sonrası tepe sinyali kontrolü · stereo bağlantılı</string>
+    <string name="eq_bass_lab_title">BASS LAB · MOMENTUM 4</string>
+    <string name="eq_bass_lab_hint">6 bantlı EQ’ya ek olarak bağımsız bas şekillendirme</string>
+    <string name="eq_sub_bass">ALT BAS · %1$s dB</string>
+    <string name="eq_bass_body">BAS GÖVDESİ · %1$s dB</string>
+    <string name="eq_kick_punch">KICK VURUŞU · %1$s dB</string>
+    <string name="eq_bass_lab_explainer">Alt Bas düşük frekans temelini sağlar, Bas Gövdesi dolgunluk katar, Kick Vuruşu kick aralığını vurgular. Bu kontroller normal EQ basından bağımsız çalışır.</string>
+    <string name="eq_band_count">%1$d / %2$d bant</string>
 </resources>
