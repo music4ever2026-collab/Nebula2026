@@ -444,4 +444,14 @@
     <string name="epg_programmes_saved">Сохранено передач: %1$d.</string>
     <string name="epg_search_failed">Ошибка поиска EPG.</string>
     <string name="epg_favorites_saved">Сохранено избранных каналов: %1$d.</string>
+
+    <!-- DivX diagnostics localization -->
+    <string name="divx_codec_counts">%1$d аппаратных декодеров · %2$d программных декодеров</string>
+    <string name="divx_video">ВИДЕО</string>
+    <string name="divx_audio">АУДИО</string>
+    <string name="divx_libvlc_error_title">ДИАГНОСТИКА ОШИБКИ LIBVLC</string>
+    <string name="divx_libvlc_failed">Не удалось успешно завершить переход на LibVLC.</string>
+    <string name="divx_libvlc_log_hint">Дополнительный журнал: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
+    <string name="divx_libvlc_timeout">Это сообщение исчезнет через 15 секунд. Его можно закрыть раньше.</string>
+    <string name="divx_close_playback">Закрыть воспроизведение</string>
 </resources>
