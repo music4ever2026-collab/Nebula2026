@@ -454,4 +454,18 @@
     <string name="divx_libvlc_log_hint">Кхин протокол: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
     <string name="divx_libvlc_timeout">ХӀара хаам 15 секундал тӀехь дӀадаьлла. Хьалха йаккха йиш ю.</string>
     <string name="divx_close_playback">Плейбек йаккха</string>
+
+    <!-- Music library localization -->
+    <string name="music_import_failed">Музыка импорт йо ца хили.</string>
+    <string name="music_library_count">Библиотек чу трекаш: %1$d</string>
+    <string name="music_folder_browser_open">Дукхахь экранан папкаш лаха</string>
+    <string name="music_add_tracks">+ Трекаш тӀетоха</string>
+    <string name="music_move_to_playlist_count">%1$d трек плейлист тӀе дӀадаккха</string>
+    <string name="music_add_to_playlist_count">%1$d трек плейлист тӀе тӀетоха</string>
+    <string name="music_file_matches">Файлан хьажа: %1$d</string>
+    <string name="music_select_matches">Хьажарш харжа</string>
+    <string name="music_add_folder">Папка тӀетоха</string>
+    <string name="music_track_count">Трекаш: %1$d</string>
+    <string name="music_backup_saved">Резервни копи Downloads/NEBULA чуьра ларйина.</string>
+    <string name="music_export_failed">Музыка экспорт йо ца хили.</string>
 </resources>
