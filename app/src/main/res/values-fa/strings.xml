@@ -310,6 +310,7 @@
     <string name="player_android_volume">صدای اندروید</string>
     <string name="player_android_volume_help">تنظیم صدای سیستم اندروید</string>
     <string name="player_volume_booster">تقویت‌کننده صدا</string>
+    <string name="player_volume_boost_help" formatted="false">در ۱۰۰٪، صدا تقویت نمی‌شود. NEBULA می‌تواند سیگنال صوتی را تا ۲۰۰٪ مستقیماً تقویت کند؛ تقویت زیاد ممکن است باعث اعوجاج شنیداری شود.</string>
     <string name="player_volume_boost_help" formatted="false">100% is unamplified. Up to 200%, NEBULA boosts the audio signal directly; high amplification may cause audible distortion.</string>
     <string name="player_no_playlists">هنوز فهرست پخشی وجود ندارد.</string>
     <string name="widget_mp3_album_cover">جلد آلبوم</string>
@@ -341,17 +342,17 @@
     <string name="sleep_timer_start">شروع زمان‌سنج</string>
     <string name="sleep_timer_cancel">لغو زمان‌سنج</string>
     <string name="sleep_timer_running_hint">زمان‌سنج در حال اجراست.</string>
-    <string name="sleep_timer_remaining">زمان باقی‌مانده: %1$s</string>
+    <string name="sleep_timer_remaining">زمان باقی‌مانده</string>
     <string name="sleep_timer_paused_status">زمان‌سنج متوقف شده است</string>
     <string name="sleep_timer_ready">زمان‌سنج آماده است</string>
     <string name="sleep_timer_paused_hint">برای ادامه، دکمه ادامه را بزنید.</string>
     <string name="sleep_timer_shared_hint">این زمان‌سنج برای پخش موسیقی و رادیو استفاده می‌شود.</string>
-    <string name="widget_timer_remaining">زمان باقی‌مانده</string>
+    <string name="widget_timer_remaining">زمان باقی‌مانده: %1$s\n\nزمان‌سنج را تمدید یا لغو کنید.</string>
     <string name="widget_timer_extend_15">افزودن ۱۵ دقیقه</string>
     <string name="widget_timer_extend_30">افزودن ۳۰ دقیقه</string>
     <string name="widget_timer_cancel">لغو زمان‌سنج</string>
     <string name="widget_timer_custom_duration">مدت دلخواه</string>
-    <string name="widget_timer_playback_only">فقط توقف پخش</string>
+    <string name="widget_timer_playback_only">فقط پخش %1$s متوقف خواهد شد.</string>
     <string name="widget_timer_close">بستن</string>
     <string name="widget_timer_start_30">شروع ۳۰ دقیقه‌ای</string>
     <string name="widget_timer_start">شروع</string>
