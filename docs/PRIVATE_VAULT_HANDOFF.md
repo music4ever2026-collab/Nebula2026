@@ -1,0 +1,203 @@
+# NEBULA2026 – FEATURE HANDOFF
+## PRIVATE VAULT / VERSCHLÜSSELTER DATEICONTAINER
+
+**Planungsstand:** 12.12.2026  
+**Repository:** https://github.com/music4ever2026-collab/Nebula2026  
+**Zielbranch:** `development`  
+**Status:** Geplant – ausdrücklich noch nicht implementiert  
+**Startbedingung:** Erst nach vollständigem Abschluss der laufenden Übersetzungsarbeiten.
+
+---
+
+## 1. Ziel
+
+NEBULA erhält einen versteckten, vollständig verschlüsselten Private Vault nach dem Prinzip eines VeraCrypt-Dateicontainers. Alle geschützten Inhalte liegen in einer portablen Containerdatei.
+
+**Verbindlicher Dateiname:** `nebula.nfault`
+
+Der Tresor soll Bilder, Videos, Musik, Dokumente und beliebige weitere Dateien aufnehmen. Außerhalb des geöffneten Tresors dürfen die Inhalte nicht in normalen Android-Galerien, Videoplayern oder Dateimanagern erscheinen bzw. zugänglich sein.
+
+## 2. Versteckter Zugang im Explorer
+
+- Zugang im freien Bereich oben rechts im bestehenden NEBULA Explorer.
+- Sechsmaliges Tippen auf diesen Bereich öffnet die Authentifizierung.
+- PIN/Kennwort-Abfrage; Fingerabdruck als optionale zusätzliche Entsperrmethode.
+- Kein normal sichtbarer Menüpunkt.
+- Bestehende Explorer-Funktionen und das vorhandene Layout nicht beeinträchtigen.
+
+## 3. Container und Speicherort
+
+Bevorzugter Speicherort: gemeinsamer Android-Downloads-Ordner, beispielsweise:
+
+`Download/nebula.nfault`
+
+Anforderungen:
+
+- Eine einzelne Containerdatei.
+- Benutzer wählt bei der Ersteinrichtung die gewünschte maximale Kapazität (z. B. 1, 5, 10 oder 20 GB).
+- Speicherplatz möglichst dynamisch belegen; nicht die gesamte Kapazität sofort reservieren.
+- Container muss kopierbar und extern sicherbar sein.
+- Container darf nicht ausschließlich im privaten App-Speicher liegen.
+
+Die genaue Containertechnik und das Dateisystemformat sind vor der Implementierung zu evaluieren. Android bindet nicht ohne Weiteres eine Containerdatei als Windows-Laufwerk ein; NEBULA benötigt daher eine interne virtuelle Dateisystem-/Containerverwaltung.
+
+## 4. Automatische Erkennung und Ersteinrichtung
+
+Bei NEBULA-Start soll die App prüfen, ob der Container am bekannten bzw. vom Benutzer freigegebenen Ort vorhanden ist.
+
+**Container vorhanden:**
+- Vorhandenen Tresor erkennen und zum Entsperren anbieten.
+- Bestehende Daten niemals ungefragt überschreiben oder neu initialisieren.
+
+**Kein Container vorhanden:**
+- Tresorerstellung anbieten.
+- Benutzer wählt Kapazität und legt ein starkes Kennwort/eine PIN fest.
+- Containerdatei erstellen.
+
+**Nach Neuinstallation:**
+- Containerdatei im gemeinsamen Downloads-Speicher soll erhalten bleiben.
+- Automatische Erkennung versuchen.
+- Falls Android den Zugriff bzw. frühere Storage-Access-Framework-Berechtigungen nicht wiederherstellt, muss die Datei über einen Dateiauswahldialog erneut ausgewählt werden können.
+- Wiederherstellung darf nicht von einem nur lokal vorhandenen Geräteschlüssel abhängen.
+
+## 5. Kryptografie und Sicherheitsanforderungen
+
+Sicherheit hat Vorrang vor Komfort.
+
+- Bewährtes authentifiziertes Verschlüsselungsverfahren, z. B. AES-256-GCM oder eine nach Prüfung geeignete Alternative.
+- Sichere Schlüsselableitung aus einem Benutzergeheimnis mit geeignetem Passwort-KDF und individuellen Salt-/Nonce-Werten.
+- Integritätsprüfung und Erkennung manipulierter bzw. beschädigter Containerdaten.
+- Keine Kennwörter oder Schlüssel im Klartext speichern.
+- Kryptografisch sichere Zufallswerte verwenden.
+- Keine unverschlüsselten Vorschaubilder, Thumbnails, temporären Dateien oder Medien-Caches außerhalb des Tresors hinterlassen.
+- Schlüsselmaterial nach dem Sperren so weit wie möglich aus dem Arbeitsspeicher entfernen.
+- Android Keystore darf nicht die einzige Grundlage für den dauerhaft wiederherstellbaren Container-Schlüssel sein. Ein nach Deinstallation verlorener Geräteschlüssel darf die portable Sicherung nicht unbrauchbar machen.
+- Fingerabdruck ist eine Komfort-/Zusatzentsperrung, kein Ersatz für das wiederherstellbare Kennwort.
+
+Das konkrete Containerformat und die Kryptografie müssen vor dem Bau geprüft und dokumentiert werden; keine Eigenbau-Kryptografie.
+
+## 6. Dateiverwaltung und Medien
+
+Eigene interne Tresoroberfläche mit folgenden Kategorien:
+
+- Bilder und Fotos
+- Videos
+- Musik und Audio
+- Dokumente
+- Archive
+- Sonstige Dateien
+
+Funktionen:
+- Importieren und Exportieren
+- Ordner erstellen
+- Dateien umbenennen und löschen
+- Speicherbelegung anzeigen
+- Tresor sicher schließen/sperren
+
+Externe Apps dürfen keine unverschlüsselten Dateien oder Vorschaudaten aus dem Tresor erhalten, außer der Benutzer löst ausdrücklich einen Export aus.
+
+## 7. Integrierter Videoplayer – verbindliche Tonregel
+
+Videos im integrierten NEBULA-Player starten grundsätzlich stumm.
+
+Beim Versuch, den Ton einzuschalten, muss eine zusätzliche Bestätigung erscheinen:
+
+**„Möchtest du wirklich den Ton einschalten?“**
+
+Aktionen:
+- **Abbrechen** – Video bleibt stumm.
+- **Ton einschalten** – Audio wird erst nach ausdrücklicher Bestätigung aktiviert.
+
+Auch das nächste Video startet wieder standardmäßig stumm. Diese Regel gilt für den integrierten Player; keine Änderung an der allgemeinen Android-Gerätelautstärke.
+
+## 8. Automatische Sperrung
+
+- Beim Verlassen der geschützten Ansicht sperren.
+- Sperren bei App-Wechsel und nach konfigurierbarer Inaktivität.
+- Keine sensiblen Inhalte in Android-Recent-Screenshots/App-Vorschauen anzeigen.
+- Nach Sperrung dürfen keine ungeschützten Medienreste zugänglich bleiben.
+
+## 9. Backup und Wiederherstellung
+
+Zentrales Ziel ist Portabilität:
+
+1. Benutzer legt Dateien im Tresor ab.
+2. `nebula.nfault` wird auf einen anderen Speicher kopiert.
+3. NEBULA kann deinstalliert und neu installiert werden.
+4. Benutzer wählt den vorhandenen Container aus, falls automatische Erkennung nicht greift.
+5. Kennwort eingeben.
+6. Alle gespeicherten Inhalte sind wieder verfügbar.
+
+Die Containerdatei darf nicht an eine einzelne Installation oder ein einzelnes Gerät gebunden sein. Beschädigungs- und Stromausfallverhalten sowie sichere Schreib-/Commit-Vorgänge müssen getestet werden.
+
+## 10. Mehrsprachigkeit
+
+Von Beginn an alle zehn vorhandenen NEBULA-Sprachen berücksichtigen:
+
+- Deutsch
+- Englisch
+- Arabisch
+- Französisch
+- Türkisch
+- Amharisch
+- Russisch
+- Tschetschenisch
+- Persisch
+- Lettisch
+
+Alle Dialoge, Fehlermeldungen, PIN-/Kennwortabfragen, Statusmeldungen und Einstellungen lokalisieren. Bestehende Locale-IDs nicht verändern. RTL-Unterstützung für Arabisch und Persisch beachten.
+
+## 11. Architektur – Vorschlag, noch nicht festgelegt
+
+Mögliche getrennte Komponenten:
+
+- `NebulaVaultManager`
+- `NebulaVaultContainer`
+- `NebulaVaultCrypto`
+- `NebulaVaultStorage`
+- `NebulaVaultAuthentication`
+- `NebulaVaultFileManager`
+- `NebulaVaultMediaPlayer`
+
+Vor Implementierung vorhandene NEBULA-Architektur untersuchen und Schnittstellen passend festlegen. Das Feature möglichst modular halten und bestehende Explorer-, Player- und Backup-Funktionen nicht unnötig verändern.
+
+## 12. Vorgesehene Entwicklungsreihenfolge
+
+1. Architektur und Android-Storage-Verhalten untersuchen.
+2. Containerformat, Kryptografie und Wiederherstellungsmodell festlegen.
+3. Container erstellen, öffnen, schließen und wiederherstellen.
+4. Downloads-/Dateiauswahl-Integration.
+5. PIN/Kennwort und Fingerabdruck.
+6. Versteckten Sechs-Tipp-Zugang integrieren.
+7. Interne Dateiverwaltung.
+8. Galerie und Medienwiedergabe.
+9. Stumme Videowiedergabe mit ausdrücklicher Tonbestätigung.
+10. Automatische Sperrung und Cache-Schutz.
+11. Alle zehn Sprachen integrieren.
+12. Sicherheits-, Beschädigungs-, Neuinstallations- und Wiederherstellungstests.
+13. GitHub Actions prüfen und Handoff aktualisieren.
+
+## 13. Verbindliche Projektregeln
+
+- Ausschließlich Branch `development`; `main` bleibt unangetastet.
+- Package Name und Android Application ID nicht verändern.
+- Vor Änderungen aktuellen Branch-Stand und Datei-SHAs prüfen.
+- Änderungen nachvollziehbar und in kleinen Paketen committen.
+- Nach relevanten Änderungen GitHub Actions kontrollieren.
+- Keine grünen Builds behaupten, ohne Runs tatsächlich zu prüfen.
+- Bestehende NEBULA-Funktionen erhalten.
+
+## 14. Startbedingung und Status
+
+**Dieses Feature ist zurückgestellt.** Zuerst werden die laufenden Übersetzungsarbeiten vollständig abgeschlossen und geprüft. Erst danach beginnt die technische Umsetzung.
+
+**Kurzfassung der verbindlichen Wünsche:**
+- Versteckter Zugang: sechsmal tippen oben rechts im Explorer.
+- Authentifizierung: PIN/Kennwort und optional Fingerabdruck.
+- Eine portable, verschlüsselte Datei: `nebula.nfault`.
+- Bevorzugter Speicherort: gemeinsamer Downloads-Ordner.
+- Beim Start nach vorhandenem Container suchen; wenn keiner vorhanden ist, Erstellung mit benutzergewählter Größe anbieten.
+- Neuinstallation und manuelle Wiederherstellung müssen unterstützt werden.
+- Videos standardmäßig stumm; Ton nur nach zusätzlicher ausdrücklicher Bestätigung.
+
+**Projektziel:** Ein portabler, sicher verschlüsselter und versteckter Datentresor als integrierter Bestandteil von NEBULA2026.
