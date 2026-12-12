@@ -565,7 +565,7 @@ fun NebulaRadioScreen() {
 
     playbackError?.let { error ->
         AlertDialog(onDismissRequest = { playbackError = null }, title = { Text(stringResource(R.string.radio_stream)) },
-            text = { Text(error) }, confirmButton = { TextButton(onClick = { playbackError = null }) { Text(stringResource(R.string.action_close)) } })
+            text = { Text(stringResource(R.string.radio_playback_failed)) }, confirmButton = { TextButton(onClick = { playbackError = null }) { Text(stringResource(R.string.action_close)) } })
     }
 }
 
