@@ -447,4 +447,25 @@
     <string name="private_pin_session_hint">Der PIN bleibt gespeichert. Sitzungsdaten werden beim Schließen gelöscht.</string>
     <string name="private_browser_title">Dein privater Browserbereich</string>
     <string name="private_browser_session_notice">Beim Schließen werden Cookies, Cache, Verlauf und Webspeicher dieser privaten Sitzung gelöscht.</string>
+
+    <!-- TV guide localization -->
+    <string name="epg_manage_header">TV-ZEITUNG / SENDER</string>
+    <string name="epg_manage_title">Sender verwalten</string>
+    <string name="epg_none">Keine</string>
+    <string name="epg_search_station">Sender suchen …</string>
+    <string name="epg_favorites_count">%1$d Favoriten · %2$d Sender verfügbar</string>
+    <string name="epg_favorites_order">Reihenfolge der Favoriten</string>
+    <string name="epg_search_program">Programm suchen</string>
+    <string name="epg_title">TV-ZEITUNG</string>
+    <string name="epg_subtitle">Dein Fernsehprogramm</string>
+    <string name="epg_empty">Noch keine Senderfavoriten oder Programmdaten vorhanden. Bitte die TV-Zeitung in den Einstellungen einrichten.</string>
+    <string name="epg_station_label">SENDER</string>
+    <string name="epg_description_missing">Für diese Sendung liegt keine ausführliche Beschreibung vor.</string>
+    <string name="epg_refreshing">FreeEPG wird aktualisiert …</string>
+    <string name="epg_channels_loaded">%1$d Sender geladen.</string>
+    <string name="epg_update_failed">FreeEPG konnte nicht geladen werden.</string>
+    <string name="epg_searching">Programmdaten werden gesucht …</string>
+    <string name="epg_programmes_saved">%1$d Sendungen gespeichert.</string>
+    <string name="epg_search_failed">EPG-Suche fehlgeschlagen.</string>
+    <string name="epg_favorites_saved">%1$d Senderfavoriten gespeichert.</string>
 </resources>
