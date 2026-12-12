@@ -395,4 +395,39 @@
     <string name="backup_summary_epg">Favoris du guide TV : %1$d</string>
     <string name="backup_summary_radio">Favoris radio : %1$d</string>
     <string name="backup_summary_browser">Favoris du navigateur : %1$d</string>
+
+    <!-- Diagnostic screen localization -->
+    <string name="diagnostic_no_logs">Aucun journal pour le moment.</string>
+    <string name="diagnostic_log_open_failed">Impossible d’ouvrir le fichier journal.</string>
+    <string name="diagnostic_log_read_failed">Impossible de lire le fichier journal.</string>
+    <string name="diagnostic_share_subject">NEBULA Stream – Journal de diagnostic</string>
+    <string name="diagnostic_share_chooser">Partager les journaux NEBULA</string>
+    <string name="diagnostic_heading">SYSTÈME CENTRAL DE DIAGNOSTIC</string>
+    <string name="diagnostic_logging">Journalisation globale</string>
+    <string name="diagnostic_storage_hint">Les journaux sont stockés localement dans Downloads/NEBULA.</string>
+    <string name="diagnostic_modules">MODULES</string>
+    <string name="diagnostic_show">Afficher</string>
+    <string name="diagnostic_export_done">Export enregistré dans Downloads/NEBULA.</string>
+    <string name="diagnostic_export_empty">Aucun journal à exporter.</string>
+    <string name="diagnostic_export">Exporter</string>
+    <string name="diagnostic_share">Partager</string>
+    <string name="diagnostic_delete">Supprimer</string>
+    <string name="diagnostic_redaction_hint">Les mots de passe, jetons et secrets de licence sont masqués avant l’enregistrement.</string>
+    <string name="diagnostic_log_title">Journal NEBULA</string>
+    <string name="diagnostic_delete_title">Supprimer les journaux ?</string>
+    <string name="diagnostic_delete_description">Les journaux centraux de diagnostic NEBULA seront supprimés.</string>
+    <string name="diagnostic_delete_done">Journaux supprimés.</string>
+    <string name="diagnostic_module_app">Application et navigation</string>
+    <string name="diagnostic_module_crash">Plantages et exceptions</string>
+    <string name="diagnostic_module_widgets">Widgets</string>
+    <string name="diagnostic_module_audio_video">Lecteurs audio et vidéo</string>
+    <string name="diagnostic_module_live_tv">TV en direct et chaînes</string>
+    <string name="diagnostic_module_radio">Radio Internet</string>
+    <string name="diagnostic_module_browser">Navigateur</string>
+    <string name="diagnostic_module_system">Système et performances</string>
+    <string name="diagnostic_module_epg">EPG</string>
+    <string name="diagnostic_module_bluetooth">Bluetooth</string>
+    <string name="diagnostic_module_playlist">Gestionnaire de playlists</string>
+    <string name="diagnostic_module_network">Réseau</string>
+    <string name="diagnostic_module_backup">Sauvegarde</string>
 </resources>
