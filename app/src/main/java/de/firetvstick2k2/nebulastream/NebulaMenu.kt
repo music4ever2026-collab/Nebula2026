@@ -4,6 +4,7 @@ import android.app.LocaleManager
 import android.os.Build
 import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -136,7 +138,7 @@ fun NebulaMenuDialog(
                                 Triple("fa", "🇮🇷", stringResource(R.string.language_persian)),
                                 Triple("lv", "🇱🇻", stringResource(R.string.language_latvian))
                             ).forEach { (tag, icon, label) ->
-                                MenuEntry(label, selected = currentLanguage == tag, icon = icon) {
+                                MenuEntry(label, selected = currentLanguage == tag, icon = icon, flagRes = if (tag == "fa") R.drawable.flag_lion_sun else null) {
                                     context.getSharedPreferences("nebula_settings", android.content.Context.MODE_PRIVATE)
                                         .edit().putString("app_language", tag).apply()
                                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -257,7 +259,7 @@ fun NebulaMenuDialog(
 }
 
 @Composable
-private fun MenuEntry(label: String, selected: Boolean = false, enabled: Boolean = true, icon: String = "•", onClick: () -> Unit) {
+private fun MenuEntry(label: String, selected: Boolean = false, enabled: Boolean = true, icon: String = "•", flagRes: Int? = null, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth()
             .background(if (selected) Color(0xFF071A28) else MenuPanel, RoundedCornerShape(12.dp))
@@ -265,7 +267,7 @@ private fun MenuEntry(label: String, selected: Boolean = false, enabled: Boolean
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(icon, modifier = Modifier.width(34.dp), fontSize = 20.sp)
+        if (flagRes != null) Image(painter = painterResource(flagRes), contentDescription = null, modifier = Modifier.width(34.dp).height(23.dp)) else Text(icon, modifier = Modifier.width(34.dp), fontSize = 20.sp)
         if (selected) Text("✓", color = MenuBlue, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 10.dp))
         Text(label, color = when { !enabled -> MenuMuted.copy(alpha = 0.55f); selected -> MenuBlue; else -> Color.White },
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.weight(1f))
