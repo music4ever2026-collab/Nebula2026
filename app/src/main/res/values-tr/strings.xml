@@ -293,7 +293,7 @@
     <string name="player_android_volume">ANDROID MEDYA SESİ</string>
     <string name="player_android_volume_help">Android medya sesini kontrol eder ve yerel ses göstergesini görüntüler.</string>
     <string name="player_volume_booster">NEBULA SES GÜÇLENDİRİCİ</string>
-    <string name="player_volume_boost_help">%100 = yükseltme yok. %200\'e kadar ses sinyali NEBULA içinde yükseltilir; yüksek güçlendirme seste bozulmaya neden olabilir.</string>
+    <string name="player_volume_boost_help" formatted="false">%100 = yükseltme yok. %200\'e kadar ses sinyali NEBULA içinde yükseltilir; yüksek güçlendirme seste bozulmaya neden olabilir.</string>
     <string name="player_no_playlists">Henüz çalma listesi yok. Önce müzik kitaplığında bir çalma listesi oluşturun.</string>
     <string name="mp3_unknown_title">Bilinmeyen parça</string>
 
