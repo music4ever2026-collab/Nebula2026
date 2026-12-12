@@ -458,4 +458,14 @@
     <string name="epg_programmes_saved">%1$d program kaydedildi.</string>
     <string name="epg_search_failed">EPG araması başarısız oldu.</string>
     <string name="epg_favorites_saved">%1$d kanal favorisi kaydedildi.</string>
+
+    <!-- DivX diagnostics localization -->
+    <string name="divx_codec_counts">%1$d donanım kod çözücü · %2$d yazılım kod çözücü</string>
+    <string name="divx_video">VİDEO</string>
+    <string name="divx_audio">SES</string>
+    <string name="divx_libvlc_error_title">LIBVLC HATA TANILAMASI</string>
+    <string name="divx_libvlc_failed">LibVLC’ye geçiş başarıyla tamamlanamadı.</string>
+    <string name="divx_libvlc_log_hint">Ek günlük: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
+    <string name="divx_libvlc_timeout">Bu mesaj 15 saniye sonra kaybolur. Daha önce kapatabilirsiniz.</string>
+    <string name="divx_close_playback">Oynatmayı kapat</string>
 </resources>
