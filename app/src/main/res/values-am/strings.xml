@@ -423,4 +423,25 @@
     <string name="private_pin_session_hint">PINዎ ይቀመጣል። የክፍለ ጊዜ ውሂብ የግል ቦታው ሲዘጋ ይሰረዛል።</string>
     <string name="private_browser_title">የግል አሳሽ ቦታዎ</string>
     <string name="private_browser_session_notice">ሲዘጋ የዚህ የግል ክፍለ ጊዜ ኩኪዎች፣ መሸጎጫ፣ ታሪክ እና የድር ማከማቻ ይሰረዛሉ።</string>
+
+    <!-- TV guide localization -->
+    <string name="epg_manage_header">መመሪያ ቲቪ / ቻናሎች</string>
+    <string name="epg_manage_title">ቻናሎችን ያስተዳድሩ</string>
+    <string name="epg_none">ምንም</string>
+    <string name="epg_search_station">ቻናሎችን ይፈልጉ…</string>
+    <string name="epg_favorites_count">%1$d ተወዳጆች · %2$d ቻናሎች ይገኛሉ</string>
+    <string name="epg_favorites_order">የተወዳጆች ቅደም ተከተል</string>
+    <string name="epg_search_program">ፕሮግራሞችን ይፈልጉ</string>
+    <string name="epg_title">የቲቪ መመሪያ</string>
+    <string name="epg_subtitle">የእርስዎ የቴሌቪዥን ፕሮግራም</string>
+    <string name="epg_empty">ገና የቻናል ተወዳጆች ወይም የፕሮግራም ውሂብ የለም። በቅንብሮች ውስጥ የቲቪ መመሪያን ያዘጋጁ።</string>
+    <string name="epg_station_label">ቻናሎች</string>
+    <string name="epg_description_missing">ለዚህ ፕሮግራም ዝርዝር መግለጫ የለም።</string>
+    <string name="epg_refreshing">FreeEPG በማዘመን ላይ…</string>
+    <string name="epg_channels_loaded">%1$d ቻናሎች ተጭነዋል።</string>
+    <string name="epg_update_failed">FreeEPGን መጫን አልተቻለም።</string>
+    <string name="epg_searching">የፕሮግራም ውሂብ በመፈለግ ላይ…</string>
+    <string name="epg_programmes_saved">%1$d ፕሮግራሞች ተቀምጠዋል።</string>
+    <string name="epg_search_failed">የEPG ፍለጋ አልተሳካም።</string>
+    <string name="epg_favorites_saved">%1$d ተወዳጅ ቻናሎች ተቀምጠዋል።</string>
 </resources>
