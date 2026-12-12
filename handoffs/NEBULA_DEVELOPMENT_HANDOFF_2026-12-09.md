@@ -3,9 +3,14 @@
 **Zuletzt aktualisiert:** 12.12.2026  
 **Repository:** `music4ever2026-collab/Nebula2026`  
 **Aktiver Branch:** `development` (niemals `main`)  
-**Aktueller Branch-Head:** `<NEW_HEAD>`
+**Quellstand vor diesem Dokumentationsupdate:** `07922cac4a563de63c913cd6971cf455db2b13dc`
 
-> **Aktueller Schwerpunkt:** Mehrsprachigkeit systematisch fertigstellen. Explorer-Lokalisierung ist umgesetzt und Run #847 ist vollständig grün. Die nächste Lokalisierungsrunde betrifft den Private Browser. Vault bleibt das nächste große Feature nach Abschluss und Prüfung des Lokalisierungs-Audits.
+> **Aktueller Schwerpunkt:** NEBULA Vault – zuerst Containerformat, Kryptografie, Storage- und Wiederherstellungsmodell prüfen. Die Lokalisierungsrunde ist für den aktuellen Praxistest ausreichend; neue Vault-Texte müssen weiterhin von Beginn an in allen zehn Sprachen angelegt werden.
+
+- Letzter geprüfter Quellstand: `b6bcac97968cda32e3d8b39eb7e5d5a0922b1bbd`, Android Build Run #860 SUCCESS.
+- Architekturentwurf erstellt: `docs/PRIVATE_VAULT_FORMAT_SPEC.md`.
+- Vault ist weiterhin **nicht implementiert**. Keine Kotlin-, Manifest- oder Gradle-Änderungen für Vault vorgenommen.
+- Vor diesem Dokumentationsupdate war `development` auf `07922cac4a563de63c913cd6971cf455db2b13dc`; der folgende Commit aktualisiert nur Dokumentation. Der hier angegebene SHA ist daher der Quellbaseline-Stand vor dem Doku-Commit.
 
 ## Neuester Arbeitsblock – Private-Browser-Fehlermeldungen (12.12.2026)
 
@@ -22,9 +27,10 @@
 1. Diesen aktuellen Status und danach die ältere Übergabe lesen.
 2. Branch-Head und betroffene Datei-SHAs erneut abrufen, bevor etwas geändert wird.
 3. Ausschließlich auf `development` arbeiten; `main` bleibt unangetastet.
-4. Den verbleibenden Lokalisierungs-Audit fortsetzen. Alle neuen UI-Texte von Beginn an in allen zehn Sprachen ergänzen.
-5. Handoff nach jedem größeren Block aktualisieren. Build-Erfolge nur nach Prüfung des passenden Actions-Laufs melden.
-6. Vault erst beginnen, wenn die Lokalisierungs-Abschlusskriterien erfüllt sind; Sicherheitsanforderungen stehen in `docs/PRIVATE_VAULT_HANDOFF.md`.
+4. Vault-Spezifikation und offene technische Spikes prüfen; noch keine Verschlüsselungsimplementierung beginnen.
+5. Tink-/Argon2id-Versionen, SAF-Random-Access und Crash-Commit-Verhalten mit isolierten Prototypen validieren.
+6. Nach Sicherheitsreview das Containerformat einfrieren und erst dann in kleinen Schritten implementieren. Alle neuen UI-Texte in zehn Sprachen ergänzen.
+7. Handoff nach jedem größeren Block aktualisieren. Build-Erfolge nur nach Prüfung des passenden Actions-Laufs melden.
 
 ---
 

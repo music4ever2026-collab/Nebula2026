@@ -189,7 +189,7 @@ Vor Implementierung vorhandene NEBULA-Architektur untersuchen und Schnittstellen
 
 ## 14. Startbedingung und Status
 
-**Dieses Feature ist zurückgestellt.** Zuerst werden die laufenden Übersetzungsarbeiten vollständig abgeschlossen und geprüft. Erst danach beginnt die technische Umsetzung.
+**Dieses Feature ist jetzt der nächste Entwicklungsschwerpunkt.** Die Lokalisierung ist für den aktuellen Praxistest ausreichend. Zuerst werden die offenen Kryptografie-, SAF-, Random-Access- und Crash-Recovery-Spikes geprüft. Die technische Umsetzung beginnt erst nach Freigabe des Containerformats und Sicherheitskonzepts.
 
 **Kurzfassung der verbindlichen Wünsche:**
 - Versteckter Zugang: sechsmal tippen oben rechts im Explorer.
@@ -201,3 +201,13 @@ Vor Implementierung vorhandene NEBULA-Architektur untersuchen und Schnittstellen
 - Videos standardmäßig stumm; Ton nur nach zusätzlicher ausdrücklicher Bestätigung.
 
 **Projektziel:** Ein portabler, sicher verschlüsselter und versteckter Datentresor als integrierter Bestandteil von NEBULA2026.
+
+
+## 15. Architekturfortschritt – 12.12.2026
+
+- Branch `development` und Ausgangs-Head `b6bcac97968cda32e3d8b39eb7e5d5a0922b1bbd` geprüft; Run #860 SUCCESS.
+- `docs/PRIVATE_VAULT_FORMAT_SPEC.md` als Architekturentwurf ergänzt.
+- Bestehende Explorer-, Player-, Manifest- und Gradle-Struktur untersucht.
+- Noch keine Vault-Kotlin-Klassen, keine Gradle-Abhängigkeiten und keine Manifest-Berechtigungen hinzugefügt.
+- Nächste technische Prüfungen: Tink AES-256 Streaming AEAD auf API 26+, Argon2id-Bibliothek/Parameter, SAF-Provider-Fähigkeiten für positioniertes Schreiben und Synchronisierung, Crash-Injection für Commit-Slots, Wiederherstellung ohne alten Keystore.
+- Vor Implementierung muss das Byteformat anhand der Prototyp-Ergebnisse finalisiert und einem Sicherheitsreview unterzogen werden.

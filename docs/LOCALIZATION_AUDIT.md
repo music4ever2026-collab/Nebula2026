@@ -2,9 +2,17 @@
 
 **Current audit update:** 2026-12-12  
 **Branch:** `development`  
-**Current verified head:** `<NEW_HEAD>`  
-**Latest fully verified CI before this batch:** Run #847 – SUCCESS  
+**Source baseline before this documentation-only update:** `07922cac4a563de63c913cd6971cf455db2b13dc`  
+**Latest verified Android build of unchanged application source:** Run #860 – SUCCESS (source commit `b6bcac97968cda32e3d8b39eb7e5d5a0922b1bbd`)  
 https://github.com/music4ever2026-collab/Nebula2026/actions/runs/49020494440
+
+## Vault transition update – 12.12.2026
+
+- The user has reviewed the current NEBULA build and accepted the localization state for the practical test; no further broad localization sweep is a blocker for Vault.
+- Current inventory remains 629 keys per locale across ten locales. New Vault UI strings must still be added to all ten locales from the first implementation step.
+- Vault architecture specification added: `docs/PRIVATE_VAULT_FORMAT_SPEC.md` (draft; no Vault code implemented).
+- This is a documentation-only transition. Run #860 verifies the unchanged app source at `b6bcac97968cda32e3d8b39eb7e5d5a0922b1bbd`; the architecture-document commit itself has no new Android build run.
+- The SHA above is the source baseline immediately before this documentation-only commit, not a self-referential SHA for the commit that updates this file.
 
 ## Latest Private Browser localization pass
 
@@ -20,7 +28,7 @@ https://github.com/music4ever2026-collab/Nebula2026/actions/runs/49020494440
 - [x] Private Browser error messages moved into localized resources.
 - [x] Unsupported URL scheme validation reuses the localized resource.
 - [x] Ten-locale key-set, duplicate-key, and placeholder parity check at 629 keys per locale.
-- [ ] Verify the final Android unit tests and release workflow for this combined commit.
+- [x] Verify Android unit tests and release workflow for the final source commit via Run #860 – SUCCESS.
 - [ ] Continue hardcoded UI-text sweep in remaining Kotlin/Compose, XML, notification, widget, accessibility, and manifest surfaces.
 - [ ] Recalculate exact-English candidate counts against the current 629-key inventory; older tables below refer to earlier snapshots and are historical.
 - [ ] Complete Chechen native-speaker review.
