@@ -516,4 +516,10 @@
     <string name="player_error_title">Problème de lecture</string>
     <string name="player_retry">Réessayer</string>
     <string name="player_back_to_channel_list">Retour à la liste des chaînes</string>
+
+    <!-- Radio accessibility localization -->
+    <string name="radio_results_count">%1$d stations trouvées</string>
+    <string name="radio_dab_background">Arrière-plan spatial DAB SPACE</string>
+    <string name="radio_station_logo_description">Logo de la station %1$s</string>
+    <string name="radio_placeholder_logo">Logo radio NEBULA par défaut</string>
 </resources>
