@@ -440,4 +440,11 @@
     <string name="diagnostic_module_playlist">Playlist-Manager</string>
     <string name="diagnostic_module_network">Netzwerk</string>
     <string name="diagnostic_module_backup">Backup</string>
+
+    <!-- Private browser localization -->
+    <string name="private_pin_prompt">PIN (4–12 Ziffern)</string>
+    <string name="private_pin_repeat">PIN wiederholen</string>
+    <string name="private_pin_session_hint">Der PIN bleibt gespeichert. Sitzungsdaten werden beim Schließen gelöscht.</string>
+    <string name="private_browser_title">Dein privater Browserbereich</string>
+    <string name="private_browser_session_notice">Beim Schließen werden Cookies, Cache, Verlauf und Webspeicher dieser privaten Sitzung gelöscht.</string>
 </resources>
