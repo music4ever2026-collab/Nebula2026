@@ -266,3 +266,8 @@ Exact English/German value matches were reviewed as candidates rather than autom
 
 - The Android launcher/application label is now backed by the shared `app_name` resource rather than a hardcoded manifest literal.
 - The brand name `Nebula Stream` is intentionally identical across all locales; the resource indirection keeps the manifest localization-ready without translating the product name.
+
+
+### Final resource-count reconciliation for this audit slice
+
+After moving the Android application label into the resource system, the current inventory is **583 string keys in each of the ten locales**. The latest source-level check confirms identical key sets and zero placeholder-signature mismatches in all ten files. The shared `app_name` value is intentionally `Nebula Stream` in every locale because it is the product name.
