@@ -300,12 +300,12 @@ private fun CodecInfoDialog(onDismiss: () -> Unit) {
         text = {
             Column(Modifier.fillMaxWidth()) {
                 Text("${video.size} ${stringResource(R.string.divx_video_entries)} · ${audio.size} ${stringResource(R.string.divx_audio_entries)}", color = Color.White)
-                Text("$hardwareCount Hardware-Decoder · $softwareCount Software-Decoder", color = DivxMuted, fontSize = 12.sp)
+                Text(stringResource(R.string.divx_codec_counts, hardwareCount, softwareCount), color = DivxMuted, fontSize = 12.sp)
                 Spacer(Modifier.height(10.dp))
                 LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    item { Text("VIDEO", color = DivxBlue, fontWeight = FontWeight.Bold) }
+                    item { Text(stringResource(R.string.divx_video), color = DivxBlue, fontWeight = FontWeight.Bold) }
                     items(video, key = { "v:${it.codecName}:${it.mimeType}" }) { codec -> CodecInfoRow(codec) }
-                    item { Text("AUDIO", color = DivxBlue, fontWeight = FontWeight.Bold) }
+                    item { Text(stringResource(R.string.divx_audio), color = DivxBlue, fontWeight = FontWeight.Bold) }
                     items(audio, key = { "a:${it.codecName}:${it.mimeType}" }) { codec -> CodecInfoRow(codec) }
                 }
                 Text(stringResource(R.string.divx_codec_note), color = DivxMuted, fontSize = 11.sp)
@@ -510,18 +510,18 @@ private fun DivxFullscreenPlayer(
         AlertDialog(
             onDismissRequest = { vlcErrorMessage = null },
             containerColor = DivxPanel,
-            title = { Text("LIBVLC-FEHLERDIAGNOSE", color = Color(0xFFFFB74D), fontWeight = FontWeight.Black) },
+            title = { Text(stringResource(R.string.divx_libvlc_error_title), color = Color(0xFFFFB74D), fontWeight = FontWeight.Black) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Der Wechsel zu LibVLC wurde nicht erfolgreich abgeschlossen.", color = Color.White)
+                    Text(stringResource(R.string.divx_libvlc_failed), color = Color.White)
                     Text(message, color = Color(0xFFFFD6A0), fontSize = 12.sp)
-                    Text("Zusätzliches Protokoll: Downloads/NEBULA/NEBULA_LibVLC_*.txt", color = DivxBlue, fontSize = 11.sp)
-                    Text("Diese Meldung verschwindet nach 15 Sekunden. Du kannst sie vorher schließen.", color = DivxMuted, fontSize = 11.sp)
+                    Text(stringResource(R.string.divx_libvlc_log_hint), color = DivxBlue, fontSize = 11.sp)
+                    Text(stringResource(R.string.divx_libvlc_timeout), color = DivxMuted, fontSize = 11.sp)
                 }
             },
             confirmButton = {
                 TextButton(onClick = { vlcErrorMessage = null }) {
-                    Text("OK", color = DivxBlue)
+                    Text(stringResource(R.string.action_close), color = DivxBlue)
                 }
             }
         )
@@ -698,7 +698,7 @@ private fun DivxFullscreenPlayer(
                     onClick = onClose,
                     modifier = Modifier.background(Color(0x99080B12), RoundedCornerShape(50))
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = "Wiedergabe schließen", tint = Color.White)
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.divx_close_playback), tint = Color.White)
                 }
             }
             if (playbackEngine == "LibVLC") {
