@@ -2,14 +2,13 @@ package de.firetvstick2k2.nebulastream.vault
 
 import com.google.crypto.tink.KeyTemplates
 import com.google.crypto.tink.KeysetHandle
-import com.google.crypto.tink.StreamingAeadConfig
 import com.google.crypto.tink.StreamingAead
+import com.google.crypto.tink.StreamingAeadConfig
 import org.bouncycastle.crypto.generators.Argon2BytesGenerator
 import org.bouncycastle.crypto.params.Argon2Parameters
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -71,7 +70,7 @@ class VaultCryptoSpikeTest {
         val repeated = deriveArgon2idForSmokeTest(password, saltA)
         val differentSalt = deriveArgon2idForSmokeTest(password, saltB)
 
-        assertEqualsBytes(first, repeated)
+        assertArrayEquals(first, repeated)
         assertFalse("Different salts must produce different derived keys", first.contentEquals(differentSalt))
 
         password.fill('\u0000')
@@ -97,9 +96,5 @@ class VaultCryptoSpikeTest {
             parameters.clear()
             builder.clear()
         }
-    }
-
-    private fun assertEqualsBytes(expected: ByteArray, actual: ByteArray) {
-        assertArrayEquals(expected, actual)
     }
 }
