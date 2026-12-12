@@ -315,3 +315,38 @@ Der Testadapter delegiert AES-GCM an JCA; er implementiert keine eigene AES-/GCM
 - Branch `development` bleibt aktiv; `main` wurde nicht verändert.
 - Keine produktiven Vault-Klassen und keine Vault-Kryptografie im App-Runtime-Classpath.
 - Package/Application ID und geschützte Lizenz-/Aktivierungsbereiche bleiben unverändert.
+
+
+## 20. Key-Umschlag-Regressionstests – 13.12.2026
+
+### Erledigt
+
+- Run #886 auf dem vorherigen Stand eb809016 vollständig SUCCESS: Unit-Tests, API 26, API 36, signierter Release-Build und Release-Publish.
+- Neue test-only Datei app/src/test/java/de/firetvstick2k2/nebulastream/vault/VaultKeyEnvelopeSpikeTest.kt in Commit a7184f4.
+- Vier isolierte Prüfungen ergänzt:
+  1. Passwortwechsel: VMK-Keyset mit neuem Salt/KEK umschlagen; altes Kennwort darf nicht mehr öffnen, neues Kennwort muss denselben VMK wiederherstellen.
+  2. Unveränderte Dateiobjekte: Ein vor dem Passwortwechsel verschlüsseltes Objekt muss mit dem wiederhergestellten VMK weiter entschlüsselbar sein; kein Re-Encrypt der Objektdaten.
+  3. Vault-ID-Bindung: abweichende Vault-ID muss den Umschlag unbrauchbar machen.
+  4. Integrität/KDF-Manipulation: veränderte Ciphertext-/Tag-Bytes sowie veränderte Argon2id-Iterationsparameter müssen scheitern.
+- Argon2id-Testwerte sind absichtlich schwach (1/2 Iterationen, 8 MiB) und dürfen keinesfalls als Produktionsparameter übernommen werden.
+- Neue Tests sind API-/Architektur-Spikes. Sie implementieren weder Containerheader noch produktive Schlüsselverwaltung.
+
+### CI-Status
+
+- Für den neuen Testcommit und die nachfolgenden Dokumentationscommits muss GitHub Actions noch vollständig geprüft werden. Keine grüne Bestätigung vor tatsächlichem Abschluss aller Jobs.
+
+### Nächste Schritte
+
+1. CI des neuen Testpakets vollständig abwarten und alle Schritte prüfen.
+2. Testfehler korrigieren, falls vorhanden.
+3. Argon2id-Parameter auf realen Zielgeräten benchmarken; KDF-Parametergrenzen und Unicode-Normalisierung festlegen.
+4. SAF-/Random-Access-Backend auf positioniertes Lesen/Schreiben, Flush/Sync, Reopen und Rename untersuchen.
+5. Crash-Recovery/Commit-Slots mit gezielter Unterbrechung testen.
+6. Erst nach Sicherheitsreview das Containerformat finalisieren.
+
+### Projektgrenzen
+
+- Ausschließlich Branch development; main bleibt unangetastet.
+- Package Name/Application ID unverändert.
+- Keine produktiven Vault-Klassen, keine Manifeständerungen, keine Vault-Kryptografie im App-Runtime-Classpath.
+- Bestehender Explorer, normaler Player und geschützte Lizenz-/Aktivierungsbereiche bleiben unverändert.
