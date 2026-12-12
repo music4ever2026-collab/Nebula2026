@@ -505,4 +505,15 @@
     <string name="eq_kick_punch">IMPACT KICK · %1$s dB</string>
     <string name="eq_bass_lab_explainer">Sub Bass fournit les fondations graves, Bass Body ajoute de la rondeur et Kick Punch accentue la zone de la grosse caisse. Ces réglages sont indépendants des basses de l’égaliseur standard.</string>
     <string name="eq_band_count">Bande %1$d sur %2$d</string>
+
+    <!-- Player screen localization -->
+    <string name="player_source_count">Source %1$d/%2$d</string>
+    <string name="player_stream_name">%1$s · Flux %2$d</string>
+    <string name="player_stop">Arrêter</string>
+    <string name="player_aspect_original">Original / Auto</string>
+    <string name="player_aspect_fit">Ajuster</string>
+    <string name="player_aspect_fill">Remplir</string>
+    <string name="player_error_title">Problème de lecture</string>
+    <string name="player_retry">Réessayer</string>
+    <string name="player_back_to_channel_list">Retour à la liste des chaînes</string>
 </resources>
