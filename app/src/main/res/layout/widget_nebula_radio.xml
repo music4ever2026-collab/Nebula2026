@@ -28,7 +28,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="NEBULA · INTERNET RADIO"
+            android:text="@string/widget_radio_name"
             android:textColor="#087BFF"
             android:textSize="10sp"
             android:textStyle="bold" />
