@@ -2,8 +2,9 @@ package de.firetvstick2k2.nebulastream.vault
 
 import com.google.crypto.tink.KeyTemplates
 import com.google.crypto.tink.KeysetHandle
+import com.google.crypto.tink.RegistryConfiguration
 import com.google.crypto.tink.StreamingAead
-import com.google.crypto.tink.StreamingAeadConfig
+import com.google.crypto.tink.streamingaead.StreamingAeadConfig
 import org.bouncycastle.crypto.generators.Argon2BytesGenerator
 import org.bouncycastle.crypto.params.Argon2Parameters
 import org.junit.Assert.assertArrayEquals
@@ -25,7 +26,7 @@ class VaultCryptoSpikeTest {
     fun tinkAes256StreamingAeadRoundTripsAndRejectsTampering() {
         StreamingAeadConfig.register()
         val keyset = KeysetHandle.generateNew(KeyTemplates.get("AES256_GCM_HKDF_1MB"))
-        val streamingAead = keyset.getPrimitive(StreamingAead::class.java)
+        val streamingAead = keyset.getPrimitive(RegistryConfiguration.get(), StreamingAead::class.java)
 
         // More than one segment exercises the streaming path without loading a real file.
         val plaintext = ByteArray(1_500_000) { index -> (index * 31).toByte() }
