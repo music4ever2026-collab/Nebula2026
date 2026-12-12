@@ -538,4 +538,5 @@
     <string name="about_lib_zip4j">ZIP arşivleri ve AES şifrelemesi</string>
     <string name="about_lib_junrar">RAR çıkarma</string>
     <string name="about_lib_iadb">ADB depolama entegrasyonu</string>
+    <string name="radio_playback_failed">Oynatma başlatılamadı. Başka bir istasyon seçin veya yeniden deneyin.</string>
 </resources>
