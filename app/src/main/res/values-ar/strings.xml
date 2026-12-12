@@ -395,4 +395,39 @@
     <string name="backup_summary_epg">مفضلات دليل التلفزيون: %1$d</string>
     <string name="backup_summary_radio">مفضلات الراديو: %1$d</string>
     <string name="backup_summary_browser">مفضلات المتصفح: %1$d</string>
+
+    <!-- Diagnostic screen localization -->
+    <string name="diagnostic_no_logs">لا توجد سجلات بعد.</string>
+    <string name="diagnostic_log_open_failed">تعذر فتح ملف السجل.</string>
+    <string name="diagnostic_log_read_failed">تعذرت قراءة ملف السجل.</string>
+    <string name="diagnostic_share_subject">NEBULA Stream – سجل التشخيص</string>
+    <string name="diagnostic_share_chooser">مشاركة سجلات NEBULA</string>
+    <string name="diagnostic_heading">نظام التشخيص المركزي</string>
+    <string name="diagnostic_logging">تسجيل السجلات بالكامل</string>
+    <string name="diagnostic_storage_hint">تُحفظ السجلات محليًا في Downloads/NEBULA.</string>
+    <string name="diagnostic_modules">الوحدات</string>
+    <string name="diagnostic_show">عرض</string>
+    <string name="diagnostic_export_done">تم حفظ التصدير في Downloads/NEBULA.</string>
+    <string name="diagnostic_export_empty">لا توجد سجلات لتصديرها.</string>
+    <string name="diagnostic_export">تصدير</string>
+    <string name="diagnostic_share">مشاركة</string>
+    <string name="diagnostic_delete">حذف</string>
+    <string name="diagnostic_redaction_hint">تُخفى كلمات المرور والرموز وأسرار الترخيص قبل الحفظ.</string>
+    <string name="diagnostic_log_title">سجل NEBULA</string>
+    <string name="diagnostic_delete_title">حذف السجلات؟</string>
+    <string name="diagnostic_delete_description">سيتم حذف سجلات تشخيص NEBULA المركزية.</string>
+    <string name="diagnostic_delete_done">تم حذف السجلات.</string>
+    <string name="diagnostic_module_app">التطبيق والتنقل</string>
+    <string name="diagnostic_module_crash">الأعطال والاستثناءات</string>
+    <string name="diagnostic_module_widgets">الأدوات المصغّرة</string>
+    <string name="diagnostic_module_audio_video">مشغلات الصوت والفيديو</string>
+    <string name="diagnostic_module_live_tv">التلفزيون المباشر والقنوات</string>
+    <string name="diagnostic_module_radio">راديو الإنترنت</string>
+    <string name="diagnostic_module_browser">المتصفح</string>
+    <string name="diagnostic_module_system">النظام والأداء</string>
+    <string name="diagnostic_module_epg">EPG</string>
+    <string name="diagnostic_module_bluetooth">Bluetooth</string>
+    <string name="diagnostic_module_playlist">مدير قوائم التشغيل</string>
+    <string name="diagnostic_module_network">الشبكة</string>
+    <string name="diagnostic_module_backup">النسخ الاحتياطي</string>
 </resources>
