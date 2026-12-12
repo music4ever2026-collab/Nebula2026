@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -61,7 +62,7 @@ fun NebulaSkullBassSkin(modifier: Modifier = Modifier) {
         )
         Image(
             painter = painterResource(id = R.drawable.nebula_skull_bass),
-            contentDescription = "NEBULA Skull Bass – bassgesteuerte Totenkopf-Visualisierung",
+            contentDescription = stringResource(R.string.player_skull_bass),
             // Fill the complete visualizer viewport; crop only the outer image edges when aspect ratios differ.
             contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize()
