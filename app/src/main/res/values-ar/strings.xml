@@ -468,4 +468,18 @@
     <string name="divx_libvlc_log_hint">سجل إضافي: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
     <string name="divx_libvlc_timeout">ستختفي هذه الرسالة بعد 15 ثانية. يمكنك إغلاقها قبل ذلك.</string>
     <string name="divx_close_playback">إغلاق التشغيل</string>
+
+    <!-- Music library localization -->
+    <string name="music_import_failed">فشل استيراد الموسيقى.</string>
+    <string name="music_library_count">%1$d مقطعًا في المكتبة</string>
+    <string name="music_folder_browser_open">فتح متصفح المجلدات بملء الشاشة</string>
+    <string name="music_add_tracks">+ إضافة مقاطع</string>
+    <string name="music_move_to_playlist_count">نقل %1$d مقطعًا إلى قائمة التشغيل</string>
+    <string name="music_add_to_playlist_count">إضافة %1$d مقطعًا إلى قائمة التشغيل</string>
+    <string name="music_file_matches">%1$d نتيجة ملف</string>
+    <string name="music_select_matches">تحديد النتائج</string>
+    <string name="music_add_folder">إضافة مجلد</string>
+    <string name="music_track_count">%1$d مقطعًا</string>
+    <string name="music_backup_saved">تم حفظ النسخة الاحتياطية في Downloads/NEBULA.</string>
+    <string name="music_export_failed">فشل تصدير الموسيقى.</string>
 </resources>
