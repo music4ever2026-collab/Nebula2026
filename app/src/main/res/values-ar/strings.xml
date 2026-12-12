@@ -437,4 +437,25 @@
     <string name="private_pin_session_hint">يبقى رمز PIN محفوظًا. تُحذف بيانات الجلسة عند إغلاق المساحة الخاصة.</string>
     <string name="private_browser_title">مساحة التصفح الخاصة بك</string>
     <string name="private_browser_session_notice">عند الإغلاق، تُحذف ملفات تعريف الارتباط وذاكرة التخزين المؤقت والسجل وبيانات الويب لهذه الجلسة الخاصة.</string>
+
+    <!-- TV guide localization -->
+    <string name="epg_manage_header">دليل التلفزيون / القنوات</string>
+    <string name="epg_manage_title">إدارة القنوات</string>
+    <string name="epg_none">لا شيء</string>
+    <string name="epg_search_station">البحث عن القنوات…</string>
+    <string name="epg_favorites_count">%1$d مفضلة · %2$d قناة متاحة</string>
+    <string name="epg_favorites_order">ترتيب المفضلة</string>
+    <string name="epg_search_program">البحث عن البرامج</string>
+    <string name="epg_title">دليل التلفزيون</string>
+    <string name="epg_subtitle">دليل برامجك التلفزيونية</string>
+    <string name="epg_empty">لا توجد مفضلات للقنوات أو بيانات برامج بعد. أعد إعداد دليل التلفزيون من الإعدادات.</string>
+    <string name="epg_station_label">القنوات</string>
+    <string name="epg_description_missing">لا يتوفر وصف مفصل لهذا البرنامج.</string>
+    <string name="epg_refreshing">جارٍ تحديث FreeEPG…</string>
+    <string name="epg_channels_loaded">تم تحميل %1$d قناة.</string>
+    <string name="epg_update_failed">تعذر تحميل FreeEPG.</string>
+    <string name="epg_searching">جارٍ البحث عن بيانات البرامج…</string>
+    <string name="epg_programmes_saved">تم حفظ %1$d برنامجًا.</string>
+    <string name="epg_search_failed">فشل البحث في دليل البرامج.</string>
+    <string name="epg_favorites_saved">تم حفظ %1$d من القنوات المفضلة.</string>
 </resources>
