@@ -524,4 +524,5 @@
     <string name="about_lib_zip4j">Архивы ZIP и шифрование AES</string>
     <string name="about_lib_junrar">Извлечение RAR</string>
     <string name="about_lib_iadb">Интеграция хранилища ADB</string>
+    <string name="radio_playback_failed">Не удалось начать воспроизведение. Выберите другую станцию или попробуйте ещё раз.</string>
 </resources>
