@@ -526,4 +526,10 @@
     <string name="player_error_title">مشکل در پخش</string>
     <string name="player_retry">تلاش دوباره</string>
     <string name="player_back_to_channel_list">بازگشت به فهرست کانال‌ها</string>
+
+    <!-- Radio accessibility localization -->
+    <string name="radio_results_count">%1$d ایستگاه پیدا شد</string>
+    <string name="radio_dab_background">پس‌زمینه فضایی DAB SPACE</string>
+    <string name="radio_station_logo_description">نشان ایستگاه %1$s</string>
+    <string name="radio_placeholder_logo">نشان جایگزین NEBULA Radio</string>
 </resources>
