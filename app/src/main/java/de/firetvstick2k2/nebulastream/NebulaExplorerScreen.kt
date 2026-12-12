@@ -586,16 +586,16 @@ fun NebulaExplorerScreen() {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(entry.name, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("Typ: ${if (entry.isDirectory) stringResource(R.string.explorer_folder) else entry.mimeType}", color = ExplorerMuted)
+                    Text(stringResource(R.string.explorer_type_label) + ": ${if (entry.isDirectory) stringResource(R.string.explorer_folder) else entry.mimeType}", color = ExplorerMuted)
                     Text(
-                        "Größe: " + when {
-                            infoSizeLoading -> "wird berechnet …"
+                        stringResource(R.string.explorer_size_label) + ": " + when {
+                            infoSizeLoading -> stringResource(R.string.explorer_calculating)
                             displaySize != null -> Formatter.formatFileSize(context, displaySize)
-                            else -> "nicht verfügbar"
+                            else -> stringResource(R.string.explorer_unavailable)
                         },
                         color = ExplorerMuted
                     )
-                    Text("${stringResource(R.string.explorer_modified)} ${if (entry.modified > 0) java.text.DateFormat.getDateTimeInstance().format(java.util.Date(entry.modified)) else "Unknown"}", color = ExplorerMuted)
+                    Text("${stringResource(R.string.explorer_modified)} ${if (entry.modified > 0) java.text.DateFormat.getDateTimeInstance().format(java.util.Date(entry.modified)) else stringResource(R.string.explorer_unknown_date)}", color = ExplorerMuted)
                     Text("${stringResource(R.string.explorer_path)} $infoPath", color = ExplorerMuted, fontSize = 10.sp)
                 }
             },
@@ -605,9 +605,9 @@ fun NebulaExplorerScreen() {
 
     if (showAdbRoots) {
         AlertDialog(onDismissRequest = { showAdbRoots = false }, containerColor = ExplorerPanel,
-            title = { Text("ADB-Speicher öffnen", color = Color.White) },
+            title = { Text(stringResource(R.string.explorer_adb_open), color = Color.White) },
             text = { Column {
-                if (adbRoots.isEmpty()) Text("Keine zusätzlichen ADB-Verzeichnisse erreichbar. Prüfe iAdb-Freigabe und Wireless Debugging.", color = ExplorerMuted)
+                if (adbRoots.isEmpty()) Text(stringResource(R.string.explorer_adb_empty), color = ExplorerMuted)
                 adbRoots.forEach { (label, path) ->
                     TextButton(onClick = { showAdbRoots = false; val root = ExplorerPaneState(documentId = path, rootName = label, adbPath = path); setPane(activePane, root); refreshPane(activePane, root) }) { Text(label, color = ExplorerBlue) }
                 }
@@ -669,10 +669,10 @@ fun NebulaExplorerScreen() {
                         }
                     }
                     OutlinedTextField(value = archiveName, onValueChange = { archiveName = it }, singleLine = true, label = { Text(stringResource(R.string.explorer_archive_name)) })
-                    Text("Packstufe: $compressionLevel · " + when (compressionLevel) { 0 -> "Nur speichern"; 1, 2 -> "Schnell"; 3, 4, 5, 6 -> "Normal"; 7, 8 -> "Hoch"; else -> "Maximum" }, color = ExplorerMuted, fontSize = 12.sp)
+                    Text(stringResource(R.string.explorer_compression_level, compressionLevel, when (compressionLevel) { 0 -> stringResource(R.string.explorer_compression_store); 1, 2 -> stringResource(R.string.explorer_compression_fast); 3, 4, 5, 6 -> stringResource(R.string.explorer_compression_normal); 7, 8 -> stringResource(R.string.explorer_compression_high); else -> stringResource(R.string.explorer_compression_max) }), color = ExplorerMuted, fontSize = 12.sp)
                     Slider(value = compressionLevel.toFloat(), onValueChange = { compressionLevel = it.toInt().coerceIn(0, 9) }, valueRange = 0f..9f, steps = 8)
                     OutlinedTextField(value = archivePassword, onValueChange = { archivePassword = it }, singleLine = true, label = { Text(stringResource(R.string.explorer_password_optional)) })
-                    if (archiveFormat == "7Z") Text("7z-Verschlüsselung beim Erstellen wird von der verwendeten Bibliothek nicht unterstützt.", color = ExplorerMuted, fontSize = 10.sp)
+                    if (archiveFormat == "7Z") Text(stringResource(R.string.explorer_7z_encryption_notice), color = ExplorerMuted, fontSize = 10.sp)
                     if (selectedArchive != null) {
                         Divider(color = ExplorerBlue.copy(alpha = .25f))
                         TextButton(onClick = {
@@ -705,7 +705,7 @@ fun NebulaExplorerScreen() {
         AlertDialog(
             onDismissRequest = { dialog = null }, containerColor = ExplorerPanel,
             title = { Text(stringResource(R.string.explorer_delete_selected), color = Color.White) },
-            text = { Text("${selectedIds.size} Element(e) werden gelöscht. Dieser Vorgang kann nicht rückgängig gemacht werden.", color = ExplorerMuted) },
+            text = { Text(stringResource(R.string.explorer_delete_confirm, selectedIds.size), color = ExplorerMuted) },
             confirmButton = { TextButton(onClick = {
                 dialog = null
                 runOperation("Löschen") {
@@ -796,7 +796,7 @@ private fun ExplorerPane(
             }
         }
         Row(Modifier.fillMaxWidth().background(ExplorerCard).padding(horizontal = 9.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("${visible.size} Elemente", color = ExplorerMuted, fontSize = 9.sp)
+            Text(stringResource(R.string.explorer_items_count, visible.size), color = ExplorerMuted, fontSize = 9.sp)
             Text(Formatter.formatFileSize(androidx.compose.ui.platform.LocalContext.current, visible.sumOf { it.size }), color = ExplorerBlue, fontSize = 9.sp)
         }
     }
