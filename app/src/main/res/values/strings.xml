@@ -405,4 +405,39 @@
     <string name="backup_summary_epg">TV-Zeitung-Favoriten: %1$d</string>
     <string name="backup_summary_radio">Radio-Favoriten: %1$d</string>
     <string name="backup_summary_browser">Browser-Favoriten: %1$d</string>
+
+    <!-- Diagnostic screen localization -->
+    <string name="diagnostic_no_logs">Noch keine Protokolle vorhanden.</string>
+    <string name="diagnostic_log_open_failed">Protokolldatei konnte nicht geöffnet werden.</string>
+    <string name="diagnostic_log_read_failed">Protokolldatei konnte nicht gelesen werden.</string>
+    <string name="diagnostic_share_subject">NEBULA Stream – Diagnoseprotokoll</string>
+    <string name="diagnostic_share_chooser">NEBULA-Protokolle teilen</string>
+    <string name="diagnostic_heading">ZENTRALES DIAGNOSE-SYSTEM</string>
+    <string name="diagnostic_logging">Logging insgesamt</string>
+    <string name="diagnostic_storage_hint">Speichert Protokolle lokal unter Downloads/NEBULA.</string>
+    <string name="diagnostic_modules">MODULE</string>
+    <string name="diagnostic_show">Anzeigen</string>
+    <string name="diagnostic_export_done">Export in Downloads/NEBULA gespeichert.</string>
+    <string name="diagnostic_export_empty">Kein Protokoll zum Exportieren vorhanden.</string>
+    <string name="diagnostic_export">Exportieren</string>
+    <string name="diagnostic_share">Teilen</string>
+    <string name="diagnostic_delete">Löschen</string>
+    <string name="diagnostic_redaction_hint">Passwörter, Tokens und Lizenzgeheimnisse werden vor dem Speichern maskiert.</string>
+    <string name="diagnostic_log_title">NEBULA-Protokoll</string>
+    <string name="diagnostic_delete_title">Protokolle löschen?</string>
+    <string name="diagnostic_delete_description">Die zentralen NEBULA-Diagnoseprotokolle werden gelöscht.</string>
+    <string name="diagnostic_delete_done">Protokolle gelöscht.</string>
+    <string name="diagnostic_module_app">App und Navigation</string>
+    <string name="diagnostic_module_crash">Abstürze und Exceptions</string>
+    <string name="diagnostic_module_widgets">Widgets</string>
+    <string name="diagnostic_module_audio_video">Audio- und Videoplayer</string>
+    <string name="diagnostic_module_live_tv">Live-TV und Sender</string>
+    <string name="diagnostic_module_radio">Internetradio</string>
+    <string name="diagnostic_module_browser">Browser</string>
+    <string name="diagnostic_module_system">System und Performance</string>
+    <string name="diagnostic_module_epg">EPG</string>
+    <string name="diagnostic_module_bluetooth">Bluetooth</string>
+    <string name="diagnostic_module_playlist">Playlist-Manager</string>
+    <string name="diagnostic_module_network">Netzwerk</string>
+    <string name="diagnostic_module_backup">Backup</string>
 </resources>
