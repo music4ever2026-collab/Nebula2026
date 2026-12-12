@@ -536,4 +536,16 @@
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">%1$d کانال</string>
     <string name="menu_playlist_active">فعال</string>
+
+    <!-- Open-source acknowledgement descriptions -->
+    <string name="about_lib_androidx">اجزای پلتفرم Android و ابزارهای رابط کاربری</string>
+    <string name="about_lib_media3">پخش رسانه و نشست‌های رسانه‌ای</string>
+    <string name="about_lib_room">پایه پایگاه داده محلی</string>
+    <string name="about_lib_coil">بارگذاری تصویر</string>
+    <string name="about_lib_libvlc">موتور جایگزین پخش رسانه</string>
+    <string name="about_lib_compress">پشتیبانی از بایگانی 7z</string>
+    <string name="about_lib_xz">پشتیبانی از فشرده‌سازی LZMA2</string>
+    <string name="about_lib_zip4j">بایگانی ZIP و رمزنگاری AES</string>
+    <string name="about_lib_junrar">استخراج RAR</string>
+    <string name="about_lib_iadb">یکپارچه‌سازی فضای ذخیره‌سازی ADB</string>
 </resources>
