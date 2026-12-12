@@ -374,4 +374,25 @@
     <string name="license_readonly_note">This page only displays the stored, signature-verified license status. The license key is not shown.</string>
     <string name="edition_personal">Personal</string>
     <string name="edition_share">Share</string>
+
+    <!-- Backup and restore localization -->
+    <string name="backup_intro">Protect your personal NEBULA data before reinstalling.</string>
+    <string name="backup_created">Backup created and verified. Keep the file safely outside NEBULA.</string>
+    <string name="backup_create_failed">The backup could not be created.</string>
+    <string name="backup_rejected">The backup file is invalid or unsupported.</string>
+    <string name="backup_title">NEBULA Backup and Restore</string>
+    <string name="backup_includes">Includes TV playlists, NEBULA Live TV, sorted TV guide favorites, radio favorites, and browser favorites.</string>
+    <string name="backup_excludes">Re-downloadable EPG data, cache files, and license or activation data are not included.</string>
+    <string name="backup_create">Create backup</string>
+    <string name="backup_choose">Choose backup</string>
+    <string name="backup_restore_title">Restore backup?</string>
+    <string name="backup_restore_description">The following saved data will be replaced:\n\n%1$s\n\nThe file has been verified. License data and settings remain untouched.</string>
+    <string name="backup_restore_done">Restore complete. Restart NEBULA once so all sections can reload the data.</string>
+    <string name="backup_restore_failed">Restore failed.</string>
+    <string name="backup_restore">Restore</string>
+    <string name="backup_summary_playlists">TV playlists: %1$d</string>
+    <string name="backup_summary_live_tv">Live TV channels: %1$d</string>
+    <string name="backup_summary_epg">TV guide favorites: %1$d</string>
+    <string name="backup_summary_radio">Radio favorites: %1$d</string>
+    <string name="backup_summary_browser">Browser favorites: %1$d</string>
 </resources>
