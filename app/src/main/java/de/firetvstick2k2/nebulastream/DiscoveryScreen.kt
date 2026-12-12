@@ -244,7 +244,7 @@ internal fun NebulaDiscoveryScreen(
     var results by remember { mutableStateOf<List<DocumentaryItem>>(emptyList()) }
     var checks by remember { mutableStateOf<Map<String, StreamCheckResult>>(emptyMap()) }
     var searching by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("Suche in der deutschsprachigen MediathekView-Sammlung.") }
+    var message by remember { mutableStateOf(context.getString(R.string.discovery_initial_status)) }
 
     val categories = listOf(
         stringResource(R.string.menu_media) to stringResource(R.string.discovery_search_hint),
@@ -263,15 +263,15 @@ internal fun NebulaDiscoveryScreen(
     fun runSearch(term: String) {
         if (term.isBlank() || searching) return
         searching = true
-        message = "Suche läuft …"
+        message = context.getString(R.string.discovery_searching)
         scope.launch {
             runCatching { DocumentaryDiscoveryRepository.searchAll(term) }
                 .onSuccess {
                     results = it
                     checks = emptyMap()
-                    message = if (it.isEmpty()) "Keine passenden Beiträge gefunden. Probiere einen anderen Begriff." else "${it.size} Beiträge gefunden – Streamtests bei Bedarf starten."
+                    message = if (it.isEmpty()) context.getString(R.string.discovery_no_results) else context.getString(R.string.discovery_results_count, it.size)
                 }
-                .onFailure { message = it.message ?: "Suche fehlgeschlagen." }
+                .onFailure { message = context.getString(R.string.discovery_search_failed) }
             searching = false
         }
     }
