@@ -158,3 +158,13 @@ These are candidate review items, not automatically translation errors: product 
 - [ ] Review RTL behavior and visual truncation in Persian and Arabic.
 - [ ] Obtain native-speaker validation where language quality cannot be established confidently, especially Chechen.
 - [ ] Run the final Android build and tests only after the localization work is complete.
+
+
+## Backup and diagnostics implementation – 2026-12-12
+
+- Backup and restore dialog text, operation status, confirmation text, and item-count summaries now use Android string resources in all ten supported locales.
+- User-facing backup errors no longer expose raw exception messages; users receive translated, understandable status text instead. Internal validation exceptions remain internal.
+- Diagnostic screen labels, empty/read failures, export feedback, delete confirmation, share chooser copy, and module labels now use localized resources.
+- Stable diagnostic module keys, logging behavior, storage paths, and backup/restore data scope were not changed.
+- Resource additions were committed across all ten locales. Chechen is a best-effort draft and still requires fluent native-speaker review.
+- Structural resource parity, placeholder parity, and a complete Android build remain to be verified after this batch.
