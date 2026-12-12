@@ -440,4 +440,11 @@
     <string name="diagnostic_module_playlist">Atskaņošanas sarakstu pārvaldnieks</string>
     <string name="diagnostic_module_network">Tīkls</string>
     <string name="diagnostic_module_backup">Dublēšana</string>
+
+    <!-- Private browser localization -->
+    <string name="private_pin_prompt">PIN (4–12 cipari)</string>
+    <string name="private_pin_repeat">Atkārtot PIN</string>
+    <string name="private_pin_session_hint">PIN paliek saglabāts. Sesijas dati tiek dzēsti, aizverot privāto vietu.</string>
+    <string name="private_browser_title">Jūsu privātā pārlūka vieta</string>
+    <string name="private_browser_session_notice">Aizverot tiek dzēsti šīs privātās sesijas sīkfaili, kešatmiņa, vēsture un tīmekļa krātuve.</string>
 </resources>
