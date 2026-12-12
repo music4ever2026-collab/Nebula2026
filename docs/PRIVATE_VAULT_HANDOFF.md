@@ -14,7 +14,7 @@
 
 NEBULA erhält einen versteckten, vollständig verschlüsselten Private Vault nach dem Prinzip eines VeraCrypt-Dateicontainers. Alle geschützten Inhalte liegen in einer portablen Containerdatei.
 
-**Verbindlicher Dateiname:** `nebula.nfault`
+**Standard-Dateiname:** `nebula.nfault` (Benutzer darf bei Erstellung einen eigenen Basisnamen wählen; `.nfault` bleibt fest.)
 
 Der Tresor soll Bilder, Videos, Musik, Dokumente und beliebige weitere Dateien aufnehmen. Außerhalb des geöffneten Tresors dürfen die Inhalte nicht in normalen Android-Galerien, Videoplayern oder Dateimanagern erscheinen bzw. zugänglich sein.
 
@@ -30,11 +30,13 @@ Der Tresor soll Bilder, Videos, Musik, Dokumente und beliebige weitere Dateien a
 
 Bevorzugter Speicherort: gemeinsamer Android-Downloads-Ordner, beispielsweise:
 
-`Download/nebula.nfault`
+`Download/nebula.nfault` (oder `Download/<Benutzername>.nfault`)
 
 Anforderungen:
 
 - Eine einzelne Containerdatei.
+- Bei Erstellung eigenen Basisnamen wählen; Standard `nebula.nfault`, Endung `.nfault` wird fest angefügt.
+- Äußere Containerdatei später umbenennen können, ohne Nutzdaten neu zu verschlüsseln; SAF-Rename-Fähigkeit prüfen, andernfalls nur sicher kopieren, verifizieren und erst nach Bestätigung die Quelle löschen.
 - Benutzer wählt bei der Ersteinrichtung die gewünschte maximale Kapazität (z. B. 1, 5, 10 oder 20 GB).
 - Speicherplatz möglichst dynamisch belegen; nicht die gesamte Kapazität sofort reservieren.
 - Container muss kopierbar und extern sicherbar sein.
@@ -212,3 +214,22 @@ Vor Implementierung vorhandene NEBULA-Architektur untersuchen und Schnittstellen
 - Noch keine Vault-Kotlin-Klassen, keine Gradle-Abhängigkeiten und keine Manifest-Berechtigungen hinzugefügt.
 - Nächste technische Prüfungen: Tink AES-256 Streaming AEAD auf API 26+, Argon2id-Bibliothek/Parameter, SAF-Provider-Fähigkeiten für positioniertes Schreiben und Synchronisierung, Crash-Injection für Commit-Slots, Wiederherstellung ohne alten Keystore.
 - Vor Implementierung muss das Byteformat anhand der Prototyp-Ergebnisse finalisiert und einem Sicherheitsreview unterzogen werden.
+
+
+## 16. Technischer Fortschritt – 12.12.2026
+
+- Aktueller Branch-Head vor den Dokumentationsupdates: `1c7c77c6755ac0b7a7d59d7a652324db8eae6598`; Run #868 SUCCESS (Unit-Tests und Release-APK erfolgreich).
+- Isolierte Testabhängigkeiten Tink Android 1.24.0 und Bouncy Castle 1.87 sind ausschließlich als `testImplementation` eingebunden; keine Vault-Kryptobibliothek ist derzeit Bestandteil der App-Laufzeit.
+- Streaming-AEAD-Smoke-Test deckt mehr als ein Segment, Roundtrip und Ciphertext-Manipulation ab. Zusätzliche Tests für falsche Associated Data und abgeschnittene Streams wurden ergänzt; der neue CI-Lauf muss diese Ergänzungen noch bestätigen.
+- Argon2id-Test ist weiterhin nur ein API-/Salt-Smoke-Test mit absichtlich schwachen Testparametern, keine Produktionskonfiguration.
+- Dateiname: Standard `nebula.nfault`; eigener Basisname bei Erstellung; Endung `.nfault` fest. Späteres äußeres Umbenennen ohne Neuverschlüsselung ist verbindliche Anforderung.
+- Keine produktiven Vault-Klassen, keine Manifeständerungen und keine Änderungen an geschützten Bereichen vorgenommen.
+
+### Nächste Schritte
+
+1. Neuen CI-Lauf für die zusätzlichen Negativtests prüfen.
+2. Tink-Keyset-Serialisierung/-Persistenz und Streaming-API genauer testen.
+3. Argon2id-Bibliotheksprüfung und realistische Parameter-Benchmarks auf Zielgeräten vorbereiten; Testparameter niemals übernehmen.
+4. SAF-/Datei-Backend-Prototyp für Seek, Write, Flush/Sync, Reopen und Rename planen; bei nicht unterstützten Provider-Fähigkeiten fail closed.
+5. Crash-Injection für jeden Commit-Schritt und Recovery des vorherigen gültigen Manifests ergänzen.
+6. Erst danach Byteformat finalisieren und Implementierung nach Sicherheitsreview beginnen.
