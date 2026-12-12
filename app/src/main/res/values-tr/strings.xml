@@ -644,4 +644,8 @@
     <string name="explorer_status_clipboard_copied">%1$d öğe panoya kopyalandı. Hedef klasörü seçip Yapıştır\'a dokunun.</string>
     <string name="explorer_status_directory_size_failed">Klasörün toplam boyutu belirlenemedi.</string>
     <string name="explorer_editor_text_utf8">Metin düzenleyici · UTF-8</string>
+    <string name="private_browser_error_unsupported_link">Bu tarayıcı yalnızca HTTP ve HTTPS bağlantılarını açabilir.</string>
+    <string name="private_browser_error_page_load">Sayfa yüklenemedi (hata kodu %1$d).</string>
+    <string name="private_browser_error_server_response">Sunucu yanıtı: HTTP %1$d %2$s</string>
+    <string name="private_browser_error_ssl">Sayfanın SSL sertifikası geçersiz olduğu için güvenli bağlantı reddedildi.</string>
 </resources>
