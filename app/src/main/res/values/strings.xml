@@ -468,4 +468,14 @@
     <string name="epg_programmes_saved">%1$d Sendungen gespeichert.</string>
     <string name="epg_search_failed">EPG-Suche fehlgeschlagen.</string>
     <string name="epg_favorites_saved">%1$d Senderfavoriten gespeichert.</string>
+
+    <!-- DivX diagnostics localization -->
+    <string name="divx_codec_counts">%1$d Hardware-Decoder · %2$d Software-Decoder</string>
+    <string name="divx_video">VIDEO</string>
+    <string name="divx_audio">AUDIO</string>
+    <string name="divx_libvlc_error_title">LIBVLC-FEHLERDIAGNOSE</string>
+    <string name="divx_libvlc_failed">Der Wechsel zu LibVLC wurde nicht erfolgreich abgeschlossen.</string>
+    <string name="divx_libvlc_log_hint">Zusätzliches Protokoll: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
+    <string name="divx_libvlc_timeout">Diese Meldung verschwindet nach 15 Sekunden. Du kannst sie vorher schließen.</string>
+    <string name="divx_close_playback">Wiedergabe schließen</string>
 </resources>
