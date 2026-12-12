@@ -508,4 +508,8 @@
     <string name="radio_dab_background">DAB SPACE የጠፈር ጀርባ</string>
     <string name="radio_station_logo_description">የ%1$s ጣቢያ አርማ</string>
     <string name="radio_placeholder_logo">NEBULA ሬዲዮ ጊዜያዊ አርማ</string>
+
+    <!-- Playlist status localization -->
+    <string name="menu_playlist_channel_count">%1$d ቻናሎች</string>
+    <string name="menu_playlist_active">ንቁ</string>
 </resources>
