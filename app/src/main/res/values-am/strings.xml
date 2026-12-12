@@ -454,4 +454,18 @@
     <string name="divx_libvlc_log_hint">ተጨማሪ መዝገብ: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
     <string name="divx_libvlc_timeout">ይህ መልዕክት ከ15 ሰከንድ በኋላ ይጠፋል። ከዚያ በፊት ሊዘጉት ይችላሉ።</string>
     <string name="divx_close_playback">አጫዋታውን ዝጋ</string>
+
+    <!-- Music library localization -->
+    <string name="music_import_failed">የሙዚቃ ማስገባት አልተሳካም።</string>
+    <string name="music_library_count">በቤተ-መጽሐፍት ውስጥ %1$d ትራኮች</string>
+    <string name="music_folder_browser_open">የሙሉ ማያ ገጽ አቃፊ አሳሽ ክፈት</string>
+    <string name="music_add_tracks">+ ትራኮች ጨምር</string>
+    <string name="music_move_to_playlist_count">%1$d ትራኮችን ወደ ዝርዝር አንቀሳቅስ</string>
+    <string name="music_add_to_playlist_count">%1$d ትራኮችን ወደ ዝርዝር ጨምር</string>
+    <string name="music_file_matches">%1$d የፋይል ውጤቶች</string>
+    <string name="music_select_matches">ውጤቶችን ምረጥ</string>
+    <string name="music_add_folder">አቃፊ ጨምር</string>
+    <string name="music_track_count">%1$d ትራኮች</string>
+    <string name="music_backup_saved">ምትኬ በDownloads/NEBULA ተቀምጧል።</string>
+    <string name="music_export_failed">የሙዚቃ ወደ ውጭ መላክ አልተሳካም።</string>
 </resources>
