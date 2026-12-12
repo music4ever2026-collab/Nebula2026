@@ -1,3 +1,152 @@
+# NEBULA2026 – AKTUELLER HANDOFF / ÜBERGABE
+
+**Zuletzt aktualisiert:** 12.12.2026  
+**Repository:** `music4ever2026-collab/Nebula2026`  
+**Aktiver Branch:** `development` (niemals `main`)  
+**Branch-Stand vor diesem Handoff-Update:** `96ff1177912c6aeb07497af7b2d1da40bccdc574`
+
+> **Aktueller Schwerpunkt:** Mehrsprachigkeit systematisch fertigstellen. Keine neuen Features beginnen, bevor der Lokalisierungs-Audit abgeschlossen und die Sprachressourcen sowie die wichtigsten UI-Flächen geprüft sind.
+
+## Schnellstart für den nächsten Chat
+
+1. Zuerst diesen aktuellen Abschnitt und danach die unten erhaltene ältere Übergabe lesen.
+2. Aktuellen Branch-Head und die betroffenen Datei-SHAs erneut abrufen, bevor etwas geändert wird.
+3. Ausschließlich auf `development` arbeiten. Package Name/Application ID und geschützte Systeme nicht verändern.
+4. Den begonnenen Lokalisierungs-Audit fortsetzen. Änderungen bündeln; der Nutzer erlaubt ausdrücklich, dass ältere Actions-Runs durch neue Commits abgebrochen werden. Den finalen Run erst nach Abschluss des Arbeitsblocks laufen lassen.
+5. Handoff nach jedem größeren Block aktualisieren. Build-Erfolge nur nach echter Prüfung melden.
+
+## Projektregeln – verbindlich
+
+- Repository: `music4ever2026-collab/Nebula2026`
+- Branch: ausschließlich `development`; `main` bleibt unberührt.
+- Application ID / Package Name: `de.firetvstick2k2.nebulastream` – nicht ändern.
+- Geschützte Bereiche ohne ausdrückliche Zustimmung nicht verändern: Lizenzsystem, TSL1, Licence Studio, Product Claim, Topf-Secret-Admin-Aktivierung und Ephemeriden-Engine.
+- Vor Dateiänderungen Branch-Head und Blob-SHA abrufen; Ref-Updates mit erwartetem SHA absichern.
+- Zusammengehörige Änderungen in einem logischen Commit bündeln, unnötige CI-Läufe vermeiden.
+- Keine grünen Builds behaupten, ohne den passenden GitHub-Actions-Lauf zu prüfen.
+
+## Aktueller GitHub-/Actions-Stand
+
+Die letzten Commits vor diesem Handoff-Update:
+
+| SHA (Kurzform) | Änderung |
+|---|---|
+| `3e533fac5d4f` | Vier türkische XML-Apostrophe escaped; Resource-Compile-Fehler behoben |
+| `6d90df6412b2` | Diagnose- und Private-Browser-Texte weiter lokalisiert; Diagnose-Fallbacks korrigiert |
+| `4f9cff69799d` | Manifest-App-Label auf `@string/app_name` umgestellt; Ressource in allen zehn Sprachen ergänzt |
+| `96ff1177912c` | Localization-Audit-Zahlen auf den aktuellen Bestand von 583 Schlüsseln korrigiert |
+
+GitHub Actions zuletzt geprüft:
+- **Run #839**, SHA `96ff1177912c`: beim letzten Abruf `in_progress`.
+  https://github.com/music4ever2026-collab/Nebula2026/actions/runs/49016853393
+- **Run #838** und **#837**: `cancelled`, weil neuere Commits folgten.
+- **Run #836**: `success`; der Nutzer bestätigte zusätzlich, dass der Run grün ist.
+  https://github.com/music4ever2026-collab/Nebula2026/actions/runs/49015502327
+- **Run #835**: `failure`; Ursache waren nicht escapte Apostrophe in vier türkischen Strings. Im Commit `3e533fac5d4f` korrigiert.
+- **Run #834**: `failure`; Ursache waren 17 fehlende Ressourcen, die bereits vom Kotlin-Code referenziert wurden. Diese wurden in allen zehn Sprachen ergänzt.
+
+**Achtung:** Run #836 deckt den Resource-Repair ab, nicht zwingend alle späteren Quellcode-/Manifeständerungen. Für den aktuellen Branch ist ein neuer erfolgreicher Run erforderlich.
+
+## Mehrsprachigkeit – aktueller Strukturstatus (12.12.2026)
+
+Vorhandene Sprachen und Verzeichnisse:
+- Deutsch `values`
+- Englisch `values-en`
+- Arabisch `values-ar`
+- Französisch `values-fr`
+- Türkisch `values-tr`
+- Amharisch `values-am`
+- Russisch `values-ru`
+- Tschetschenisch `values-ce`
+- Persisch `values-fa`
+- Lettisch `values-lv`
+
+Eine erneute direkte Prüfung aller zehn `strings.xml`-Dateien am Branch-Stand `96ff1177912c6aeb07497af7b2d1da40bccdc574` ergab:
+
+| Prüfung | Ergebnis |
+|---|---:|
+| String-Schlüssel je Locale | 583 |
+| Fehlende Schlüssel gegenüber Deutsch | 0 |
+| Zusätzliche Schlüssel gegenüber Deutsch | 0 |
+| Identische Schlüsselsets | Ja |
+| Platzhalter-Signaturen abweichend | 0 |
+
+`app_name` wurde in allen zehn Dateien ergänzt und im Manifest auf `@string/app_name` umgestellt. Der gemeinsame Wert `Nebula Stream` bleibt als Produktname absichtlich unverändert.
+
+Diese Werte belegen nur strukturelle Parität und Platzhaltergleichheit. Sie beweisen **nicht**, dass jede Übersetzung sprachlich korrekt oder jede UI vollständig lokalisiert ist.
+
+### Bereits umgesetzt – Lokalisierung
+
+- [x] Große Übersetzungsrunde für Persisch und Lettisch: Menü, Radio, Discovery, Browser, Explorer, Musikbibliothek, Equalizer, TV, Playlists, Alarm, Berechtigungen, Player, Widgets und Timer.
+- [x] MP3-Timer-/Status-/Werkzeugtexte in Arabisch, Französisch, Türkisch, Amharisch und Russisch bearbeitet.
+- [x] Leere Playlist-Meldung in `NebulaMenu.kt` auf Ressource umgestellt.
+- [x] Backup-/Restore-Dialoge, Statusmeldungen, Bestätigungen und Zusammenfassungen lokalisiert.
+- [x] Diagnoseansicht, Export-/Löschmeldungen, Teilen-Dialog und Modulbezeichnungen lokalisiert.
+- [x] Private-Space-PIN-Flows, Browserhinweise und Media-Detection-Texte lokalisiert.
+- [x] TV-Guide, Senderverwaltung, Suche, Favoriten und leere Zustände lokalisiert.
+- [x] DIVX-/Codec-Ansichten, LibVLC-Diagnose und Wiedergabe-Accessibility-Texte lokalisiert.
+- [x] Musikbibliothek, Playlist-Aktionen, Equalizer/Bass Lab, Player-Steuerung und Radio-Accessibility-Texte in Ressourcen überführt.
+- [x] Widget-Texte und Skull-Bass-Accessibility-Label lokalisiert.
+- [x] Persische Sprachflagge als Lion-and-Sun-Vektordesign ergänzt; Locale-ID `fa` bleibt unverändert.
+- [x] 17 fehlende Ressourcen in allen zehn Sprachen ergänzt: Sleep Timer, Private Space, Lizenzanzeige, Playlist-Trackcount und Discovery-Streamprüfung.
+- [x] `player_volume_boost_help` in allen zehn Sprachen mit `formatted="false"` markiert, da Prozentbeispiele Literaltext sind.
+- [x] Vier türkische XML-Apostrophe escaped; danach Run #836 grün bestätigt.
+- [x] Diagnose-Löschaktion verwendet nun `menu_delete` statt hartcodiertem Deutsch.
+- [x] Private-Browser-Kachel verwendet `private_space_title` statt hartcodiertem `PRIVATE`.
+- [x] Diagnose-Log-Lesefallback verwendet die lokalisierte Ressource.
+- [x] Diagnosemodul `INTERNET_RADIO` wird auf die lokalisierte Radio-Modulbezeichnung abgebildet.
+- [x] Android-Manifest verwendet `@string/app_name` statt hartcodiertem App-Namen.
+
+### Noch offen – Lokalisierung
+
+- [ ] Vollständiger Sweep aller Kotlin-Unterpakete, Services, Dialoge, Benachrichtigungen, Accessibility-Texte, XML-Layouts, Widgets und Manifest-/Systemlabels.
+- [ ] Harte UI-Texte in den verbleibenden Ansichten im Kontext prüfen; Marken, Genres, Einheiten, Formate, Protokolle und externe Medienmetadaten nicht blind übersetzen.
+- [ ] Tschetschenische englische Reste prüfen und mit sprachlich belastbarer Übersetzung korrigieren. Bereits erkannte Kandidaten: `CLOSE`, `TIMER OFF`, englischer Sleep-Timer-Satz, Wiedergabe-Ende-Satz, `VOLUME`, `SLEEP`, `TRACKS`.
+- [ ] Tschetschenische Ressourcen vollständig durch eine fließend sprechende Person prüfen lassen. Bis dahin nicht als fertig deklarieren.
+- [ ] Arabisch und Persisch auf echten Geräten/Layouts mit RTL prüfen.
+- [ ] Alle zehn Sprachen auf Smartphone, Tablet und Querformat auf Textlänge, Umbruch und abgeschnittene Inhalte prüfen.
+- [ ] Nach Abschluss Android Resource Linking, Unit Tests und Release-Build in Actions erfolgreich verifizieren.
+
+## Weitere bekannte Funktions-/Gerätehinweise
+
+- **Explorer/Speicher:** Direkter Zugriff auf `/storage/emulated/0` plus SAF-Fallback ist vorhanden. Nutzer bestätigte, dass Ordner und Unterordner auf dem Huawei-Tablet korrekt angezeigt werden. Funktion nicht ohne Grund umbauen.
+- **Erststart-Berechtigungen:** Mikrofon- und Speicherberechtigungen wurden auf dem Samsung-Gerät beim Start angefordert. Keine unnötigen Berechtigungen hinzufügen.
+- **Radio Browser:** Dynamische Server-/Mirror-Ermittlung wurde eingebaut; 1LIVE ließ sich zeitweise abspielen. Wiederholte Suchanfragen und dauerhafte Fallbacks weiter testen.
+- **Querformat/MP3:** Ein früherer Fix entfernte das Ausblenden der unteren Navigation und ergänzte Scrollen im MP3-Player. Für diesen Fix ist im aktuellen Handoff kein abschließender Nutzer-Test dokumentiert; Smartphone und Tablet im Querformat prüfen, Hochformat darf nicht regressieren.
+- **Huawei AGS3K-W09 / EMUI 10.1 / Android 10:** Video- und IP-Stream-Wiedergabe funktionierte laut Nutzer gut. Erhalten.
+- **Share-/Personal-Edition:** Viking- und DJane-Skins nur in Personal Edition, nicht in Share Edition. Build-Artefakte/Assets beider Varianten prüfen.
+- **MP3-/Radio-Skin:** Bass-reaktive Visualisierung weiterführen, Vollbild/Text/Uhr lesbar halten und keine störenden Linien erzeugen.
+- **Release:** Release 1.00 erst nach offenen Tests und ausdrücklicher Nutzerfreigabe.
+
+## Zurückgestellte Features – ausdrücklich noch nicht anfangen
+
+### Private Vault / verschlüsselter Container
+
+Siehe `docs/PRIVATE_VAULT_HANDOFF.md`. Geplant, nicht implementiert. Versteckter Zugang durch sechsmaliges Tippen oben rechts im Explorer, PIN/Kennwort und optional Fingerabdruck, portable verschlüsselte Datei `nebula.nfault`, bevorzugt im gemeinsamen Downloads-Ordner, interne virtuelle Dateiverwaltung, Wiederherstellung nach Neuinstallation, keine unverschlüsselten Caches/Thumbnails. Containerformat und Kryptografie vor Implementierung sorgfältig prüfen; keine Eigenbau-Kryptografie.
+
+### Stumm startender Videoplayer
+
+Videos im integrierten NEBULA-Player sollen standardmäßig stumm starten. Ton nur nach ausdrücklicher Rückfrage („Möchtest du wirklich den Ton einschalten?“ mit Abbrechen/Ton einschalten); nächstes Video wieder stumm. Noch nicht implementiert.
+
+**Startbedingung für beide Features:** Erst wenn die laufenden Übersetzungs-/Lokalisierungsarbeiten vollständig abgeschlossen und geprüft sind.
+
+## Nächster konkreter Arbeitsblock
+
+1. Run #839 bzw. den neuesten Actions-Lauf für den aktuellen Branch prüfen.
+2. Den Quellcode-Audit im restlichen Paket und in Unterverzeichnissen fortsetzen, ohne geschützte Komponenten zu verändern.
+3. XML-Layouts, Manifest, Benachrichtigungen und Widgets gezielt auf sichtbare hardcodierte UI-Texte prüfen.
+4. Echte UI-Treffer in einem gebündelten Commit in Ressourcen überführen; alle zehn Sprachen ergänzen.
+5. Chechisch als offenen Sprachqualitätsblock separat dokumentieren; keine geratenen Übersetzungen einchecken.
+6. Erst nach Abschluss dieses Arbeitsblocks den finalen CI-Lauf auswerten und Handoff aktualisieren.
+
+---
+
+## Ältere Übergabe / historische Details
+
+Der folgende Abschnitt stammt aus der vorherigen Übergabe vom 09.12.2026. Er bleibt zur Nachvollziehbarkeit erhalten; aktuelle Statusangaben stehen immer im oberen Teil dieses Dokuments.
+
+---
+
 # NEBULA Stream – Entwicklungs-Handoff (09.12.2026)
 
 ## Verbindliche Projektregeln
