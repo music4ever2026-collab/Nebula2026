@@ -549,4 +549,23 @@
     <string name="about_lib_junrar">RAR-Entpacken</string>
     <string name="about_lib_iadb">ADB-Speicherintegration</string>
     <string name="radio_playback_failed">Die Wiedergabe konnte nicht gestartet werden. Bitte wähle einen anderen Sender oder versuche es erneut.</string>
+
+    <!-- Explorer, browser and discovery localization -->
+    <string name="explorer_size_label">Größe</string>
+    <string name="explorer_calculating">wird berechnet …</string>
+    <string name="explorer_unavailable">nicht verfügbar</string>
+    <string name="explorer_unknown_date">Unbekannt</string>
+    <string name="explorer_adb_open">ADB-Speicher öffnen</string>
+    <string name="explorer_adb_empty">Keine zusätzlichen ADB-Verzeichnisse erreichbar. Prüfe iAdb-Freigabe und Wireless Debugging.</string>
+    <string name="explorer_compression_level">Packstufe %1$d · %2$s</string>
+    <string name="explorer_compression_store">Nur speichern</string>
+    <string name="explorer_compression_fast">Schnell</string>
+    <string name="explorer_compression_normal">Normal</string>
+    <string name="explorer_compression_high">Hoch</string>
+    <string name="explorer_compression_max">Maximum</string>
+    <string name="explorer_7z_encryption_notice">7z-Verschlüsselung beim Erstellen wird von der verwendeten Bibliothek nicht unterstützt.</string>
+    <string name="explorer_items_count">%1$d Elemente</string>
+    <string name="browser_search_button">Suchen</string>
+    <string name="discovery_source_label">Quelle: %1$s</string>
+    <string name="discovery_sources_note">Quellen: MediathekViewWeb und DOKsite / Haus des Dokumentarfilms. DOKsite-Einträge führen zur Originalseite; abgespielt werden nur bestätigte Stream-Adressen.</string>
 </resources>
