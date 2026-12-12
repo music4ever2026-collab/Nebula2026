@@ -503,4 +503,16 @@
     <string name="media_download_unsupported">HLS-/DASH-Streams können derzeit nicht als einzelne Datei gespeichert werden.</string>
     <string name="media_download_started">Download gestartet – Ziel: Downloads/NEBULA</string>
     <string name="media_download_failed">Download konnte nicht gestartet werden.</string>
+
+    <!-- Equalizer and Bass Lab localization -->
+    <string name="eq_input_headroom_hint">Eingangspegel und Headroom vor Bass Lab und Equalizer</string>
+    <string name="eq_manual_level">MANUELLER PEGEL · %1$s dB</string>
+    <string name="eq_limiter_hint">Signalspitzenkontrolle hinter dem Booster · Stereo-gekoppelt</string>
+    <string name="eq_bass_lab_title">BASS LAB · MOMENTUM 4</string>
+    <string name="eq_bass_lab_hint">Eigenständige Bassformung · zusätzlich zum 6-Band-EQ</string>
+    <string name="eq_sub_bass">SUB BASS · %1$s dB</string>
+    <string name="eq_bass_body">BASS BODY · %1$s dB</string>
+    <string name="eq_kick_punch">KICK PUNCH · %1$s dB</string>
+    <string name="eq_bass_lab_explainer">Sub Bass = Tiefbass-Fundament · Bass Body = Fülle · Kick Punch = Betonung des Kick-Bereichs. Die Regler arbeiten unabhängig vom normalen EQ-Bass.</string>
+    <string name="eq_band_count">Band %1$d von %2$d</string>
 </resources>
