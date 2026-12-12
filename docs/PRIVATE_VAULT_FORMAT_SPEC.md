@@ -310,14 +310,14 @@ Vor einer Produktfreigabe mindestens:
 
 ## 15. Bibliothekensichtung – 12.12.2026
 
-Erste aktuelle Versionsprüfung (noch kein Gradle-Eintrag, keine Abhängigkeit eingebunden):
+Erste aktuelle Versionsprüfung. Die Kandidaten sind inzwischen ausschließlich für isolierte Unit-Test-Spikes als `testImplementation` eingebunden; sie sind weiterhin nicht für die App-Laufzeit freigegeben:
 
 | Zweck | Kandidat | Bewertung |
 |---|---|---|
 | Streaming-AEAD / AEAD | Google Tink Android `1.24.0` | Kandidat für `AES256_GCM_HKDF_1MB` und AEAD. Tink Android wird offiziell ab API 24 vollständig unterstützt; NEBULA minSdk 26 liegt darüber. |
 | Argon2id KDF | Bouncy Castle `bcprov-jdk18on:1.87` | Kandidat für Argon2id über die Java-API. Aktuelle Maven-Central-Angabe; genaue API, APK-Größe, Laufzeit und Security-Advisories müssen vor Einbindung nochmals geprüft werden. |
 
-**Vorläufige Richtung:** Tink `1.24.0` plus Bouncy Castle `1.87` ist ein plausibler Prototyp-Stack. Das ist noch keine endgültige Abhängigkeitsfreigabe. Insbesondere müssen Tink-Keyset-Verpackung, Streaming-/Seekable-APIs und Argon2id-Parameter auf Android API 26 und realen Geräten getestet werden. Keine Bibliothek wird eingebunden, bevor diese Tests und ein Lizenz-/Security-Check abgeschlossen sind.
+**Vorläufige Richtung:** Tink `1.24.0` plus Bouncy Castle `1.87` ist ein plausibler Prototyp-Stack. Das ist noch keine endgültige Produktionsfreigabe. Insbesondere müssen Tink-Keyset-Verpackung, Streaming-/Seekable-APIs und Argon2id-Parameter auf Android API 26 und realen Geräten getestet werden. Die derzeitigen Testabhängigkeiten werden nicht in die App-APK gepackt. Eine Laufzeit-Einbindung erfolgt erst nach diesen Tests und einem Lizenz-/Security-Check.
 
 Referenzen:
 - Tink Android Setup / API-Level: https://developers.google.com/tink/setup/java
@@ -334,3 +334,11 @@ Referenzen:
 - Run #868 (Commit `1c7c77c6755ac0b7a7d59d7a652324db8eae6598`) war SUCCESS; alle Workflow-Schritte einschließlich Unit-Tests und Release-APK waren erfolgreich.
 - Produktionsparameter für Argon2id sind ausdrücklich noch nicht festgelegt. Die derzeitigen Smoke-Test-Parameter sind nicht für reale Vault-Passwörter geeignet.
 - Weiterhin offen: Seekable-/Random-Access-Verhalten, Keyset-Serialisierung und -Persistenz, API-26-Gerätetest, SAF-Provider-Schreib-/Sync-/Rename-Tests, Crash-Injection und Wiederherstellung.
+
+
+## 17. Keyset-Persistenz-Spike – 12.12.2026
+
+- Ein zusätzlicher Unit-Test prüft Tinks verschlüsselte Keyset-Serialisierung: Ein Streaming-AEAD-Keyset wird mit einem separaten Tink-AEAD-Wrapping-Key verschlüsselt serialisiert, wieder eingelesen und anschließend für einen Streaming-Roundtrip verwendet.
+- Der Test prüft außerdem, dass ein anderes Wrapping-Keyset das gespeicherte Keyset nicht öffnen kann.
+- Das ist ein API-/Mechanismus-Spike. Der Wrapping-Key liegt im Test nur im Arbeitsspeicher; es ist ausdrücklich noch keine Entscheidung darüber, wie der Vault-Master-Key aus Passwort/KDF abgeleitet, verpackt, erneuert oder portabel wiederhergestellt wird.
+- Kein Klartext-Keyset darf in der späteren Produktionspersistenz abgelegt werden. Die konkrete Master-Key-/KEK-Hierarchie bleibt Teil des Sicherheitsreviews.
