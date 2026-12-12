@@ -1,0 +1,105 @@
+package de.firetvstick2k2.nebulastream.vault
+
+import com.google.crypto.tink.KeyTemplates
+import com.google.crypto.tink.KeysetHandle
+import com.google.crypto.tink.StreamingAeadConfig
+import com.google.crypto.tink.StreamingAead
+import org.bouncycastle.crypto.generators.Argon2BytesGenerator
+import org.bouncycastle.crypto.params.Argon2Parameters
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotEquals
+import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+
+/**
+ * Dependency/API smoke tests only.
+ *
+ * These tests do not define the final Vault format, production KDF parameters,
+ * keyset persistence, SAF behavior, or Android-device compatibility.
+ */
+class VaultCryptoSpikeTest {
+
+    @Test
+    fun tinkAes256StreamingAeadRoundTripsAndRejectsTampering() {
+        StreamingAeadConfig.register()
+        val keyset = KeysetHandle.generateNew(KeyTemplates.get("AES256_GCM_HKDF_1MB"))
+        val streamingAead = keyset.getPrimitive(StreamingAead::class.java)
+
+        // More than one segment exercises the streaming path without loading a real file.
+        val plaintext = ByteArray(1_500_000) { index -> (index * 31).toByte() }
+        val associatedData = "NEBULA-Vault-spike-v1".toByteArray(Charsets.UTF_8)
+
+        val ciphertext = ByteArrayOutputStream().use { output ->
+            streamingAead.newEncryptingStream(output, associatedData).use { encrypted ->
+                encrypted.write(plaintext)
+            }
+            output.toByteArray()
+        }
+
+        assertFalse(plaintext.contentEquals(ciphertext))
+
+        val restored = streamingAead.newDecryptingStream(
+            ByteArrayInputStream(ciphertext),
+            associatedData
+        ).use { it.readBytes() }
+        assertArrayEquals(plaintext, restored)
+
+        val tampered = ciphertext.copyOf()
+        val tamperIndex = tampered.size / 2
+        tampered[tamperIndex] = (tampered[tamperIndex].toInt() xor 0x01).toByte()
+
+        val tamperFailure = runCatching {
+            streamingAead.newDecryptingStream(
+                ByteArrayInputStream(tampered),
+                associatedData
+            ).use { it.readBytes() }
+        }.exceptionOrNull()
+
+        assertNotNull("Tampered ciphertext must not decrypt successfully", tamperFailure)
+    }
+
+    @Test
+    fun bouncyCastleArgon2idDerivesSaltBoundKeyMaterial() {
+        val password = "Vault-spike-password".toCharArray()
+        val saltA = ByteArray(16) { (it + 1).toByte() }
+        val saltB = ByteArray(16) { (it + 33).toByte() }
+
+        val first = deriveArgon2idForSmokeTest(password, saltA)
+        val repeated = deriveArgon2idForSmokeTest(password, saltA)
+        val differentSalt = deriveArgon2idForSmokeTest(password, saltB)
+
+        assertEqualsBytes(first, repeated)
+        assertFalse("Different salts must produce different derived keys", first.contentEquals(differentSalt))
+
+        password.fill('\u0000')
+        first.fill(0)
+        repeated.fill(0)
+        differentSalt.fill(0)
+    }
+
+    private fun deriveArgon2idForSmokeTest(password: CharArray, salt: ByteArray): ByteArray {
+        val builder = Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
+            .withVersion(Argon2Parameters.ARGON2_VERSION_13)
+            .withIterations(1)
+            .withMemoryAsKB(8 * 1024)
+            .withParallelism(1)
+            .withSalt(salt)
+
+        val parameters = builder.build()
+        return try {
+            val output = ByteArray(32)
+            Argon2BytesGenerator().apply { init(parameters) }.generateBytes(password, output)
+            output
+        } finally {
+            parameters.clear()
+            builder.clear()
+        }
+    }
+
+    private fun assertEqualsBytes(expected: ByteArray, actual: ByteArray) {
+        assertArrayEquals(expected, actual)
+    }
+}
