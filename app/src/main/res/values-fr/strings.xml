@@ -437,4 +437,25 @@
     <string name="private_pin_session_hint">Le code PIN reste enregistré. Les données de session sont supprimées à la fermeture de l’espace privé.</string>
     <string name="private_browser_title">Votre espace de navigation privé</string>
     <string name="private_browser_session_notice">À la fermeture, les cookies, le cache, l’historique et le stockage Web de cette session privée sont supprimés.</string>
+
+    <!-- TV guide localization -->
+    <string name="epg_manage_header">GUIDE TV / CHAÎNES</string>
+    <string name="epg_manage_title">Gérer les chaînes</string>
+    <string name="epg_none">Aucune</string>
+    <string name="epg_search_station">Rechercher des chaînes…</string>
+    <string name="epg_favorites_count">%1$d favoris · %2$d chaînes disponibles</string>
+    <string name="epg_favorites_order">Ordre des favoris</string>
+    <string name="epg_search_program">Rechercher des programmes</string>
+    <string name="epg_title">GUIDE TV</string>
+    <string name="epg_subtitle">Votre programme télévisé</string>
+    <string name="epg_empty">Aucun favori de chaîne ni aucune donnée de programme. Configurez le guide TV dans les paramètres.</string>
+    <string name="epg_station_label">CHAÎNES</string>
+    <string name="epg_description_missing">Aucune description détaillée n’est disponible pour ce programme.</string>
+    <string name="epg_refreshing">Mise à jour de FreeEPG…</string>
+    <string name="epg_channels_loaded">%1$d chaînes chargées.</string>
+    <string name="epg_update_failed">Impossible de charger FreeEPG.</string>
+    <string name="epg_searching">Recherche des données de programme…</string>
+    <string name="epg_programmes_saved">%1$d programmes enregistrés.</string>
+    <string name="epg_search_failed">Échec de la recherche EPG.</string>
+    <string name="epg_favorites_saved">%1$d chaînes favorites enregistrées.</string>
 </resources>
