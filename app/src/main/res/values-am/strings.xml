@@ -444,4 +444,14 @@
     <string name="epg_programmes_saved">%1$d ፕሮግራሞች ተቀምጠዋል።</string>
     <string name="epg_search_failed">የEPG ፍለጋ አልተሳካም።</string>
     <string name="epg_favorites_saved">%1$d ተወዳጅ ቻናሎች ተቀምጠዋል።</string>
+
+    <!-- DivX diagnostics localization -->
+    <string name="divx_codec_counts">%1$d የሃርድዌር ዲኮደሮች · %2$d የሶፍትዌር ዲኮደሮች</string>
+    <string name="divx_video">ቪዲዮ</string>
+    <string name="divx_audio">ድምፅ</string>
+    <string name="divx_libvlc_error_title">የLIBVLC ስህተት ምርመራ</string>
+    <string name="divx_libvlc_failed">ወደ LibVLC መቀየር በተሳካ ሁኔታ አልተጠናቀቀም።</string>
+    <string name="divx_libvlc_log_hint">ተጨማሪ መዝገብ: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
+    <string name="divx_libvlc_timeout">ይህ መልዕክት ከ15 ሰከንድ በኋላ ይጠፋል። ከዚያ በፊት ሊዘጉት ይችላሉ።</string>
+    <string name="divx_close_playback">አጫዋታውን ዝጋ</string>
 </resources>
