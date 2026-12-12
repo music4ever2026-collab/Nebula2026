@@ -568,4 +568,5 @@
     <string name="browser_search_button">جستجو</string>
     <string name="discovery_source_label">منبع: %1$s</string>
     <string name="discovery_sources_note">منابع: MediathekViewWeb و DOKsite / Haus des Dokumentarfilms. ورودی‌های DOKsite صفحه اصلی را باز می‌کنند؛ فقط نشانی‌های جریان تأییدشده پخش می‌شوند.</string>
+    <string name="alarm_notification_title">NEBULA – زنگ رادیو</string>
 </resources>
