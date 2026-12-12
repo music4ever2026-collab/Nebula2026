@@ -109,6 +109,13 @@ class PrivateSpaceActivity : ComponentActivity() {
 
     @Composable
     private fun PrivateSpaceContent() {
+        val pinSetupHint = stringResource(R.string.private_pin_setup_hint)
+        val pinRequiredHint = stringResource(R.string.private_pin_required_hint)
+        val pinTooShort = stringResource(R.string.private_pin_too_short)
+        val pinMismatch = stringResource(R.string.private_pin_mismatch)
+        val pinIncorrect = stringResource(R.string.private_pin_incorrect)
+        val pinSaveOpen = stringResource(R.string.private_pin_save_open)
+        val pinUnlock = stringResource(R.string.private_pin_unlock)
         var unlocked by remember { mutableStateOf(false) }
         var setupMode by remember { mutableStateOf(!pinFile().exists()) }
         var pin by remember { mutableStateOf("") }
@@ -198,9 +205,9 @@ class PrivateSpaceActivity : ComponentActivity() {
                     ) {
                         Text("NEBULA", color = PrivateBlue, fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 6.sp)
                         Spacer(Modifier.height(8.dp))
-                        Text("PRIVATE SPACE", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.private_space_title), color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
-                        Text(if (setupMode) "Lege deinen persönlichen PIN fest" else "Privater Bereich – PIN erforderlich", color = Color.LightGray)
+                        Text(if (setupMode) pinSetupHint else pinRequiredHint, color = Color.LightGray)
                         Spacer(Modifier.height(24.dp))
                         OutlinedTextField(
                             value = pin, onValueChange = { pin = it.filter(Char::isDigit).take(12); error = null },
@@ -223,8 +230,8 @@ class PrivateSpaceActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxWidth(),
                             onClick = {
                                 when {
-                                    pin.length < 4 -> error = "Bitte mindestens 4 Ziffern eingeben."
-                                    setupMode && pin != confirmPin -> error = "Die PINs stimmen nicht überein."
+                                    pin.length < 4 -> error = pinTooShort
+                                    setupMode && pin != confirmPin -> error = pinMismatch
                                     setupMode -> {
                                         savePin(pin)
                                         setupMode = false
@@ -232,24 +239,24 @@ class PrivateSpaceActivity : ComponentActivity() {
                                         pin = ""; confirmPin = ""
                                     }
                                     verifyPin(pin) -> { unlocked = true; pin = ""; error = null }
-                                    else -> { error = "PIN ist nicht korrekt."; pin = "" }
+                                    else -> { error = pinIncorrect; pin = "" }
                                 }
                             }
-                        ) { Text(if (setupMode) "PIN speichern und öffnen" else "Entsperren") }
+                        ) { Text(if (setupMode) pinSaveOpen else pinUnlock) }
                         Spacer(Modifier.height(14.dp))
                         Text(stringResource(R.string.private_pin_session_hint), color = Color.Gray, fontSize = 12.sp)
                     }
                     target != null -> Column(Modifier.fillMaxSize()) {
                         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             TextButton(onClick = { target = null; wipeSession() }) { Text(stringResource(R.string.menu_back), color = PrivateBlue) }
-                            Text("PRIVATE SPACE", color = PrivateBlue, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.private_space_title), color = PrivateBlue, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f))
                             if (detectedMedia.isNotEmpty()) {
                                 TextButton(onClick = { showMediaDialog = true }) {
                                     Text("⬇", color = Color(0xFF35D07F), style = MaterialTheme.typography.headlineLarge)
                                 }
                             }
-                            TextButton(onClick = { finishPrivateSpace() }) { Text("Schließen", color = PrivateBlue) }
+                            TextButton(onClick = { finishPrivateSpace() }) { Text(stringResource(R.string.action_close), color = PrivateBlue) }
                         }
                         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             OutlinedTextField(
@@ -363,10 +370,10 @@ class PrivateSpaceActivity : ComponentActivity() {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column {
                                 Text("NEBULA", color = PrivateBlue, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
-                                Text("PRIVATE SPACE", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.private_space_title), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                             }
                             Spacer(Modifier.weight(1f))
-                            TextButton(onClick = { finishPrivateSpace() }) { Text("Schließen", color = PrivateBlue) }
+                            TextButton(onClick = { finishPrivateSpace() }) { Text(stringResource(R.string.action_close), color = PrivateBlue) }
                         }
                         Text(stringResource(R.string.private_browser_title), color = Color.LightGray, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
                         val sites = listOf(

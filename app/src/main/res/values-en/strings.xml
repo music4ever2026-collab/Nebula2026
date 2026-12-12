@@ -577,4 +577,11 @@
     <string name="discovery_unknown_title">Untitled</string>
     <string name="discovery_duration_minutes">%1$d min</string>
     <string name="widget_timer_title">NEBULA %1$s · SLEEP TIMER</string>
+    <string name="private_pin_setup_hint">Set your personal PIN</string>
+    <string name="private_pin_required_hint">Private area – PIN required</string>
+    <string name="private_pin_too_short">Please enter at least 4 digits.</string>
+    <string name="private_pin_mismatch">The PINs do not match.</string>
+    <string name="private_pin_incorrect">The PIN is incorrect.</string>
+    <string name="private_pin_save_open">Save PIN and open</string>
+    <string name="private_pin_unlock">Unlock</string>
 </resources>

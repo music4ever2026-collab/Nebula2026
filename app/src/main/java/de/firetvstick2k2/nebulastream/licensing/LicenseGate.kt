@@ -1,5 +1,8 @@
 package de.firetvstick2k2.nebulastream.licensing
 
+import de.firetvstick2k2.nebulastream.R
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -79,10 +82,10 @@ fun NebulaLicenseGate(content: @Composable () -> Unit) {
         ) {
             Text("NEBULA", color = LicenseBlue, fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 6.sp)
             Spacer(Modifier.height(12.dp))
-            Text("Lizenzaktivierung", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.license_title), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Text(
-                "Gib deine TSL1-Seriennummer ein. Dein gemeinsamer Licence-Studio-Key funktioniert auch hier.",
+                stringResource(R.string.license_prompt),
                 color = LicenseMuted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium
             )
             Spacer(Modifier.height(24.dp))
@@ -90,8 +93,8 @@ fun NebulaLicenseGate(content: @Composable () -> Unit) {
                 value = tokenInput,
                 onValueChange = { tokenInput = it; error = null },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("TSL1-Seriennummer") },
-                placeholder = { Text("TSL1.…") },
+                label = { Text(stringResource(R.string.license_serial_label)) },
+                placeholder = { Text(stringResource(R.string.license_serial_placeholder)) },
                 minLines = 2,
                 maxLines = 4,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
@@ -119,9 +122,9 @@ fun NebulaLicenseGate(content: @Composable () -> Unit) {
                     val candidate = tokenInput.trim()
                     val verified = Tsl1LicenseVerifier.verify(candidate)
                     if (verified == null) {
-                        error = "Die Seriennummer ist ungültig oder abgelaufen."
+                        error = context.getString(R.string.license_invalid_or_expired)
                     } else if (!store.write(candidate)) {
-                        error = "Die Lizenz konnte nicht sicher auf diesem Gerät gespeichert werden."
+                        error = context.getString(R.string.license_save_failed)
                     } else {
                         license = verified
                         tokenInput = ""
@@ -135,9 +138,9 @@ fun NebulaLicenseGate(content: @Composable () -> Unit) {
                     disabledContainerColor = LicenseButtonDisabled,
                     disabledContentColor = Color(0xFFE5F3FC)
                 )
-            ) { Text("NEBULA freischalten") }
+            ) { Text(stringResource(R.string.license_unlock)) }
             Spacer(Modifier.height(12.dp))
-            Text("Die Lizenz wird verschlüsselt im Android Keystore geschützt und beim Start erneut geprüft.",
+            Text(stringResource(R.string.license_security_note),
                 color = LicenseMuted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
         }
     }

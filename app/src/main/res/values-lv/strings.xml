@@ -587,4 +587,11 @@
     <string name="discovery_unknown_title">Bez nosaukuma</string>
     <string name="discovery_duration_minutes">%1$d min</string>
     <string name="widget_timer_title">NEBULA %1$s · MIEGA TAIMERIS</string>
+    <string name="private_pin_setup_hint">Iestatiet savu personīgo PIN kodu</string>
+    <string name="private_pin_required_hint">Privātā zona — nepieciešams PIN kods</string>
+    <string name="private_pin_too_short">Lūdzu, ievadiet vismaz 4 ciparus.</string>
+    <string name="private_pin_mismatch">PIN kodi nesakrīt.</string>
+    <string name="private_pin_incorrect">PIN kods nav pareizs.</string>
+    <string name="private_pin_save_open">Saglabāt PIN kodu un atvērt</string>
+    <string name="private_pin_unlock">Atbloķēt</string>
 </resources>

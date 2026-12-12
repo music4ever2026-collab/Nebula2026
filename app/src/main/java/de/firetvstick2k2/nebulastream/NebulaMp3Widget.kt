@@ -225,7 +225,7 @@ class NebulaMp3PlaylistPickerActivity : Activity() {
         }.getOrDefault(emptyList())
 
         if (playlists.isEmpty()) {
-            AlertDialog.Builder(this).setTitle("NEBULA · MP3")
+            AlertDialog.Builder(this).setTitle(getString(R.string.player_mp3))
                 .setMessage(getString(R.string.player_no_playlists))
                 .setPositiveButton(R.string.action_ok) { _, _ -> finish() }.setOnCancelListener { finish() }.show()
             return

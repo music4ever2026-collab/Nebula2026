@@ -345,7 +345,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                 Spacer(Modifier.height(1.dp))
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(if (addingToPlaylist) stringResource(R.string.music_select_tracks) else if (selectedPlaylist != null) "PLAYLIST-TITEL" else "TITEL", color = LibraryBlue,
+                Text(if (addingToPlaylist) stringResource(R.string.music_select_tracks) else if (selectedPlaylist != null) stringResource(R.string.music_tab_playlists).uppercase() else stringResource(R.string.music_tab_tracks).uppercase(), color = LibraryBlue,
                     fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = { selectedIds = if (selectedIds.size == displayed.size) emptySet() else displayed.map { it.id }.toSet() }) {
@@ -493,7 +493,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                             }) { Text(stringResource(R.string.music_select_matches), color = LibraryBlue, fontSize = 11.sp) }
                         }
                     } else if (playlistPicker) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("ORDNER", color = LibraryBlue, fontSize = 10.sp)
+                        Text(stringResource(R.string.music_tab_folders).uppercase(), color = LibraryBlue, fontSize = 10.sp)
                         Spacer(Modifier.weight(1f))
                         TextButton(onClick = { selectedIds = if (folderTracks.isNotEmpty() && folderTracks.all { it.id in selectedIds }) selectedIds - folderTracks.map { it.id }.toSet() else selectedIds + folderTracks.map { it.id } }) { Text(stringResource(R.string.music_select_all), color = LibraryBlue) }
                     }
@@ -639,12 +639,12 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
                         }
                         saveLibraryPlaylists(context, playlists)
                         selectedIds = emptySet(); showAddTo = false
-                    }) { Text("${playlist.name}  ·  ${playlist.trackIds.size} Titel", color = Color.White) }
+                    }) { Text(stringResource(R.string.music_playlist_track_count, playlist.trackIds.size).let { "${playlist.name} · $it" }, color = Color.White) }
                 }
                 if (playlists.isEmpty()) Text(stringResource(R.string.music_create_first_playlist), color = LibraryMuted)
             } },
             confirmButton = { TextButton(onClick = { showCreate = true; showAddTo = false }) {
-                Text("+ Neue Playlist", color = LibraryBlue)
+                Text("+ " + stringResource(R.string.music_create_playlist), color = LibraryBlue)
             } },
             dismissButton = { TextButton(onClick = { showAddTo = false }) { Text(stringResource(R.string.music_cancel)) } })
     }

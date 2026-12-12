@@ -270,3 +270,16 @@ The focused source review identified further candidates that still need contextu
 - Kept product names and provider identifiers intact; no package/application IDs or playback behavior changed.
 - Structural validation after this batch: 558 string keys in each locale, zero duplicate keys, zero missing/extra keys, and zero format-placeholder mismatches.
 - This validates resource parity only; translations still require native-speaker review and runtime RTL/device checks.
+
+
+## Final hardcoded UI localization sweep – 2026-12-12
+
+- [x] Localized the remaining sleep-timer panel heading and Private Space headings/close actions.
+- [x] Localized license activation title, explanatory copy, serial-number label/placeholder, validation/storage errors, unlock action and security note.
+- [x] Localized remaining music-library folder/playlist labels and playlist track count; reused the existing translated playlist creation label.
+- [x] Replaced the MP3 widget's hardcoded dialog heading with the localized MP3 player label.
+- [x] Reworked Discovery stream-check results to typed statuses and localized all user-facing outcomes (protocol restriction, HTTP status, invalid HLS response, reachable HLS/video and connection failure). Raw exception messages are no longer shown to users.
+- [x] Added 17 missing string resources to all 10 locale files (German, English, Arabic, French, Turkish, Amharic, Russian, Chechen, Persian, Latvian). The existing `music_create_playlist` resource was reused.
+- [ ] Native-speaker review remains recommended, especially for Chechen and Amharic; device/runtime checks for RTL and narrow layouts remain outstanding.
+
+This pass targets the previously identified hardcoded strings and Discovery stream feedback. Brand names, product identifiers, technical labels, numeric media formats and search-provider query terms remain unchanged intentionally. Structural resource parity does not by itself prove every app surface is fully localized; further repository-wide review and runtime testing are still required.

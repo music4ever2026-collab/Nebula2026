@@ -577,4 +577,11 @@
     <string name="discovery_unknown_title">Başlıksız</string>
     <string name="discovery_duration_minutes">%1$d dk</string>
     <string name="widget_timer_title">NEBULA %1$s · UYKU ZAMANLAYICISI</string>
+    <string name="private_pin_setup_hint">Kişisel PIN'inizi belirleyin</string>
+    <string name="private_pin_required_hint">Özel alan – PIN gerekli</string>
+    <string name="private_pin_too_short">Lütfen en az 4 rakam girin.</string>
+    <string name="private_pin_mismatch">PIN'ler eşleşmiyor.</string>
+    <string name="private_pin_incorrect">PIN yanlış.</string>
+    <string name="private_pin_save_open">PIN'i kaydet ve aç</string>
+    <string name="private_pin_unlock">Kilidi aç</string>
 </resources>

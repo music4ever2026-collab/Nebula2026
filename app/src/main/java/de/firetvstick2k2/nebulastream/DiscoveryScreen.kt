@@ -46,9 +46,13 @@ internal data class DocumentaryItem(
     val language: String = "Deutsch"
 )
 
+internal enum class StreamCheckStatus {
+    INVALID_PROTOCOL, HTTP_ERROR, INVALID_HLS, HLS_OK, VIDEO_OK, CONNECTION_ERROR
+}
+
 internal data class StreamCheckResult(
     val reachable: Boolean,
-    val detail: String,
+    val status: StreamCheckStatus,
     val httpCode: Int? = null
 )
 
@@ -193,8 +197,8 @@ internal object DocumentaryDiscoveryRepository {
         withContext(Dispatchers.IO) {
             try {
                 val url = URL(item.streamUrl)
-                require(url.protocol == "https" || url.protocol == "http") {
-                    "Nur öffentliche HTTP(S)-Streams werden geprüft."
+                if (url.protocol != "https" && url.protocol != "http") {
+                    return@withContext StreamCheckResult(false, StreamCheckStatus.INVALID_PROTOCOL)
                 }
                 val connection = (url.openConnection() as HttpURLConnection)
                 connection.requestMethod = "GET"
@@ -206,7 +210,7 @@ internal object DocumentaryDiscoveryRepository {
                 try {
                     val code = connection.responseCode
                     if (code !in 200..299 && code != 206) {
-                        return@withContext StreamCheckResult(false, "HTTP $code", code)
+                        return@withContext StreamCheckResult(false, StreamCheckStatus.HTTP_ERROR, code)
                     }
                     val contentType = connection.contentType.orEmpty()
                     val prefix = (if (code >= 400) connection.errorStream else connection.inputStream)
@@ -218,15 +222,15 @@ internal object DocumentaryDiscoveryRepository {
                     val looksLikeHls = contentType.contains("mpegurl", true) ||
                         item.streamUrl.contains(".m3u8", true) || prefix.trimStart().startsWith("#EXTM3U")
                     if (looksLikeHls && !prefix.contains("#EXTM3U")) {
-                        StreamCheckResult(false, "Antwort ist keine lesbare HLS-Playlist.", code)
+                        StreamCheckResult(false, StreamCheckStatus.INVALID_HLS, code)
                     } else {
-                        StreamCheckResult(true, if (looksLikeHls) "HLS-Playlist erreichbar" else "Videostream erreichbar", code)
+                        StreamCheckResult(true, if (looksLikeHls) StreamCheckStatus.HLS_OK else StreamCheckStatus.VIDEO_OK, code)
                     }
                 } finally {
                     connection.disconnect()
                 }
             } catch (error: Exception) {
-                StreamCheckResult(false, error.message ?: "Verbindung fehlgeschlagen")
+                StreamCheckResult(false, StreamCheckStatus.CONNECTION_ERROR)
             }
         }
 }
@@ -366,7 +370,14 @@ internal fun NebulaDiscoveryScreen(
                                     }
                                     check?.let {
                                     Text(
-                                        (if (it.reachable) "✓ " else "✕ ") + it.detail,
+                                        (if (it.reachable) "✓ " else "✕ ") + when (it.status) {
+                                            StreamCheckStatus.INVALID_PROTOCOL -> stringResource(R.string.discovery_stream_invalid_protocol)
+                                            StreamCheckStatus.HTTP_ERROR -> stringResource(R.string.discovery_stream_http_error, it.httpCode ?: 0)
+                                            StreamCheckStatus.INVALID_HLS -> stringResource(R.string.discovery_stream_invalid_hls)
+                                            StreamCheckStatus.HLS_OK -> stringResource(R.string.discovery_stream_hls_ok)
+                                            StreamCheckStatus.VIDEO_OK -> stringResource(R.string.discovery_stream_video_ok)
+                                            StreamCheckStatus.CONNECTION_ERROR -> stringResource(R.string.discovery_stream_connection_error)
+                                        },
                                         color = if (it.reachable) Color(0xFF59D98E) else Color(0xFFFF8A80),
                                         style = MaterialTheme.typography.labelSmall
                                     )

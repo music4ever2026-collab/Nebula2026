@@ -563,4 +563,11 @@
     <string name="discovery_unknown_title">Без названия</string>
     <string name="discovery_duration_minutes">%1$d мин</string>
     <string name="widget_timer_title">NEBULA %1$s · ТАЙМЕР СНА</string>
+    <string name="private_pin_setup_hint">Установите личный PIN-код</string>
+    <string name="private_pin_required_hint">Личное пространство — требуется PIN-код</string>
+    <string name="private_pin_too_short">Введите не менее 4 цифр.</string>
+    <string name="private_pin_mismatch">PIN-коды не совпадают.</string>
+    <string name="private_pin_incorrect">Неверный PIN-код.</string>
+    <string name="private_pin_save_open">Сохранить PIN-код и открыть</string>
+    <string name="private_pin_unlock">Разблокировать</string>
 </resources>

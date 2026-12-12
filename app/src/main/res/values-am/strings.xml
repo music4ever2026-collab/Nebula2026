@@ -563,4 +563,11 @@
     <string name="discovery_unknown_title">ርዕስ የለም</string>
     <string name="discovery_duration_minutes">%1$d ደቂቃ</string>
     <string name="widget_timer_title">NEBULA %1$s · የእንቅልፍ ቆጣሪ</string>
+    <string name="private_pin_setup_hint">የግል PINዎን ያዘጋጁ</string>
+    <string name="private_pin_required_hint">የግል ቦታ – PIN ያስፈልጋል</string>
+    <string name="private_pin_too_short">እባክዎ ቢያንስ 4 አሃዞችን ያስገቡ።</string>
+    <string name="private_pin_mismatch">PINዎቹ አይዛመዱም።</string>
+    <string name="private_pin_incorrect">PINው ትክክል አይደለም።</string>
+    <string name="private_pin_save_open">PIN አስቀምጥ እና ክፈት</string>
+    <string name="private_pin_unlock">ክፈት</string>
 </resources>

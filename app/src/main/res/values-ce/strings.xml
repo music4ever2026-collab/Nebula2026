@@ -563,4 +563,11 @@
     <string name="discovery_unknown_title">ЦӀе йоцу</string>
     <string name="discovery_duration_minutes">%1$d минут</string>
     <string name="widget_timer_title">NEBULA %1$s · Сона таймер</string>
+    <string name="private_pin_setup_hint">Хьайн PIN белгалде</string>
+    <string name="private_pin_required_hint">Жеке меттиг – PIN хӀотто деза</string>
+    <string name="private_pin_too_short">Хьажа, 4 цифра тӀехь йазйа.</string>
+    <string name="private_pin_mismatch">PIN-аш ца догӀуш ю.</string>
+    <string name="private_pin_incorrect">PIN бакъ яц.</string>
+    <string name="private_pin_save_open">PIN ларъян а, чуяла а</string>
+    <string name="private_pin_unlock">Чулаца</string>
 </resources>

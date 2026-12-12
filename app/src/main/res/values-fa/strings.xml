@@ -587,4 +587,11 @@
     <string name="discovery_unknown_title">بدون عنوان</string>
     <string name="discovery_duration_minutes">%1$d دقیقه</string>
     <string name="widget_timer_title">تایمر خواب NEBULA · %1$s</string>
+    <string name="private_pin_setup_hint">پین شخصی خود را تنظیم کنید</string>
+    <string name="private_pin_required_hint">فضای خصوصی – پین لازم است</string>
+    <string name="private_pin_too_short">لطفاً حداقل ۴ رقم وارد کنید.</string>
+    <string name="private_pin_mismatch">پین‌ها مطابقت ندارند.</string>
+    <string name="private_pin_incorrect">پین نادرست است.</string>
+    <string name="private_pin_save_open">ذخیره پین و باز کردن</string>
+    <string name="private_pin_unlock">باز کردن قفل</string>
 </resources>

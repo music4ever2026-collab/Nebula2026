@@ -577,4 +577,11 @@
     <string name="discovery_unknown_title">بلا عنوان</string>
     <string name="discovery_duration_minutes">%1$d دقيقة</string>
     <string name="widget_timer_title">مؤقت نوم NEBULA · %1$s</string>
+    <string name="private_pin_setup_hint">أنشئ رقم PIN الشخصي</string>
+    <string name="private_pin_required_hint">المساحة الخاصة – يلزم إدخال PIN</string>
+    <string name="private_pin_too_short">يرجى إدخال 4 أرقام على الأقل.</string>
+    <string name="private_pin_mismatch">رقما PIN غير متطابقين.</string>
+    <string name="private_pin_incorrect">رقم PIN غير صحيح.</string>
+    <string name="private_pin_save_open">حفظ PIN وفتح المساحة</string>
+    <string name="private_pin_unlock">إلغاء القفل</string>
 </resources>

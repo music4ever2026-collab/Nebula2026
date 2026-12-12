@@ -183,7 +183,7 @@ fun NebulaSleepTimerPanel(modifier: Modifier = Modifier, onClose: () -> Unit = {
         shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("NEBULA SLEEP TIMER", color = blue, fontWeight = FontWeight.Black,
+                Text(stringResource(R.string.sleep_timer_title), color = blue, fontWeight = FontWeight.Black,
                     letterSpacing = 1.5.sp, fontSize = 18.sp, modifier = Modifier.weight(1f))
                 TextButton(onClick = onClose) {
                     Text(stringResource(R.string.sleep_timer_close), color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold)
