@@ -549,4 +549,23 @@
     <string name="about_lib_junrar">استخراج RAR</string>
     <string name="about_lib_iadb">یکپارچه‌سازی فضای ذخیره‌سازی ADB</string>
     <string name="radio_playback_failed">پخش آغاز نشد. ایستگاه دیگری انتخاب کنید یا دوباره تلاش کنید.</string>
+
+    <!-- Explorer, browser and discovery localization -->
+    <string name="explorer_size_label">اندازه</string>
+    <string name="explorer_calculating">در حال محاسبه…</string>
+    <string name="explorer_unavailable">در دسترس نیست</string>
+    <string name="explorer_unknown_date">نامشخص</string>
+    <string name="explorer_adb_open">باز کردن فضای ذخیره‌سازی ADB</string>
+    <string name="explorer_adb_empty">هیچ مسیر ADB اضافی در دسترس نیست. مجوز iAdb و اشکال‌زدایی بی‌سیم را بررسی کنید.</string>
+    <string name="explorer_compression_level">سطح فشرده‌سازی %1$d · %2$s</string>
+    <string name="explorer_compression_store">فقط ذخیره</string>
+    <string name="explorer_compression_fast">سریع</string>
+    <string name="explorer_compression_normal">عادی</string>
+    <string name="explorer_compression_high">زیاد</string>
+    <string name="explorer_compression_max">حداکثر</string>
+    <string name="explorer_7z_encryption_notice">کتابخانه مورد استفاده از ایجاد بایگانی رمزگذاری‌شده 7z پشتیبانی نمی‌کند.</string>
+    <string name="explorer_items_count">%1$d مورد</string>
+    <string name="browser_search_button">جستجو</string>
+    <string name="discovery_source_label">منبع: %1$s</string>
+    <string name="discovery_sources_note">منابع: MediathekViewWeb و DOKsite / Haus des Dokumentarfilms. ورودی‌های DOKsite صفحه اصلی را باز می‌کنند؛ فقط نشانی‌های جریان تأییدشده پخش می‌شوند.</string>
 </resources>
