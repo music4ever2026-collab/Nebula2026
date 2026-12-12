@@ -532,4 +532,8 @@
     <string name="radio_dab_background">DAB SPACE kosmosa fons</string>
     <string name="radio_station_logo_description">Stacijas %1$s logotips</string>
     <string name="radio_placeholder_logo">NEBULA Radio viettura logotips</string>
+
+    <!-- Playlist status localization -->
+    <string name="menu_playlist_channel_count">%1$d kanāli</string>
+    <string name="menu_playlist_active">aktīvs</string>
 </resources>
