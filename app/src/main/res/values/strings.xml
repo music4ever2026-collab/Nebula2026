@@ -536,4 +536,16 @@
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">%1$d Sender</string>
     <string name="menu_playlist_active">aktiv</string>
+
+    <!-- Open-source acknowledgement descriptions -->
+    <string name="about_lib_androidx">Android-Plattformkomponenten und UI-Toolkit</string>
+    <string name="about_lib_media3">Medienwiedergabe und Mediensitzungen</string>
+    <string name="about_lib_room">Grundlage der lokalen Datenbank</string>
+    <string name="about_lib_coil">Bildladen</string>
+    <string name="about_lib_libvlc">Alternative Medienwiedergabe-Engine</string>
+    <string name="about_lib_compress">Unterstützung für 7z-Archive</string>
+    <string name="about_lib_xz">LZMA2-Komprimierungsunterstützung</string>
+    <string name="about_lib_zip4j">ZIP-Archive und AES-Verschlüsselung</string>
+    <string name="about_lib_junrar">RAR-Entpacken</string>
+    <string name="about_lib_iadb">ADB-Speicherintegration</string>
 </resources>
