@@ -437,4 +437,25 @@
     <string name="private_pin_session_hint">PIN’iniz kayıtlı kalır. Özel alan kapatıldığında oturum verileri silinir.</string>
     <string name="private_browser_title">Özel tarayıcı alanınız</string>
     <string name="private_browser_session_notice">Kapatıldığında bu özel oturumun çerezleri, önbelleği, geçmişi ve web depolama verileri silinir.</string>
+
+    <!-- TV guide localization -->
+    <string name="epg_manage_header">TV REHBERİ / KANALLAR</string>
+    <string name="epg_manage_title">Kanalları yönet</string>
+    <string name="epg_none">Hiçbiri</string>
+    <string name="epg_search_station">Kanal ara…</string>
+    <string name="epg_favorites_count">%1$d favori · %2$d kanal mevcut</string>
+    <string name="epg_favorites_order">Favori sıralaması</string>
+    <string name="epg_search_program">Program ara</string>
+    <string name="epg_title">TV REHBERİ</string>
+    <string name="epg_subtitle">Televizyon programınız</string>
+    <string name="epg_empty">Henüz kanal favorisi veya program verisi yok. Ayarlardan TV rehberini kurun.</string>
+    <string name="epg_station_label">KANALLAR</string>
+    <string name="epg_description_missing">Bu program için ayrıntılı açıklama bulunmuyor.</string>
+    <string name="epg_refreshing">FreeEPG güncelleniyor…</string>
+    <string name="epg_channels_loaded">%1$d kanal yüklendi.</string>
+    <string name="epg_update_failed">FreeEPG yüklenemedi.</string>
+    <string name="epg_searching">Program verileri aranıyor…</string>
+    <string name="epg_programmes_saved">%1$d program kaydedildi.</string>
+    <string name="epg_search_failed">EPG araması başarısız oldu.</string>
+    <string name="epg_favorites_saved">%1$d kanal favorisi kaydedildi.</string>
 </resources>
