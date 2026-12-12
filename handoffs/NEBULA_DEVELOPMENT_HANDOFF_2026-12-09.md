@@ -3,7 +3,7 @@
 **Zuletzt aktualisiert:** 12.12.2026  
 **Repository:** `music4ever2026-collab/Nebula2026`  
 **Aktiver Branch:** `development` (niemals `main`)  
-**Branch-Stand vor diesem Handoff-Update:** `96ff1177912c6aeb07497af7b2d1da40bccdc574`
+**Branch-Stand vor diesem Handoff-Update:** `dc8d1b15a04b92670c96b0c2cffbc68235ae75ef`
 
 > **Aktueller Schwerpunkt:** Mehrsprachigkeit systematisch fertigstellen. Keine neuen Features beginnen, bevor der Lokalisierungs-Audit abgeschlossen und die Sprachressourcen sowie die wichtigsten UI-Flächen geprüft sind.
 
@@ -13,7 +13,9 @@
 - Fehlertexte aus technischen Exceptions werden nicht mehr direkt im UI angezeigt; die bisher gespeicherte Senderliste bleibt bei fehlgeschlagenem Update erhalten.
 - 15 neue String-Ressourcen in allen zehn Locale-Dateien ergänzt. Erwarteter Stand: 598 Schlüssel je Sprache; CI muss dies noch durch Resource-Linking und Tests bestätigen.
 - Tschetschenisch bleibt ein nicht zertifizierter Best-Effort-Entwurf; native Sprachprüfung ist weiterhin offen. RTL-/Layoutprüfung für Arabisch und Persisch ebenfalls offen.
-- Run #840 wird durch diesen Commit voraussichtlich abgelöst; den neuen Actions-Lauf nach dem Commit prüfen. Keine Build-Freigabe vor grünem Ergebnis.
+- Implementierungs-Commit: `23560389f75616db699e6d73686e61737bae8d15` (Live-TV-Lokalisierung, 15 Schlüssel je Locale, Audit und Handoff).
+- GitHub Actions Run #841 für diesen Commit: beim Handoff-Nachtrag `pending`; Ergebnis noch offen: https://github.com/music4ever2026-collab/Nebula2026/actions/runs/49017819692
+- Ältere Runs #840 und davor nicht als Nachweis für diesen Commit verwenden. Keine Build-Freigabe vor grünem Ergebnis.
 
 ## Schnellstart für den nächsten Chat
 
