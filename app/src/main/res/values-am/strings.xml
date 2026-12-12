@@ -630,4 +630,8 @@
     <string name="explorer_status_clipboard_copied">%1$d ንጥል(ዎች) ወደ ቅንጥብ ሰሌዳ ተቀድተዋል። የመድረሻ አቃፊ ይምረጡና ለጥፍን ይጫኑ።</string>
     <string name="explorer_status_directory_size_failed">የአቃፊውን አጠቃላይ መጠን ማስላት አልተቻለም።</string>
     <string name="explorer_editor_text_utf8">የጽሑፍ አርታዒ · UTF-8</string>
+    <string name="private_browser_error_unsupported_link">ይህ አሳሽ HTTP እና HTTPS አገናኞችን ብቻ መክፈት ይችላል።</string>
+    <string name="private_browser_error_page_load">ገጹን መጫን አልተቻለም (የስህተት ኮድ %1$d)።</string>
+    <string name="private_browser_error_server_response">የአገልጋይ ምላሽ፦ HTTP %1$d %2$s</string>
+    <string name="private_browser_error_ssl">የገጹ SSL ሰርተፊኬት ትክክል ስላልሆነ ደህንነቱ የተጠበቀው ግንኙነት ተከልክሏል።</string>
 </resources>
