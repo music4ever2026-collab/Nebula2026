@@ -515,4 +515,15 @@
     <string name="eq_kick_punch">ضربه کیک · %1$s dB</string>
     <string name="eq_bass_lab_explainer">Sub Bass پایه فرکانس‌های پایین را فراهم می‌کند، Bass Body به صدا حجم می‌دهد و Kick Punch محدوده کیک را برجسته می‌کند. این کنترل‌ها مستقل از بیس اکولایزر معمولی هستند.</string>
     <string name="eq_band_count">باند %1$d از %2$d</string>
+
+    <!-- Player screen localization -->
+    <string name="player_source_count">منبع %1$d/%2$d</string>
+    <string name="player_stream_name">%1$s · جریان %2$d</string>
+    <string name="player_stop">توقف</string>
+    <string name="player_aspect_original">اصلی / خودکار</string>
+    <string name="player_aspect_fit">جاسازی</string>
+    <string name="player_aspect_fill">پر کردن</string>
+    <string name="player_error_title">مشکل در پخش</string>
+    <string name="player_retry">تلاش دوباره</string>
+    <string name="player_back_to_channel_list">بازگشت به فهرست کانال‌ها</string>
 </resources>
