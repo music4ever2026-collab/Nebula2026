@@ -508,4 +508,8 @@
     <string name="radio_dab_background">Космический фон DAB SPACE</string>
     <string name="radio_station_logo_description">Логотип станции %1$s</string>
     <string name="radio_placeholder_logo">Логотип-заполнитель NEBULA Radio</string>
+
+    <!-- Playlist status localization -->
+    <string name="menu_playlist_channel_count">Каналов: %1$d</string>
+    <string name="menu_playlist_active">активный</string>
 </resources>
