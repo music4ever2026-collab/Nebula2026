@@ -544,4 +544,5 @@
     <string name="browser_search_button">Поиск</string>
     <string name="discovery_source_label">Источник: %1$s</string>
     <string name="discovery_sources_note">Источники: MediathekViewWeb и DOKsite / Haus des Dokumentarfilms. Записи DOKsite открывают исходную страницу; воспроизводятся только проверенные адреса потоков.</string>
+    <string name="alarm_notification_title">NEBULA – Радиобудильник</string>
 </resources>
