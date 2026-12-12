@@ -416,4 +416,11 @@
     <string name="diagnostic_module_playlist">የዝርዝር አስተዳዳሪ</string>
     <string name="diagnostic_module_network">ኔትወርክ</string>
     <string name="diagnostic_module_backup">ምትኬ</string>
+
+    <!-- Private browser localization -->
+    <string name="private_pin_prompt">PIN (ከ4 እስከ 12 አሃዞች)</string>
+    <string name="private_pin_repeat">PINን እንደገና ያስገቡ</string>
+    <string name="private_pin_session_hint">PINዎ ይቀመጣል። የክፍለ ጊዜ ውሂብ የግል ቦታው ሲዘጋ ይሰረዛል።</string>
+    <string name="private_browser_title">የግል አሳሽ ቦታዎ</string>
+    <string name="private_browser_session_notice">ሲዘጋ የዚህ የግል ክፍለ ጊዜ ኩኪዎች፣ መሸጎጫ፣ ታሪክ እና የድር ማከማቻ ይሰረዛሉ።</string>
 </resources>
