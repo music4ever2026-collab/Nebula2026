@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
@@ -375,11 +376,11 @@ fun NebulaPlayerScreen(
                                 onClick = { sourceMenuExpanded = true },
                                 contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
                                 modifier = Modifier.height(30.dp)
-                            ) { Text("Quelle ${activeSourceIndex + 1}/${streamSources.size}", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                            ) { Text(stringResource(R.string.player_source_count, activeSourceIndex + 1, streamSources.size), color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
                             DropdownMenu(expanded = sourceMenuExpanded, onDismissRequest = { sourceMenuExpanded = false }) {
                                 streamSources.forEachIndexed { index, source ->
                                     DropdownMenuItem(
-                                        text = { Text("${source.provider} · Stream ${index + 1}") },
+                                        text = { Text(stringResource(R.string.player_stream_name, source.provider, index + 1)) },
                                         onClick = {
                                             activeSourceIndex = index
                                             sourceMenuExpanded = false
@@ -429,7 +430,7 @@ fun NebulaPlayerScreen(
                         TextButton(onClick = onFullscreen,
                             contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
                             modifier = Modifier.height(30.dp)
-                        ) { Text("⛶ Vollbild", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                        ) { Text("⛶ " + stringResource(R.string.action_fullscreen), color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
                     } else {
                         TextButton(
                             onClick = {
@@ -448,7 +449,7 @@ fun NebulaPlayerScreen(
                     TextButton(onClick = onClose,
                         contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
                         modifier = Modifier.height(30.dp)
-                    ) { Text("Stop", color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
+                    ) { Text(stringResource(R.string.player_stop), color = PlayerBlue, style = MaterialTheme.typography.labelMedium) }
                 }
 
                 // Transport controls stay centered and use arrows instead of long labels.
@@ -521,7 +522,7 @@ fun NebulaPlayerScreen(
                             )
                         }
                         DropdownMenu(expanded = formatMenuExpanded, onDismissRequest = { formatMenuExpanded = false }) {
-                            DropdownMenuItem(text = { Text("Original / Auto") }, onClick = {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.player_aspect_original)) }, onClick = {
                                 frameRatio = 16f / 9f
                                 resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                                 formatMenuExpanded = false
@@ -536,11 +537,11 @@ fun NebulaPlayerScreen(
                                 resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                                 formatMenuExpanded = false
                             })
-                            DropdownMenuItem(text = { Text("Fit") }, onClick = {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.player_aspect_fit)) }, onClick = {
                                 resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                                 formatMenuExpanded = false
                             })
-                            DropdownMenuItem(text = { Text("Fill") }, onClick = {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.player_aspect_fill)) }, onClick = {
                                 resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
                                 formatMenuExpanded = false
                             })
@@ -555,16 +556,16 @@ fun NebulaPlayerScreen(
     playbackError?.let { error ->
         AlertDialog(
             onDismissRequest = { playbackError = null },
-            title = { Text("Wiedergabeproblem", color = PlayerBlue) },
+            title = { Text(stringResource(R.string.player_error_title), color = PlayerBlue) },
             text = { Text(error) },
             confirmButton = {
                 TextButton(onClick = {
                     playbackError = null
                     player.prepare()
                     player.play()
-                }) { Text("Erneut versuchen") }
+                }) { Text(stringResource(R.string.player_retry)) }
             },
-            dismissButton = { TextButton(onClick = onClose) { Text("Zur Senderliste") } }
+            dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.player_back_to_channel_list)) } }
         )
     }
 }
