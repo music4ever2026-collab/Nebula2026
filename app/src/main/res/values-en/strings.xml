@@ -458,4 +458,14 @@
     <string name="epg_programmes_saved">Saved %1$d programmes.</string>
     <string name="epg_search_failed">EPG search failed.</string>
     <string name="epg_favorites_saved">Saved %1$d channel favorites.</string>
+
+    <!-- DivX diagnostics localization -->
+    <string name="divx_codec_counts">%1$d hardware decoders · %2$d software decoders</string>
+    <string name="divx_video">VIDEO</string>
+    <string name="divx_audio">AUDIO</string>
+    <string name="divx_libvlc_error_title">LIBVLC ERROR DIAGNOSTICS</string>
+    <string name="divx_libvlc_failed">Switching to LibVLC did not complete successfully.</string>
+    <string name="divx_libvlc_log_hint">Additional log: Downloads/NEBULA/NEBULA_LibVLC_*.txt</string>
+    <string name="divx_libvlc_timeout">This message disappears after 15 seconds. You can close it earlier.</string>
+    <string name="divx_close_playback">Close playback</string>
 </resources>
