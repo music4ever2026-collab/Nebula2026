@@ -3,9 +3,37 @@
 **Zuletzt aktualisiert:** 12.12.2026  
 **Repository:** `music4ever2026-collab/Nebula2026`  
 **Aktiver Branch:** `development` (niemals `main`)  
-**Branch-Stand vor diesem Handoff-Update:** `fa095cdfd460a897fe11a1f80f99706f0e5052ae`
+**Aktueller Branch-Head:** `a807f3fbf7e153ff0a2f037f9e753ab5bd0ea01d`
 
-> **Aktueller Schwerpunkt:** Mehrsprachigkeit systematisch fertigstellen. Keine neuen Features beginnen, bevor der Lokalisierungs-Audit abgeschlossen und die Sprachressourcen sowie die wichtigsten UI-Flächen geprüft sind.
+> **Aktueller Schwerpunkt:** Mehrsprachigkeit systematisch fertigstellen. Explorer-Lokalisierung ist umgesetzt und der vollständige Actions-Lauf #847 ist grün. Vor Beginn der Vault müssen der Lokalisierungs-Audit, die verbleibenden UI-Flächen und die Sprach-/RTL-Prüfungen abgeschlossen werden.
+
+## Neuester bestätigter Stand – Explorer-Lokalisierung und CI (12.12.2026)
+
+- Explorer-Aktionen, Speicherstatus, Fehlermeldungen, Editor-Hinweise und weitere Statusmeldungen wurden aus `NebulaExplorerScreen.kt` in String-Ressourcen überführt.
+- 27 neue Schlüssel wurden in allen zehn Locale-Dateien ergänzt. Der geprüfte Stand beträgt **625 Schlüssel je Locale**.
+- Strukturprüfung: keine fehlenden oder zusätzlichen Schlüssel, keine Duplikate und keine abweichenden Format-Platzhalter.
+- Ein Sortierfehler wurde behoben: Sortierschlüssel werden sprachneutral als `Name/Date/Size/Type` ausgewertet statt gegen übersetzte UI-Bezeichnungen verglichen.
+- Die beiden türkischen Apostrophe in `explorer_status_file_too_large` und `explorer_status_clipboard_copied` wurden XML-sicher escaped. Sie waren die konkrete Ursache für den roten Resource-Compile-Lauf.
+- Commits dieser Runde:
+  - `dabd5e312face03135dcd583b051c38d4b96ba13` – Explorer-Code, Audit und Handoff.
+  - `795b31bea59caf76041510dd677bab36058ab430` – 27 Explorer-Ressourcen in allen zehn Sprachen.
+  - `a807f3fbf7e153ff0a2f037f9e753ab5bd0ea01d` – türkische XML-Apostrophe korrigiert.
+- **GitHub Actions Run #847: SUCCESS**, vollständig erfolgreich: Unit Tests, Share-/Personal-Debug-Builds, signierte Release-APK, Edition-APKs und Release-Veröffentlichung.
+  https://github.com/music4ever2026-collab/Nebula2026/actions/runs/49020494440
+- Run #846 blieb rot, weil AAPT zwei ungültige Unicode-Escape-Sequenzen in den türkischen Ressourcen meldete. Das Problem ist in #847 behoben.
+- Run #845 wurde durch den nachfolgenden Ressourcen-Commit abgelöst/abgebrochen; nicht als Fehler der finalen Änderung werten.
+- Strukturparität ist kein Nachweis für muttersprachliche Qualität oder korrekte RTL-Darstellung. Chechenisch benötigt weiterhin eine fließende Sprachprüfung; Arabisch/Persisch benötigen RTL-/Layouttests.
+
+## Schnellstart für den nächsten Chat
+
+1. Diesen aktuellen Status und danach die ältere Übergabe lesen.
+2. Branch-Head und betroffene Datei-SHAs erneut abrufen, bevor etwas geändert wird.
+3. Ausschließlich auf `development` arbeiten; `main` bleibt unangetastet.
+4. Den verbleibenden Lokalisierungs-Audit fortsetzen. Alle neuen UI-Texte von Beginn an in allen zehn Sprachen ergänzen.
+5. Handoff nach jedem größeren Block aktualisieren. Build-Erfolge nur nach Prüfung des passenden Actions-Laufs melden.
+6. Vault erst beginnen, wenn die Lokalisierungs-Abschlusskriterien erfüllt sind; Vault-Plan und Sicherheitsanforderungen stehen in `docs/PRIVATE_VAULT_HANDOFF.md`.
+
+---
 
 ## Fortschritt – Live-TV-Lokalisierungsrunde (12.12.2026)
 
