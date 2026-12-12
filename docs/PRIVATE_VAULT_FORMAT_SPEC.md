@@ -392,3 +392,11 @@ Die Argon2id-Parameter dieses Unit-Tests bleiben absichtlich schwache Smoke-Test
 5. Binäre AAD-Kodierung, GCM-Nonce-Regeln und Schlüssel-Nutzungsgrenzen final spezifizieren.
 6. Passwortwechsel, falsches Passwort, manipulierten Header, falsche Vault-ID und beschädigten Umschlag testen.
 7. Erst nach Review dieser Punkte den Container-Byteaufbau einfrieren. Keine Produktions-Vault-Klassen vor Abschluss der offenen Prüfungen.
+
+
+## 19. Android-Kompatibilitätstest – 12.12.2026
+
+- Run #883 scheiterte vor Ausführung der Android-Kryptotests, weil der API-26-Emulator nicht als ADB-Gerät startete (Runner meldete „Timeout waiting for emulator to boot“). Die Unit-Tests waren erfolgreich; dies war ein CI-Emulator-Setup-Problem, kein nachgewiesener Kryptofehler.
+- Workflow-Korrektur Commit `f4200d6`: KVM-Berechtigungen werden vor Emulatorstart gesetzt; Emulator-Boot-Timeout 600 Sekunden; Gesamtjob-Timeout 35 Minuten.
+- Run #884 auf Commit `f4200d6` SUCCESS: Unit-Tests, Android API 26 und API 36 Krypto-Kompatibilität, signierter Release-Build und Release-Publish alle erfolgreich.
+- Ergebnis: Der isolierte Tink-/JCA-/Argon2id-Testpfad läuft auf den beiden Emulator-API-Ständen. Dies ersetzt weder reale Gerätetests noch die noch ausstehenden Format-, Recovery- und Sicherheitsprüfungen und ist keine Produktionsfreigabe.
