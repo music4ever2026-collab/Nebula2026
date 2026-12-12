@@ -559,4 +559,8 @@
     <string name="discovery_source_label">Source: %1$s</string>
     <string name="discovery_sources_note">Sources: MediathekViewWeb and DOKsite / Haus des Dokumentarfilms. DOKsite entries open the original page; playback is limited to verified stream addresses.</string>
     <string name="alarm_notification_title">NEBULA – Radio Alarm</string>
+    <string name="discovery_initial_status">Search the German-language MediathekView collection.</string>
+    <string name="discovery_no_results">No matching programmes found. Try a different term.</string>
+    <string name="discovery_results_count">%1$d programmes found – run stream tests if needed.</string>
+    <string name="discovery_search_failed">Search failed.</string>
 </resources>
