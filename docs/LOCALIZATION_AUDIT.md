@@ -42,6 +42,20 @@ A comparison against the English resource file found the following exact English
 
 These counts are exact string matches, not a full linguistic quality score. Product names, technical terms, URLs, and intentionally shared labels can legitimately remain unchanged. The Persian and Latvian counts nevertheless show a substantial translation gap.
 
+
+## Chechen locale – additional language-quality finding
+
+The Chechen file (`values-ce/strings.xml`) has the complete 372-key structure, but the language review raised a valid concern about Russian influence and untranslated text. A direct comparison with the Russian locale found 38 identical values. Some are expected shared technical terms or international labels (for example `Radio`, `Тип`, product names, and codec terminology), so an exact-match count alone cannot prove a Russian translation.
+
+The file inspection nevertheless found clear items requiring correction or native review:
+
+- Several interface values are still English, including `CLOSE`, `TIMER OFF`, `A sleep timer is active.`, `Music playback will stop when the timer expires.`, `VOLUME`, `SLEEP`, and `TRACKS`.
+- Some entries visibly contain Russian-derived wording or incomplete Russian-looking terms, for example `Хранен` (storage), `Исходни текст` (source text), and `Рұхсат` (permission; this spelling also appears non-Chechen).
+- The use of Cyrillic letters such as `Ӏ` is normal in Chechen orthography; Cyrillic script alone must not be treated as evidence of Russian text.
+- A fluent Chechen reviewer should validate grammar, case endings, natural interface terminology, and whether Russian loanwords are appropriate or should be replaced with native Chechen wording.
+
+**Decision:** do not label Chechen as fully translated until a fluent speaker has reviewed the entire resource file. Keep locale ID `ce`; do not replace the language with Russian or silently fall back to Russian. The implementation pass must fix the obvious English leftovers, then run a full native-language review before calling this locale complete.
+
 ## Hardcoded UI text found in source
 
 A source scan found user-visible German or English literals outside Android resources. These do not change with the selected app language. Confirmed examples include:
