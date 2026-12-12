@@ -162,30 +162,30 @@ class PrivateSpaceActivity : ComponentActivity() {
             if (showMediaDialog) {
                 AlertDialog(
                     onDismissRequest = { showMediaDialog = false },
-                    title = { Text("Medien erkannt") },
+                    title = { Text(stringResource(R.string.browser_detected_media)) },
                     text = {
                         Column(
                             modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("NEBULA hat folgende öffentlich erkennbare Medienquellen gefunden:")
+                            Text(stringResource(R.string.browser_detected_intro))
                             detectedMedia.entries.take(12).forEach { entry ->
                                 Column {
                                     Text(entry.value.type, color = Color(0xFF35D07F), style = MaterialTheme.typography.labelLarge)
                                     Text(entry.value.detailLabel(), style = MaterialTheme.typography.bodySmall)
                                     Text(entry.key, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                                     if (entry.value.type != "Streaming-Quelle") {
-                                        TextButton(onClick = { NebulaMediaDownload.enqueue(this@PrivateSpaceActivity, entry.key) }) { Text("Herunterladen") }
+                                        TextButton(onClick = { NebulaMediaDownload.enqueue(this@PrivateSpaceActivity, entry.key) }) { Text(stringResource(R.string.browser_download)) }
                                     } else {
-                                        Text("Download für Streaming-Playlists noch nicht unterstützt", style = MaterialTheme.typography.labelSmall, color = Color.LightGray)
+                                        Text(stringResource(R.string.browser_download_unsupported), style = MaterialTheme.typography.labelSmall, color = Color.LightGray)
                                     }
                                 }
                             }
-                            if (detectedMedia.size > 12) Text("Weitere Quellen: ${detectedMedia.size - 12}")
-                            Text("Downloads starten nur nach deinem Tippen und speichern direkt erreichbare Dateien in Downloads/NEBULA. Geschützte Streams werden nicht umgangen.", style = MaterialTheme.typography.bodySmall)
+                            if (detectedMedia.size > 12) Text(stringResource(R.string.browser_more_sources) + " ${detectedMedia.size - 12}")
+                            Text(stringResource(R.string.browser_download_hint), style = MaterialTheme.typography.bodySmall)
                         }
                     },
-                    confirmButton = { TextButton(onClick = { showMediaDialog = false }) { Text("Schließen") } }
+                    confirmButton = { TextButton(onClick = { showMediaDialog = false }) { Text(stringResource(R.string.action_close)) } }
                 )
             }
             Surface(Modifier.fillMaxSize(), color = PrivateBlack) {
@@ -203,7 +203,7 @@ class PrivateSpaceActivity : ComponentActivity() {
                         Spacer(Modifier.height(24.dp))
                         OutlinedTextField(
                             value = pin, onValueChange = { pin = it.filter(Char::isDigit).take(12); error = null },
-                            label = { Text("PIN (4–12 Ziffern)") }, singleLine = true,
+                            label = { Text(stringResource(R.string.private_pin_prompt)) }, singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -211,7 +211,7 @@ class PrivateSpaceActivity : ComponentActivity() {
                             Spacer(Modifier.height(10.dp))
                             OutlinedTextField(
                                 value = confirmPin, onValueChange = { confirmPin = it.filter(Char::isDigit).take(12); error = null },
-                                label = { Text("PIN wiederholen") }, singleLine = true,
+                                label = { Text(stringResource(R.string.private_pin_repeat)) }, singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -236,11 +236,11 @@ class PrivateSpaceActivity : ComponentActivity() {
                             }
                         ) { Text(if (setupMode) "PIN speichern und öffnen" else "Entsperren") }
                         Spacer(Modifier.height(14.dp))
-                        Text("Der PIN bleibt gespeichert. Sitzungsdaten werden beim Schließen gelöscht.", color = Color.Gray, fontSize = 12.sp)
+                        Text(stringResource(R.string.private_pin_session_hint), color = Color.Gray, fontSize = 12.sp)
                     }
                     target != null -> Column(Modifier.fillMaxSize()) {
                         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(onClick = { target = null; wipeSession() }) { Text("Zurück", color = PrivateBlue) }
+                            TextButton(onClick = { target = null; wipeSession() }) { Text(stringResource(R.string.menu_back), color = PrivateBlue) }
                             Text("PRIVATE SPACE", color = PrivateBlue, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f))
                             if (detectedMedia.isNotEmpty()) {
@@ -253,12 +253,12 @@ class PrivateSpaceActivity : ComponentActivity() {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             OutlinedTextField(
                                 value = address, onValueChange = { address = it }, singleLine = true,
-                                label = { Text("Webadresse oder Suche") }, modifier = Modifier.weight(1f),
+                                label = { Text(stringResource(R.string.browser_address_hint)) }, modifier = Modifier.weight(1f),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                                 keyboardActions = KeyboardActions(onGo = { navigate(address) })
                             )
                             Spacer(Modifier.width(6.dp))
-                            Button(onClick = { navigate(address) }) { Text("Los") }
+                            Button(onClick = { navigate(address) }) { Text(stringResource(R.string.browser_go)) }
                         }
                         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             OutlinedButton(onClick = { privateWebView?.goBack() }, enabled = canGoBack) { Text("‹") }
@@ -276,7 +276,7 @@ class PrivateSpaceActivity : ComponentActivity() {
                         }
                         if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth(), color = PrivateBlue)
                         browserError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 10.dp), style = MaterialTheme.typography.bodySmall) }
-                        consoleIssue?.let { Text("Webseiten-Hinweis: $it", color = Color.LightGray, modifier = Modifier.padding(horizontal = 10.dp), style = MaterialTheme.typography.labelSmall, maxLines = 2) }
+                        consoleIssue?.let { Text(stringResource(R.string.browser_web_notice) + " $it", color = Color.LightGray, modifier = Modifier.padding(horizontal = 10.dp), style = MaterialTheme.typography.labelSmall, maxLines = 2) }
                         AndroidView(
                             modifier = Modifier.fillMaxSize(),
                             factory = { ctx ->
@@ -367,7 +367,7 @@ class PrivateSpaceActivity : ComponentActivity() {
                             Spacer(Modifier.weight(1f))
                             TextButton(onClick = { finishPrivateSpace() }) { Text("Schließen", color = PrivateBlue) }
                         }
-                        Text("Dein privater Browserbereich", color = Color.LightGray, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
+                        Text(stringResource(R.string.private_browser_title), color = Color.LightGray, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
                         val sites = listOf(
                             "Chaturbate" to "https://chaturbate.com/",
                             "1820Club" to "https://1820club.com/check.php",
@@ -391,7 +391,7 @@ class PrivateSpaceActivity : ComponentActivity() {
                                 }
                             }
                         }
-                        Text("Beim Schließen werden Cookies, Cache, Verlauf und Webspeicher dieser privaten Sitzung gelöscht.", color = Color.Gray, fontSize = 12.sp)
+                        Text(stringResource(R.string.private_browser_session_notice), color = Color.Gray, fontSize = 12.sp)
                     }
                 }
             }
