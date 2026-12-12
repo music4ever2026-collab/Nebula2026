@@ -83,7 +83,10 @@ class NebulaMusicService : MediaSessionService() {
             newPosition: Player.PositionInfo,
             reason: Int
         ) {
-            player?.let { NebulaMp3WidgetProvider.refreshAll(this@NebulaMusicService, it) }
+            player?.let {
+                NebulaMp3WidgetProvider.refreshAll(this@NebulaMusicService, it)
+                persistPlaybackState(it)
+            }
         }
     }
     private lateinit var eqProcessor: NebulaParametricEqProcessor
