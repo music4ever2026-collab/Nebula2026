@@ -630,4 +630,8 @@
     <string name="explorer_status_clipboard_copied">%1$d элемент буфер чохь ю. Целевой папка талла, тӀетоха тӀе хьажа.</string>
     <string name="explorer_status_directory_size_failed">Папкин юкъара размер дӀахӀотто ца ло.</string>
     <string name="explorer_editor_text_utf8">Текст редактор · UTF-8</string>
+    <string name="private_browser_error_unsupported_link">ХӀокху браузера чу HTTP а, HTTPS а йолу сылтамаш бен аьхка мегар ду.</string>
+    <string name="private_browser_error_page_load">ГӀирс хьажор юккъе йоацуш йисира (гӀалат код %1$d).</string>
+    <string name="private_browser_error_server_response">Серверо жоп делира: HTTP %1$d %2$s</string>
+    <string name="private_browser_error_ssl">Декъашхочун SSL-сертификат бакъ воацуш хиларна, лоралуш долу дувзара хьалха дийр ду.</string>
 </resources>
