@@ -259,3 +259,13 @@ Der folgende Abschnitt stammt aus der vorherigen Übergabe vom 09.12.2026. Er bl
 - Danach die MP3-Übersetzung gezielt vervollständigen und verwandte Sprachressourcen in einem gebündelten Commit korrigieren.
 - Nach jedem Commit direkt den Actions-Link posten; keine Commit-Links.
 - Keine Änderungen an geschützten Komponenten und keine Änderungen an `main`.
+
+
+## CI-Nachtrag – 12.12.2026 (Run #842 / Kotlin-Fix)
+
+- Run #842 wurde nicht nur abgebrochen, sondern ist tatsächlich fehlgeschlagen: Setup von JDK 17, Android SDK 36 und Gradle war erfolgreich; beide Varianten scheiterten beim Kotlin-Kompilieren von `MainActivity.kt`.
+- Ursache: Beim lokalisierten Live-TV-Zeitstempel fehlte eine schließende Klammer im Aufruf `stringResource(R.string.tv_live_last_updated, ...)`. Dadurch meldete Kotlin zusätzlich einen fehlerhaften `if`-Ausdruck ohne korrekt erkannten `else`-Zweig und einen Folgefehler bei `stringResource`.
+- Korrektur committed auf `development`: `7742cf3a3567202f415cc77bea604cb4bb5622d7` – nur die fehlende schließende Klammer ergänzt.
+- Der neue Actions-Lauf für diesen Fix muss noch geprüft werden. Bis zu einem erfolgreichen Lauf sind Build und Tests ausdrücklich **nicht bestätigt**.
+- Share-/Personal-Release-Schritte waren in Run #842 wegen des Kotlin-Fehlers übersprungen.
+- Branch-Regel bleibt unverändert: ausschließlich `development`; `main` wurde nicht geändert.
