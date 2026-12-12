@@ -104,3 +104,57 @@ This list contains confirmed examples, not an exhaustive final count. Remaining 
 ## Work sequencing
 
 The audit is the baseline only; it does not mark any translation as complete. Implementation should proceed in reviewable batches, with Persian and Latvian treated as high-priority gaps, followed by a systematic linguistic review of every other locale and a final cross-app hardcoded-text sweep.
+
+
+## Implementation progress – 2026-12-12
+
+The initial audit above is a historical baseline. The following implementation work has since been committed to `development`:
+
+- Persian (`fa`): translated the previously English menu, radio, discovery, browser, Explorer, music library, equalizer, TV, playlist, alarm, permission, player, widget, and timer strings. The remaining exact English matches are the product label `NEBULA DIVX` and the example M3U URL.
+- Latvian (`lv`): translated the previously English menu, radio, discovery, browser, Explorer, music library, equalizer, TV, playlist, alarm, permission, player, widget, and timer strings. Remaining exact matches are the shared word `Radio`, product label `NEBULA DIVX`, and the example M3U URL.
+- Arabic, French, Turkish, Amharic, and Russian: translated the previously English MP3 close/timer/status/minutes/tool labels in a focused pass.
+- `NebulaMenu.kt`: the empty-playlist message now uses the existing localized `menu_no_playlists` resource instead of a hardcoded German sentence.
+
+### Resource integrity check
+
+A source-level resource comparison was run across all ten locales after these changes:
+
+| Check | Result |
+|---|---:|
+| Resource keys in each locale | 372 |
+| Missing keys | 0 |
+| Extra keys | 0 |
+| Duplicate keys | 0 |
+| Placeholder mismatches | 0 |
+
+This confirms structural parity and matching formatting placeholders. It does not replace Android resource compilation, runtime layout checks, or native-language review.
+
+### Remaining exact English matches in non-English resources
+
+The latest exact-value comparison against English reports:
+
+| Locale | Exact matches |
+|---|---:|
+| Arabic | 6 |
+| French | 24 |
+| Turkish | 7 |
+| Amharic | 8 |
+| Russian | 6 |
+| Chechen | 20 |
+| Persian | 2 |
+| Latvian | 3 |
+
+These are candidate review items, not automatically translation errors: product names, shared international terms, short labels, and URL examples can legitimately match English. Each candidate must be checked in context. Chechen still requires special care and native-speaker review.
+
+### Current status
+
+- [x] Persian resource translation pass.
+- [x] Latvian resource translation pass.
+- [x] Focused MP3 label pass for Arabic, French, Turkish, Amharic, and Russian.
+- [x] Ten-locale resource-key and placeholder integrity check.
+- [ ] Complete review and translation of remaining candidate strings in every locale.
+- [ ] Move all remaining app-owned hardcoded UI strings into resources.
+- [ ] Replace the Persian language-picker flag with the approved historic Lion-and-Sun graphic.
+- [ ] Review RTL behavior and visual truncation in Persian and Arabic.
+- [ ] Obtain native-speaker validation where language quality cannot be established confidently, especially Chechen.
+- [ ] Run the final Android build and tests only after the localization work is complete.
