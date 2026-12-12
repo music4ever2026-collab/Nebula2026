@@ -512,4 +512,16 @@
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">%1$d ቻናሎች</string>
     <string name="menu_playlist_active">ንቁ</string>
+
+    <!-- Open-source acknowledgement descriptions -->
+    <string name="about_lib_androidx">የAndroid መድረክ ክፍሎች እና የተጠቃሚ በይነገጽ መሳሪያዎች</string>
+    <string name="about_lib_media3">የሚዲያ ማጫወት እና የሚዲያ ክፍለ ጊዜዎች</string>
+    <string name="about_lib_room">የአካባቢ ዳታቤዝ መሠረት</string>
+    <string name="about_lib_coil">ምስል መጫን</string>
+    <string name="about_lib_libvlc">አማራጭ የሚዲያ ማጫወቻ ሞተር</string>
+    <string name="about_lib_compress">የ7z ማህደር ድጋፍ</string>
+    <string name="about_lib_xz">የLZMA2 መጭመቂያ ድጋፍ</string>
+    <string name="about_lib_zip4j">ZIP ማህደሮች እና AES ምስጠራ</string>
+    <string name="about_lib_junrar">RAR ማውጣት</string>
+    <string name="about_lib_iadb">የADB ማከማቻ ውህደት</string>
 </resources>
