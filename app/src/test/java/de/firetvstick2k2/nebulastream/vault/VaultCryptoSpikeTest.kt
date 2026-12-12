@@ -59,6 +59,22 @@ class VaultCryptoSpikeTest {
         }.exceptionOrNull()
 
         assertNotNull("Tampered ciphertext must not decrypt successfully", tamperFailure)
+        val wrongAssociatedDataFailure = runCatching {
+            streamingAead.newDecryptingStream(
+                ByteArrayInputStream(ciphertext),
+                "different-associated-data".toByteArray(Charsets.UTF_8)
+            ).use { it.readBytes() }
+        }.exceptionOrNull()
+        assertNotNull("Ciphertext must not decrypt with different associated data", wrongAssociatedDataFailure)
+
+        val truncated = ciphertext.copyOf(ciphertext.size - 1)
+        val truncationFailure = runCatching {
+            streamingAead.newDecryptingStream(
+                ByteArrayInputStream(truncated),
+                associatedData
+            ).use { it.readBytes() }
+        }.exceptionOrNull()
+        assertNotNull("Truncated ciphertext must not be accepted as a complete stream", truncationFailure)
     }
 
     @Test
