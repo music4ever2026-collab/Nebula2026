@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -253,41 +254,41 @@ fun EpgSettingsScreen(onClose: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("TV-ZEITUNG  /  SENDER", color = EpgBlue, fontSize = 11.sp,
+                Text(stringResource(R.string.epg_manage_header), color = EpgBlue, fontSize = 11.sp,
                     fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                Text("Sender verwalten", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.epg_manage_title), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             TextButton(onClick = onClose, contentPadding = PaddingValues(6.dp)) {
-                Text("Fertig", color = EpgBlueSoft)
+                Text(stringResource(R.string.action_close), color = EpgBlueSoft)
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Button(enabled = !loading, onClick = {
-                loading = true; status = "FreeEPG wird aktualisiert …"
+                loading = true; status = context.getString(R.string.epg_refreshing)
                 scope.launch {
                     val result = withContext(Dispatchers.IO) {
                         runCatching { downloadFreeEpg(context); readChannelCatalogue(context) }
                     }
                     loading = false
-                    result.onSuccess { catalogue = it; status = "${it.size} Sender geladen." }
-                        .onFailure { status = it.message ?: "FreeEPG konnte nicht geladen werden." }
+                    result.onSuccess { catalogue = it; status = context.getString(R.string.epg_channels_loaded, it.size) }
+                        .onFailure { status = context.getString(R.string.epg_update_failed) }
                 }
             }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = EpgBlue, contentColor = EpgBlack)) {
-                Text("Aktualisieren", fontSize = 12.sp)
+                Text(stringResource(R.string.playlist_update), fontSize = 12.sp)
             }
             OutlinedButton(onClick = { selected = catalogue.map { it.id } },
                 enabled = catalogue.isNotEmpty(), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)) {
-                Text("Alle", color = EpgBlueSoft, fontSize = 12.sp)
+                Text(stringResource(R.string.music_tab_all), color = EpgBlueSoft, fontSize = 12.sp)
             }
             OutlinedButton(onClick = { selected = emptyList() },
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)) {
-                Text("Keine", color = EpgBlueSoft, fontSize = 12.sp)
+                Text(stringResource(R.string.epg_none), color = EpgBlueSoft, fontSize = 12.sp)
             }
         }
         OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-            singleLine = true, placeholder = { Text("Sender suchen …") })
-        Text("${selected.size} Favoriten · ${catalogue.size} Sender verfügbar",
+            singleLine = true, placeholder = { Text(stringResource(R.string.epg_search_station)) })
+        Text(stringResource(R.string.epg_favorites_count, selected.size, catalogue.size),
             color = EpgBlueSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             items(filtered, key = { it.id }) { channel ->
@@ -303,7 +304,7 @@ fun EpgSettingsScreen(onClose: () -> Unit) {
             }
         }
         if (selected.isNotEmpty()) {
-            Text("Reihenfolge der Favoriten", color = EpgBlueSoft, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.epg_favorites_order), color = EpgBlueSoft, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             LazyColumn(Modifier.heightIn(max = 145.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 items(selected, key = { it }) { id ->
                     Row(Modifier.fillMaxWidth().background(EpgPanel, RoundedCornerShape(5.dp))
@@ -327,7 +328,7 @@ fun EpgSettingsScreen(onClose: () -> Unit) {
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(enabled = !loading && selected.isNotEmpty(), onClick = {
-                loading = true; status = "Programmdaten werden gesucht …"
+                loading = true; status = context.getString(R.string.epg_searching)
                 scope.launch {
                     val result = withContext(Dispatchers.IO) {
                         runCatching {
@@ -336,19 +337,19 @@ fun EpgSettingsScreen(onClose: () -> Unit) {
                         }
                     }
                     loading = false
-                    result.onSuccess { saveProgrammes(context, it); status = "${it.size} Sendungen gespeichert." }
-                        .onFailure { status = it.message ?: "EPG-Suche fehlgeschlagen." }
+                    result.onSuccess { saveProgrammes(context, it); status = context.getString(R.string.epg_programmes_saved, it.size) }
+                        .onFailure { status = context.getString(R.string.epg_search_failed) }
                 }
             }, modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = EpgBlue, contentColor = EpgBlack)) {
-                Text("Programm suchen", fontSize = 12.sp)
+                Text(stringResource(R.string.epg_search_program), fontSize = 12.sp)
             }
             Button(enabled = !loading, onClick = {
                 saveSelectedOrder(context, selected)
-                status = "${selected.size} Senderfavoriten gespeichert."
+                status = context.getString(R.string.epg_favorites_saved, selected.size)
             }, modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = EpgBlue, contentColor = EpgBlack)) {
-                Text("Speichern", fontSize = 12.sp)
+                Text(stringResource(R.string.action_save), fontSize = 12.sp)
             }
         }
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = EpgBlue)
@@ -385,22 +386,22 @@ fun EpgScreen(onClose: () -> Unit, onChooseLogo: (TvChannel) -> Unit = {}) {
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("TV-ZEITUNG", color = EpgBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                Text("Dein Fernsehprogramm", color = Color.White,
+                Text(stringResource(R.string.epg_title), color = EpgBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Text(stringResource(R.string.epg_subtitle), color = Color.White,
                     fontSize = if (landscape) 15.sp else 18.sp, fontWeight = FontWeight.Bold)
             }
             TextButton(onClick = onClose, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
-                Text("Schließen", color = EpgBlueSoft, fontSize = 11.sp)
+                Text(stringResource(R.string.action_close), color = EpgBlueSoft, fontSize = 11.sp)
             }
         }
         if (channels.isEmpty() || programmes.value.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Noch keine Senderfavoriten oder Programmdaten vorhanden. Bitte die TV-Zeitung in den Einstellungen einrichten.",
+                Text(stringResource(R.string.epg_empty),
                     color = EpgMuted, fontSize = 13.sp)
             }
         } else {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("SENDER", color = EpgBlueSoft, fontSize = 9.sp, modifier = Modifier.width(68.dp))
+                Text(stringResource(R.string.epg_station_label), color = EpgBlueSoft, fontSize = 9.sp, modifier = Modifier.width(68.dp))
                 Row(Modifier.weight(1f).horizontalScroll(timelineScroll)) {
                     Box(Modifier.width(1080.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -487,7 +488,7 @@ fun EpgScreen(onClose: () -> Unit, onChooseLogo: (TvChannel) -> Unit = {}) {
                             modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp), contentScale = ContentScale.Crop)
                     }
                     if (p.category.isNotBlank()) Text(p.category, color = EpgBlueSoft, fontSize = 12.sp)
-                    Text(p.description.ifBlank { "Für diese Sendung liegt keine ausführliche Beschreibung vor." },
+                    Text(p.description.ifBlank { stringResource(R.string.epg_description_missing) },
                         color = Color.White, fontSize = 13.sp)
                 }
             }
