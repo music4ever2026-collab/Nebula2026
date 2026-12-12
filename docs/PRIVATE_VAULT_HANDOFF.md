@@ -4,8 +4,9 @@
 **Planungsstand:** 12.12.2026  
 **Repository:** https://github.com/music4ever2026-collab/Nebula2026  
 **Zielbranch:** `development`  
-**Status:** Geplant – ausdrücklich noch nicht implementiert  
-**Startbedingung:** Erst nach vollständigem Abschluss der laufenden Übersetzungsarbeiten.
+**Status:** Architekturentwurf erstellt – ausdrücklich noch nicht implementiert  
+**Lokalisierungsentscheidung:** Der aktuelle Stand ist für den Praxistest ausreichend. Eine weitere breite Übersetzungsrunde blockiert Vault nicht; neue Vault-Texte werden von Beginn an in allen zehn Sprachen ergänzt.  
+**Technische Spezifikation:** `docs/PRIVATE_VAULT_FORMAT_SPEC.md` (Entwurf vom 12.12.2026).
 
 ---
 
