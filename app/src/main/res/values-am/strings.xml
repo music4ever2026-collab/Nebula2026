@@ -491,4 +491,15 @@
     <string name="eq_kick_punch">KICK PUNCH · %1$s dB</string>
     <string name="eq_bass_lab_explainer">Sub Bass ዝቅተኛ ድምፅ መሠረት ይሰጣል፣ Bass Body ሙሉነት ይጨምራል፣ Kick Punch የኪክ ክልልን ያጎላል። እነዚህ ቁጥጥሮች ከመደበኛው EQ ባስ በተለይ ይሰራሉ።</string>
     <string name="eq_band_count">ባንድ %1$d ከ%2$d</string>
+
+    <!-- Player screen localization -->
+    <string name="player_source_count">ምንጭ %1$d/%2$d</string>
+    <string name="player_stream_name">%1$s · ዥረት %2$d</string>
+    <string name="player_stop">አቁም</string>
+    <string name="player_aspect_original">ዋና / ራስ-ሰር</string>
+    <string name="player_aspect_fit">አስማማ</string>
+    <string name="player_aspect_fill">ሙላ</string>
+    <string name="player_error_title">የማጫወት ችግር</string>
+    <string name="player_retry">እንደገና ሞክር</string>
+    <string name="player_back_to_channel_list">ወደ ቻናል ዝርዝር ተመለስ</string>
 </resources>
