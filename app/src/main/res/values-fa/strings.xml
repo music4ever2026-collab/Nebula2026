@@ -654,4 +654,8 @@
     <string name="explorer_status_clipboard_copied">%1$d مورد در کلیپ‌بورد کپی شد. پوشه مقصد را انتخاب و روی جای‌گذاری بزنید.</string>
     <string name="explorer_status_directory_size_failed">تعیین اندازه کامل پوشه ممکن نیست.</string>
     <string name="explorer_editor_text_utf8">ویرایشگر متن · UTF-8</string>
+    <string name="private_browser_error_unsupported_link">این مرورگر فقط پیوندهای HTTP و HTTPS را باز می‌کند.</string>
+    <string name="private_browser_error_page_load">بارگذاری صفحه انجام نشد (کد خطا %1$d).</string>
+    <string name="private_browser_error_server_response">پاسخ سرور: HTTP %1$d %2$s</string>
+    <string name="private_browser_error_ssl">اتصال امن رد شد، زیرا گواهی SSL صفحه معتبر نیست.</string>
 </resources>
