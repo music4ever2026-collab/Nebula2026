@@ -545,4 +545,8 @@
     <string name="discovery_source_label">Хьажар: %1$s</string>
     <string name="discovery_sources_note">Хьажарш: MediathekViewWeb а DOKsite / Haus des Dokumentarfilms. DOKsite запись оригинал сайт чу йо; плейбеканна тешам болуш поток адресаш йиш ю.</string>
     <string name="alarm_notification_title">NEBULA – Radio alarm</string>
+    <string name="discovery_initial_status">Германхойн меттигаш MediathekView коллекцехь лаха.</string>
+    <string name="discovery_no_results">ДогӀуш йолу материалаш яц. Кхин термин хьажа.</string>
+    <string name="discovery_results_count">%1$d материал карийна — хьажа деза, стримаш талла.</string>
+    <string name="discovery_search_failed">Лахар кхиамца далийна дац.</string>
 </resources>
