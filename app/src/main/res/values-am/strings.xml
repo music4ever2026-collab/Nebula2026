@@ -524,4 +524,5 @@
     <string name="about_lib_zip4j">ZIP ማህደሮች እና AES ምስጠራ</string>
     <string name="about_lib_junrar">RAR ማውጣት</string>
     <string name="about_lib_iadb">የADB ማከማቻ ውህደት</string>
+    <string name="radio_playback_failed">ማጫወት ማስጀመር አልተቻለም። ሌላ ጣቢያ ይምረጡ ወይም እንደገና ይሞክሩ።</string>
 </resources>
