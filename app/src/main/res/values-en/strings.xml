@@ -538,4 +538,5 @@
     <string name="about_lib_zip4j">ZIP archives and AES encryption</string>
     <string name="about_lib_junrar">RAR extraction</string>
     <string name="about_lib_iadb">ADB storage integration</string>
+    <string name="radio_playback_failed">Playback could not start. Choose another station or try again.</string>
 </resources>
