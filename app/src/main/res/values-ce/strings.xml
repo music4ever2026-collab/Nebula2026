@@ -186,6 +186,15 @@
     <string name="playlist_new_name">Керла цӀе</string>
     <string name="playlist_delete_confirm">Плейлист дӀадаккха?</string>
     <string name="playlist_delete_final">ТӀехь дӀадаккха</string>
+    <string name="tv_refreshing">Хьалха йовзу …</string>
+    <string name="tv_clear_search">ДӀаяккха</string>
+    <string name="playlist_import_saved">%1$d канал «%2$s» чуьра дӀаяздина.</string>
+    <string name="discovery_saved_to_playlist">Документальный фильм плейлист чу дӀаяздина.</string>
+    <string name="playlist_import_failed">Импорт йиц.</string>
+    <string name="playlist_channels_found">%1$d канал карийна.</string>
+    <string name="playlist_delete_description">«%1$s» а цу чу дӀаязйина каналш а дӀаяккхар ду. Кхин плейлисташ йисина ю.</string>
+    <string name="playlist_all_deleted">Массара плейлисташ дӀаяьхна.</string>
+    <string name="playlist_deleted">Плейлист дӀаяьккхина.</string>
     <string name="playlist_cancel">Юхадаккха</string>
     <string name="playlist_save">ДӀаязде</string>
     <string name="playlist_import_error">Импорт гӀалат</string>

@@ -584,7 +584,7 @@ private fun NebulaHome(
         val entry = TvPlaylist(UUID.randomUUID().toString(), cleanName, imported)
         persist(playlists.toList() + entry, entry.id)
         selectedGroup = "Alle"
-        message = "${imported.size} Sender in „${cleanName}“ gespeichert."
+        message = context.getString(R.string.playlist_import_saved, imported.size, cleanName)
     }
 
     fun saveDiscoveryItem(channel: TvChannel) {
@@ -597,7 +597,7 @@ private fun NebulaHome(
             val entry = TvPlaylist(UUID.randomUUID().toString(), "Nebula Discovery – Dokus", listOf(channel))
             persist(playlists.toList() + entry, entry.id)
         }
-        message = "Dokumentation in deiner Playlist gespeichert."
+        message = context.getString(R.string.discovery_saved_to_playlist)
     }
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -609,7 +609,7 @@ private fun NebulaHome(
                     pendingChannels = it
                     playlistName = ""
                     showNameDialog = true
-                }.onFailure { message = it.message ?: "Import fehlgeschlagen." }
+                }.onFailure { message = it.message ?: context.getString(R.string.playlist_import_failed) }
             }
         }
     }
@@ -764,7 +764,7 @@ private fun NebulaHome(
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = NeonBlue, contentColor = NebulaBlack
                                     )
-                                ) { Text(if (liveLoading) "Aktualisiere …" else stringResource(R.string.tv_refresh_stations)) }
+                                ) { Text(if (liveLoading) stringResource(R.string.tv_refreshing) else stringResource(R.string.tv_refresh_stations)) }
                             }
                             OutlinedTextField(
                                 value = liveSearchQuery,
@@ -774,7 +774,7 @@ private fun NebulaHome(
                                 placeholder = { Text(stringResource(R.string.tv_search_hint), color = MutedText) },
                                 trailingIcon = {
                                     if (liveSearchQuery.isNotEmpty()) {
-                                        TextButton(onClick = { liveSearchQuery = "" }) { Text("Löschen", color = NeonBlue) }
+                                        TextButton(onClick = { liveSearchQuery = "" }) { Text(stringResource(R.string.tv_clear_search), color = NeonBlue) }
                                     }
                                 },
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -1059,7 +1059,7 @@ private fun NebulaHome(
         title = { Text(stringResource(R.string.playlist_name_title), color = NeonBlue) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${pendingChannels?.size ?: 0} Sender wurden gefunden.")
+                Text(stringResource(R.string.playlist_channels_found, pendingChannels?.size ?: 0))
                 OutlinedTextField(value = playlistName, onValueChange = { playlistName = it },
                     label = { Text(stringResource(R.string.playlist_url_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
@@ -1086,13 +1086,13 @@ private fun NebulaHome(
     if (showDeleteDialog) AlertDialog(
         onDismissRequest = { showDeleteDialog = false }, containerColor = NebulaPanel,
         title = { Text(stringResource(R.string.playlist_delete_confirm), color = Color(0xFFFF8A80)) },
-        text = { Text("„${playlists.firstOrNull { it.id == deletePlaylistId }?.name ?: "Playlist"}“ und ihre gespeicherten Sender werden gelöscht. Andere Playlists bleiben erhalten.") },
+        text = { Text(stringResource(R.string.playlist_delete_description, playlists.firstOrNull { it.id == deletePlaylistId }?.name ?: "Playlist")) },
         confirmButton = { TextButton(onClick = {
             val targetId = deletePlaylistId
             val remaining = playlists.filterNot { it.id == targetId }
             val nextId = remaining.firstOrNull()?.id
             persist(remaining, nextId); selectedGroup = "Alle"; showDeleteDialog = false; deletePlaylistId = null
-            message = if (remaining.isEmpty()) "Alle Playlists wurden gelöscht." else "Playlist gelöscht."
+            message = context.getString(if (remaining.isEmpty()) R.string.playlist_all_deleted else R.string.playlist_deleted)
         }) { Text(stringResource(R.string.playlist_delete_final), color = Color(0xFFFF8A80)) } },
         dismissButton = { TextButton(onClick = { showDeleteDialog = false; deletePlaylistId = null }) { Text(stringResource(R.string.playlist_cancel), color = MutedText) } }
     )

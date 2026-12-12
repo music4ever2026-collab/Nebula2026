@@ -186,6 +186,15 @@
     <string name="playlist_new_name">አዲስ ስም</string>
     <string name="playlist_delete_confirm">ፕሌይሊስት ይሰረዝ?</string>
     <string name="playlist_delete_final">በቋሚነት ሰርዝ</string>
+    <string name="tv_refreshing">በማደስ ላይ …</string>
+    <string name="tv_clear_search">አጽዳ</string>
+    <string name="playlist_import_saved">%1$d ቻናሎች በ“%2$s” ውስጥ ተቀምጠዋል።</string>
+    <string name="discovery_saved_to_playlist">ዘጋቢ ፊልሙ ወደ የማጫወቻ ዝርዝርዎ ተቀምጧል።</string>
+    <string name="playlist_import_failed">ማስገባት አልተሳካም።</string>
+    <string name="playlist_channels_found">%1$d ቻናሎች ተገኝተዋል።</string>
+    <string name="playlist_delete_description">“%1$s” እና የተቀመጡት ቻናሎች ይሰረዛሉ። ሌሎች የማጫወቻ ዝርዝሮች ይቀራሉ።</string>
+    <string name="playlist_all_deleted">ሁሉም የማጫወቻ ዝርዝሮች ተሰርዘዋል።</string>
+    <string name="playlist_deleted">የማጫወቻ ዝርዝሩ ተሰርዟል።</string>
     <string name="playlist_cancel">ሰርዝ</string>
     <string name="playlist_save">አስቀምጥ</string>
     <string name="playlist_import_error">ማስገባት አልተሳካም</string>

@@ -235,6 +235,15 @@
     <string name="playlist_new_name">Jauns nosaukums</string>
     <string name="playlist_delete_confirm">Dzēst atskaņošanas sarakstu?</string>
     <string name="playlist_delete_final">Dzēst neatgriezeniski</string>
+    <string name="tv_refreshing">Atjauno …</string>
+    <string name="tv_clear_search">Notīrīt</string>
+    <string name="playlist_import_saved">%1$d kanāli saglabāti sarakstā “%2$s”.</string>
+    <string name="discovery_saved_to_playlist">Dokumentālā filma saglabāta jūsu atskaņošanas sarakstā.</string>
+    <string name="playlist_import_failed">Importēšana neizdevās.</string>
+    <string name="playlist_channels_found">Atrasti %1$d kanāli.</string>
+    <string name="playlist_delete_description">Tiks dzēsts “%1$s” un tajā saglabātie kanāli. Pārējie atskaņošanas saraksti paliks.</string>
+    <string name="playlist_all_deleted">Visi atskaņošanas saraksti ir dzēsti.</string>
+    <string name="playlist_deleted">Atskaņošanas saraksts ir dzēsts.</string>
     <string name="playlist_cancel">Atcelt</string>
     <string name="playlist_save">Saglabāt</string>
     <string name="playlist_import_error">Importēšana neizdevās</string>

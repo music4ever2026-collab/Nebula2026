@@ -186,6 +186,15 @@
     <string name="playlist_new_name">Новое название</string>
     <string name="playlist_delete_confirm">Удалить плейлист?</string>
     <string name="playlist_delete_final">Удалить навсегда</string>
+    <string name="tv_refreshing">Обновление …</string>
+    <string name="tv_clear_search">Очистить</string>
+    <string name="playlist_import_saved">Сохранено каналов: %1$d. Список: «%2$s».</string>
+    <string name="discovery_saved_to_playlist">Документальный фильм сохранён в вашем плейлисте.</string>
+    <string name="playlist_import_failed">Не удалось импортировать.</string>
+    <string name="playlist_channels_found">Найдено каналов: %1$d.</string>
+    <string name="playlist_delete_description">Плейлист «%1$s» и сохранённые в нём каналы будут удалены. Остальные плейлисты останутся.</string>
+    <string name="playlist_all_deleted">Все плейлисты удалены.</string>
+    <string name="playlist_deleted">Плейлист удалён.</string>
     <string name="playlist_cancel">Отмена</string>
     <string name="playlist_save">Сохранить</string>
     <string name="playlist_import_error">Ошибка импорта</string>

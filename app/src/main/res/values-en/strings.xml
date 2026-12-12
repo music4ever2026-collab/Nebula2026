@@ -200,6 +200,15 @@
     <string name="playlist_new_name">New name</string>
     <string name="playlist_delete_confirm">Delete playlist?</string>
     <string name="playlist_delete_final">Delete permanently</string>
+    <string name="tv_refreshing">Refreshing …</string>
+    <string name="tv_clear_search">Clear</string>
+    <string name="playlist_import_saved">Saved %1$d channels to “%2$s”.</string>
+    <string name="discovery_saved_to_playlist">Documentary saved to your playlist.</string>
+    <string name="playlist_import_failed">Import failed.</string>
+    <string name="playlist_channels_found">%1$d channels were found.</string>
+    <string name="playlist_delete_description">“%1$s” and its saved channels will be deleted. Other playlists will remain.</string>
+    <string name="playlist_all_deleted">All playlists were deleted.</string>
+    <string name="playlist_deleted">Playlist deleted.</string>
     <string name="playlist_cancel">Cancel</string>
     <string name="playlist_save">Save</string>
     <string name="playlist_import_error">Import failed</string>

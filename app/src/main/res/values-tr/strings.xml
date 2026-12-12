@@ -200,6 +200,15 @@
     <string name="playlist_new_name">Yeni ad</string>
     <string name="playlist_delete_confirm">Çalma listesi silinsin mi?</string>
     <string name="playlist_delete_final">Kalıcı olarak sil</string>
+    <string name="tv_refreshing">Yenileniyor …</string>
+    <string name="tv_clear_search">Temizle</string>
+    <string name="playlist_import_saved">%1$d kanal “%2$s” listesine kaydedildi.</string>
+    <string name="discovery_saved_to_playlist">Belgesel oynatma listenize kaydedildi.</string>
+    <string name="playlist_import_failed">İçe aktarma başarısız oldu.</string>
+    <string name="playlist_channels_found">%1$d kanal bulundu.</string>
+    <string name="playlist_delete_description">“%1$s” ve kaydedilmiş kanalları silinecek. Diğer oynatma listeleri korunacak.</string>
+    <string name="playlist_all_deleted">Tüm oynatma listeleri silindi.</string>
+    <string name="playlist_deleted">Oynatma listesi silindi.</string>
     <string name="playlist_cancel">İptal</string>
     <string name="playlist_save">Kaydet</string>
     <string name="playlist_import_error">İçe aktarma başarısız</string>

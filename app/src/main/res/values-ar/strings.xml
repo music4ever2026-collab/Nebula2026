@@ -200,6 +200,15 @@
     <string name="playlist_new_name">اسم جديد</string>
     <string name="playlist_delete_confirm">حذف قائمة التشغيل؟</string>
     <string name="playlist_delete_final">حذف نهائي</string>
+    <string name="tv_refreshing">جارٍ التحديث …</string>
+    <string name="tv_clear_search">مسح</string>
+    <string name="playlist_import_saved">تم حفظ %1$d قناة في «%2$s».</string>
+    <string name="discovery_saved_to_playlist">تم حفظ الفيلم الوثائقي في قائمة التشغيل.</string>
+    <string name="playlist_import_failed">فشل الاستيراد.</string>
+    <string name="playlist_channels_found">تم العثور على %1$d قناة.</string>
+    <string name="playlist_delete_description">سيتم حذف «%1$s» والقنوات المحفوظة فيها. ستبقى قوائم التشغيل الأخرى كما هي.</string>
+    <string name="playlist_all_deleted">تم حذف جميع قوائم التشغيل.</string>
+    <string name="playlist_deleted">تم حذف قائمة التشغيل.</string>
     <string name="playlist_cancel">إلغاء</string>
     <string name="playlist_save">حفظ</string>
     <string name="playlist_import_error">فشل الاستيراد</string>

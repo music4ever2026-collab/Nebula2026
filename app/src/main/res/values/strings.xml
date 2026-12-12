@@ -210,6 +210,15 @@
     <string name="playlist_new_name">Neuer Name</string>
     <string name="playlist_delete_confirm">Playlist löschen?</string>
     <string name="playlist_delete_final">Endgültig löschen</string>
+    <string name="tv_refreshing">Aktualisiere …</string>
+    <string name="tv_clear_search">Löschen</string>
+    <string name="playlist_import_saved">%1$d Sender in „%2$s“ gespeichert.</string>
+    <string name="discovery_saved_to_playlist">Dokumentation in deiner Playlist gespeichert.</string>
+    <string name="playlist_import_failed">Import fehlgeschlagen.</string>
+    <string name="playlist_channels_found">%1$d Sender wurden gefunden.</string>
+    <string name="playlist_delete_description">„%1$s“ und die gespeicherten Sender werden gelöscht. Andere Playlists bleiben erhalten.</string>
+    <string name="playlist_all_deleted">Alle Playlists wurden gelöscht.</string>
+    <string name="playlist_deleted">Playlist gelöscht.</string>
     <string name="playlist_cancel">Abbrechen</string>
     <string name="playlist_save">Speichern</string>
     <string name="playlist_import_error">Import fehlgeschlagen</string>

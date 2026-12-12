@@ -200,6 +200,15 @@
     <string name="playlist_new_name">Nouveau nom</string>
     <string name="playlist_delete_confirm">Supprimer la playlist ?</string>
     <string name="playlist_delete_final">Supprimer définitivement</string>
+    <string name="tv_refreshing">Actualisation …</string>
+    <string name="tv_clear_search">Effacer</string>
+    <string name="playlist_import_saved">%1$d chaînes enregistrées dans « %2$s ».</string>
+    <string name="discovery_saved_to_playlist">Documentaire enregistré dans votre playlist.</string>
+    <string name="playlist_import_failed">Échec de l’importation.</string>
+    <string name="playlist_channels_found">%1$d chaînes trouvées.</string>
+    <string name="playlist_delete_description">« %1$s » et ses chaînes enregistrées seront supprimées. Les autres playlists seront conservées.</string>
+    <string name="playlist_all_deleted">Toutes les playlists ont été supprimées.</string>
+    <string name="playlist_deleted">Playlist supprimée.</string>
     <string name="playlist_cancel">Annuler</string>
     <string name="playlist_save">Enregistrer</string>
     <string name="playlist_import_error">Échec de l’importation</string>

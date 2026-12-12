@@ -235,6 +235,15 @@
     <string name="playlist_new_name">نام جدید</string>
     <string name="playlist_delete_confirm">فهرست پخش حذف شود؟</string>
     <string name="playlist_delete_final">حذف دائمی</string>
+    <string name="tv_refreshing">در حال تازه‌سازی …</string>
+    <string name="tv_clear_search">پاک کردن</string>
+    <string name="playlist_import_saved">%1$d کانال در «%2$s» ذخیره شد.</string>
+    <string name="discovery_saved_to_playlist">مستند به فهرست پخش شما افزوده شد.</string>
+    <string name="playlist_import_failed">وارد کردن ناموفق بود.</string>
+    <string name="playlist_channels_found">%1$d کانال پیدا شد.</string>
+    <string name="playlist_delete_description">«%1$s» و کانال‌های ذخیره‌شده در آن حذف می‌شوند. فهرست‌های پخش دیگر باقی می‌مانند.</string>
+    <string name="playlist_all_deleted">همه فهرست‌های پخش حذف شدند.</string>
+    <string name="playlist_deleted">فهرست پخش حذف شد.</string>
     <string name="playlist_cancel">لغو</string>
     <string name="playlist_save">ذخیره</string>
     <string name="playlist_import_error">وارد کردن ناموفق بود</string>
