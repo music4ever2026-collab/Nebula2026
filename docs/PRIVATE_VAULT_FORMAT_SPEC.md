@@ -340,5 +340,55 @@ Referenzen:
 
 - Ein zusätzlicher Unit-Test prüft Tinks verschlüsselte Keyset-Serialisierung: Ein Streaming-AEAD-Keyset wird mit einem separaten Tink-AEAD-Wrapping-Key verschlüsselt serialisiert, wieder eingelesen und anschließend für einen Streaming-Roundtrip verwendet.
 - Der Test prüft außerdem, dass ein anderes Wrapping-Keyset das gespeicherte Keyset nicht öffnen kann.
-- Das ist ein API-/Mechanismus-Spike. Der Wrapping-Key liegt im Test nur im Arbeitsspeicher; es ist ausdrücklich noch keine Entscheidung darüber, wie der Vault-Master-Key aus Passwort/KDF abgeleitet, verpackt, erneuert oder portabel wiederhergestellt wird.
-- Kein Klartext-Keyset darf in der späteren Produktionspersistenz abgelegt werden. Die konkrete Master-Key-/KEK-Hierarchie bleibt Teil des Sicherheitsreviews.
+- GitHub Actions Run #876 (Commit `5b5a315`) ist SUCCESS. Run #875 schlug wegen fehlender `AeadConfig.register()`-Initialisierung im Test fehl; die Registrierung wurde ergänzt und der Test danach erfolgreich ausgeführt.
+- Der Keyset-Test allein ist ein API-/Mechanismus-Spike. Der Wrapping-Key lag dort nur im Arbeitsspeicher; die weiterführende Passwort-/KEK-/VMK-Hierarchie ist in Abschnitt 18 beschrieben.
+- Kein Klartext-Keyset darf in der späteren Produktionspersistenz abgelegt werden. Die vorgeschlagene Hierarchie bleibt bis zu Geräte-, KDF-, AAD- und Sicherheitsprüfungen ein Entwurf.
+
+
+
+## 18. Schlüsselhierarchie-Spike – 12.12.2026
+
+### 18.1 Vorgeschlagene Hierarchie (Format v1, noch nicht freigegeben)
+
+1. Das Benutzerkennwort wird nach einer fest versionierten Eingabenormalisierung (vorgesehen: Unicode NFC, anschließend UTF-8) verarbeitet.
+2. Argon2id v1.3 mit individuellem 16-Byte-Salt und versionierten Parametern leitet einen 32-Byte-KEK ab.
+3. Der KEK schützt ausschließlich den zufällig erzeugten VMK-Keyset. Vorgesehener Umschlag: AES-256-GCM über den Android/JVM-JCA-Provider, 96-Bit-Nonce und 128-Bit-Authentifizierungstag. Nonce und Ciphertext werden gemeinsam gespeichert.
+4. Der VMK ist ein von Tink erzeugter AES256_GCM-Keyset. Er wird nur als Schlüsselumschlag für weitere Schlüsselbünde verwendet, nicht direkt für beliebig viele Dateidaten.
+5. Der VMK schützt separate Tink-Keysets für Dateiobjekte und weitere Protokollzwecke. Dateiobjekte erhalten jeweils einen eigenen AES256_GCM_HKDF_1MB-Streaming-AEAD-Keyset.
+6. Schlüsselumschläge werden mit kontextgebundenen Associated Data an Formatversion, Vault-ID, Schlüsselzweck und – bei Dateiobjekten – Objekt-ID gebunden.
+
+**Passwortwechsel:** alten KEK aus dem bisherigen Passwort ableiten, VMK-Keyset authentifiziert öffnen, neue Salt-/KDF-Parameter und neuen KEK erzeugen und nur den VMK-Keyset-Umschlag neu schreiben. Dateiobjekte und ihre Daten-Keysets müssen dabei nicht neu verschlüsselt werden.
+
+**Portable Wiederherstellung:** Salt, KDF-ID/-Version, KDF-Parameter, Formatversion, Vault-ID und verschlüsselter VMK-Umschlag liegen im Container. Der Android-Keystore ist keine Voraussetzung. Ein optionaler biometrischer Komfortzugang darf nur eine zusätzliche lokale, gerätegebundene Hülle bereitstellen.
+
+### 18.2 Kryptografische Rollen und Grenzen
+
+- Argon2id erzeugt den Passwort-KEK; seine Produktionsparameter werden erst nach Benchmarks auf schwächeren und aktuellen Zielgeräten festgelegt.
+- AES-GCM für den VMK-Umschlag wird über Cipher.getInstance("AES/GCM/NoPadding") bereitgestellt. Der Testadapter implementiert keine AES-/GCM-Primitive, sondern bindet die JCA-Operation an Tinks Aead-Schnittstelle.
+- Tink übernimmt Erzeugung und Verwaltung der VMK- und Datei-Keysets sowie Streaming AEAD.
+- Tink-Keysets werden nur über KeysetHandle.write(..., Aead) verschlüsselt serialisiert und mit KeysetHandle.read(..., Aead) wiederhergestellt. Kein Klartext-Keyset darf auf Datenträger oder in Logs gelangen.
+- Kontextdaten werden eindeutig längenpräfixiert, nicht durch mehrdeutige String-Verkettung. Die tatsächliche binäre AAD-Kodierung wird vor Formatfreigabe festgeschrieben.
+- 96-Bit-GCM-Nonces müssen pro Schlüssel eindeutig sein. Nonce-Erzeugung, Schlüssel-Nutzungsgrenzen, Fehlerbehandlung und Android-Provider-Verhalten sind explizit zu testen.
+- Ein falsches Passwort, falsche Vault-ID, falscher Schlüsselzweck oder falsche Objekt-ID muss zur Authentifizierungsfehlermeldung führen, ohne Klartext-Metadaten preiszugeben.
+
+### 18.3 Test-Spike
+
+Der neue isolierte Test passwordDerivedKekWrapsVmkAndVmkWrapsObjectKeyset prüft:
+
+- Argon2id-Test-KEK kann einen zufälligen Tink-VMK-Keyset über den JCA-AES-GCM-Adapter verschlüsselt speichern und wiederherstellen.
+- Falsches Passwort kann den VMK nicht öffnen.
+- Der VMK kann ein separates Streaming-AEAD-Datei-Keyset verschlüsselt speichern und wiederherstellen.
+- Der wiederhergestellte Datei-Keyset entschlüsselt einen Teststream erfolgreich.
+- Ein abweichender Objektkontext kann den Datei-Keyset nicht öffnen.
+
+Die Argon2id-Parameter dieses Unit-Tests bleiben absichtlich schwache Smoke-Test-Werte (1 Iteration, 8 MiB). Sie sind ausdrücklich **keine** Produktionsparameter. Der Testadapter und die gesamte Schlüsselhierarchie sind ein API-/Architektur-Spike, noch keine produktive Vault-Implementierung oder Sicherheitsfreigabe.
+
+### 18.4 Offene Freigabepunkte
+
+1. CI-Ergebnis des neuen Hierarchie-Tests prüfen.
+2. JCA AES-GCM und Tink-Keyset-APIs auf Android API 26 und aktuellen Geräten praktisch validieren.
+3. Argon2id-Produktionsparameter benchmarken; KDF-Headerwerte vor jeder Speicherallokation strikt begrenzen.
+4. Unicode-Passwortnormalisierung und Formatversionierung festlegen und mit geräteübergreifenden Testvektoren prüfen.
+5. Binäre AAD-Kodierung, GCM-Nonce-Regeln und Schlüssel-Nutzungsgrenzen final spezifizieren.
+6. Passwortwechsel, falsches Passwort, manipulierten Header, falsche Vault-ID und beschädigten Umschlag testen.
+7. Erst nach Review dieser Punkte den Container-Byteaufbau einfrieren. Keine Produktions-Vault-Klassen vor Abschluss der offenen Prüfungen.
