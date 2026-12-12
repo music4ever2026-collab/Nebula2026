@@ -539,4 +539,23 @@
     <string name="about_lib_junrar">Extraction RAR</string>
     <string name="about_lib_iadb">Intégration du stockage ADB</string>
     <string name="radio_playback_failed">La lecture n’a pas pu démarrer. Choisissez une autre station ou réessayez.</string>
+
+    <!-- Explorer, browser and discovery localization -->
+    <string name="explorer_size_label">Taille</string>
+    <string name="explorer_calculating">Calcul en cours…</string>
+    <string name="explorer_unavailable">Indisponible</string>
+    <string name="explorer_unknown_date">Inconnu</string>
+    <string name="explorer_adb_open">Ouvrir le stockage ADB</string>
+    <string name="explorer_adb_empty">Aucun répertoire ADB supplémentaire n’est accessible. Vérifiez l’accès iAdb et le débogage sans fil.</string>
+    <string name="explorer_compression_level">Niveau de compression %1$d · %2$s</string>
+    <string name="explorer_compression_store">Stocker uniquement</string>
+    <string name="explorer_compression_fast">Rapide</string>
+    <string name="explorer_compression_normal">Normal</string>
+    <string name="explorer_compression_high">Élevé</string>
+    <string name="explorer_compression_max">Maximum</string>
+    <string name="explorer_7z_encryption_notice">La bibliothèque utilisée ne permet pas de créer des archives 7z chiffrées.</string>
+    <string name="explorer_items_count">%1$d éléments</string>
+    <string name="browser_search_button">Rechercher</string>
+    <string name="discovery_source_label">Source : %1$s</string>
+    <string name="discovery_sources_note">Sources : MediathekViewWeb et DOKsite / Haus des Dokumentarfilms. Les entrées DOKsite ouvrent la page d’origine ; seules les adresses de flux vérifiées sont lues.</string>
 </resources>
