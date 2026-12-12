@@ -525,4 +525,23 @@
     <string name="about_lib_junrar">RAR дӀадаккхар</string>
     <string name="about_lib_iadb">ADB хранилище интеграци</string>
     <string name="radio_playback_failed">Плейбек йо ца хили. Кхин станци харжа я юха хьажа.</string>
+
+    <!-- Explorer, browser and discovery localization -->
+    <string name="explorer_size_label">Кхетам</string>
+    <string name="explorer_calculating">Хьалха хӀотто…</string>
+    <string name="explorer_unavailable">Ца карийна</string>
+    <string name="explorer_unknown_date">Ца хаьара</string>
+    <string name="explorer_adb_open">ADB хранилище откар</string>
+    <string name="explorer_adb_empty">Кхин ADB каталогаш ца карийна. iAdb рұхсат а Wireless Debugging а хьажа.</string>
+    <string name="explorer_compression_level">Компресси даража %1$d · %2$s</string>
+    <string name="explorer_compression_store">Ларъян</string>
+    <string name="explorer_compression_fast">Дика</string>
+    <string name="explorer_compression_normal">Нормал</string>
+    <string name="explorer_compression_high">Лакха</string>
+    <string name="explorer_compression_max">Максимум</string>
+    <string name="explorer_7z_encryption_notice">ХӀокху библиотеканца шифрованни 7z архив хӀотто ца йиш ю.</string>
+    <string name="explorer_items_count">%1$d элемент</string>
+    <string name="browser_search_button">Лаха</string>
+    <string name="discovery_source_label">Хьажар: %1$s</string>
+    <string name="discovery_sources_note">Хьажарш: MediathekViewWeb а DOKsite / Haus des Dokumentarfilms. DOKsite запись оригинал сайт чу йо; плейбеканна тешам болуш поток адресаш йиш ю.</string>
 </resources>
