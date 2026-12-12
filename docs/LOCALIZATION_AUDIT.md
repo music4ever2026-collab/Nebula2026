@@ -243,3 +243,20 @@ After this additional sweep, all ten locales contain **522 string keys each**, w
 - The radio alarm notification title now uses the selected app language.
 - Brand/product labels such as NEBULA, MP3, RADIO, iAdb and protocol/format names remain intentionally unchanged where they function as names rather than prose.
 - All ten locale files now contain 540 string keys each; duplicate, missing/extra key and placeholder checks are being rerun against the final batch.
+
+
+## Discovery search feedback pass – 2026-12-12
+
+- Added four localized resources to all ten locales: initial MediathekView status, no-results feedback, formatted result count, and generic search-failure feedback.
+- Reused the existing localized `discovery_searching` resource.
+- `DiscoveryScreen.kt` now reads these messages from Android resources instead of embedding German UI copy. Raw exception text is no longer shown directly to users in the search status.
+- Verified all ten locale files after the update: **544 keys per locale**, zero duplicate keys, zero missing/extra keys, and zero format-placeholder mismatches.
+- This remains a structural check, not a native-speaker review or runtime UI validation. Chechen remains provisional pending fluent-speaker review; Arabic/Persian RTL and device layout checks remain open.
+
+### Next hardcoded-text sweep candidates
+
+The focused source review identified further candidates that still need contextual review before changing them:
+
+- `DiscoveryScreen.kt`: category names/search labels, fallback title, and stream-check status/error text.
+- `NebulaSleepTimer.kt`: visible `NEBULA SLEEP TIMER` heading (confirm whether it is intentionally branded or should be localized).
+- `NebulaMp3Widget.kt` and `NebulaRadioWidget.kt`: picker dialog headings and generic `OK` actions; confirm whether existing localized action resources can be reused.
