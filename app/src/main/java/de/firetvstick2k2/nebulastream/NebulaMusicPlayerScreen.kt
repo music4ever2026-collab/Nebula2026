@@ -237,7 +237,7 @@ fun NebulaMusicPlayerScreen(
             } else if (currentArtworkUri != null) {
                 AsyncImage(
                     model = currentArtworkUri,
-                    contentDescription = "Albumcover",
+                    contentDescription = stringResource(R.string.widget_mp3_album_cover),
                     modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)),
                     contentScale = androidx.compose.ui.layout.ContentScale.Crop
                 )
@@ -480,7 +480,7 @@ fun NebulaMusicPlayerScreen(
                                 Icon(Icons.Default.PlaylistPlay, null, tint = PlayerCyan)
                                 Column(Modifier.weight(1f).padding(start = 10.dp)) {
                                     Text(playlist.name, color = Color.White, maxLines = 1)
-                                    Text("${playlist.ids.size} Titel", color = PlayerMuted, fontSize = 11.sp)
+                                    Text(stringResource(R.string.music_track_count, playlist.ids.size), color = PlayerMuted, fontSize = 11.sp)
                                 }
                                 Icon(Icons.Default.PlayArrow, null, tint = PlayerCyan)
                             }
