@@ -374,4 +374,25 @@
     <string name="license_readonly_note">Bu sayfada yalnızca kaydedilmiş ve imza doğrulaması yapılmış lisans durumu gösterilir. Lisans anahtarı gösterilmez.</string>
     <string name="edition_personal">Kişisel</string>
     <string name="edition_share">Paylaşımlı</string>
+
+    <!-- Backup and restore localization -->
+    <string name="backup_intro">Yeniden kurulumdan önce kişisel NEBULA verilerinizi koruyun.</string>
+    <string name="backup_created">Yedek oluşturuldu ve doğrulandı. Dosyayı NEBULA dışında güvenli bir yerde saklayın.</string>
+    <string name="backup_create_failed">Yedek oluşturulamadı.</string>
+    <string name="backup_rejected">Yedek dosyası geçersiz veya desteklenmiyor.</string>
+    <string name="backup_title">NEBULA Yedekleme ve Geri Yükleme</string>
+    <string name="backup_includes">TV listeleri, NEBULA Live TV, sıralanmış TV rehberi favorileri, radyo ve tarayıcı favorileri dahildir.</string>
+    <string name="backup_excludes">Yeniden alınabilen EPG verileri, önbellek dosyaları ve lisans veya etkinleştirme verileri dahil değildir.</string>
+    <string name="backup_create">Yedek oluştur</string>
+    <string name="backup_choose">Yedek seç</string>
+    <string name="backup_restore_title">Yedek geri yüklensin mi?</string>
+    <string name="backup_restore_description">Aşağıdaki kayıtlı verilerin üzerine yazılacak:\n\n%1$s\n\nDosya doğrulandı. Lisans verileri ve ayarlar değişmeden kalır.</string>
+    <string name="backup_restore_done">Geri yükleme tamamlandı. Tüm bölümlerin verileri yeniden yüklemesi için NEBULA’yı yeniden başlatın.</string>
+    <string name="backup_restore_failed">Geri yükleme başarısız oldu.</string>
+    <string name="backup_restore">Geri yükle</string>
+    <string name="backup_summary_playlists">TV listeleri: %1$d</string>
+    <string name="backup_summary_live_tv">Canlı TV kanalları: %1$d</string>
+    <string name="backup_summary_epg">TV rehberi favorileri: %1$d</string>
+    <string name="backup_summary_radio">Radyo favorileri: %1$d</string>
+    <string name="backup_summary_browser">Tarayıcı favorileri: %1$d</string>
 </resources>
