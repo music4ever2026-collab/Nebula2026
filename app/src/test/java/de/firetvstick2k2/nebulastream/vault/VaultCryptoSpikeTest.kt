@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream.vault
 
 import com.google.crypto.tink.Aead
+import com.google.crypto.tink.aead.AeadConfig
 import com.google.crypto.tink.KeyTemplates
 import com.google.crypto.tink.KeysetHandle
 import com.google.crypto.tink.JsonKeysetReader
@@ -82,6 +83,7 @@ class VaultCryptoSpikeTest {
 
     @Test
     fun tinkKeysetCanBePersistedEncryptedAndRestoredWithWrappingAead() {
+        AeadConfig.register()
         StreamingAeadConfig.register()
         val wrappingKeyset = KeysetHandle.generateNew(KeyTemplates.get("AES256_GCM"))
         val wrappingAead = wrappingKeyset.getPrimitive(RegistryConfiguration.get(), Aead::class.java)
