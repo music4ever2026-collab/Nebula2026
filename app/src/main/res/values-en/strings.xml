@@ -430,4 +430,11 @@
     <string name="diagnostic_module_playlist">Playlist manager</string>
     <string name="diagnostic_module_network">Network</string>
     <string name="diagnostic_module_backup">Backup</string>
+
+    <!-- Private browser localization -->
+    <string name="private_pin_prompt">PIN (4–12 digits)</string>
+    <string name="private_pin_repeat">Repeat PIN</string>
+    <string name="private_pin_session_hint">Your PIN remains saved. Session data is deleted when you close the private space.</string>
+    <string name="private_browser_title">Your private browser space</string>
+    <string name="private_browser_session_notice">When closed, cookies, cache, history, and web storage for this private session are deleted.</string>
 </resources>
