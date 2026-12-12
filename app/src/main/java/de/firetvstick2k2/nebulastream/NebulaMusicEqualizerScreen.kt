@@ -119,7 +119,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                 Text(stringResource(R.string.eq_title), color = Color.White, fontSize = 22.sp,
                     fontWeight = FontWeight.Bold)
             }
-            TextButton(onClick = onClose) { Text("SCHLIESSEN", color = MusicBlue) }
+            TextButton(onClick = onClose) { Text(stringResource(R.string.action_close), color = MusicBlue) }
         }
 
         Card(colors = CardDefaults.cardColors(containerColor = MusicPanel),
@@ -127,7 +127,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("EQUALIZER", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.eq_title), color = Color.White, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.eq_frequency_range), color = MusicMuted,
                             style = MaterialTheme.typography.labelSmall)
                     }
@@ -155,7 +155,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
             border = androidx.compose.foundation.BorderStroke(1.dp, MusicBlue.copy(alpha = 0.65f))) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.eq_preamp), color = MusicBlue, fontWeight = FontWeight.Bold)
-                Text("Eingangspegel und Headroom vor Bass Lab und Equalizer",
+                Text(stringResource(R.string.eq_input_headroom_hint),
                     color = MusicMuted, style = MaterialTheme.typography.labelSmall)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("auto" to "AUTO", "manual" to "MANUELL", "off" to "AUS").forEach { (mode, label) ->
@@ -174,7 +174,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                     }
                 }
                 if (preampMode == "manual") {
-                    Text("MANUELLER PEGEL · ${"%.1f".format(java.util.Locale.US, manualPreampDb)} dB",
+                    Text(stringResource(R.string.eq_manual_level, "%.1f".format(java.util.Locale.US, manualPreampDb)),
                         color = Color.White)
                     Slider(value = manualPreampDb, onValueChange = {
                         manualPreampDb = it
@@ -194,7 +194,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
             border = androidx.compose.foundation.BorderStroke(1.dp, MusicBlue.copy(alpha = 0.65f))) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.eq_limiter), color = MusicBlue, fontWeight = FontWeight.Bold)
-                Text("Signalspitzenkontrolle hinter dem Booster · Stereo-gekoppelt",
+                Text(stringResource(R.string.eq_limiter_hint),
                     color = MusicMuted, style = MaterialTheme.typography.labelSmall)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("auto" to "AUTO", "on" to "AN", "off" to "AUS").forEach { (mode, label) ->
@@ -228,8 +228,8 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("BASS LAB · MOMENTUM 4", color = MusicBlue, fontWeight = FontWeight.Bold)
-                        Text("Eigenständige Bassformung · zusätzlich zum 6-Band-EQ",
+                        Text(stringResource(R.string.eq_bass_lab_title), color = MusicBlue, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.eq_bass_lab_hint),
                             color = MusicMuted, style = MaterialTheme.typography.labelSmall)
                     }
                     Switch(checked = bassEnabled, onCheckedChange = {
@@ -237,15 +237,15 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                         bassPrefs.edit().putBoolean("enabled", it).apply()
                     })
                 }
-                Text("SUB BASS  ·  ${"%.1f".format(java.util.Locale.US, subGain)} dB", color = Color.White)
+                Text(stringResource(R.string.eq_sub_bass, "%.1f".format(java.util.Locale.US, subGain)), color = Color.White)
                 Slider(value = subGain, onValueChange = { updateBass("sub_gain", it) },
                     valueRange = -6f..9f, enabled = bassEnabled,
                     colors = SliderDefaults.colors(thumbColor = MusicBlue, activeTrackColor = MusicBlue))
-                Text("BASS BODY  ·  ${"%.1f".format(java.util.Locale.US, bodyGain)} dB", color = Color.White)
+                Text(stringResource(R.string.eq_bass_body, "%.1f".format(java.util.Locale.US, bodyGain)), color = Color.White)
                 Slider(value = bodyGain, onValueChange = { updateBass("body_gain", it) },
                     valueRange = -6f..9f, enabled = bassEnabled,
                     colors = SliderDefaults.colors(thumbColor = MusicBlue, activeTrackColor = MusicBlue))
-                Text("KICK PUNCH  ·  ${"%.1f".format(java.util.Locale.US, punchGain)} dB", color = Color.White)
+                Text(stringResource(R.string.eq_kick_punch, "%.1f".format(java.util.Locale.US, punchGain)), color = Color.White)
                 Slider(value = punchGain, onValueChange = { updateBass("punch_gain", it) },
                     valueRange = -6f..9f, enabled = bassEnabled,
                     colors = SliderDefaults.colors(thumbColor = MusicBlue, activeTrackColor = MusicBlue))
@@ -284,7 +284,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                         Text(stringResource(R.string.eq_neutral), color = MusicBlue, fontSize = 10.sp)
                     }
                 }
-                Text("Sub Bass = Tiefbass-Fundament · Bass Body = Fülle · Kick Punch = Betonung des Kick-Bereichs. Die Regler arbeiten unabhängig vom normalen EQ-Bass.",
+                Text(stringResource(R.string.eq_bass_lab_explainer),
                     color = MusicMuted, style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -315,14 +315,14 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(band.name, color = MusicBlue, fontWeight = FontWeight.Bold)
-                        Text("Band ${selectedBand + 1} von ${bands.size}", color = MusicMuted,
+                        Text(stringResource(R.string.eq_band_count, selectedBand + 1, bands.size), color = MusicMuted,
                             style = MaterialTheme.typography.labelSmall)
                     }
                     Switch(checked = band.enabled, onCheckedChange = {
                         updateBand(selectedBand, band.copy(enabled = it))
                     })
                 }
-                Text("FREQUENZ  ·  ${band.frequency.toInt()} Hz", color = Color.White)
+                Text(stringResource(R.string.eq_frequency) + " · ${band.frequency.toInt()} Hz", color = Color.White)
                 Slider(
                     value = positionFromFrequency(band.frequency),
                     onValueChange = { updateBand(selectedBand, band.copy(frequency = frequencyFromPosition(it))) },
@@ -330,7 +330,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                     enabled = band.enabled,
                     colors = SliderDefaults.colors(thumbColor = MusicBlue, activeTrackColor = MusicBlue)
                 )
-                Text("GAIN  ·  ${"%.1f".format(java.util.Locale.US, band.gain)} dB",
+                Text(stringResource(R.string.eq_gain) + " · ${"%.1f".format(java.util.Locale.US, band.gain)} dB",
                     color = Color.White)
                 Slider(
                     value = band.gain, onValueChange = {
@@ -339,7 +339,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
                     colors = SliderDefaults.colors(thumbColor = MusicBlue, activeTrackColor = MusicBlue)
                 )
                 if (advanced) {
-                    Text("Q-FAKTOR  ·  ${"%.2f".format(java.util.Locale.US, band.q)}",
+                    Text(stringResource(R.string.eq_q) + " · ${"%.2f".format(java.util.Locale.US, band.q)}",
                         color = Color.White)
                     Slider(
                         value = band.q, onValueChange = {
