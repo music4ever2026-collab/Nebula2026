@@ -392,7 +392,7 @@ class PrivateSpaceActivity : ComponentActivity() {
                                     }
                                 ) {
                                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.Center) {
-                                        Text("PRIVATE", color = PrivateBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                        Text(stringResource(R.string.private_space_title), color = PrivateBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                         Spacer(Modifier.height(8.dp))
                                         Text(site.first, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                                     }

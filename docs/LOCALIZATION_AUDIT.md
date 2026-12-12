@@ -222,3 +222,41 @@ This is structural validation only. It does not prove native-language quality or
 - [ ] Re-run Android resource linking, unit tests, and release build in GitHub Actions.
 - [ ] Inspect and resolve any remaining Turkish resource-parser diagnostics from the next build.
 - [ ] Complete native-language and RTL/device review.
+
+
+## Follow-up audit – 2026-12-12 (current development head 3e533fac5d4f)
+
+### Current resource integrity
+
+A fresh comparison of all ten locale resource files at the current branch head found:
+
+| Check | Result |
+|---|---:|
+| String keys in each locale | 582 |
+| Missing keys against German default | 0 |
+| Extra keys against German default | 0 |
+| Placeholder mismatches | 0 |
+
+Exact English/German value matches were reviewed as candidates rather than automatically treated as errors. Most remaining matches are intentional shared terms, product/feature names, formats, abbreviations, or URLs (for example NEBULA DIVX, EPG, Bluetooth, and the M3U example). This comparison does not certify translation quality.
+
+### Confirmed source findings and fixes in this pass
+
+- The diagnostic delete action used a hardcoded German label; it now uses the existing localized `menu_delete` resource.
+- The private-browser site-card badge used hardcoded `PRIVATE`; it now uses the existing localized `private_space_title` resource.
+- The legacy diagnostic-log read fallback now uses the localized `diagnostic_log_read_failed` resource.
+- The diagnostic module key `INTERNET_RADIO` now resolves to the existing localized radio module label instead of falling through to its German internal fallback.
+
+### Remaining language-quality candidates
+
+- Chechen still contains confirmed English UI values in the MP3 timer/tool labels (including `CLOSE`, `TIMER OFF`, an active-timer sentence, a playback-finished sentence, `VOLUME`, `SLEEP`, and `TRACKS`). Do not mark Chechen complete; these need a fluent Chechen translation/review rather than speculative wording.
+- A handful of other exact matches are acceptable international terms or brand labels; continue checking them in context.
+- Arabic/Persian RTL and all-language device/layout checks remain pending.
+
+### Current validation
+
+- [x] All ten locale files have 582 keys with identical key sets.
+- [x] Placeholder signatures match across all ten locales.
+- [x] The latest GitHub Actions build for the prior resource repair was reported green by the project owner (Run #836).
+- [ ] Re-run Android resource linking, unit tests, and release build after this source-only cleanup.
+- [ ] Continue the exhaustive scan through remaining source subpackages, XML layouts, manifest, notifications, and widgets.
+- [ ] Complete Chechen native-speaker review and Arabic/Persian RTL/device testing.

@@ -81,6 +81,7 @@ internal object NebulaDiagnosticLogger {
         "AUDIO_VIDEO" -> context.getString(R.string.diagnostic_module_audio_video)
         "LIVE_TV" -> context.getString(R.string.diagnostic_module_live_tv)
         "RADIO" -> context.getString(R.string.diagnostic_module_radio)
+        "INTERNET_RADIO" -> context.getString(R.string.diagnostic_module_radio)
         "BROWSER" -> context.getString(R.string.diagnostic_module_browser)
         "SYSTEM" -> context.getString(R.string.diagnostic_module_system)
         "EPG" -> context.getString(R.string.diagnostic_module_epg)
@@ -260,7 +261,7 @@ internal object NebulaDiagnosticLogger {
         }
         val downloads = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
         val file = File(downloads, "NEBULA/" + FILE_NAME)
-        return if (file.exists()) runCatching { file.readText() }.getOrDefault("Protokolldatei konnte nicht gelesen werden.")
+        return if (file.exists()) runCatching { file.readText() }.getOrDefault(context.getString(R.string.diagnostic_log_read_failed))
         else context.getString(R.string.diagnostic_no_logs)
     }
 
@@ -414,7 +415,7 @@ fun NebulaDiagnosticsScreen(modifier: Modifier = Modifier) {
                 NebulaDiagnosticLogger.deleteLogs(context)
                 status = context.getString(R.string.diagnostic_delete_done)
                 confirmDelete = false
-            }) { Text("Löschen") }
+            }) { Text(stringResource(R.string.menu_delete)) }
         },
         dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } }
     )
