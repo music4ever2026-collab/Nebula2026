@@ -94,7 +94,7 @@ fun NebulaMenuDialog(
                         MenuEntry(stringResource(R.string.menu_add_m3u_file), icon = "📂") { onImportFile() }
                         MenuEntry(stringResource(R.string.menu_add_m3u_url), icon = "🔗") { onImportUrl() }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
-                        if (playlists.isEmpty()) Text("Noch keine Playlist vorhanden.", color = MenuMuted)
+                        if (playlists.isEmpty()) Text(stringResource(R.string.menu_no_playlists), color = MenuMuted)
                         else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             playlists.forEach { playlist ->
                                 Row(Modifier.fillMaxWidth().background(MenuPanel, RoundedCornerShape(12.dp)).padding(start = 14.dp, end = 6.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
