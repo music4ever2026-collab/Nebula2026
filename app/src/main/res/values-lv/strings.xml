@@ -569,4 +569,8 @@
     <string name="discovery_source_label">Avots: %1$s</string>
     <string name="discovery_sources_note">Avoti: MediathekViewWeb un DOKsite / Haus des Dokumentarfilms. DOKsite ieraksti atver sākotnējo lapu; tiek atskaņotas tikai pārbaudītas straumju adreses.</string>
     <string name="alarm_notification_title">NEBULA – Radio modinātājs</string>
+    <string name="discovery_initial_status">Meklēšana vācu valodas MediathekView kolekcijā.</string>
+    <string name="discovery_no_results">Atbilstoši raidījumi nav atrasti. Izmēģiniet citu vārdu.</string>
+    <string name="discovery_results_count">Atrasti %1$d raidījumi — ja nepieciešams, sāciet straumes pārbaudi.</string>
+    <string name="discovery_search_failed">Meklēšana neizdevās.</string>
 </resources>
