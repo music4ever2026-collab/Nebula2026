@@ -216,3 +216,20 @@ This is structural validation only. It does not prove native-language quality or
 ### Updated resource integrity
 
 After this additional sweep, all ten locales contain **522 string keys each**, with zero missing keys, zero extra keys, zero duplicates, and zero format-placeholder mismatches. Chechen remains provisional pending fluent-speaker review. RTL and device-level layout validation remain outstanding.
+
+
+## Explorer, browser and discovery follow-up – 2026-12-12
+
+- Explorer file information, file-size calculation/fallback, ADB storage guidance, archive compression-level labels, the 7z encryption limitation, deletion confirmation, and visible item counts now use localized resources.
+- Browser search and favorite-deletion actions use localized controls.
+- Documentary discovery source labels and the source/legal playback note now use localized resources.
+- The 17 newly added strings are present in all ten locale resource files.
+- Latest structural validation: 539 keys in each locale, zero duplicate keys, no missing/extra keys, and no placeholder mismatches.
+- This check confirms resource structure and format-argument consistency only; it is not a native-language review or a runtime UI test.
+
+### Still open
+
+- Continue scanning service notifications, widget dialogs, settings, and remaining Compose screens for hardcoded user-facing text.
+- Review translations in context, with native-speaker review still required for Chechen.
+- Verify Arabic/Persian RTL and tablet/landscape layouts on actual devices.
+- Run the full unit-test and signed-release workflow after the next batch; the previous fully green release run remains Run #789.
