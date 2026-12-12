@@ -548,4 +548,5 @@
     <string name="about_lib_zip4j">بایگانی ZIP و رمزنگاری AES</string>
     <string name="about_lib_junrar">استخراج RAR</string>
     <string name="about_lib_iadb">یکپارچه‌سازی فضای ذخیره‌سازی ADB</string>
+    <string name="radio_playback_failed">پخش آغاز نشد. ایستگاه دیگری انتخاب کنید یا دوباره تلاش کنید.</string>
 </resources>
