@@ -447,4 +447,25 @@
     <string name="private_pin_session_hint">PIN paliek saglabāts. Sesijas dati tiek dzēsti, aizverot privāto vietu.</string>
     <string name="private_browser_title">Jūsu privātā pārlūka vieta</string>
     <string name="private_browser_session_notice">Aizverot tiek dzēsti šīs privātās sesijas sīkfaili, kešatmiņa, vēsture un tīmekļa krātuve.</string>
+
+    <!-- TV guide localization -->
+    <string name="epg_manage_header">TV CEĻVEDIS / KANĀLI</string>
+    <string name="epg_manage_title">Pārvaldīt kanālus</string>
+    <string name="epg_none">Neviens</string>
+    <string name="epg_search_station">Meklēt kanālus…</string>
+    <string name="epg_favorites_count">Izlase: %1$d · Pieejami kanāli: %2$d</string>
+    <string name="epg_favorites_order">Izlases secība</string>
+    <string name="epg_search_program">Meklēt pārraides</string>
+    <string name="epg_title">TV CEĻVEDIS</string>
+    <string name="epg_subtitle">Jūsu televīzijas programma</string>
+    <string name="epg_empty">Vēl nav kanālu izlases vai programmu datu. Iestatiet TV ceļvedi sadaļā Iestatījumi.</string>
+    <string name="epg_station_label">KANĀLI</string>
+    <string name="epg_description_missing">Šai pārraidei nav pieejams detalizēts apraksts.</string>
+    <string name="epg_refreshing">Atjaunina FreeEPG…</string>
+    <string name="epg_channels_loaded">Ielādēti %1$d kanāli.</string>
+    <string name="epg_update_failed">Neizdevās ielādēt FreeEPG.</string>
+    <string name="epg_searching">Meklē programmu datus…</string>
+    <string name="epg_programmes_saved">Saglabātas %1$d pārraides.</string>
+    <string name="epg_search_failed">EPG meklēšana neizdevās.</string>
+    <string name="epg_favorites_saved">Saglabāti %1$d kanālu izlases vienumi.</string>
 </resources>
