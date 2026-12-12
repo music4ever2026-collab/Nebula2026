@@ -536,4 +536,16 @@
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">%1$d kanāli</string>
     <string name="menu_playlist_active">aktīvs</string>
+
+    <!-- Open-source acknowledgement descriptions -->
+    <string name="about_lib_androidx">Android platformas komponentes un lietotāja saskarnes rīki</string>
+    <string name="about_lib_media3">Multivides atskaņošana un multivides sesijas</string>
+    <string name="about_lib_room">Vietējās datubāzes pamats</string>
+    <string name="about_lib_coil">Attēlu ielāde</string>
+    <string name="about_lib_libvlc">Alternatīvs multivides atskaņošanas dzinējs</string>
+    <string name="about_lib_compress">7z arhīvu atbalsts</string>
+    <string name="about_lib_xz">LZMA2 saspiešanas atbalsts</string>
+    <string name="about_lib_zip4j">ZIP arhīvi un AES šifrēšana</string>
+    <string name="about_lib_junrar">RAR izvilkšana</string>
+    <string name="about_lib_iadb">ADB krātuves integrācija</string>
 </resources>
