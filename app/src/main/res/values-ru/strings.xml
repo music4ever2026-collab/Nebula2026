@@ -525,4 +525,23 @@
     <string name="about_lib_junrar">Извлечение RAR</string>
     <string name="about_lib_iadb">Интеграция хранилища ADB</string>
     <string name="radio_playback_failed">Не удалось начать воспроизведение. Выберите другую станцию или попробуйте ещё раз.</string>
+
+    <!-- Explorer, browser and discovery localization -->
+    <string name="explorer_size_label">Размер</string>
+    <string name="explorer_calculating">Вычисление…</string>
+    <string name="explorer_unavailable">Недоступно</string>
+    <string name="explorer_unknown_date">Неизвестно</string>
+    <string name="explorer_adb_open">Открыть хранилище ADB</string>
+    <string name="explorer_adb_empty">Дополнительные каталоги ADB недоступны. Проверьте разрешение iAdb и беспроводную отладку.</string>
+    <string name="explorer_compression_level">Уровень сжатия %1$d · %2$s</string>
+    <string name="explorer_compression_store">Только сохранить</string>
+    <string name="explorer_compression_fast">Быстро</string>
+    <string name="explorer_compression_normal">Обычно</string>
+    <string name="explorer_compression_high">Высоко</string>
+    <string name="explorer_compression_max">Максимум</string>
+    <string name="explorer_7z_encryption_notice">Используемая библиотека не поддерживает создание зашифрованных архивов 7z.</string>
+    <string name="explorer_items_count">Элементов: %1$d</string>
+    <string name="browser_search_button">Поиск</string>
+    <string name="discovery_source_label">Источник: %1$s</string>
+    <string name="discovery_sources_note">Источники: MediathekViewWeb и DOKsite / Haus des Dokumentarfilms. Записи DOKsite открывают исходную страницу; воспроизводятся только проверенные адреса потоков.</string>
 </resources>
