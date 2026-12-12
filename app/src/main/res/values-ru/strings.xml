@@ -423,4 +423,25 @@
     <string name="private_pin_session_hint">PIN останется сохранённым. Данные сеанса удаляются при закрытии приватного пространства.</string>
     <string name="private_browser_title">Ваше приватное пространство браузера</string>
     <string name="private_browser_session_notice">При закрытии удаляются cookie, кэш, история и веб-хранилище этого приватного сеанса.</string>
+
+    <!-- TV guide localization -->
+    <string name="epg_manage_header">ТЕЛЕПРОГРАММА / КАНАЛЫ</string>
+    <string name="epg_manage_title">Управление каналами</string>
+    <string name="epg_none">Нет</string>
+    <string name="epg_search_station">Поиск каналов…</string>
+    <string name="epg_favorites_count">Избранное: %1$d · Доступно каналов: %2$d</string>
+    <string name="epg_favorites_order">Порядок избранного</string>
+    <string name="epg_search_program">Поиск передач</string>
+    <string name="epg_title">ТЕЛЕПРОГРАММА</string>
+    <string name="epg_subtitle">Ваша телепрограмма</string>
+    <string name="epg_empty">Пока нет избранных каналов или данных передач. Настройте телепрограмму в параметрах.</string>
+    <string name="epg_station_label">КАНАЛЫ</string>
+    <string name="epg_description_missing">Подробное описание этой передачи отсутствует.</string>
+    <string name="epg_refreshing">Обновление FreeEPG…</string>
+    <string name="epg_channels_loaded">Загружено каналов: %1$d.</string>
+    <string name="epg_update_failed">Не удалось загрузить FreeEPG.</string>
+    <string name="epg_searching">Поиск данных передач…</string>
+    <string name="epg_programmes_saved">Сохранено передач: %1$d.</string>
+    <string name="epg_search_failed">Ошибка поиска EPG.</string>
+    <string name="epg_favorites_saved">Сохранено избранных каналов: %1$d.</string>
 </resources>
