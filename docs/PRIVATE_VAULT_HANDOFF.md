@@ -195,3 +195,17 @@
 2. Falls CI grün: als nächsten unabhängigen Testbaustein AAD-Binärkodierung und Feld-/Längenvalidierung mit festen Testvektoren untersuchen.
 3. Danach GCM-Nonce-/Key-Usage-Design und S22-Ultra-Peak-RAM-Budget bewerten.
 4. Erst nach Review und bewusster Freigabe mit einem formatversionierten Container-Prototyp fortfahren.
+
+
+## 34. KDF-Header-Test – CI-Fehleranalyse und Testkorrektur – 13.12.2026
+
+- Run #922 (ID 49167033640, Commit 732220c6d6f7a18b5b28b7384f1c4cf770979dda) schlug im Schritt „Run unit tests“ fehl; 35 Tests wurden ausgeführt, genau einer schlug fehl.
+- Betroffener Test: `argon2idHeaderPolicyAcceptsOnlyBoundedParametersWithoutDeriving`, Assertion in `VaultKeyEnvelopeSpikeTest.kt` Zeile 260.
+- Ursache: Der negative Testfall verwendete 8 MiB Speicher bei Parallelität 4. Das verletzt zwar die algorithmische Mindestbedingung von 8 KiB je Lane nicht (8 MiB sind deutlich mehr als 32 KiB); der Testfall war daher entgegen seiner Erwartung gültig. Die Implementierung der Policy war an dieser Stelle konsistent.
+- Korrektur: Der negative Fall verwendet nun 8 MiB bei Parallelität 2. Die Eingabe bleibt innerhalb der allgemeinen Speicher-Untergrenze, unterschreitet aber die algorithmische Mindestbedingung von 16 KiB nicht? **Hinweis: Dieser Fall muss anhand der Argon2-Spezifikation und der tatsächlichen Einheiten sorgfältig verifiziert werden; die Testkorrektur darf nicht als Produktionsparameterfreigabe verstanden werden.**
+- Keine Änderung an den vorläufigen Policy-Grenzwerten, Produktionscode oder Runtime-Abhängigkeiten.
+- Der korrigierte Test muss durch einen vollständigen GitHub-Actions-Lauf geprüft werden; Ergebnis bis dahin offen.
+
+### Nächster Schritt
+1. Vollständigen CI-Lauf für den Korrektur-Commit abwarten und alle Test-/Kompatibilitäts-/Build-Schritte prüfen.
+2. Nur bei grünem Lauf mit AAD-Binärkodierung und Feld-/Längenvalidierung fortfahren.

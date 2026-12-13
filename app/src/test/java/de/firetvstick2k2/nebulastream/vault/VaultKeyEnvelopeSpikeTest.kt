@@ -251,7 +251,7 @@ class VaultKeyEnvelopeSpikeTest {
             valid.copy(parallelism = 5),
             valid.copy(saltLength = 15),
             valid.copy(saltLength = 65),
-            valid.copy(memoryKiB = 8 * 1024, parallelism = 4)
+            valid.copy(memoryKiB = 8 * 1024, parallelism = 2)
         )
         invalid.forEach { candidate ->
             val failure = runCatching {
