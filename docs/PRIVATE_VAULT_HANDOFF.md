@@ -29,7 +29,38 @@
 - Keine Änderung an Produktionscode, Manifest, Berechtigungen, Explorer, Player, Application ID oder Runtime-Kryptobibliotheken.
 
 ### Nächste Schritte
-1. Run für den Test-Commit vollständig abwarten und alle Unit-Tests prüfen.
-2. Bei grünem Lauf Ergebnisse dokumentieren.
-3. Danach erst einen separaten Android-/SAF-Fehlertest entwerfen, ohne echte Container zu verwenden.
-4. Keine Produktionsimplementierung, bevor Format- und Storage-Sicherheitsreview abgeschlossen sind.
+1. JVM-Testmodell und CI-Ergebnis sind dokumentiert.
+2. Als Nächstes separaten Android-/SAF-Fehlertest auf Wegwerfdatei entwerfen.
+3. Keine Produktionsimplementierung, bevor Format- und Storage-Sicherheitsreview abgeschlossen sind.
+
+
+## 28. Crash-Recovery-Spike – JVM-Tests erfolgreich – 13.12.2026
+
+### CI-Ergebnis
+- Run #912 (ID 49060352784, Commit b9c284022cc0b1af9dfb924dc6635377ce4ba20a) scheiterte ausschließlich beim Kompilieren des neuen Testcodes: `decodeRecord()` liefert nullable `ByteArray?`, der Rückgabewert wurde zunächst nicht abgesichert.
+- Korrektur in Commit dc385c90d149a1c13832e2c39cb19c95d51dc517: ungültig decodierte Manifeste werden beim Recovery übersprungen.
+- Run #913 (ID 49060777110, Commit dc385c90d149a1c13832e2c39cb19c95d51dc517) vollständig SUCCESS. Der Workflow-Schritt „Run unit tests“ sowie API-26-/API-36-Kompatibilitätstests, Debug-Benchmark-APK, Release-Build und Publish-Schritte waren erfolgreich.
+
+### Sieben geprüfte Testfälle
+1. Unterbrechung nach Objektanhang: vorheriger Commit bleibt wiederherstellbar.
+2. Unterbrechung nach Manifestanhang: vorheriger Commit bleibt wiederherstellbar.
+3. Teilgeschriebener inaktiver Slot: anderer gültiger Slot bleibt wiederherstellbar.
+4. Vollständig geschriebener Slot vor Read-back: neuer Commit wird beim Neustart erkannt (unklarer Commit-Ausgang).
+5. Beschädigter neuester Slot: Recovery fällt auf den älteren gültigen Stand zurück.
+6. Beschädigtes neuestes Manifest: Recovery fällt auf den älteren gültigen Stand zurück.
+7. Kein gültiger Slot: Recovery verweigert das Öffnen als vermeintlich leeren/neuen Tresor (fail closed).
+
+### Aussagekraft und offene Grenzen
+- Alle sieben Fälle sind im JVM-Testmodell erfolgreich.
+- Das Modell prüft die Reihenfolge der Schreiboperationen und die Recovery-Entscheidung mit lokalen temporären Dateien.
+- SHA-256 dient hier ausschließlich als Test-Prüfsumme. Es ist keine Authentifizierung und kein Ersatz für AEAD.
+- Es wurde kein echter Stromausfall, kein tatsächlicher Prozessabbruch mitten in einem Kernel-/Provider-Schreibvorgang und kein SAF-Provider-Fehler unter realen Bedingungen nachgewiesen.
+- Das Modell beweist insbesondere nicht, dass ein SAF-Provider einen 64-Byte-Slot atomar oder dauerhaft schreibt. Der bisherige Gerätetest belegte nur, dass positioniertes Schreiben und `force(true)` beim ausgewählten Provider akzeptiert wurden.
+- Der Test ist daher ein positiver Protokoll-Spike, keine Freigabe der Zwei-Slot-Architektur oder des produktiven Storage-Backends.
+
+### Nächster Schritt: SAF-Fehler-Spike auf Wegwerfdatei
+1. Einen ausschließlich im Debug-Build verfügbaren Testablauf für eine neu angelegte, eindeutig benannte `.nfault-test`-Datei vorbereiten.
+2. Auf dieser Wegwerfdatei die Schreibphasen getrennt ausführen und nach jeder Phase schließen sowie frisch erneut öffnen.
+3. Gezielte Abbrüche/Teilwrites an Objekt-, Manifest- und Slot-Positionen simulieren; die ursprüngliche Testdatei bleibt unangetastet.
+4. Nach jedem Fehler prüfen, ob der vorherige gültige Commit lesbar bleibt oder Recovery sicher fail closed reagiert.
+5. Providerfehler, nicht unterstützte Operationen und unklare Persistenz als Ablehnungsgrund behandeln. Kein Test an einem echten Vault und keine produktiven Vault-Klassen.
