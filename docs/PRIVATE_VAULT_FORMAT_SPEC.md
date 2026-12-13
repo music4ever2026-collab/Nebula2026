@@ -477,3 +477,36 @@ Zwei Durchläufe mit jeweils einem Warm-up und drei Samples je Kandidat:
 GitHub Actions Run #898 (ID 49045628873, Commit 9ccd7ccd806bd7e845359e7c8812e262424e958f) SUCCESS. Unit-Tests, API-26-/API-36-Kryptotests, separater Phone-only-Benchmark-APK-Build und Artifact-Upload sowie signierter Release-Build und Release-Publish waren erfolgreich.
 
 Das Benchmark-Ergebnis validiert nur die Mess-App und Kandidatenlaufzeiten auf diesem konkreten Gerät. Es ist keine Produktionsfreigabe für Argon2id-Parameter oder Vault-Kryptografie.
+
+
+## 23. Fünfter Argon2id-Gerätekandidat – RFC-9106-Profil – 13.12.2026
+
+Realer Lauf auf Samsung SM-S908B (Galaxy S22 Ultra), Android 16 / API 36, 8 Prozessoren; ABIs arm64-v8a, armeabi-v7a, armeabi. Je Kandidat ein Warm-up und drei Messungen.
+
+| Argon2id-Profil (Speicher / Iterationen / Parallelität) | Median | Minimum | Maximum |
+|---|---:|---:|---:|
+| 16 MiB / 2 / 1 | 279 ms | 266 ms | 312 ms |
+| 32 MiB / 2 / 1 | 443 ms | 417 ms | 455 ms |
+| 64 MiB / 2 / 1 | 912 ms | 909 ms | 929 ms |
+| 32 MiB / 3 / 1 | 651 ms | 640 ms | 701 ms |
+| 64 MiB / 3 / 4 | 1.393 ms | 1.343 ms | 1.456 ms |
+
+Der fünfte Kandidat 64 MiB / 3 / 4 ist das RFC-9106-Speicherprofil und benötigte auf diesem Gerät im Median rund 1,4 Sekunden. Die drei Messwerte liegen relativ eng beieinander. Das belegt eine brauchbare erste Laufzeit auf dem konkreten Gerät, aber weder eine vollständige Performance-Charakterisierung noch die Sicherheit einer späteren Implementierung.
+
+### Bewertungsrahmen
+
+- Der Vault ist nach ausdrücklicher Nutzerentscheidung ausschließlich für den persönlichen Gebrauch bestimmt. Primäre Referenz ist das Galaxy S22 Ultra; ein Galaxy S26 Ultra ist als mögliches zukünftiges Gerät vorgesehen.
+- Eine Optimierung für eine breite Geräteflotte ist deshalb nicht das Hauptziel. Vorrang haben angemessene Schutzwirkung, robuste Wiederherstellung und angenehme Entsperrzeit auf den persönlichen Geräten.
+- 64 MiB / 3 / 4 bleibt ein ernsthafter Produktionskandidat, ist aber noch nicht freigegeben. Vor einer Entscheidung sind Peak-RAM, Speicherbudget, Argon2id-Implementierung, Parametergrenzen und Verhalten bei Ressourcenmangel zu prüfen.
+- Headerparameter müssen vor Speicherallokation strikt validiert werden. Keine stille automatische KDF-Absenkung.
+
+### CI-Nachweis
+
+GitHub Actions Run #902 (ID 49047257172, Commit f9b0128ecb5301c41d35d6b51c5cb7c2c70b7381) war vollständig SUCCESS: Unit-Tests, Android-Krypto-Kompatibilität API 26 und API 36, Benchmark-Debug-APK samt Artifact-Upload, signierter Release-Build, Edition-APKs, Metadaten und Release-Publish. Artifact `nebula-vault-benchmark-902` läuft am 20.12.2026 ab.
+
+### Weiteres Vorgehen
+
+1. Speicherbudget und Peak-RAM-Verhalten des 64-MiB-/3-/4-Profils bewerten.
+2. SAF-Provider-Fähigkeiten für Random Access, positioniertes Schreiben, Flush/Sync und Reopen prototypisch prüfen.
+3. Crash-Recovery/Commit-Slots mit gezielter Unterbrechung testen.
+4. Erst danach Format und Produktionsparameter finalisieren; bis dahin keine Vault-Kryptografie in den App-Runtime-Classpath aufnehmen.
