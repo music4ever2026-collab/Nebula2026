@@ -576,3 +576,19 @@ Bestandsanalyse abgeschlossen; der eigentliche SAF-Prototyp ist noch nicht imple
 ### Nächste technische Entscheidung
 - Der konkrete Provider ist ein positiver Kandidat für einen weiterführenden Storage-Prototyp.
 - Vor einer Produktionsentscheidung müssen insbesondere Fehler-/Abbruchverhalten, Persistenzgarantien und sichere Update-Semantik weiter bewertet werden. Falls die benötigten Garantien nicht nachweisbar sind, muss das produktive Backend Änderungen ablehnen oder einen sicheren alternativen Speicherpfad anbieten.
+
+
+## 26. Kennwort-Encoding und Argon2id-Header-Grenzen – Test-Spike – 13.12.2026
+
+### Implementierter Testumfang
+- Der isolierte JVM-Test `VaultKeyEnvelopeSpikeTest` prüft NFC-Normalisierung anhand eines zusammengesetzten und eines zerlegten Unicode-Beispiels. Beide Eingaben müssen dieselben UTF-8-Bytes ergeben.
+- Die UTF-8-Konvertierung verwendet einen Encoder mit `CodingErrorAction.REPORT`; ungültige UTF-16-Eingaben (z. B. ungepaarte Surrogate) dürfen nicht stillschweigend durch Ersatzzeichen verändert werden.
+- Ein separater, speicherallokationsfreier Header-Validator prüft Argon2-Version 0x13, Speicher 8–128 MiB, Iterationen 1–10, Parallelität 1–4 und Salt-Länge 16–64 Byte sowie die Argon2-Mindestbedingung `memoryKiB >= 8 * parallelism`.
+- Grenzwerte und ungültige Werte werden mit JVM-Regressionstests abgedeckt. Die Prüfung erfolgt vor jeder KDF-Ausführung; aus manipulierten Headerwerten wird in diesen Tests keine Speicherallokation ausgelöst.
+
+### Sicherheitsgrenzen und offene Punkte
+- Die Grenzwerte sind defensive Test-/Review-Kandidaten, keine freigegebenen Produktionsparameter und noch keine verbindliche Formatfestlegung.
+- NFC-Normalisierung über die Java-API erzeugt intern einen unveränderlichen String. Der Spike behauptet daher keine vollständige Geheimnislöschung und ist keine produktive Kennwortverarbeitung.
+- Die Tests decken noch keine vollständige Unicode-Normalisierungstest-Suite, keine Passwortlängen-/DoS-Policy und keine gemessenen Peak-RAM-Grenzen auf dem S22 Ultra ab.
+- Die vorhandenen Argon2id-Smoke-Tests behalten absichtlich schwache Parameter. Sie dienen nicht als Produktions-KDF-Profil.
+- Noch offen: produktive Passwortrepräsentation und Normalisierung, endgültige KDF-Parameter nach RAM-/Bedrohungsmodellreview sowie Verifikation, dass der spätere Containerparser den Validator zwingend vor jeder speicherintensiven Ableitung aufruft.
