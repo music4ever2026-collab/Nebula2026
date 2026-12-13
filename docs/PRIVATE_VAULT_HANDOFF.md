@@ -201,10 +201,11 @@
 
 - Run #922 (ID 49167033640, Commit 732220c6d6f7a18b5b28b7384f1c4cf770979dda) schlug im Schritt „Run unit tests“ fehl; 35 Tests wurden ausgeführt, genau einer schlug fehl.
 - Betroffener Test: `argon2idHeaderPolicyAcceptsOnlyBoundedParametersWithoutDeriving`, Assertion in `VaultKeyEnvelopeSpikeTest.kt` Zeile 260.
-- Ursache: Der negative Testfall verwendete 8 MiB Speicher bei Parallelität 4. Das verletzt zwar die algorithmische Mindestbedingung von 8 KiB je Lane nicht (8 MiB sind deutlich mehr als 32 KiB); der Testfall war daher entgegen seiner Erwartung gültig. Die Implementierung der Policy war an dieser Stelle konsistent.
-- Korrektur: Der negative Fall verwendet nun 8 MiB bei Parallelität 2. Die Eingabe bleibt innerhalb der allgemeinen Speicher-Untergrenze, unterschreitet aber die algorithmische Mindestbedingung von 16 KiB nicht? **Hinweis: Dieser Fall muss anhand der Argon2-Spezifikation und der tatsächlichen Einheiten sorgfältig verifiziert werden; die Testkorrektur darf nicht als Produktionsparameterfreigabe verstanden werden.**
-- Keine Änderung an den vorläufigen Policy-Grenzwerten, Produktionscode oder Runtime-Abhängigkeiten.
-- Der korrigierte Test muss durch einen vollständigen GitHub-Actions-Lauf geprüft werden; Ergebnis bis dahin offen.
+- Ursache: Der negative Testfall verwendete 8 MiB Speicher bei Parallelität 4. Das ist kein ungültiger Argon2-Wert: 8 MiB entsprechen 8192 KiB und liegen deutlich über der algorithmischen Mindestanforderung von 8 KiB je Lane (bei Parallelität 4 also 32 KiB). Die allgemeine Policy-Untergrenze von 8 MiB macht diese zusätzliche Mindestbedingung für alle erlaubten Parallelitätswerte 1–4 redundant.
+- Korrektur: Der fälschlich als ungültig markierte Testfall wurde entfernt. Der Boundary-Test prüft zusätzlich die minimale Speichergrenze von 8 MiB mit allen erlaubten Parallelitätswerten 1–4.
+- Die Validator-Bedingung bleibt als defensive Konsistenzprüfung bestehen. Keine Änderung an den vorläufigen Policy-Grenzwerten, Produktionscode oder Runtime-Abhängigkeiten.
+- Die Grenzwerte bleiben reine Test-/Review-Kandidaten und sind keine Produktionsparameter.
+- Der korrigierte Commit benötigt einen vollständigen GitHub-Actions-Lauf; Ergebnis bis dahin offen.
 
 ### Nächster Schritt
 1. Vollständigen CI-Lauf für den Korrektur-Commit abwarten und alle Test-/Kompatibilitäts-/Build-Schritte prüfen.

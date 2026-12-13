@@ -251,7 +251,6 @@ class VaultKeyEnvelopeSpikeTest {
             valid.copy(parallelism = 5),
             valid.copy(saltLength = 15),
             valid.copy(saltLength = 65),
-            valid.copy(memoryKiB = 8 * 1024, parallelism = 2)
         )
         invalid.forEach { candidate ->
             val failure = runCatching {
@@ -279,6 +278,10 @@ class VaultKeyEnvelopeSpikeTest {
         )
         VaultKdfInputPolicySpike.validate(minimum)
         VaultKdfInputPolicySpike.validate(maximum)
+        // The global 8 MiB floor is already far above Argon2's 8 KiB-per-lane minimum.
+        for (parallelism in 1..4) {
+            VaultKdfInputPolicySpike.validate(minimum.copy(parallelism = parallelism))
+        }
     }
 
     private fun serializeEncryptedKeyset(keyset: KeysetHandle, aead: Aead): ByteArray =
