@@ -64,7 +64,7 @@ class VaultArgon2BenchmarkTest {
                 Log.i(
                     TAG,
                     "RESULT memoryKiB=${candidate.memoryKiB} iterations=${candidate.iterations} " +
-                        "parallelism=1 samples=$SAMPLES medianMs=$median minMs=${sorted.first()} maxMs=${sorted.last()}"
+                        "parallelism=${candidate.parallelism} samples=$SAMPLES medianMs=$median minMs=${sorted.first()} maxMs=${sorted.last()}"
                 )
             }
         } finally {
@@ -76,12 +76,13 @@ class VaultArgon2BenchmarkTest {
         // Explicit bounds prevent accidental memory-heavy or unbounded benchmark inputs.
         require(candidate.memoryKiB in MIN_MEMORY_KIB..MAX_MEMORY_KIB)
         require(candidate.iterations in MIN_ITERATIONS..MAX_ITERATIONS)
+        require(candidate.parallelism in MIN_PARALLELISM..MAX_PARALLELISM)
 
         val builder = Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
             .withVersion(Argon2Parameters.ARGON2_VERSION_13)
             .withIterations(candidate.iterations)
             .withMemoryAsKB(candidate.memoryKiB)
-            .withParallelism(1)
+            .withParallelism(candidate.parallelism)
             .withSalt(salt.copyOf())
 
         val parameters = builder.build()
@@ -95,7 +96,7 @@ class VaultArgon2BenchmarkTest {
         }
     }
 
-    private data class Candidate(val memoryKiB: Int, val iterations: Int)
+    private data class Candidate(val memoryKiB: Int, val iterations: Int, val parallelism: Int = 1)
 
     private companion object {
         const val TAG = "NebulaVaultKdfBench"
@@ -105,5 +106,7 @@ class VaultArgon2BenchmarkTest {
         const val MAX_MEMORY_KIB = 64 * 1024
         const val MIN_ITERATIONS = 1
         const val MAX_ITERATIONS = 3
+        const val MIN_PARALLELISM = 1
+        const val MAX_PARALLELISM = 4
     }
 }
