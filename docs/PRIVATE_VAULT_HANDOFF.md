@@ -1,66 +1,32 @@
 
 
-## 26. SAF-Speichertest auf echtem Gerät – 13.12.2026
+## 29. SAF-Crash-Recovery-Probe – Testprotokoll vor Implementierung – 13.12.2026
 
-- Isolierter Debug-Speichertest auf dem Samsung SM-S908B durchgeführt. Der Test legt ausschließlich eine neue Wegwerfdatei über ACTION_CREATE_DOCUMENT an und prüft rw-Schreibzugriff, Positionsschreiben/Überschreiben, FileChannel.force(true), Schließen/erneutes Öffnen und Bytevergleich über 65.536 Bytes.
-- Beide vom Benutzer angelegten Testdateien bestanden den Test. Android erzeugte für den zweiten Lauf automatisch den Namen nebula-vault-saf-test (1).bin.
-- Benutzer löschte die zuletzt ausgewählte Datei (mit (1)); die erste Datei blieb erhalten. Dies bestätigt die gewünschte gezielte Löschsemantik: ausschließlich die aktuell ausgewählte Datei wird gelöscht, andere Dateien bleiben unangetastet.
-- Verbindliche Vault-Anforderung: Löschvorgang nur für den konkret ausgewählten Container; vor Löschen eines echten Tresors Bestätigung mit Dateiname; keine Sammellöschung ohne ausdrückliche Auswahl und Bestätigung.
-- Grenzen: force(true) wurde akzeptiert, beweist aber keine atomaren Commits oder physische Dauerhaftigkeit bei Stromausfall. Crash-Recovery ist separat zu prüfen. Der Test gilt nur für den konkret ausgewählten Provider.
-- Debug-Tester-UI wurde präzisiert: Button „Ausgewählte Testdatei löschen“ und Hinweis, dass andere Testdateien unberührt bleiben. Die Activity verwaltet nur die zuletzt in der Sitzung ausgewählte URI; frühere Dateien können manuell im Dateimanager entfernt werden.
-- Run #908 (ID 49053115516, Commit c128c729ed3cd308a5b10035c4ff3b972b661dbc) vollständig SUCCESS. Der UI-Klarstellungs-Commit 048d70049f0bbe5a5226d857cb4c1e112dc10394 wurde mit Run #910 (ID 49054946337, Versuch 2) vollständig SUCCESS geprüft. Der nachfolgende reine Handoff-Commit 81c727e95a5bb27bfe54f7f3700e36fbad0f6307 änderte keine App-Dateien.
+### Ziel und Sicherheitsgrenzen
+- Der nächste Schritt ist ein ausschließlich im Debug-Build verfügbarer Android-/SAF-Test auf einer neu angelegten, eindeutig benannten Wegwerfdatei mit der Endung `.nfault-test`.
+- Die Datei wird ausschließlich über den SAF-Dialog `ACTION_CREATE_DOCUMENT` neu angelegt. Der Test darf keine vorhandene Datei öffnen, auswählen, überschreiben oder löschen.
+- Ein Testlauf arbeitet nur auf der URI dieser einen, gerade neu erstellten Wegwerfdatei. Keine Suche nach ähnlich benannten Dateien, keine Sammeloperationen und keine automatische Bereinigung anderer Dateien.
+- Vor jedem Szenario muss die Datei kontrolliert in einen bekannten Ausgangszustand gebracht werden. Wenn der Provider dafür kein nachweislich unterstütztes Öffnen/Trunkieren/Schreiben bietet, wird der Lauf abgebrochen und der Provider nicht für den Recovery-Test freigegeben.
+- Kein Zugriff auf echte Vault-Dateien, private Medien, Explorer-Daten oder Benutzerpasswörter. Keine Produktions-Vault-Klassen und keine Laufzeit-Kryptobibliotheken.
 
-### Nächste Schritte
-1. Crash-Recovery/Commit-Slots zunächst als reines JVM-Testmodell mit Wegwerfdateien prüfen.
-2. Fehlerfälle und Grenzen dokumentieren; insbesondere ist ein bestandener lokaler Test keine Aussage über SAF-Provider oder Stromausfall-Dauerhaftigkeit.
-3. Erst danach klären, wie atomare Slot-Updates und sichere Recovery auf dem konkreten Provider erreicht oder fail-closed abgelehnt werden.
-4. Keine Produktions-Vault-Klassen und keine Laufzeit-Kryptobibliotheken vor Sicherheitsreview.
+### Geplanter Ablauf
+1. Neue Testdatei über SAF erstellen und den tatsächlichen Anzeigenamen protokollieren.
+2. Schreib-/Lesezugriff, Seek/Positioned Write, Truncate-Verhalten, Schließen und erneutes Öffnen erneut prüfen. `force(true)` darf nicht als Beweis für Atomizität oder Stromausfall-Dauerhaftigkeit gewertet werden.
+3. Einen kleinen bekannten Ausgangsstand mit zwei Commit-Slots und einem gültigen Manifest schreiben, schließen und über eine frisch geöffnete URI-Verbindung zurücklesen.
+4. Je Szenario einen kontrollierten Abbruch simulieren: nach Objektanhang, nach Manifestanhang, während eines partiellen inaktiven Slot-Writes, nach vollständigem Slot-Write vor Read-back sowie mit beschädigtem Slot/Manifest.
+5. Nach jedem simulierten Abbruch alle Deskriptoren schließen, die Datei frisch öffnen und prüfen, ob der vorherige gültige Stand wiederhergestellt wird, ein vollständig geschriebener neuer Stand erkannt wird oder Recovery sicher fail closed reagiert.
+6. Ergebnisse pro Szenario mit erwarteter und tatsächlicher Recovery-Entscheidung ausgeben. Bei unerwartetem Ergebnis, Providerfehler oder nicht unterstützter Operation sofort abbrechen.
+7. Ausschließlich die aktuell ausgewählte Wegwerfdatei kann nach explizitem Tastendruck gelöscht werden. Andere Dateien bleiben unangetastet.
 
+### Aussagekraft
+- Ein im Android-Prozess ausgelöster Fehler mit anschließendem Schließen der Deskriptoren ist eine kontrollierte Fehler-Injektion. Er ist kein echter Stromausfall und kein Beweis für einen abrupten Prozessabbruch mitten in einem Kernel-/Provider-Schreibvorgang.
+- Der Test kann das beobachtete Verhalten des konkret ausgewählten SAF-Providers dokumentieren. Er kann keine allgemeine Garantie für alle Android-Dateianbieter oder Geräte liefern.
+- Selbst ein vollständig grüner Probe-Lauf gibt die Zwei-Slot-Architektur nicht automatisch für Produktion frei. Format-, Kryptografie-, Integritäts-, Persistenz- und Wiederherstellungsreview bleiben erforderlich.
 
-## 27. Crash-Recovery-Spike – Testmodell vorbereitet – 13.12.2026
-
-- Neuer isolierter JVM-Test: `app/src/test/java/de/firetvstick2k2/nebulastream/vault/VaultCrashRecoverySpikeTest.kt`.
-- Das Modell verwendet ausschließlich temporäre Testdateien mit der Endung `.nfault-test`; es greift weder auf echte Benutzerdateien noch auf SAF oder einen Vault zu.
-- Simuliert werden Unterbrechungen nach Objektanhang, nach Manifestanhang, während eines teilweise geschriebenen inaktiven Commit-Slots sowie nach vollständigem Slot-Schreiben vor der Rückleseprüfung.
-- Zusätzliche Fälle prüfen beschädigten neuesten Slot, beschädigtes neuestes Manifest und fail-closed-Verhalten, wenn kein gültiger Commit mehr vorhanden ist.
-- Erwartetes Verhalten: Vor dem vollständigen Commit bleibt der vorherige gültige Stand wiederherstellbar. Nach vollständig geschriebenem Slot kann der neue Stand beim erneuten Öffnen bereits gültig sein, selbst wenn die UI den Abschluss nicht mehr bestätigen konnte; dieser Fall ist ein bewusst behandelter unklarer Commit-Ausgang.
-- Wichtige Einschränkung: Der Spike verwendet SHA-256-Prüfsummen nur zur Erkennung von Testdatenkorruption. Das ist keine Authentifizierung, keine Verschlüsselung und keine Produktions-Kryptografie.
-- Der Test verwendet lokale JVM-Dateioperationen. Er beweist weder SAF-Provider-Semantik noch atomare Writes oder physische Dauerhaftigkeit bei Stromausfall. Diese Eigenschaften bleiben offen und müssen später am konkreten Provider separat geprüft werden.
-- Keine Änderung an Produktionscode, Manifest, Berechtigungen, Explorer, Player, Application ID oder Runtime-Kryptobibliotheken.
-
-### Nächste Schritte
-1. JVM-Testmodell und CI-Ergebnis sind dokumentiert.
-2. Als Nächstes separaten Android-/SAF-Fehlertest auf Wegwerfdatei entwerfen.
-3. Keine Produktionsimplementierung, bevor Format- und Storage-Sicherheitsreview abgeschlossen sind.
-
-
-## 28. Crash-Recovery-Spike – JVM-Tests erfolgreich – 13.12.2026
-
-### CI-Ergebnis
-- Run #912 (ID 49060352784, Commit b9c284022cc0b1af9dfb924dc6635377ce4ba20a) scheiterte ausschließlich beim Kompilieren des neuen Testcodes: `decodeRecord()` liefert nullable `ByteArray?`, der Rückgabewert wurde zunächst nicht abgesichert.
-- Korrektur in Commit dc385c90d149a1c13832e2c39cb19c95d51dc517: ungültig decodierte Manifeste werden beim Recovery übersprungen.
-- Run #913 (ID 49060777110, Commit dc385c90d149a1c13832e2c39cb19c95d51dc517) vollständig SUCCESS. Der Workflow-Schritt „Run unit tests“ sowie API-26-/API-36-Kompatibilitätstests, Debug-Benchmark-APK, Release-Build und Publish-Schritte waren erfolgreich.
-
-### Sieben geprüfte Testfälle
-1. Unterbrechung nach Objektanhang: vorheriger Commit bleibt wiederherstellbar.
-2. Unterbrechung nach Manifestanhang: vorheriger Commit bleibt wiederherstellbar.
-3. Teilgeschriebener inaktiver Slot: anderer gültiger Slot bleibt wiederherstellbar.
-4. Vollständig geschriebener Slot vor Read-back: neuer Commit wird beim Neustart erkannt (unklarer Commit-Ausgang).
-5. Beschädigter neuester Slot: Recovery fällt auf den älteren gültigen Stand zurück.
-6. Beschädigtes neuestes Manifest: Recovery fällt auf den älteren gültigen Stand zurück.
-7. Kein gültiger Slot: Recovery verweigert das Öffnen als vermeintlich leeren/neuen Tresor (fail closed).
-
-### Aussagekraft und offene Grenzen
-- Alle sieben Fälle sind im JVM-Testmodell erfolgreich.
-- Das Modell prüft die Reihenfolge der Schreiboperationen und die Recovery-Entscheidung mit lokalen temporären Dateien.
-- SHA-256 dient hier ausschließlich als Test-Prüfsumme. Es ist keine Authentifizierung und kein Ersatz für AEAD.
-- Es wurde kein echter Stromausfall, kein tatsächlicher Prozessabbruch mitten in einem Kernel-/Provider-Schreibvorgang und kein SAF-Provider-Fehler unter realen Bedingungen nachgewiesen.
-- Das Modell beweist insbesondere nicht, dass ein SAF-Provider einen 64-Byte-Slot atomar oder dauerhaft schreibt. Der bisherige Gerätetest belegte nur, dass positioniertes Schreiben und `force(true)` beim ausgewählten Provider akzeptiert wurden.
-- Der Test ist daher ein positiver Protokoll-Spike, keine Freigabe der Zwei-Slot-Architektur oder des produktiven Storage-Backends.
-
-### Nächster Schritt: SAF-Fehler-Spike auf Wegwerfdatei
-1. Einen ausschließlich im Debug-Build verfügbaren Testablauf für eine neu angelegte, eindeutig benannte `.nfault-test`-Datei vorbereiten.
-2. Auf dieser Wegwerfdatei die Schreibphasen getrennt ausführen und nach jeder Phase schließen sowie frisch erneut öffnen.
-3. Gezielte Abbrüche/Teilwrites an Objekt-, Manifest- und Slot-Positionen simulieren; die ursprüngliche Testdatei bleibt unangetastet.
-4. Nach jedem Fehler prüfen, ob der vorherige gültige Commit lesbar bleibt oder Recovery sicher fail closed reagiert.
-5. Providerfehler, nicht unterstützte Operationen und unklare Persistenz als Ablehnungsgrund behandeln. Kein Test an einem echten Vault und keine produktiven Vault-Klassen.
+### Status
+- [x] Protokoll und Sicherheitsgrenzen festgelegt.
+- [ ] Debug-only Android-/SAF-Recovery-Probe implementieren.
+- [ ] CI-Build und Tests prüfen.
+- [ ] Probe auf dem Samsung SM-S908B mit neu angelegter Wegwerfdatei ausführen.
+- [ ] Ergebnisse und Grenzen dokumentieren.
+- [ ] Erst danach Storage-Entscheidung treffen; bei unzuverlässigem Provider fail closed.
