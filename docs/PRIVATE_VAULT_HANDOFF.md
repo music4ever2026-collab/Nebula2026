@@ -172,3 +172,26 @@
 1. Kryptografie-Spikes und Key-Envelope-Tests gezielt reviewen: Argon2id-Eingabenormalisierung, Parametergrenzen, GCM-Nonce-Regeln, AAD-Binärkodierung und Fehlerverhalten.
 2. Peak-RAM-/Speicherbudget für die auf dem S22 Ultra gemessenen Argon2id-Kandidaten festlegen; kein Kandidat ist bisher als Produktionsparameter freigegeben.
 3. Danach den ersten isolierten, formatversionierten Container-Prototyp planen. Produktionsklassen und Runtime-Abhängigkeiten erst nach bestandenem Review und klarer Freigabe.
+
+
+## 33. Kennwort-Encoding und Argon2id-Header-Policy – Testpaket – 13.12.2026
+
+### Änderung
+- `VaultKeyEnvelopeSpikeTest.kt` erweitert; keine Produktionsklassen und keine Runtime-Abhängigkeiten hinzugefügt.
+- NFC-Regressionstest: zusammengesetztes `é` und `e + combining acute` ergeben dieselben UTF-8-Bytes.
+- UTF-8-Encoder ist strikt konfiguriert (`REPORT`); ungepaarte Surrogate werden abgewiesen statt stillschweigend ersetzt.
+- Header-Validator prüft Argon2 v0x13, Speicher 8–128 MiB, Iterationen 1–10, Parallelität 1–4, Salt 16–64 Byte und die algorithmische Mindestbedingung für Speicher/Parallelität.
+- Gültige Minimal-/Maximalgrenzen sowie ungültige Werte sind als JVM-Tests ergänzt.
+- Die Validierung selbst führt keine Argon2-Ableitung und keine speicherintensive Allokation aus.
+
+### Wichtige Einschränkungen
+- Die Grenzwerte sind vorläufige defensive Testgrenzen, keine Produktionsparameter.
+- Java NFC-Normalisierung erzeugt intern einen unveränderlichen String; der Spike ist deshalb keine produktive Geheimnisverarbeitung und garantiert kein vollständiges Löschen von Kennwortkopien.
+- Keine Änderung an Release-Runtime-Classpath, Package/Application ID, Explorer, Player, Manifest, Berechtigungen oder geschützten Lizenzbereichen.
+- GitHub Actions muss für den neuen Commit noch vollständig geprüft werden; bis zur bestätigten Ausführung wird kein Testergebnis als grün bezeichnet.
+
+### Nächste Schritte
+1. Vollständigen CI-Lauf für das Paket prüfen.
+2. Falls CI grün: als nächsten unabhängigen Testbaustein AAD-Binärkodierung und Feld-/Längenvalidierung mit festen Testvektoren untersuchen.
+3. Danach GCM-Nonce-/Key-Usage-Design und S22-Ultra-Peak-RAM-Budget bewerten.
+4. Erst nach Review und bewusster Freigabe mit einem formatversionierten Container-Prototyp fortfahren.
