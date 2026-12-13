@@ -494,3 +494,41 @@ Parallelität jeweils 1. Diese Werte sind Messkandidaten, keine Produktionsparam
 - Ausschließlich Branch development; main bleibt unverändert.
 - Keine produktiven Vault-Klassen und keine Vault-Kryptografie im App-Runtime-Classpath.
 - Package/Application ID und geschützte Lizenz-/Aktivierungsbereiche unverändert.
+
+
+## 25. SAF-/Storage-Architekturprüfung – 13.12.2026
+
+### Untersuchte Bestandsdateien (Branch development)
+
+- `NebulaExplorerScreen.kt`, SHA `50e7b0887201ca2fb668ebb981f205c3df7f4c98`.
+- `NebulaExplorerArchive.kt`, SHA `c1e8117332d0b351afdb0eb2a514412a0cb42e7a`.
+- `AndroidManifest.xml`, SHA `5064381ea30d830a6e17fc3db19b81c6959410f0`.
+
+### Festgestellter Ist-Zustand
+
+- Explorer verwendet Android Storage Access Framework mit `OpenDocumentTree` und persistierbarer Tree-URI-Berechtigung.
+- Dateizugriffe laufen über `ContentResolver`, `DocumentsContract`, `openInputStream` und `openOutputStream`.
+- Erstellen, Umbenennen und Löschen bestehender Explorer-Dateien erfolgen über `DocumentsContract.createDocument`, `renameDocument` und `deleteDocument`.
+- Der Explorer-Code belegt damit streamorientierten SAF-Zugriff, aber keine allgemeine Seek-/Random-Access-, Flush-/fsync- oder atomare Replace-Garantie für beliebige DocumentProvider.
+- `NebulaExplorerArchive` benötigt für 7z/ZIP4J teils Random Access und verwendet dafür temporäre Dateien im App-Cache. Das ist ein bestehendes Archivmuster, darf für Vault-Klartext nicht übernommen werden.
+- Das Manifest enthält bestehende breite Speicherberechtigungen. Für Vault wird daraus keine neue Berechtigungsentscheidung abgeleitet; bestehende Berechtigungen bleiben unangetastet.
+
+### Konsequenz für Vault
+
+- Vault erhält einen separaten Storage-Adapter; bestehende Explorer-Storage-Pfade werden nicht umgebaut.
+- SAF-Provider-Fähigkeiten müssen zur Laufzeit für den konkret gewählten Container geprüft werden. Ein erfolgreicher Stream-Open allein reicht nicht als Random-Access-Nachweis.
+- Keine Klartext-Staging-Dateien, unverschlüsselten Cache-Dateien oder temporären Medienartefakte für Vault-Daten.
+- Provider ohne nachweisbar geeignete Schreib-/Seek-/Sync-Semantik werden für schreibenden Vault-Betrieb abgelehnt oder zunächst nur in einem ausdrücklich sicheren, eingeschränkten Modus unterstützt.
+- Erstellen/Umbenennen/Ersetzen darf nicht auf `ACTION_CREATE_DOCUMENT`-Duplikatverhalten oder nicht atomare Provideroperationen vertrauen.
+
+### Nächster Spike
+
+1. Separaten, isolierten SAF-Prototyp bauen, der vom Benutzer eine neu erstellte Testdatei über den SAF-Picker erhält.
+2. Für den gewählten Provider Öffnen im benötigten Modus, Seek/Positionierung, Schreiben, Flush/fsync soweit unterstützt, Schließen und erneutes Öffnen mit Byte-für-Byte-Verifikation untersuchen.
+3. Providerfehler, nicht unterstützte Modi, Pipes/Proxy-Deskriptoren und fehlende Synchronisationsgarantien explizit erfassen.
+4. Crash-/Unterbrechungstests erst auf Wegwerf-Testdateien ausführen; niemals eine vorhandene Nutzdatei als Testziel verwenden.
+5. Aus dem Ergebnis eine klare Provider-Kompatibilitätsmatrix und Fail-Closed-Regel ableiten.
+
+### Projektgrenzen
+
+Keine Änderung am bestehenden Explorer, Player, Manifest, Package/Application ID oder Lizenz-/Aktivierungsbereichen. Keine Vault-Produktionsklassen und keine Klartext-Staging-Dateien.
