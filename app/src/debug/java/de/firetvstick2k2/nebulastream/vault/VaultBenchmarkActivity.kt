@@ -163,7 +163,8 @@ class VaultBenchmarkActivity : ComponentActivity() {
                 val line = "RESULT memoryMiB=${candidate.memoryKiB / 1024} iterations=${candidate.iterations} parallelism=1 samples=$SAMPLES medianMs=$median minMs=${sorted.first()} maxMs=${sorted.last()}"
                 lines += line
                 Log.i(TAG, line)
-                progress = (index + 1).toFloat() / candidates.size.toFloat()
+                val nextProgress = (index + 1).toFloat() / candidates.size.toFloat()
+                runOnUiThread { progress = nextProgress }
             }
         } finally {
             password.fill('\u0000')
