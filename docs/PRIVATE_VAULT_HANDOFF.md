@@ -138,3 +138,37 @@
 - [x] Fehlenden Import korrigiert.
 - [ ] Korrigierten Commit durch vollständigen GitHub-Actions-Run prüfen.
 - [ ] Erst nach grünem CI Debug-APK auf dem Samsung SM-S908B installieren und Recovery-Probe mit neu angelegter Wegwerfdatei ausführen.
+
+
+## 32. SAF-Recovery-Probe – reales Geräteergebnis und Bereinigung – 13.12.2026
+
+### GitHub Actions
+- Commit `a9e999a748b592fec4795a3dfb85de3fddafe407` auf `development`: fehlender Import `java.nio.ByteBuffer` in der Debug-Test-Activity korrigiert.
+- Run #918 (ID `49125540778`) vollständig SUCCESS.
+- Erfolgreiche Schritte: Unit-Tests, Android-API-26-Krypto-Kompatibilität, Android-API-36-Krypto-Kompatibilität, Phone-only-Benchmark-APK-Build und Artifact-Upload, signierter Release-Build, Edition-APKs, Metadaten und Release-Publish.
+- Artifact: `nebula-vault-benchmark-918`.
+
+### Reales S22-Ultra-Ergebnis
+- Gerät: Samsung SM-S908B, Android 16 / API 36.
+- Datei: neu angelegte SAF-Wegwerfdatei `nebula-vault-recovery-test.nfault-test`.
+- SAF-Vorprüfung: rwt lesen/schreiben/trunkieren, `force(true)`, schließen und erneutes Öffnen erfolgreich.
+- Alle sieben Szenarien bestanden:
+  1. Objektanhang ohne Commit → Generation 1.
+  2. Manifestanhang ohne Commit → Generation 1.
+  3. Partieller inaktiver Slot → Generation 1.
+  4. Vollständiger Slot vor Rückleseprüfung → Generation 2.
+  5. Beschädigter neuester Slot → Generation 1.
+  6. Beschädigtes neuestes Manifest → Generation 1.
+  7. Kein gültiger Slot → Generation 0, fail closed.
+- Der Benutzer löschte anschließend die ausgewählte Wegwerfdatei ausdrücklich über den UI-Löschbutton. Die UI bestätigte, dass andere Testdateien unverändert blieben.
+
+### Aussagekraft
+- Positiver Funktionsnachweis für die kontrollierten Szenarien auf genau diesem Gerät und dem ausgewählten SAF-Provider.
+- Kein echter Stromausfall, kein abrupt erzwungener Prozessabbruch mitten in einer Provideroperation und kein Beweis für atomare oder physisch dauerhafte Commits.
+- SHA-256 in der Probe ist ausschließlich Test-Korruptionserkennung; keine AEAD-Authentifizierung und keine Verschlüsselung.
+- Keine Produktionsfreigabe des Containerformats oder Storage-Backends.
+
+### Aktueller nächster Schritt
+1. Kryptografie-Spikes und Key-Envelope-Tests gezielt reviewen: Argon2id-Eingabenormalisierung, Parametergrenzen, GCM-Nonce-Regeln, AAD-Binärkodierung und Fehlerverhalten.
+2. Peak-RAM-/Speicherbudget für die auf dem S22 Ultra gemessenen Argon2id-Kandidaten festlegen; kein Kandidat ist bisher als Produktionsparameter freigegeben.
+3. Danach den ersten isolierten, formatversionierten Container-Prototyp planen. Produktionsklassen und Runtime-Abhängigkeiten erst nach bestandenem Review und klarer Freigabe.

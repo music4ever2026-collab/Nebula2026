@@ -549,3 +549,30 @@ Ein erfolgreicher Test auf einem Provider ist keine pauschale Garantie für ande
 ### Status
 
 Bestandsanalyse abgeschlossen; der eigentliche SAF-Prototyp ist noch nicht implementiert. Keine Änderung an Explorer, Player, Manifest, Berechtigungen, Package/Application ID oder Lizenzbereichen. Keine produktiven Vault-Klassen und keine unverschlüsselten Vault-Staging-Dateien.
+
+
+## 25. Reale SAF-Crash-Recovery-Prüfung – Samsung Galaxy S22 Ultra – 13.12.2026
+
+### Ergebnis auf dem Gerät
+- Die Debug-only SAF-Recovery-Probe wurde auf dem Samsung SM-S908B mit einer neu über SAF angelegten Wegwerfdatei `nebula-vault-recovery-test.nfault-test` ausgeführt.
+- Vorprüfung des konkreten ausgewählten Providers: `rwt` (Lesen/Schreiben/Trunkieren), `force(true)`, Schließen und erneutes Öffnen erfolgreich.
+- Alle sieben kontrollierten Recovery-Szenarien bestanden:
+  1. Objektanhang ohne Commit: Generation 1 erwartet/erkannt.
+  2. Manifestanhang ohne Commit: Generation 1 erwartet/erkannt.
+  3. Partieller inaktiver Slot: Generation 1 erwartet/erkannt.
+  4. Vollständiger Slot vor Rückleseprüfung: Generation 2 erwartet/erkannt.
+  5. Beschädigter neuester Slot: Generation 1 erwartet/erkannt.
+  6. Beschädigtes neuestes Manifest: Generation 1 erwartet/erkannt.
+  7. Kein gültiger Slot: Generation 0, fail closed.
+- Anschließend wurde ausschließlich die ausgewählte Wegwerf-Testdatei über „Ausgewählte Testdatei löschen“ gelöscht. Die UI bestätigte, dass andere Testdateien unverändert blieben.
+
+### Aussagekraft und Grenzen
+- Dies bestätigt das beobachtete Verhalten des konkret ausgewählten SAF-Providers auf diesem Gerät für die kontrollierten Operationen.
+- Die Probe führt kontrollierte Fault-Injection aus und schließt anschließend die Deskriptoren; sie simuliert keinen echten Stromausfall und keinen abrupten Prozessabbruch mitten in einer Provider-/Kerneloperation.
+- `force(true)` wurde akzeptiert, beweist aber weder atomare Slot-Updates noch physische Dauerhaftigkeit bei Stromausfall.
+- Die Prüfsummen dienen ausschließlich der Test-Korruptionserkennung. Die Probe enthält keine AEAD-Authentifizierung und keine Verschlüsselung.
+- Die Ergebnisse sind keine allgemeine Garantie für andere SAF-Provider und keine Produktionsfreigabe der Zwei-Slot-Architektur.
+
+### Nächste technische Entscheidung
+- Der konkrete Provider ist ein positiver Kandidat für einen weiterführenden Storage-Prototyp.
+- Vor einer Produktionsentscheidung müssen insbesondere Fehler-/Abbruchverhalten, Persistenzgarantien und sichere Update-Semantik weiter bewertet werden. Falls die benötigten Garantien nicht nachweisbar sind, muss das produktive Backend Änderungen ablehnen oder einen sicheren alternativen Speicherpfad anbieten.
