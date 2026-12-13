@@ -421,3 +421,25 @@ Die Argon2id-Parameter dieses Unit-Tests bleiben absichtlich schwache Smoke-Test
 4. Anschließend SAF-Random-Access, Flush/Sync, Wiederöffnen und Crash-Recovery prototypisch prüfen.
 
 Unverändert: Branch development; main unangetastet; Package/Application ID und geschützte Bereiche unverändert; Tink/Bouncy Castle nur im Test-Classpath.
+
+
+## 21. Opt-in Argon2id-Gerätebenchmark – 13.12.2026
+
+- Neue Instrumentationstestdatei `VaultArgon2BenchmarkTest.kt` (Commit `80d3392`). Sie ist standardmäßig deaktiviert und überspringt sich in normalen GitHub-Actions-Läufen. Aktivierung nur durch explizites Instrumentation-Argument `vaultArgon2Benchmark=true`.
+- Kandidatenmatrix: 16 MiB/2 Iterationen, 32 MiB/2 Iterationen, 64 MiB/2 Iterationen sowie 32 MiB/3 Iterationen; Parallelität 1, zufälliger 16-Byte-Salt, 32-Byte-Ausgabe.
+- Pro Kandidat ein Warm-up und drei Messungen; protokolliert werden Geräte-/API-Metadaten sowie Median, Minimum und Maximum. Passwort und abgeleitete Testschlüssel werden nach Gebrauch im bestmöglichen Rahmen überschrieben; keine Geheimnisse werden geloggt.
+- Harte Grenzen im Benchmark: 16–64 MiB und 1–3 Iterationen. Der Test läuft nur auf ausdrückliche Anforderung und führt keine parallelen KDF-Aufgaben aus.
+- Dies ist ein Messwerkzeug, keine Empfehlung für Produktionsparameter. Emulatorzeiten sind kein Ersatz für reale Geräte. Für die spätere Auswahl sind mindestens ein schwaches Zielgerät und ein aktuelles Gerät sowie Kalt-/Warmmessungen, Temperatur-/Drosselungseffekte und verfügbare RAM-Reserve zu berücksichtigen.
+- Keine Änderung am App-Runtime-Classpath, keine produktive Vault-Implementierung und keine Änderung am Containerformat.
+
+Manueller Aufruf nach Installation der Share-Debug-Testvariante (Paketnamen bei abweichendem Variantensetup prüfen):
+```bash
+adb shell am instrument -w -e vaultArgon2Benchmark true de.firetvstick2k2.nebulastream.test/androidx.test.runner.AndroidJUnitRunner
+```
+Ergebnisse erscheinen im Logcat unter `NebulaVaultKdfBench`.
+
+### Nächste Schritte
+
+1. CI für den neuen Testcommit prüfen; der Benchmark muss im normalen CI übersprungen werden, die übrigen Instrumentationstests müssen weiterhin laufen.
+2. Benchmark später auf echten Android-Geräten mit unterschiedlichen Leistungsklassen ausführen und Messwerte dokumentieren.
+3. Erst anhand dieser Daten, der Bedrohungsannahmen und eines RAM-Budgets KDF-Parameter vorschlagen; keine automatische Übernahme eines Kandidaten.
