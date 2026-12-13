@@ -443,3 +443,37 @@ Ergebnisse erscheinen im Logcat unter `NebulaVaultKdfBench`.
 1. CI für den neuen Testcommit prüfen; der Benchmark muss im normalen CI übersprungen werden, die übrigen Instrumentationstests müssen weiterhin laufen.
 2. Benchmark später auf echten Android-Geräten mit unterschiedlichen Leistungsklassen ausführen und Messwerte dokumentieren.
 3. Erst anhand dieser Daten, der Bedrohungsannahmen und eines RAM-Budgets KDF-Parameter vorschlagen; keine automatische Übernahme eines Kandidaten.
+
+
+## 22. Reales Gerätebenchmark-Ergebnis – Samsung Galaxy S22 Ultra – 13.12.2026
+
+### Gerät und Messdaten
+Der opt-in Benchmark wurde direkt auf einem Samsung SM-S908B (Galaxy S22 Ultra), Android 16 / API 36, 8 Prozessoren, ausgeführt. ABIs: arm64-v8a, armeabi-v7a, armeabi.
+
+Zwei Durchläufe mit jeweils einem Warm-up und drei Samples je Kandidat:
+
+| Argon2id-Kandidat (Parallelität 1) | Chrome (3 Seiten), Explorer und ChatGPT geöffnet | Apps vorher beendet |
+|---|---:|---:|
+| 16 MiB / 2 Iterationen | Median 246 ms; Min 227; Max 292 | Median 179 ms; Min 178; Max 189 |
+| 32 MiB / 2 Iterationen | Median 387 ms; Min 375; Max 426 | Median 426 ms; Min 414; Max 431 |
+| 64 MiB / 2 Iterationen | Median 880 ms; Min 834; Max 885 | Median 869 ms; Min 851; Max 884 |
+| 32 MiB / 3 Iterationen | Median 613 ms; Min 605; Max 620 | Median 616 ms; Min 606; Max 620 |
+
+### Einordnung und vorläufige Kandidaten
+- Auf diesem S22 Ultra lagen 64 MiB/2 bei ungefähr 0,87–0,88 Sekunden und 32 MiB/3 bei ungefähr 0,61–0,62 Sekunden.
+- Das Beenden der Hintergrund-Apps führte nicht zu einer gleichmäßigen Beschleunigung. CPU-Takt, Temperatur, Scheduling, Speicherverwaltung und Messrauschen können die Werte beeinflussen.
+- Zwei Durchläufe mit je drei Samples sind erste reale Gerätedaten, keine statistisch abschließende Leistungscharakterisierung.
+- Vorläufiger Favorit zur weiteren Prüfung: Argon2id 64 MiB / 2 Iterationen / Parallelität 1. Vorläufige Alternative: 32 MiB / 3 Iterationen / Parallelität 1.
+- Keine Produktionsparameter sind hiermit festgelegt oder freigegeben.
+
+### Noch offene Sicherheitsentscheidungen
+1. Festes RAM-Budget und sichere Grenzen für KDF-Headerwerte bestimmen, bevor Speicher allokiert wird.
+2. Schwächere Android-Geräte und Geräte mit knappem freien RAM berücksichtigen.
+3. Offline-Passwortangriffsszenario, Benutzerkennwortqualität und gewünschte Entsperrzeit gemeinsam bewerten.
+4. Keine stille automatische KDF-Absenkung bei Speichermangel oder langsamen Geräten. Fehler klar melden; alternative Profile nur ausdrücklich versioniert und vorab festgelegt zulassen.
+5. Keine endgültige KDF-Freigabe ohne Review der konkreten Argon2id-Implementierung, Parametergrenzen und Containerheader-Spezifikation.
+
+### CI-Bestätigung
+GitHub Actions Run #898 (ID 49045628873, Commit 9ccd7ccd806bd7e845359e7c8812e262424e958f) SUCCESS. Unit-Tests, API-26-/API-36-Kryptotests, separater Phone-only-Benchmark-APK-Build und Artifact-Upload sowie signierter Release-Build und Release-Publish waren erfolgreich.
+
+Das Benchmark-Ergebnis validiert nur die Mess-App und Kandidatenlaufzeiten auf diesem konkreten Gerät. Es ist keine Produktionsfreigabe für Argon2id-Parameter oder Vault-Kryptografie.
