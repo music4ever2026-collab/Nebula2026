@@ -123,3 +123,18 @@
 - [ ] Probe auf dem Samsung SM-S908B mit neu angelegter Wegwerfdatei ausführen.
 - [ ] Ergebnis-Screenshot/Report auswerten und tatsächliche Providerbeobachtungen dokumentieren.
 - [ ] Erst danach Storage-Entscheidung treffen; bei unzuverlässigem Provider fail closed.
+
+
+## 31. SAF-Recovery-Probe – CI-Compilefehler und Korrektur – 13.12.2026
+
+- Run #917 (ID 49125168675, Commit a0c3daf9aa4da354f2c86179439c530cfab218e0) ist fehlgeschlagen.
+- Ursache laut Kotlin-Compiler: In `VaultStorageTestActivity.kt` fehlte der Import `java.nio.ByteBuffer`. Die Folgefehler bei `hasRemaining()` und numerischen Vergleichen waren Folge des nicht aufgelösten Typs.
+- Der Job „Run unit tests“ schlug bereits beim Kompilieren der Debug-Varianten fehl. API-26-/API-36-Kompatibilitätstests, Debug-APK, Release-Build und Publish-Schritte wurden deshalb übersprungen.
+- Korrektur: fehlenden `java.nio.ByteBuffer`-Import ergänzt. Keine Änderung an der Recovery-Logik, dem Debug-Manifest oder Produktionscode.
+- Der Fehler wurde aus den vollständigen GitHub-Actions-Joblogs abgeleitet; kein Lauf auf dem Android-Gerät hat stattgefunden.
+
+### Status
+- [x] Compile-Ursache identifiziert.
+- [x] Fehlenden Import korrigiert.
+- [ ] Korrigierten Commit durch vollständigen GitHub-Actions-Run prüfen.
+- [ ] Erst nach grünem CI Debug-APK auf dem Samsung SM-S908B installieren und Recovery-Probe mit neu angelegter Wegwerfdatei ausführen.
