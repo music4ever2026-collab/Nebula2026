@@ -74,6 +74,18 @@ jobs:
           disable-animations: true
           script: gradle --no-daemon connectedShareDebugAndroidTest
 
+      - name: Build phone-only Vault benchmark APK
+        run: gradle --no-daemon --stacktrace assemblePersonalDebug
+
+      - name: Upload phone-only Vault benchmark APK
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nebula-vault-benchmark-${{ github.run_number }}
+          path: app/build/outputs/apk/personal/debug/app-personal-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Prepare release signing key
         if: github.event_name != 'pull_request'
         env:
