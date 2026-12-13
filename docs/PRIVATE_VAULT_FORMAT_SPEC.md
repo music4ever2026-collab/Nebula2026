@@ -510,3 +510,42 @@ GitHub Actions Run #902 (ID 49047257172, Commit f9b0128ecb5301c41d35d6b51c5cb7c2
 2. SAF-Provider-Fähigkeiten für Random Access, positioniertes Schreiben, Flush/Sync und Reopen prototypisch prüfen.
 3. Crash-Recovery/Commit-Slots mit gezielter Unterbrechung testen.
 4. Erst danach Format und Produktionsparameter finalisieren; bis dahin keine Vault-Kryptografie in den App-Runtime-Classpath aufnehmen.
+
+
+## 24. SAF-Storage-Prüfung und Random-Access-Anforderungen – 13.12.2026
+
+### Bestandscode-Review
+
+Geprüfte Dateien auf `development`:
+
+- `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt` – SHA `50e7b0887201ca2fb668ebb981f205c3df7f4c98`.
+- `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerArchive.kt` – SHA `c1e8117332d0b351afdb0eb2a514412a0cb42e7a`.
+- `app/src/main/AndroidManifest.xml` – SHA `5064381ea30d830a6e17fc3db19b81c6959410f0`.
+
+Der Explorer verwendet `OpenDocumentTree`, persistierbare Tree-URI-Berechtigungen, `ContentResolver`-Streams und `DocumentsContract` für Erstellen, Umbenennen und Löschen. Daraus folgt keine allgemeine Garantie für positioniertes Lesen/Schreiben, Seek, Flush/fsync oder atomare Aktualisierung eines Dokuments durch beliebige SAF-Provider.
+
+Die Archivimplementierung verwendet für Formate mit Random-Access-Anforderung temporäre Dateien im App-Cache. Dieses Vorgehen darf für Vault-Klartext ausdrücklich nicht übernommen werden. Vault-Daten und Medien dürfen nicht unverschlüsselt in Cache-/Staging-Dateien geschrieben werden.
+
+### Architekturfolgen
+
+- Eigenständiger Vault-Storage-Adapter statt Umbau des bestehenden Explorers.
+- SAF-Provider-Fähigkeiten werden pro ausgewähltem Dokument/Provider geprüft; Stream-Öffnung allein ist kein ausreichender Nachweis.
+- Schreiben nur, wenn die für das Containerformat notwendigen Operationen und deren Fehlerverhalten nachweisbar funktionieren. Sonst fail closed.
+- Keine Annahme, dass ein SAF-Create-/Rename-Vorgang atomar ist oder ein bestehendes Dokument sicher überschreibt.
+- Vorhandene Container werden bei Capability-Tests niemals verändert. Nur neu angelegte Wegwerf-Testdateien verwenden.
+
+### Geplanter SAF-Spike
+
+Auf einer vom Benutzer über SAF ausgewählten Testdatei prüfen:
+
+1. benötigten Read/Write-Modus öffnen und tatsächliche Deskriptor-/Stream-Eigenschaften erkennen;
+2. definierte Bytebereiche schreiben und Positionierung/Seek prüfen;
+3. Flush sowie fsync/synchronisierte Persistenz soweit Provider und Android-Deskriptor dies unterstützen untersuchen;
+4. schließen, erneut öffnen und Inhalt vollständig vergleichen;
+5. Verhalten bei verweigertem Modus, nicht seekbarem Deskriptor, Providerfehler und unterbrochenem Schreibvorgang dokumentieren.
+
+Ein erfolgreicher Test auf einem Provider ist keine pauschale Garantie für andere Provider. Der konkrete Speicherort des Benutzers muss daher beim Anlegen des Vaults geprüft werden.
+
+### Status
+
+Bestandsanalyse abgeschlossen; der eigentliche SAF-Prototyp ist noch nicht implementiert. Keine Änderung an Explorer, Player, Manifest, Berechtigungen, Package/Application ID oder Lizenzbereichen. Keine produktiven Vault-Klassen und keine unverschlüsselten Vault-Staging-Dateien.
