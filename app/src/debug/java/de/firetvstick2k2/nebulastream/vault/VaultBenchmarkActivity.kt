@@ -129,7 +129,8 @@ class VaultBenchmarkActivity : ComponentActivity() {
             Candidate(16 * 1024, 2),
             Candidate(32 * 1024, 2),
             Candidate(64 * 1024, 2),
-            Candidate(32 * 1024, 3)
+            Candidate(32 * 1024, 3),
+            Candidate(64 * 1024, 3, 4)
         )
         val lines = mutableListOf(
             "NEBULA Vault – Argon2id-Gerätebenchmark",
@@ -160,7 +161,7 @@ class VaultBenchmarkActivity : ComponentActivity() {
                 }
                 val sorted = timings.sorted()
                 val median = sorted[sorted.size / 2]
-                val line = "RESULT memoryMiB=${candidate.memoryKiB / 1024} iterations=${candidate.iterations} parallelism=1 samples=$SAMPLES medianMs=$median minMs=${sorted.first()} maxMs=${sorted.last()}"
+                val line = "RESULT memoryMiB=${candidate.memoryKiB / 1024} iterations=${candidate.iterations} parallelism=${candidate.parallelism} samples=$SAMPLES medianMs=$median minMs=${sorted.first()} maxMs=${sorted.last()}"
                 lines += line
                 Log.i(TAG, line)
                 val nextProgress = (index + 1).toFloat() / candidates.size.toFloat()
@@ -175,11 +176,12 @@ class VaultBenchmarkActivity : ComponentActivity() {
     private fun derive(password: CharArray, salt: ByteArray, candidate: Candidate): ByteArray {
         require(candidate.memoryKiB in MIN_MEMORY_KIB..MAX_MEMORY_KIB)
         require(candidate.iterations in MIN_ITERATIONS..MAX_ITERATIONS)
+        require(candidate.parallelism in MIN_PARALLELISM..MAX_PARALLELISM)
         val builder = Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
             .withVersion(Argon2Parameters.ARGON2_VERSION_13)
             .withIterations(candidate.iterations)
             .withMemoryAsKB(candidate.memoryKiB)
-            .withParallelism(1)
+            .withParallelism(candidate.parallelism)
             .withSalt(salt.copyOf())
         val parameters = builder.build()
         return try {
@@ -192,7 +194,7 @@ class VaultBenchmarkActivity : ComponentActivity() {
         }
     }
 
-    private data class Candidate(val memoryKiB: Int, val iterations: Int)
+    private data class Candidate(val memoryKiB: Int, val iterations: Int, val parallelism: Int = 1)
 
     private companion object {
         const val TAG = "NebulaVaultKdfBench"
@@ -202,5 +204,7 @@ class VaultBenchmarkActivity : ComponentActivity() {
         const val MAX_MEMORY_KIB = 64 * 1024
         const val MIN_ITERATIONS = 1
         const val MAX_ITERATIONS = 3
+        const val MIN_PARALLELISM = 1
+        const val MAX_PARALLELISM = 4
     }
 }
