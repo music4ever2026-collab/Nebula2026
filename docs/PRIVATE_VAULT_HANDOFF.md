@@ -96,3 +96,30 @@
 - [ ] Probe auf dem Samsung SM-S908B mit neu angelegter Wegwerfdatei ausführen.
 - [ ] Ergebnisse und Grenzen dokumentieren.
 - [ ] Erst danach Storage-Entscheidung treffen; bei unzuverlässigem Provider fail closed.
+
+
+## 30. Android-/SAF-Crash-Recovery-Probe implementiert – 13.12.2026
+
+### Debug-Implementierung
+- Neuer Helper: `app/src/debug/java/de/firetvstick2k2/nebulastream/vault/VaultSafRecoveryProbe.kt`.
+- Die bestehende Debug-Speichertest-Activity bietet jetzt zusätzlich „Crash-Recovery-Dummy starten“ an.
+- Der Recovery-Lauf fordert über `ACTION_CREATE_DOCUMENT` eine neu angelegte Datei `nebula-vault-recovery-test.nfault-test` an. Es wird ausschließlich die zurückgegebene URI verwendet.
+- Keine Suche nach Dateinamen, kein Öffnen vorhandener Dateien, keine automatische Löschung. Die ausgewählte Wegwerfdatei bleibt für die Ergebnisprüfung erhalten und kann nur über den bestehenden expliziten Löschbutton entfernt werden.
+- Vorprüfung verlangt, dass SAF-Modus `rwt` die Wegwerfdatei tatsächlich trunciert; anschließend wird erneutes Öffnen und Bytevergleich geprüft. Bei fehlender Unterstützung wird fail closed abgebrochen.
+- Die Probe führt sieben Szenarien auf derselben Wegwerfdatei aus. Vor jedem Szenario wird nur diese URI neu initialisiert, Baseline Generation 1 geschrieben und nach Schließen/frischem Öffnen verifiziert.
+- Szenarien: Objektanhang ohne Commit, Manifestanhang ohne Commit, partieller inaktiver Slot, vollständiger Slot vor Rückleseprüfung, beschädigter neuester Slot, beschädigtes neuestes Manifest und kein gültiger Slot.
+- Recovery validiert Slot-Magic/Version, Slot-Prüfsumme, Manifestbereich, Manifest-SHA-256 und Generation. SHA-256 ist hier ausschließlich Test-Korruptionserkennung und keine Authentifizierung oder Produktions-Kryptografie.
+- Debug-Activity und Debug-Manifest bleiben im Debug-Source-Set; keine Produktions-Vault-Klassen, keine Release-Berechtigungen, keine Runtime-Kryptobibliotheken und keine Änderungen an Explorer/Player.
+
+### Aussagekraft / Grenzen
+- Der Test erzeugt kontrollierte unvollständige Schreibzustände und schließt anschließend Deskriptoren, bevor die Datei frisch geöffnet und Recovery geprüft wird.
+- Das ist keine echte Prozessbeendigung mitten in einer Provideroperation, kein echter Stromausfall und kein Beweis für physische Dauerhaftigkeit oder Atomizität.
+- Das Modell ist ein technischer Spike auf dem konkreten ausgewählten SAF-Provider. Es gibt keine allgemeine Garantie für andere Anbieter oder Geräte.
+- Ein grüner Lauf ist keine Produktionsfreigabe für die Commit-Slot-Architektur oder das Vault-Format.
+
+### Status
+- [x] SAF-Recovery-Probe im Debug-Build implementiert.
+- [ ] CI-Build und Tests prüfen.
+- [ ] Probe auf dem Samsung SM-S908B mit neu angelegter Wegwerfdatei ausführen.
+- [ ] Ergebnis-Screenshot/Report auswerten und tatsächliche Providerbeobachtungen dokumentieren.
+- [ ] Erst danach Storage-Entscheidung treffen; bei unzuverlässigem Provider fail closed.
