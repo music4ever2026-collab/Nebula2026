@@ -450,3 +450,47 @@ Parallelität jeweils 1. Diese Werte sind Messkandidaten, keine Produktionsparam
 - Branch development only; main unverändert.
 - Package/Application ID und geschützte Bereiche unverändert.
 - Tink und Bouncy Castle bleiben außerhalb der App-Runtime, bis die Sicherheitsprüfung die Einbindung freigibt.
+
+
+## 24. RFC-9106-Argon2id-Profil auf dem Galaxy S22 Ultra – 13.12.2026
+
+### Fünfter Messkandidat
+
+- Gerät: Samsung SM-S908B (Galaxy S22 Ultra), Android 16 / API 36, 8 Prozessoren; ABIs arm64-v8a, armeabi-v7a, armeabi.
+- Neu hinzugefügter Kandidat: Argon2id 64 MiB / 3 Iterationen / Parallelität 4 (RFC-9106-Speicherprofil).
+- Messung: ein Warm-up und drei Samples; Median 1.393 ms, Minimum 1.343 ms, Maximum 1.456 ms.
+- Vollständige aktuelle Messmatrix:
+
+| Profil (MiB / Iterationen / Parallelität) | Median | Min–Max |
+|---|---:|---:|
+| 16 / 2 / 1 | 279 ms | 266–312 ms |
+| 32 / 2 / 1 | 443 ms | 417–455 ms |
+| 64 / 2 / 1 | 912 ms | 909–929 ms |
+| 32 / 3 / 1 | 651 ms | 640–701 ms |
+| 64 / 3 / 4 | 1.393 ms | 1.343–1.456 ms |
+
+### Einordnung und Nutzerentscheidung
+
+- Der RFC-9106-Kandidat benötigt auf dem S22 Ultra rund 1,4 Sekunden. Die drei Messungen liegen relativ eng beieinander; das ist ein positives erstes Laufzeitsignal auf diesem Gerät.
+- Die Werte sind ein einzelner weiterer Messdurchlauf und keine statistisch vollständige Gerätecharakterisierung.
+- Der Benutzer hat klargestellt, dass Vault ausschließlich für den persönlichen Gebrauch vorgesehen ist. Primäres Referenzgerät ist das Galaxy S22 Ultra; als mögliches zukünftiges Gerät wurde das Galaxy S26 Ultra genannt.
+- Daher muss keine breite Gerätepalette optimiert werden. Priorität haben Schutz, zuverlässige Wiederherstellung und komfortable Bedienung auf den eigenen Geräten. Das S26 Ultra kann bei einem späteren Wechsel separat vermessen werden.
+- 64 MiB / 3 / 4 bleibt ein ernsthafter Kandidat, aber noch keine endgültige Produktionsentscheidung. Vor Freigabe müssen insbesondere RAM-Spitzenlast, Implementierungsparameter, Eingabegrenzen und Fehlerverhalten geprüft werden. Keine automatische KDF-Absenkung.
+
+### CI
+
+- GitHub Actions Run #902, ID 49047257172, Commit f9b0128ecb5301c41d35d6b51c5cb7c2c70b7381: SUCCESS.
+- Erfolgreich: Unit-Tests, Android-Krypto-Kompatibilität API 26 und API 36, Phone-only-Benchmark-APK-Build und Artifact-Upload, signierter Release-Build, Edition-APKs, Release-Metadaten und Release-Publish.
+- Artifact: `nebula-vault-benchmark-902`, gültig bis 20.12.2026.
+
+### Nächste Schritte
+
+1. KDF-Speicherbudget und harte Headerparameter-Grenzen festlegen; die 64-MiB-/3-/4-Konfiguration auf realistische Peak-RAM-Anforderungen prüfen.
+2. Danach SAF-Random-Access-/Flush-/Sync-Prototyp und Crash-Recovery fortsetzen.
+3. Erst nach Sicherheitsreview Produktionsformat und Laufzeitabhängigkeiten freigeben.
+
+### Projektgrenzen
+
+- Ausschließlich Branch development; main bleibt unverändert.
+- Keine produktiven Vault-Klassen und keine Vault-Kryptografie im App-Runtime-Classpath.
+- Package/Application ID und geschützte Lizenz-/Aktivierungsbereiche unverändert.
