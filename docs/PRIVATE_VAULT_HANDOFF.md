@@ -350,3 +350,28 @@ Der Testadapter delegiert AES-GCM an JCA; er implementiert keine eigene AES-/GCM
 - Package Name/Application ID unverändert.
 - Keine produktiven Vault-Klassen, keine Manifeständerungen, keine Vault-Kryptografie im App-Runtime-Classpath.
 - Bestehender Explorer, normaler Player und geschützte Lizenz-/Aktivierungsbereiche bleiben unverändert.
+
+
+## 21. Opt-in Argon2id-Gerätebenchmark – 13.12.2026
+
+### Erledigt
+
+- Neue Instrumentationstestdatei `app/src/androidTest/java/de/firetvstick2k2/nebulastream/vault/VaultArgon2BenchmarkTest.kt` in Commit `80d3392`.
+- Benchmark läuft nur mit explizitem Argument `vaultArgon2Benchmark=true`; normale CI-Läufe überspringen ihn regulär.
+- Kandidaten: 16 MiB/2 Iterationen, 32 MiB/2 Iterationen, 64 MiB/2 Iterationen, 32 MiB/3 Iterationen; Parallelität 1.
+- Ein Warm-up plus drei Messungen je Kandidat; Ausgabe enthält API, Gerätekennung, ABI/Prozessoranzahl und Median/Min/Max-Zeit. Keine Passwörter oder Schlüssel werden geloggt.
+- Eingaben sind auf 16–64 MiB und 1–3 Iterationen begrenzt. Das sind ausschließlich Messkandidaten, keine Produktionsparameter.
+- Dokumentation enthält einen adb-Aufruf und den Logcat-Tag `NebulaVaultKdfBench`.
+
+### Noch zu prüfen
+
+1. GitHub Actions für den neuen Commit vollständig prüfen.
+2. Sicherstellen, dass der opt-in Benchmark in regulären CI-Läufen übersprungen wird und keine anderen Android-Tests blockiert.
+3. Benchmark später auf echten Geräten ausführen; Emulatorwerte reichen nicht für die Produktionsentscheidung.
+4. Geräteklasse, RAM-Reserve, Temperatur/Drosselung und Kalt-/Warmmessungen bei der Bewertung berücksichtigen.
+
+### Projektgrenzen
+
+- Branch development only; main unverändert.
+- Keine Runtime-Kryptobibliotheken, keine produktiven Vault-Klassen, keine Änderung an Package/Application ID oder geschützten Bereichen.
+- Keine Produktions-KDF-Parameter festlegen, bevor echte Gerätedaten und ein dokumentiertes Sicherheitsreview vorliegen.
