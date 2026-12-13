@@ -412,3 +412,41 @@ Der Testadapter delegiert AES-GCM an JCA; er implementiert keine eigene AES-/GCM
 - Nur die Debug-Variante erhält `.vaultbench` als Application-ID-Suffix.
 - Keine produktiven Vault-Klassen, keine Änderungen an Manifest-Berechtigungen, Explorer, Player oder geschützten Lizenz-/Aktivierungsbereichen.
 - Die bisherige adb-Instrumentation-Benchmarkdatei bleibt als opt-in CI-/Entwicklerprüfung bestehen.
+
+
+## 23. Reales Argon2id-Benchmark-Ergebnis – Samsung Galaxy S22 Ultra – 13.12.2026
+
+### Gerät und Testbedingungen
+- Gerät: Samsung SM-S908B (Galaxy S22 Ultra), Android 16 / API 36.
+- ABIs: arm64-v8a, armeabi-v7a, armeabi; 8 Prozessoren.
+- Durchlauf A: Chrome mit drei geöffneten Seiten, NEBULA Explorer und ChatGPT waren nebenbei geöffnet.
+- Durchlauf B: Hintergrund-Apps wurden vorher beendet.
+- Je Kandidat: ein Warm-up und drei Messungen; Zeiten in Millisekunden.
+
+### Messergebnisse
+
+| Kandidat | Apps nebenbei geöffnet | Apps beendet |
+|---|---:|---:|
+| 16 MiB / 2 Iterationen | 246 (227–292) | 179 (178–189) |
+| 32 MiB / 2 Iterationen | 387 (375–426) | 426 (414–431) |
+| 64 MiB / 2 Iterationen | 880 (834–885) | 869 (851–884) |
+| 32 MiB / 3 Iterationen | 613 (605–620) | 616 (606–620) |
+
+Parallelität jeweils 1. Diese Werte sind Messkandidaten, keine Produktionsparameter.
+
+### Bewertung und vorläufige Entscheidung
+- Hintergrund-Apps beeinflussten die Kandidaten nicht einheitlich. 64 MiB/2 und 32 MiB/3 blieben nahezu konstant; 32 MiB/2 war im zweiten Durchlauf etwas langsamer.
+- CPU-Takt, Temperatur, Scheduling, Speicherverwaltung und Messrauschen können die Werte beeinflussen. Zwei Durchläufe mit je drei Samples reichen nicht für eine statistisch belastbare Charakterisierung.
+- Vorläufiger Favorit für weitere Sicherheits- und Kompatibilitätsprüfung: 64 MiB / 2 Iterationen / Parallelität 1 (Median 869–880 ms).
+- Alternative: 32 MiB / 3 Iterationen / Parallelität 1 (Median 613–616 ms).
+- Beide Kandidaten bleiben unverbindlich. RAM-Budget, KDF-Parametergrenzen, Schwachgeräte-Kompatibilität, thermische Dauerlast und Offline-Angriffsmodell müssen vor einer Produktionsfreigabe bewertet werden. Keine stille automatische KDF-Absenkung.
+
+### CI und nächster Arbeitsschritt
+- GitHub Actions Run #898, ID 49045628873, Commit 9ccd7ccd806bd7e845359e7c8812e262424e958f: SUCCESS.
+- Erfolgreich: Unit-Tests, Android-Krypto-Kompatibilität API 26 und API 36, Phone-only-Benchmark-APK und Artifact-Upload, signierter Release-Build, Edition-APKs und Release-Publish.
+- Nächster Schwerpunkt: KDF-Sicherheits-/RAM-Budget und Header-Grenzen spezifizieren; anschließend SAF-Random-Access-/Flush-/Sync-Prototyp und Crash-Recovery fortsetzen.
+
+### Projektgrenzen
+- Branch development only; main unverändert.
+- Package/Application ID und geschützte Bereiche unverändert.
+- Tink und Bouncy Castle bleiben außerhalb der App-Runtime, bis die Sicherheitsprüfung die Einbindung freigibt.
