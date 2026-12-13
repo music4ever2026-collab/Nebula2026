@@ -16,6 +16,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.nio.CharBuffer
+import java.nio.charset.CodingErrorAction
+import java.text.Normalizer
 import java.security.GeneralSecurityException
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -197,6 +200,87 @@ class VaultKeyEnvelopeSpikeTest {
         }
     }
 
+    @Test
+    fun passwordNfcNormalizationProducesIdenticalUtf8Bytes() {
+        val composed = "caf\u00e9".toCharArray()
+        val decomposed = "cafe\u0301".toCharArray()
+        val first = VaultKdfInputPolicySpike.normalizeAndEncode(composed)
+        val second = VaultKdfInputPolicySpike.normalizeAndEncode(decomposed)
+        try {
+            assertArrayEquals(first, second)
+            assertArrayEquals("caf\u00e9".toByteArray(Charsets.UTF_8), first)
+        } finally {
+            composed.fill('\u0000')
+            decomposed.fill('\u0000')
+            first.fill(0)
+            second.fill(0)
+        }
+    }
+
+    @Test
+    fun passwordUtf8EncoderRejectsUnpairedSurrogates() {
+        val malformed = charArrayOf('x', '\uD800', 'y')
+        try {
+            val failure = runCatching {
+                VaultKdfInputPolicySpike.normalizeAndEncode(malformed)
+            }.exceptionOrNull()
+            assertNotNull("Malformed UTF-16 must not be silently replaced", failure)
+        } finally {
+            malformed.fill('\u0000')
+        }
+    }
+
+    @Test
+    fun argon2idHeaderPolicyAcceptsOnlyBoundedParametersWithoutDeriving() {
+        val valid = VaultKdfInputPolicySpike.Parameters(
+            version = 0x13,
+            memoryKiB = 64 * 1024,
+            iterations = 3,
+            parallelism = 4,
+            saltLength = 16
+        )
+        VaultKdfInputPolicySpike.validate(valid)
+
+        val invalid = listOf(
+            valid.copy(version = 0x10),
+            valid.copy(memoryKiB = 8191),
+            valid.copy(memoryKiB = 128 * 1024 + 1),
+            valid.copy(iterations = 0),
+            valid.copy(iterations = 11),
+            valid.copy(parallelism = 0),
+            valid.copy(parallelism = 5),
+            valid.copy(saltLength = 15),
+            valid.copy(saltLength = 65),
+            valid.copy(memoryKiB = 8 * 1024, parallelism = 4)
+        )
+        invalid.forEach { candidate ->
+            val failure = runCatching {
+                VaultKdfInputPolicySpike.validate(candidate)
+            }.exceptionOrNull()
+            assertNotNull("Out-of-policy KDF header must be rejected: $candidate", failure)
+        }
+    }
+
+    @Test
+    fun argon2idHeaderPolicyAcceptsDocumentedBoundaryValues() {
+        val minimum = VaultKdfInputPolicySpike.Parameters(
+            version = 0x13,
+            memoryKiB = 8 * 1024,
+            iterations = 1,
+            parallelism = 1,
+            saltLength = 16
+        )
+        val maximum = VaultKdfInputPolicySpike.Parameters(
+            version = 0x13,
+            memoryKiB = 128 * 1024,
+            iterations = 10,
+            parallelism = 4,
+            saltLength = 64
+        )
+        VaultKdfInputPolicySpike.validate(minimum)
+        VaultKdfInputPolicySpike.validate(maximum)
+    }
+
     private fun serializeEncryptedKeyset(keyset: KeysetHandle, aead: Aead): ByteArray =
         ByteArrayOutputStream().use { output ->
             keyset.write(JsonKeysetWriter.withOutputStream(output), aead)
@@ -286,4 +370,56 @@ class VaultKeyEnvelopeSpikeTest {
             return cipher.doFinal(encrypted)
         }
     }
+}
+
+
+/**
+ * Test-only input and header policy spike. Bounds are defensive review candidates,
+ * not approved production format parameters. Validation performs no KDF allocation.
+ */
+internal object VaultKdfInputPolicySpike {
+    data class Parameters(
+        val version: Int,
+        val memoryKiB: Int,
+        val iterations: Int,
+        val parallelism: Int,
+        val saltLength: Int
+    )
+
+    fun normalizeAndEncode(password: CharArray): ByteArray {
+        val normalized = Normalizer.normalize(CharBuffer.wrap(password), Normalizer.Form.NFC)
+        val encoder = Charsets.UTF_8.newEncoder()
+            .onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT)
+        val encoded = encoder.encode(CharBuffer.wrap(normalized))
+        return ByteArray(encoded.remaining()).also(encoded::get)
+    }
+
+    fun validate(parameters: Parameters) {
+        require(parameters.version == 0x13) { "Unsupported Argon2 version" }
+        require(parameters.memoryKiB in MIN_MEMORY_KIB..MAX_MEMORY_KIB) {
+            "Argon2 memory is outside the defensive policy bounds"
+        }
+        require(parameters.iterations in MIN_ITERATIONS..MAX_ITERATIONS) {
+            "Argon2 iterations are outside the defensive policy bounds"
+        }
+        require(parameters.parallelism in MIN_PARALLELISM..MAX_PARALLELISM) {
+            "Argon2 parallelism is outside the defensive policy bounds"
+        }
+        require(parameters.saltLength in MIN_SALT_BYTES..MAX_SALT_BYTES) {
+            "Argon2 salt length is outside the defensive policy bounds"
+        }
+        require(parameters.memoryKiB >= 8 * parameters.parallelism) {
+            "Argon2 memory is below the algorithmic minimum for parallelism"
+        }
+    }
+
+    private const val MIN_MEMORY_KIB = 8 * 1024
+    private const val MAX_MEMORY_KIB = 128 * 1024
+    private const val MIN_ITERATIONS = 1
+    private const val MAX_ITERATIONS = 10
+    private const val MIN_PARALLELISM = 1
+    private const val MAX_PARALLELISM = 4
+    private const val MIN_SALT_BYTES = 16
+    private const val MAX_SALT_BYTES = 64
 }
