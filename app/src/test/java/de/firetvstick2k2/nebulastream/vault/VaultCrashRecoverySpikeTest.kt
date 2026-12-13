@@ -195,7 +195,8 @@ class VaultCrashRecoverySpikeTest {
                 for (slot in valid) {
                     val record = readRecord(channel, slot.manifestOffset, slot.manifestLength) ?: continue
                     if (!sha256(record).contentEquals(slot.manifestDigest)) continue
-                    return String(decodeRecord(record), Charsets.UTF_8)
+                    val payload = decodeRecord(record) ?: continue
+                    return String(payload, Charsets.UTF_8)
                 }
             }
             throw IllegalStateException("No valid committed manifest; refusing empty-vault recovery")
