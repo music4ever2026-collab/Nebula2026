@@ -375,3 +375,40 @@ Der Testadapter delegiert AES-GCM an JCA; er implementiert keine eigene AES-/GCM
 - Branch development only; main unverändert.
 - Keine Runtime-Kryptobibliotheken, keine produktiven Vault-Klassen, keine Änderung an Package/Application ID oder geschützten Bereichen.
 - Keine Produktions-KDF-Parameter festlegen, bevor echte Gerätedaten und ein dokumentiertes Sicherheitsreview vorliegen.
+
+## 22. Handy-only Argon2id-Benchmark – 13.12.2026
+
+### Umsetzung begonnen
+
+- Da der Benutzer aktuell ausschließlich ein Android-Handy und keinen PC-Zugriff hat, wird der bisherigen adb-/Instrumentation-Benchmark durch eine direkt startbare, separate Debug-Test-App ergänzt.
+- Neue Debug-Activity: `app/src/debug/java/de/firetvstick2k2/nebulastream/vault/VaultBenchmarkActivity.kt`.
+- Debug-Manifest ergänzt: `app/src/debug/AndroidManifest.xml`; die Testoberfläche erscheint als eigener Launcher-Eintrag „NEBULA Vault-Test“.
+- Die Debug-Variante erhält die Application-ID-Endung `.vaultbench`. Dadurch wird die normale signierte NEBULA-App nicht überschrieben; beide Installationen können nebeneinander bestehen.
+- Bouncy Castle 1.87 wird ausschließlich über `debugImplementation` eingebunden. Release-APK und normale NEBULA-Laufzeit erhalten dadurch keine neue Vault-Kryptobibliothek.
+- Die Testoberfläche misst dieselben vier Kandidaten (16 MiB/2, 32 MiB/2, 64 MiB/2, 32 MiB/3), jeweils ein Warm-up und drei Messungen. Gerät, Android-Version, ABI sowie Median/Min/Max werden angezeigt; Messwerte können in die Zwischenablage kopiert werden.
+- Es werden keine Dateien angelegt, kein Vault-Container erstellt und keine Kennwörter/Schlüssel protokolliert oder gespeichert. Das verwendete Kennwort ist ein festes Benchmark-Testkennwort; alle abgeleiteten Testwerte werden nach der Messung verworfen.
+- Der Test ist ausdrücklich keine Produktions-KDF-Freigabe. Kandidatenwerte bleiben Messwerte und werden erst nach Bewertung realer Gerätedaten und Sicherheitsreview diskutiert.
+
+### Build-/Verteilungsweg
+
+- Workflow `.github/workflows/android.yml` baut zusätzlich `assemblePersonalDebug`.
+- Bei Push-Läufen wird `app/build/outputs/apk/personal/debug/app-personal-debug.apk` als GitHub Actions Artifact `nebula-vault-benchmark-<Runnummer>` für 14 Tage hochgeladen.
+- Das Benchmark-APK wird nicht als NEBULA-Release veröffentlicht und ersetzt keines der beiden normalen Release-APKs.
+- Nach erfolgreichem Run muss das Artifact separat geladen und auf dem Handy installiert werden. Android kann die Installation aus der Download-Quelle bestätigen lassen.
+- Anschließend im App-Drawer den separaten Eintrag „NEBULA Vault-Test“ öffnen, Benchmark starten und nach Abschluss „Messwerte kopieren“ verwenden.
+
+### Noch offen / Prüfpflicht
+
+1. Den durch die letzten Commits ausgelösten GitHub-Actions-Lauf vollständig prüfen; insbesondere Unit-Tests, API-26/API-36-Tests, Debug-Benchmark-APK, signierte Release-APKs und Release-Publish.
+2. Prüfen, dass das Debug-APK tatsächlich als Artifact vorhanden ist und die normale Release-Application-ID unverändert bleibt.
+3. APK erst nach erfolgreichem Build an den Benutzer geben; Installationsanleitung anhand des tatsächlichen Artifact-Namens/Run-Links liefern.
+4. Benutzer führt Messung auf seinem realen Gerät aus und sendet den kopierten Bericht.
+5. Aus Messwerten keine Produktionsparameter automatisch ableiten; Akku-/Temperatur-/RAM-Reserve und weitere Zielgeräte berücksichtigen.
+
+### Projektgrenzen
+
+- Ausschließlich Branch `development`; `main` bleibt unangetastet.
+- Package Namespace und Release Application ID `de.firetvstick2k2.nebulastream` bleiben unverändert.
+- Nur die Debug-Variante erhält `.vaultbench` als Application-ID-Suffix.
+- Keine produktiven Vault-Klassen, keine Änderungen an Manifest-Berechtigungen, Explorer, Player oder geschützten Lizenz-/Aktivierungsbereichen.
+- Die bisherige adb-Instrumentation-Benchmarkdatei bleibt als opt-in CI-/Entwicklerprüfung bestehen.
