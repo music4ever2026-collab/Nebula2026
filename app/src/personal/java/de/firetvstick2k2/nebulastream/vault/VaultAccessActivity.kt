@@ -57,7 +57,7 @@ class VaultAccessActivity : ComponentActivity() {
     private var pendingContainerName: String? = null
     private var launchingDocumentPicker = false
 
-    private val chooseDownloadFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { treeUri ->
+    private val chooseStorageFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { treeUri ->
         launchingDocumentPicker = false
         val password = pendingContainerPassword
         val name = pendingContainerName
@@ -74,7 +74,7 @@ class VaultAccessActivity : ComponentActivity() {
             var failure: Throwable? = null
             try {
                 created = withContext(Dispatchers.IO) {
-                    createContainerInDownloadNebula(treeUri, name, password)
+                    createContainerInSelectedFolder(treeUri, name, password)
                 }
             } catch (problem: Throwable) {
                 failure = problem
@@ -83,8 +83,8 @@ class VaultAccessActivity : ComponentActivity() {
             }
 
             if (failure == null && created != null) {
-                rememberCreatedContainer(created.first, created.second)
-                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Encrypted container created and verified in Download/Nebula")
+                rememberCreatedContainer(created.first, created.second, created.third)
+                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Encrypted container created and verified in selected storage location")
                 showOverview()
             } else {
                 NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Container creation failed: ${failure?.javaClass?.simpleName}", "WARN")
@@ -148,7 +148,7 @@ class VaultAccessActivity : ComponentActivity() {
         pendingContainerPassword = password
         launchingDocumentPicker = true
         try {
-            chooseDownloadFolder.launch(null)
+            chooseStorageFolder.launch(null)
         } catch (failure: Throwable) {
             launchingDocumentPicker = false
             pendingContainerPassword?.fill('\u0000')
@@ -158,53 +158,82 @@ class VaultAccessActivity : ComponentActivity() {
         }
     }
 
-    private fun createContainerInDownloadNebula(treeUri: Uri, fileName: String, password: CharArray): Pair<String, Uri> {
-        val rootDocumentId = DocumentsContract.getTreeDocumentId(treeUri)
-        val rootUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, rootDocumentId)
-        val rootName = contentResolver.query(rootUri, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)
-            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
-        require(rootName.equals("Download", ignoreCase = true) &&
-            rootDocumentId.substringAfterLast(':').equals("Download", ignoreCase = true)) {
-            "Bitte direkt den Ordner Download auswählen. NEBULA legt darin den Unterordner Nebula an."
+    private fun createContainerInSelectedFolder(
+        treeUri: Uri,
+        fileName: String,
+        password: CharArray
+    ): Triple<String, Uri, Uri> {
+        require(treeUri.scheme == ContentResolver.SCHEME_CONTENT) {
+            "Android hat keinen gültigen Speicherordner zurückgegeben"
         }
-        contentResolver.takePersistableUriPermission(treeUri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        val rootDocumentId = DocumentsContract.getTreeDocumentId(treeUri)
+        require(rootDocumentId.isNotBlank()) { "Der ausgewählte Speicherordner ist ungültig" }
+        val rootUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, rootDocumentId)
 
+        // Keep read/write access to this exact folder across app restarts.
+        val accessFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        contentResolver.takePersistableUriPermission(treeUri, accessFlags)
+        val persisted = contentResolver.persistedUriPermissions.any {
+            it.uri == treeUri && it.isReadPermission && it.isWritePermission
+        }
+        if (!persisted) {
+            throw IOException("Android konnte die dauerhafte Lese- und Schreibberechtigung für diesen Ordner nicht sichern")
+        }
+
+        // Refuse an existing exact filename before asking the provider to create anything.
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, rootDocumentId)
-        var folderId: String? = null
-        contentResolver.query(childrenUri,
-            arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE),
-            null, null, null)?.use { cursor ->
+        val children = contentResolver.query(
+            childrenUri,
+            arrayOf(Document.COLUMN_DISPLAY_NAME),
+            null,
+            null,
+            null
+        ) ?: throw IOException("Der ausgewählte Ordner kann nicht gelesen werden")
+        children.use { cursor ->
+            val nameColumn = cursor.getColumnIndex(Document.COLUMN_DISPLAY_NAME)
+            if (nameColumn < 0) throw IOException("Der Speicheranbieter liefert keine Dateinamen")
             while (cursor.moveToNext()) {
-                if (cursor.getString(1).equals("Nebula", ignoreCase = true) &&
-                    cursor.getString(2) == Document.MIME_TYPE_DIR) {
-                    folderId = cursor.getString(0)
-                    break
+                if (cursor.getString(nameColumn) == fileName) {
+                    throw IOException("Eine Datei mit dem Namen '$fileName' existiert in diesem Ordner bereits. Bitte einen anderen Namen oder Ordner wählen.")
                 }
             }
         }
-        val folderUri = if (folderId != null) {
-            DocumentsContract.buildDocumentUriUsingTree(treeUri, folderId!!)
-        } else {
-            DocumentsContract.createDocument(contentResolver, rootUri, Document.MIME_TYPE_DIR, "Nebula")
-                ?: throw IOException("Download/Nebula konnte nicht angelegt werden")
-        }
-        val fileUri = DocumentsContract.createDocument(contentResolver, folderUri, "application/octet-stream", fileName)
-            ?: throw IOException("Die .nfault-Datei konnte nicht angelegt werden")
+
+        val fileUri = DocumentsContract.createDocument(
+            contentResolver,
+            rootUri,
+            "application/octet-stream",
+            fileName
+        ) ?: throw IOException("Der ausgewählte Speicheranbieter konnte die .nfault-Datei nicht anlegen")
+
         try {
             VaultSafContainerStore.createEmptyAndVerify(contentResolver, fileUri, cacheDir, password)
-            val actualName = contentResolver.query(fileUri, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)
-                ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null } ?: fileName
-            return actualName to fileUri
+            val actualName = contentResolver.query(
+                fileUri,
+                arrayOf(Document.COLUMN_DISPLAY_NAME),
+                null,
+                null,
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val column = cursor.getColumnIndex(Document.COLUMN_DISPLAY_NAME)
+                    if (column >= 0) cursor.getString(column) else null
+                } else null
+            }?.takeIf { it.isNotBlank() }
+                ?: throw IOException("Der Speicheranbieter konnte den tatsächlichen Dateinamen nicht bestätigen")
+
+            // Store both the document URI and its parent tree URI for this vault.
+            return Triple(actualName, fileUri, treeUri)
         } catch (failure: Throwable) {
             runCatching { DocumentsContract.deleteDocument(contentResolver, fileUri) }
             throw failure
         }
     }
 
-    private fun rememberCreatedContainer(name: String, uri: Uri) {
+    private fun rememberCreatedContainer(name: String, uri: Uri, treeUri: Uri) {
         val encodedName = Base64.encodeToString(name.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
-        val entry = "$encodedName|$uri"
+        val encodedTreeUri = Base64.encodeToString(treeUri.toString().toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        val entry = "$encodedName|$uri|$encodedTreeUri"
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
         val entries = prefs.getStringSet(CONTAINERS_KEY, emptySet()).orEmpty().toMutableSet()
         entries.removeAll { it.endsWith("|$uri") }
@@ -216,11 +245,12 @@ class VaultAccessActivity : ComponentActivity() {
         val entries = getSharedPreferences(PREFS, MODE_PRIVATE)
             .getStringSet(CONTAINERS_KEY, emptySet()).orEmpty()
         return entries.mapNotNull { entry ->
-            val separator = entry.indexOf('|')
-            if (separator <= 0) return@mapNotNull null
+            val parts = entry.split('|', limit = 3)
+            if (parts.size < 2 || parts[0].isBlank() || parts[1].isBlank()) return@mapNotNull null
             try {
-                val name = String(Base64.decode(entry.substring(0, separator), Base64.NO_WRAP), Charsets.UTF_8)
-                name to Uri.parse(entry.substring(separator + 1))
+                // Older two-field entries remain readable; new entries also retain the tree URI.
+                val name = String(Base64.decode(parts[0], Base64.NO_WRAP), Charsets.UTF_8)
+                name to Uri.parse(parts[1])
             } catch (_: IllegalArgumentException) {
                 null
             }
@@ -371,7 +401,7 @@ private fun NebulaVaultOverview(
                         Spacer(Modifier.height(22.dp))
                         Text("Noch keine Tresore", color = VaultText, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(9.dp))
-                        Text("Deine .nfault-Container aus dem Download-Ordner erscheinen hier, sobald sie angelegt wurden.",
+                        Text("Deine .nfault-Container aus den jeweils gewählten Speicherorten erscheinen hier, sobald sie angelegt wurden.",
                             color = VaultMuted, fontSize = 14.sp, lineHeight = 21.sp)
                         Spacer(Modifier.height(22.dp))
                         Button(onClick = { showCreateDialog = true },
@@ -458,13 +488,13 @@ private fun VaultCreateDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text("Wähle den Ordner Download. NEBULA speichert den Tresor fest unter Download/Nebula. Maximal 10 GiB, ohne Vorreservierung.",
+                Text("Wähle im nächsten Schritt den gewünschten Speicherort. Jeder Tresor kann in einem eigenen Ordner liegen. Maximal 10 GiB, ohne Vorreservierung.",
                     color = VaultMuted, fontSize = 12.sp, lineHeight = 17.sp)
             }
         },
         confirmButton = {
             TextButton(onClick = { onCreate(name.trim(), password.toCharArray()) }, enabled = valid) {
-                Text("Download-Ordner wählen")
+                Text("Speicherort wählen")
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
