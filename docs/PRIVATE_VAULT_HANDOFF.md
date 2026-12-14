@@ -757,8 +757,8 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 
 ### Repository- und Datei-Stand nach Implementierung
 - Branch: `development`.
-- Code-Commit vor dieser Dokumentationsaktualisierung: `60353a9f521cf93eb80d03fbcc9962d9e52b0bfb`.
-- `app/src/personal/java/de/firetvstick2k2/nebulastream/vault/VaultAccessActivity.kt` Blob-SHA: `9a91d933ad1cc5d820155f3c8bb2034be8119d5c`.
+- Code-Commit vor dieser Dokumentationsaktualisierung: `fdbae71e6ae8d98cce38b70b1c72a3a1c5a0055b`.
+- `app/src/personal/java/de/firetvstick2k2/nebulastream/vault/VaultAccessActivity.kt` Blob-SHA: `95afe139b198ace23f22845345e1d2c21a4eed46`.
 - `app/src/main/java/de/firetvstick2k2/nebulastream/vault/VaultSafContainerStore.kt` Blob-SHA: `527bddf72d6ed7716a740759b9ae4a118c9765b7` (unverändert).
 - `app/src/main/java/de/firetvstick2k2/nebulastream/vault/NebulaVaultContainer.kt` Blob-SHA: `59bf21e10e651ef0de1c67404ee89e9b8e7054ee` (unverändert).
 - Der tatsächliche Activity-Pfad ist `VaultAccessActivity.kt` im `personal`-Source-Set. Der zuvor angenommene Name `PrivateSpaceActivity.kt` war nicht korrekt.
@@ -767,7 +767,7 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Die bisherige feste Download-Prüfung sowie die Pflicht zum Unterordner `Download/Nebula` wurden aus dem Erstellungsablauf entfernt.
 - Die Android-Ordnerauswahl bleibt über `OpenDocumentTree`; der Benutzer kann jetzt einen vom System/Provider freigegebenen Ordner auswählen.
 - Die Tresordatei wird unmittelbar im ausgewählten Ordner mit `DocumentsContract.createDocument` angelegt.
-- Vor der Erstellung wird der ausgewählte Ordner abgefragt; ein bereits vorhandener gleichnamiger Eintrag wird abgelehnt. Die SAF-Erstellung erzeugt ein neues Dokument, bestehende Dokumente werden nicht zum Schreiben geöffnet.
+- Vor der Erstellung wird der ausgewählte Ordner abgefragt; ein bereits vorhandener gleichnamiger Eintrag wird (ohne Beachtung der Groß-/Kleinschreibung) abgelehnt. Die SAF-Erstellung erzeugt ein neues Dokument, bestehende Dokumente werden nicht zum Schreiben geöffnet.
 - Die persistente Lese-/Schreibberechtigung wird für die ausgewählte Tree-URI angefordert und anschließend in `persistedUriPermissions` kontrolliert. Fehlt sie, wird abgebrochen.
 - Die Registrierung speichert weiterhin die tatsächliche Dokument-URI und nun zusätzlich die zugehörige Tree-URI pro Tresor. Ältere zweigliedrige Preference-Einträge bleiben lesbar.
 - Der vom Provider zurückgemeldete tatsächliche Dateiname wird nach erfolgreicher Verifikation gespeichert.
