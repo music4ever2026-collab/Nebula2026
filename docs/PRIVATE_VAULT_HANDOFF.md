@@ -233,3 +233,30 @@
 2. Falls CI grün: AAD-Feldregister und Bindungsumfang gegen die geplanten Container-Datensätze reviewen.
 3. Danach GCM-Nonce-/Key-Usage-Design und Peak-RAM-Budget auf dem S22 Ultra bewerten.
 4. Keine Produktions-AAD- oder Containerimplementierung ohne separates Format-/Sicherheitsreview und bewusste Freigabe.
+
+
+## 33. Vereinfachter Container-Prototyp begonnen – 14.12.2026
+
+### Richtungsentscheidung
+- Der frühere umfangreiche Architekturentwurf wird für den ersten funktionsfähigen Meilenstein zurückgestellt. Er bleibt als Historie und technische Erkenntnis erhalten, ist aber keine Voraussetzung, um den ersten Container zum Laufen zu bringen.
+- Ziel ist ein privater Dateischrank für normale persönliche Dateien auf dem eigenen Smartphone – keine überdimensionierte Hochsicherheitsarchitektur.
+- Neue Vault-Klassen bleiben vollständig separat. Bestehende Private-Space-, Explorer-, Player- und sonstige Funktionen werden nicht umgebaut. Im Zweifel lieber klar abgegrenzten Code doppeln, statt bestehende Abläufe zu riskieren.
+
+### Neue Dateien auf development
+- `app/src/main/java/de/firetvstick2k2/nebulastream/vault/NebulaVaultContainer.kt`: isolierter Container-Prototyp mit ZIP-Nutzlast, AES-256-GCM-Verschlüsselung, PBKDF2-HMAC-SHA-256, zufälligem Salt und Nonce. Der komplette ZIP-Datenstrom inklusive Dateinamen liegt verschlüsselt vor.
+- `app/src/test/java/de/firetvstick2k2/nebulastream/vault/NebulaVaultContainerTest.kt`: Tests für Erstellen/Wiederöffnen, Byte-identische Wiederherstellung, falsches Passwort, Manipulationserkennung und Schutz vor Überschreiben.
+- Es werden keine unverschlüsselten ZIP-Zwischendateien angelegt. Vor der Extraktion wird die GCM-Authentizität in einem vollständigen ersten Durchlauf geprüft.
+
+### Unverändert
+- `PrivateSpaceActivity`, Explorer, Player, Manifest, Package/Application ID und bestehende Lizenzbereiche wurden nicht geändert.
+- Noch keine UI, keine Verknüpfung in der Hauptnavigation und keine Änderungen an vorhandenen Funktionen.
+
+### Nächste Schritte
+1. CI-Ergebnis der neuen Kotlin-Klasse und Unit-Tests prüfen; bei Fehlern nur die neuen Vault-Dateien korrigieren.
+2. API-26-/API-36-Kompatibilität sicherstellen.
+3. Nach grünem CI einen einfachen Android-Gerätetest durchführen: Container erstellen, App schließen, mit Passwort wieder öffnen, Datei wiederherstellen und vergleichen.
+4. Erst danach die kleine Vault-Oberfläche planen und die Texte ab dem ersten UI-Schritt in allen zehn App-Sprachen ergänzen.
+5. Den Container-Prototyp vor Produktivfreigabe nochmals gezielt auf Fehlerfälle, Speicherverhalten und Formatstabilität prüfen.
+
+### CI
+- Die Code-Commits wurden auf `development` erstellt. Der abschließende Workflow-Status ist zum Zeitpunkt dieses Handoff-Eintrags noch offen und wird nach dem Run ergänzt.

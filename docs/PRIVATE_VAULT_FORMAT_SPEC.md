@@ -1,5 +1,8 @@
 # NEBULA Vault – Containerformat und Sicherheitsarchitektur
 
+
+> **Status-Hinweis vom 14.12.2026:** Die nachfolgenden Abschnitte dokumentieren den früheren, deutlich komplexeren Architekturentwurf und die damaligen Prüfungen. Für den ersten funktionsfähigen Prototyp ist dieser Entwurf ausdrücklich zurückgestellt. Maßgeblich ist jetzt der einfache, isolierte Container-Meilenstein in Abschnitt „Prototyp v1“ am Dokumentende. Bestehende Explorer-, Player- und Private-Space-Funktionen bleiben unangetastet.
+
 **Dokumentstatus:** Technischer Architekturentwurf – vor Implementierung zu validieren  
 **Stand:** 12.12.2026  
 **Repository:** `music4ever2026-collab/Nebula2026`  
@@ -629,3 +632,31 @@ Die VMK-Keyset-AAD verlangt genau Feld 1 (Vault-ID, 16 Byte). Die Object-Keyset-
 - Noch nicht festgelegt sind die vollständigen AAD-Felder für Header, Manifest, Commit-Slots und Dateiobjekte sowie deren Bindung an Generation, Offset, Länge, Segmentnummer und Formatversion.
 - Es gibt noch keinen produktiven Containerparser und keine produktive AAD-Nutzung. Die bisherigen String-Kontexte im Key-Envelope-Test bleiben davon getrennt.
 - Die Testvektoren belegen die deterministische Kodierung dieses Spikes, nicht die kryptografische Sicherheit oder endgültige Eignung des Formats.
+
+
+## Prototyp v1 – einfacher verschlüsselter Container – 14.12.2026
+
+### Ziel
+Ein eigenständiger, tatsächlich nutzbarer erster Container-Baustein. Der Benutzer kann eine oder mehrere Dateien in eine einzelne Datei mit der Endung `.nfault` packen, diese mit einem Passwort verschlüsseln und später wieder öffnen bzw. die Dateien wiederherstellen.
+
+### Bewusst vereinfachter Aufbau
+- Die ZIP-Nutzlast einschließlich Dateinamen wird als Ganzes mit AES-256-GCM verschlüsselt. Damit bleiben auch Dateinamen außerhalb des Containers verborgen.
+- Schlüsselableitung: PBKDF2-HMAC-SHA-256 mit 310.000 Iterationen und zufälligem 16-Byte-Salt.
+- Zufälliger 12-Byte-GCM-Nonce; 128-Bit-Authentifizierungstag.
+- Ein kleiner öffentlicher Header enthält nur Formatkennung, Version, KDF-Iterationszahl, Salt und Nonce. Der Header wird als AAD authentifiziert.
+- Vor dem Entpacken wird der vollständige verschlüsselte Inhalt in einem ersten Durchlauf authentifiziert. Erst nach erfolgreicher Tag-Prüfung beginnt ein zweiter Durchlauf mit der Extraktion.
+- Es werden keine vorhandenen Container oder Zieldateien stillschweigend überschrieben. Unsichere ZIP-Pfade und doppelte Dateinamen werden abgelehnt.
+- Es wird keine unverschlüsselte ZIP-Zwischendatei auf dem Datenträger angelegt.
+
+### Implementierung
+- Produktionsnaher, aber noch isolierter Baustein: `app/src/main/java/de/firetvstick2k2/nebulastream/vault/NebulaVaultContainer.kt`.
+- JVM-Tests: `app/src/test/java/de/firetvstick2k2/nebulastream/vault/NebulaVaultContainerTest.kt`.
+- Keine Änderung an PrivateSpaceActivity, Explorer, Player, Manifest, Application ID oder bestehenden Funktionen.
+- Noch keine UI-Integration und noch keine Freigabe als endgültiges, langfristig stabiles Containerformat.
+
+### Grenzen und nächste Schritte
+- Dies ist ein erster, einfacher Prototyp und kein unabhängiges Sicherheitsaudit.
+- PBKDF2 ist hier bewusst der einfache, plattformnative Einstieg; Argon2id-/KDF-Entscheidung bleibt separat dokumentiert und kann nach Messung und Review angepasst werden.
+- Der aktuelle Prototyp nimmt Dateien mit eindeutigen Basisnamen auf; Ordnerstruktur, Löschen/Ersetzen innerhalb eines geöffneten Containers, inkrementelles Hinzufügen und große Container-Optimierungen folgen später.
+- Vor einer UI-Freigabe müssen Unit-Tests, Android-API-26-/API-36-Kompatibilität und ein realer Geräte-Rundlauf geprüft werden.
+- Ein falsches Passwort oder veränderte Containerdaten müssen vor jeder Extraktion abgelehnt werden.
