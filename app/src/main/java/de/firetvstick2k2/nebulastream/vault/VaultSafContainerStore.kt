@@ -35,7 +35,8 @@ object VaultSafContainerStore {
         privateCacheDirectory: File,
         password: CharArray,
         sourceFiles: List<File>,
-        categories: Map<String, String> = emptyMap()
+        categories: Map<String, String> = emptyMap(),
+        authenticateAfterWrite: Boolean = true
     ) {
         require(destination.scheme == ContentResolver.SCHEME_CONTENT) { "A SAF content URI is required" }
         require(password.isNotEmpty()) { "Password must not be empty" }
@@ -102,7 +103,9 @@ object VaultSafContainerStore {
             require(sha256(encryptedStage).contentEquals(sha256(readBackStage))) {
                 "Storage read-back checksum mismatch"
             }
-            NebulaVaultContainer.verify(readBackStage, password)
+            if (authenticateAfterWrite) {
+                NebulaVaultContainer.verify(readBackStage, password)
+            }
         } catch (failure: Throwable) {
             try {
                 DocumentsContract.deleteDocument(resolver, destination)
@@ -176,8 +179,8 @@ object VaultSafContainerStore {
                 }
             }
 
-            // Authenticate the complete encrypted payload before any plaintext is published.
-            NebulaVaultContainer.verify(encrypted, password)
+            // extract() authenticates AES-GCM while writing only to private staging.
+            // It publishes nothing until the complete authenticated stream has been read.
             val contents = File(session, "contents")
             val privateWork = File(session, "restore-work")
             require(contents.mkdirs()) { "Cannot prepare private Vault contents" }
