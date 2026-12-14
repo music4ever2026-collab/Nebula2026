@@ -934,12 +934,11 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 ## 47. Vault-Import/Öffnen: redundante vollständige Entschlüsselungsläufe entfernt – 15.12.2026
 
 ### Umsetzung auf development
-- `NebulaVaultContainer.extract()` führt die Wiederherstellung jetzt in einem einzigen authentifizierten ZIP-/AES-GCM-Entschlüsselungslauf aus.
-- Vorher wurden vor dem eigentlichen Entpacken zwei vollständige zusätzliche Durchläufe ausgeführt: einmal zur GCM-Authentifizierung und einmal zur ZIP-Eintragsvalidierung. Diese wurden zusammengeführt.
-- Die Eintragsgrenzen bleiben erhalten: maximal 100.000 Einträge, sichere flache Dateinamen, keine doppelten Namen, keine Überschreibung vorhandener Dateien und 10-GiB-Grenze.
-- Entschlüsselte Dateien werden weiterhin ausschließlich in einem privaten temporären Arbeitsverzeichnis geschrieben. Erst wenn der Stream vollständig gelesen und der AES-GCM-Authentifizierungstag erfolgreich geprüft wurde, werden Dateien veröffentlicht. Bei Fehlern wird die private Arbeitskopie verworfen.
-- `VaultSafContainerStore.openAndExtract()` ruft keine separate Vollprüfung mehr vor `extract()` auf; die authentifizierte Extraktion übernimmt diese Prüfung.
-- `createFromFilesAndVerify()` hat einen standardmäßig sicheren Parameter `authenticateAfterWrite=true`. Bei normalen/leeren Containererstellungen bleibt die eigenständige Authentifizierung aktiv. Der Importpfad setzt ihn auf `false`, weil er unmittelbar danach den neu geschriebenen Container erneut öffnet und dabei die vollständige authentifizierte Extraktion ausführt. Länge und SHA-256-Rücklesevergleich des SAF-Dokuments bleiben bestehen.
+- `NebulaVaultContainer.extract()` benötigt jetzt zwei vollständige Entschlüsselungsläufe statt zuvor drei: einen zwingenden vollständigen AES-GCM-Authentifizierungslauf und danach einen Extraktionslauf in private Staging-Dateien.
+- Der separate ZIP-Eintragsvalidierungslauf wurde entfernt und in die Extraktion integriert. Maximal 100.000 Einträge, sichere flache Dateinamen, keine doppelten Namen, keine Überschreibung vorhandener Dateien und die 10-GiB-Grenze bleiben erhalten.
+- Der separate Authentifizierungslauf bleibt bewusst bestehen: Ein ZIP-Reader kann beim zentralen ZIP-Verzeichnis stoppen, bevor `CipherInputStream` das Ende des AES-GCM-Chiffretexts und dessen Authentifizierungstag erreicht. Erst nach vollständiger Authentifizierung und erfolgreicher Extraktion aus dem privaten Arbeitsverzeichnis werden Dateien veröffentlicht. Bei Fehlern wird die private Arbeitskopie verworfen.
+- `VaultSafContainerStore.openAndExtract()` ruft keine separate Vollprüfung mehr zusätzlich vor `extract()` auf; die zwingende vollständige Authentifizierung ist bereits Bestandteil von `extract()`.
+- `createFromFilesAndVerify()` hat einen standardmäßig sicheren Parameter `authenticateAfterWrite=true`. Bei normalen/leeren Containererstellungen bleibt die eigenständige Authentifizierung aktiv. Der Importpfad setzt ihn auf `false`, weil er unmittelbar danach den neu geschriebenen Container erneut öffnet und dabei die vollständige Authentifizierung vor der Extraktion ausführt. Länge und SHA-256-Rücklesevergleich des SAF-Dokuments bleiben bestehen.
 - Bestehendes NFAULT01-Format, AES-256-GCM, PBKDF2-Parameter und Passwortkompatibilität wurden nicht geändert. Dies ist eine risikoarme Performance-Optimierung, noch nicht das geplante inkrementelle Containerformat.
 
 ### Geänderte Dateien
