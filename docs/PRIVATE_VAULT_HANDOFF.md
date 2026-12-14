@@ -582,3 +582,33 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Der Vault-Einstieg liegt in der globalen NEBULA-Kopfzeile oben rechts, nur wenn Personal-Edition und Explorer ausgewählt sind. Sechs Taps innerhalb von 2,2 Sekunden.
 - Screenshots im Vault sind wieder möglich; `FLAG_SECURE` ist entfernt, damit Fehlerbilder zur Diagnose geteilt werden können.
 - Containererstellung ist weiterhin noch nicht angebunden. Nächster Funktionsschritt bleibt echter SAF-/Download-Create-Flow nach Sicherheitsreview.
+
+
+## 49. Eigenständiger Vault-Explorer – erster isolierter Baustein – 14.12.2026
+
+### Neu angelegt
+- Neue Personal-only Quelldatei: `app/src/personal/java/de/firetvstick2k2/nebulastream/vault/VaultFilePicker.kt`.
+- Eigenständige Compose-Dateiauswahl mit dunkler NEBULA-Optik, großen Kacheln, Ordnernavigation, Bildvorschauen über Coil und Anzeige von Dateityp/Größe.
+- Unterstützt direkten Start unter `/storage/emulated/0/`, sofern Android den direkten Speicherzugriff bereits erlaubt.
+- Wenn dieser Zugriff nicht verfügbar ist, kann der Benutzer einen Ordner über SAF freigeben. Es werden ausschließlich die tatsächlich freigegebenen Ordner und deren Unterordner angezeigt.
+- Mehrfachauswahl, „Alle markieren“ und „Auswahl aufheben“ sind enthalten. Ausgewählte Dateien bleiben beim Navigieren zwischen Unterordnern in der Auswahl.
+- Der Picker ist read-only: keine Kopier-, Verschiebe-, Umbenenn- oder Löschfunktion. Er löscht insbesondere niemals Quelldateien.
+- Keine iADB-/ADB-Funktionen. `NebulaExplorerScreen.kt` wurde nicht geändert.
+- Callback liefert ausgewählte Quell-URIs, Namen, MIME-Typen und Größen an den späteren Vault-Importablauf.
+
+### Bewusste Grenzen dieses Schritts
+- Der Picker ist zunächst ein eigenständiger UI-/Navigationsbaustein und noch nicht in den Tresorablauf eingebunden.
+- Er führt noch keine Containererstellung, Entschlüsselung, Verschlüsselung oder Verschiebeoperation aus.
+- Die Auswahl wird nicht als Klartext zwischengespeichert; Bildvorschauen werden direkt aus der Quell-URI geladen. Ein vollständiger Preview-Lifecycle-/Cache-Cleanup-Test steht noch aus.
+- Keine Aussage über erfolgreiche Kompilierung oder CI, solange kein entsprechender Lauf tatsächlich abgeschlossen und geprüft wurde.
+
+### Nächste Schritte
+1. Picker in den Ablauf „geöffneter Container → + → Vault-Explorer“ integrieren.
+2. Zielbereich Bilder/Videos/Dateien nach der Auswahl abfragen.
+3. Containerformat und SAF-Storage-Transaktionen vor dem echten Verschieben fertigstellen; Originale nur nach vollständigem Schreiben und Integritätsprüfung entfernen.
+4. UI-/SAF-Verhalten auf dem Samsung SM-S908B testen.
+
+### Schutzregeln
+- Personal-Edition only; Share-Edition bleibt frei von Vault-Funktionalität.
+- Bestehenden NEBULA-Explorer, PrivateSpaceActivity, Lizenz-/Aktivierungssysteme, Package/Application ID und Runtime-Kryptobibliotheken nicht verändern.
+- Kein iADB im Vault-Explorer.
