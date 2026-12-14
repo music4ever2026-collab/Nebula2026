@@ -71,7 +71,7 @@ class VaultAccessActivity : ComponentActivity() {
         }
 
         lifecycleScope.launch {
-            var created: Pair<String, Uri>? = null
+            var created: Triple<String, Uri, Uri>? = null
             var failure: Throwable? = null
             try {
                 created = withContext(Dispatchers.IO) {
