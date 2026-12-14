@@ -971,3 +971,17 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Ausgangsbranch: development; Ausgangs-HEAD: ce487f289b55bafb9e44b6a6bd343d537a38d4fe. main bleibt unangetastet.
 - In diesem Dokumentationsschritt wurden noch keine App-Quelldateien geändert. Kein Build und kein Test gestartet.
 - Nächster Schritt: neue Vault-Activity/Authentifizierungslogik implementieren und alte SAF-/Containerkopplung kontrolliert ersetzen.
+
+
+## 49. Erste Implementierung: neue Tresor-Anmeldung und Biometrie-Grundlage – 15.12.2026
+
+- Die bisherige SAF-/NFAULT01-Activity wurde durch eine neue schlanke Authentifizierungsoberfläche ersetzt.
+- Ersteinrichtung: Passwort und Bestätigung; anschließend ausdrückliche Frage, ob starke Gerätebiometrie eingerichtet werden soll.
+- Passwort wird mit zufälligem Salt und PBKDF2-HMAC-SHA256 (310.000 Iterationen, 256 Bit) als Hash gespeichert; das Klartextpasswort wird nicht gespeichert.
+- Biometrie wird über AndroidX BiometricPrompt mit BIOMETRIC_STRONG angefragt. Das Passwort bleibt als Alternative verfügbar.
+- Tresor-Einstieg bleibt beim bestehenden Sechs-Tap-Auslöser im Explorer. Screenshot-/Bildschirmaufnahme-Schutz über FLAG_SECURE.
+- Erste private Datenablage wird unter noBackupFilesDir/private_vault vorbereitet; diese Ablage ist nicht Bestandteil der Android-App-Backups.
+- Neue Anmeldetexte wurden in Deutsch und Englisch ergänzt. Weitere Sprachressourcen müssen vor Abschluss der Lokalisierung vervollständigt werden.
+- Import, Inhaltsverschlüsselung, Dateiansichten und Medienwiedergabe sind noch nicht implementiert.
+- Wichtige Einschränkung: Diese Biometrie-Etappe ist noch keine hardwaregebundene Freigabe eines Tresor-Datenschlüssels. Vor dem Speichern sensibler Dateien muss Biometrie an einen Android-Keystore-Schlüssel gebunden und Tresordatenverschlüsselung umgesetzt werden.
+- Ausschließlich development. Keine Änderung an Package/Application ID oder Lizenz-/Aktivierungsmodulen. Kein Build/Test gestartet; keine manuelle Action gestartet.
