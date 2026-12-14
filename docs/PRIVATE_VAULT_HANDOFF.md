@@ -1019,3 +1019,15 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Wichtige Grenze: Der Dateiimport nutzt diesen Schlüssel noch nicht. Vorhandene Platzhalter-/Dateizählung ist daher noch kein Nachweis verschlüsselter gespeicherter Inhalte.
 - Die Biometrie ist in diesem Schritt weiterhin nur der bisherige Prompt-Status und noch NICHT kryptografisch an den Datenschlüssel gebunden. Sensible Dateiimporte bleiben gesperrt, bis der Android-Keystore-Baustein die Schlüssel-Freigabe übernimmt.
 - Keine Builds oder Tests gestartet; keine manuelle GitHub-Action ausgelöst. Ausschließlich development; main bleibt unverändert.
+
+
+## 53. Biometrie an Android Keystore gebunden – 15.12.2026
+
+- Neue Komponente VaultBiometricKeyStore.kt: nicht exportierbarer AES-256-Schlüssel im Android Keystore, AES/GCM/NoPadding.
+- Der Keystore-Schlüssel verlangt für jede Nutzung starke Gerätebiometrie; die Freigabe erfolgt ausschließlich über BiometricPrompt.CryptoObject. Der zufällige Tresor-Datenschlüssel wird separat mit diesem Keystore-Schlüssel verpackt.
+- Ersteinrichtung: Nach Passwort und optionaler Biometriefrage wird der Datenschlüssel mit dem authentifizierten Keystore-Cipher verschlüsselt; Nonce und Chiffretext werden gespeichert. Es wird kein biometrisches Merkmal gespeichert.
+- Biometrischer Unlock: Keystore-Cipher wird mit gespeicherter Nonce vorbereitet, BiometricPrompt authentifiziert den Vorgang, danach wird der Datenschlüssel entschlüsselt und als Sitzungsschlüssel geladen.
+- Passwort-Wrapping bleibt unabhängig erhalten und ist der Fallback. Deaktivieren entfernt nur den Biometrie-Keystore-Alias und die biometrische Schlüsselkopie, nicht den passwortgeschützten Datenschlüssel.
+- Biometrie-Schlüssel wird bei Neuregistrierung biometrischer Merkmale invalidiert. In diesem Fall bleibt der Passwortzugang maßgeblich; die Biometrie muss neu eingerichtet werden.
+- Noch offen: Geräte-/API-Prüfung und Tests auf tatsächlicher Hardware; Android-Keystore-Verhalten ist nicht durch einen Build allein nachgewiesen. Noch kein Dateiimport mit diesem Datenschlüssel.
+- Keine Builds/Tests manuell gestartet; keine manuelle Action. Ausschließlich development; main und geschützte Lizenzmodule unverändert.

@@ -3,6 +3,7 @@ package de.firetvstick2k2.nebulastream.vault
 import android.os.Bundle
 import android.view.WindowManager
 import android.util.Base64
+import javax.crypto.Cipher
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.biometric.BiometricManager
@@ -32,10 +33,11 @@ private const val PREFS = "nebula_private_vault_v2"
 private const val SALT = "password_salt"
 private const val WRAPPED_KEY = "wrapped_data_key"
 private const val BIOMETRIC = "biometric_enabled"
+private const val BIOMETRIC_WRAPPED_KEY = "biometric_wrapped_data_key"
 
 class VaultAccessActivity : ComponentActivity() {
     private var prompt: BiometricPrompt? = null
-    private var biometricSuccess: (() -> Unit)? = null
+    private var biometricSuccess: ((BiometricPrompt.AuthenticationResult) -> Unit)? = null
     private var biometricFailure: (() -> Unit)? = null
     private var sessionKey: VaultCryptoStore.SessionKey? = null
 
@@ -46,7 +48,7 @@ class VaultAccessActivity : ComponentActivity() {
         prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this),
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    biometricSuccess?.invoke()
+                    biometricSuccess?.invoke(result)
                     biometricSuccess = null
                     biometricFailure = null
                 }
@@ -67,9 +69,9 @@ class VaultAccessActivity : ComponentActivity() {
                             password.fill('\u0000')
                             if (saved) {
                                 if (enable) enrollBiometric(
-                                    success = { setBiometric(true); showVaultHome() },
-                                    unavailable = { setBiometric(false); showVaultHome() }
-                                ) else { setBiometric(false); showVaultHome() }
+                                    success = { showVaultHome() },
+                                    unavailable = { disableBiometric(); showVaultHome() }
+                                ) else { disableBiometric(); showVaultHome() }
                             }
                         }
                     },
@@ -80,12 +82,12 @@ class VaultAccessActivity : ComponentActivity() {
                             if (valid) showVaultHome() else result(false)
                         }
                     },
-                    onBiometricUnlock = { authenticateBiometric { showVaultHome() } },
+                    onBiometricUnlock = { authenticateBiometric() },
                     onBiometricToggle = { enabled ->
                         if (enabled) enrollBiometric(
-                            success = { setBiometric(true); showVaultHome() },
-                            unavailable = { setBiometric(false); showVaultHome() }
-                        ) else { setBiometric(false); showVaultHome() }
+                            success = { showVaultHome() },
+                            unavailable = { disableBiometric(); showVaultHome() }
+                        ) else { disableBiometric(); showVaultHome() }
                     }
                 )
             }
@@ -138,26 +140,83 @@ class VaultAccessActivity : ComponentActivity() {
     }.getOrDefault(false)
 
     private fun enrollBiometric(success: () -> Unit, unavailable: () -> Unit) {
-        if (BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+        val activeKey = sessionKey
+        if (activeKey == null || BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
             != BiometricManager.BIOMETRIC_SUCCESS) { unavailable(); return }
-        biometricSuccess = success
-        biometricFailure = unavailable
-        prompt?.authenticate(BiometricPrompt.PromptInfo.Builder()
-            .setTitle(getString(R.string.vault_biometric_title))
-            .setSubtitle(getString(R.string.vault_biometric_setup_subtitle))
-            .setNegativeButtonText(getString(R.string.vault_biometric_not_now))
-            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG).build())
+        try {
+            val cipher = VaultBiometricKeyStore.createEnrollmentCipher(this)
+            biometricSuccess = { result ->
+                runCatching {
+                    val authenticatedCipher = result.cryptoObject?.cipher
+                        ?: throw SecurityException("Biometric cipher missing")
+                    val wrapped = VaultBiometricKeyStore.finishEnrollment(authenticatedCipher, activeKey.bytes)
+                    check(prefs().edit()
+                        .putString(BIOMETRIC_WRAPPED_KEY, Base64.encodeToString(wrapped, Base64.NO_WRAP))
+                        .putBoolean(BIOMETRIC, true).commit())
+                    success()
+                }.onFailure {
+                    VaultBiometricKeyStore.removeKey()
+                    prefs().edit().remove(BIOMETRIC_WRAPPED_KEY).putBoolean(BIOMETRIC, false).apply()
+                    unavailable()
+                }
+            }
+            biometricFailure = {
+                VaultBiometricKeyStore.removeKey()
+                prefs().edit().remove(BIOMETRIC_WRAPPED_KEY).putBoolean(BIOMETRIC, false).apply()
+                unavailable()
+            }
+            prompt?.authenticate(
+                BiometricPrompt.PromptInfo.Builder()
+                    .setTitle(getString(R.string.vault_biometric_title))
+                    .setSubtitle(getString(R.string.vault_biometric_setup_subtitle))
+                    .setNegativeButtonText(getString(R.string.vault_biometric_not_now))
+                    .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG).build(),
+                BiometricPrompt.CryptoObject(cipher)
+            )
+        } catch (_: Exception) {
+            VaultBiometricKeyStore.removeKey()
+            unavailable()
+        }
     }
 
-    private fun authenticateBiometric(success: () -> Unit) {
+    private fun authenticateBiometric() {
+        val encoded = prefs().getString(BIOMETRIC_WRAPPED_KEY, null) ?: return
         if (BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
-            != BiometricManager.BIOMETRIC_SUCCESS) { setBiometric(false); return }
-        biometricSuccess = success
-        prompt?.authenticate(BiometricPrompt.PromptInfo.Builder()
-            .setTitle(getString(R.string.vault_biometric_title))
-            .setSubtitle(getString(R.string.vault_biometric_unlock_subtitle))
-            .setNegativeButtonText(getString(R.string.vault_use_password))
-            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG).build())
+            != BiometricManager.BIOMETRIC_SUCCESS) return
+        try {
+            val wrapped = Base64.decode(encoded, Base64.NO_WRAP)
+            val cipher = VaultBiometricKeyStore.createUnlockCipher(this, wrapped)
+            biometricSuccess = { result ->
+                runCatching {
+                    val authenticatedCipher = result.cryptoObject?.cipher
+                        ?: throw SecurityException("Biometric cipher missing")
+                    val keyBytes = VaultBiometricKeyStore.finishUnlock(authenticatedCipher, wrapped)
+                    sessionKey?.close()
+                    sessionKey = VaultCryptoStore.SessionKey(keyBytes)
+                    showVaultHome()
+                }.onFailure {
+                    VaultBiometricKeyStore.removeKey()
+                    prefs().edit().remove(BIOMETRIC_WRAPPED_KEY).putBoolean(BIOMETRIC, false).apply()
+                }
+            }
+            biometricFailure = { /* Keep password fallback and enrollment state intact. */ }
+            prompt?.authenticate(
+                BiometricPrompt.PromptInfo.Builder()
+                    .setTitle(getString(R.string.vault_biometric_title))
+                    .setSubtitle(getString(R.string.vault_biometric_unlock_subtitle))
+                    .setNegativeButtonText(getString(R.string.vault_use_password))
+                    .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG).build(),
+                BiometricPrompt.CryptoObject(cipher)
+            )
+        } catch (_: Exception) {
+            VaultBiometricKeyStore.removeKey()
+            prefs().edit().remove(BIOMETRIC_WRAPPED_KEY).putBoolean(BIOMETRIC, false).apply()
+        }
+    }
+
+    private fun disableBiometric() {
+        VaultBiometricKeyStore.removeKey()
+        prefs().edit().remove(BIOMETRIC_WRAPPED_KEY).putBoolean(BIOMETRIC, false).apply()
     }
 
     private fun showVaultHome() {
@@ -170,8 +229,8 @@ class VaultAccessActivity : ComponentActivity() {
                     itemCount = dir.listFiles()?.size ?: 0,
                     onBiometricChanged = { enabled ->
                         if (enabled) enrollBiometric(
-                            success = { setBiometric(true); showVaultHome() },
-                            unavailable = { setBiometric(false); showVaultHome() }
+                            success = { showVaultHome() },
+                            unavailable = { disableBiometric(); showVaultHome() }
                         ) else { setBiometric(false); showVaultHome() }
                     },
                     onClose = { finish() }
