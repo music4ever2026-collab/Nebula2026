@@ -550,3 +550,15 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Vault-Texte bleiben ausschließlich deutsch.
 - Nächster Schritt nach Sichtprüfung: Containerzeilen für echte .nfault-Dateien und anschließend den Erstellungsdialog/SAF-Download-Zugriff isoliert anbinden. Vorher kein echter Tresor-Create-Flow.
 
+
+
+## 46. In-App Vault-Zugang – erster Integrationsschritt – 14.12.2026
+
+- Sechs-Tipp-Einstieg in der Explorer-Kopfzeile für Personal-Edition ergänzt; separate unauffällige Trefferfläche rechts neben den Explorer-Kopfaktionen.
+- Share-Edition zeigt die Trefferfläche nicht; zusätzlicher Laufzeitschutz über `BuildConfig.PERSONAL_EDITION`.
+- Neue `VaultAccessActivity` liegt ausschließlich unter `app/src/personal/java`; Registrierung ausschließlich im Personal-Manifest.
+- Beim ersten Aufruf wird ein frei langes Bereichspasswort eingerichtet; weitere Aufrufe prüfen es mit PBKDF2-HMAC-SHA-256 (310.000 Iterationen), zufälligem Salt und konstantzeitlichem Hashvergleich.
+- Authentifizierte Ansicht verwendet die zuvor geprüfte NEBULA-VAULT-Übersicht. Die Erstellen-Aktion ist noch nicht mit Download-Speicher oder Containererstellung verbunden.
+- `FLAG_SECURE` schützt die private Activity vor Screenshots/Recent-Apps-Vorschau. Beim Verlassen des Vordergrunds wird die Activity geschlossen.
+- Diagnosemodul `VAULT` protokolliert Einstieg und Authentifizierungsereignisse ohne Zugangsdaten.
+- Noch offen: BiometricPrompt, SAF-/Download-Anbindung, echte Containerliste und Erstellungsdialog. Nicht auf Gerät getestet; keine Produktionsfreigabe.

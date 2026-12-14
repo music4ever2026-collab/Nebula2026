@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import android.content.Context
+import kotlinx.coroutines.delay
 import androidx.compose.ui.res.stringResource
 import android.os.Environment
 import android.Manifest
@@ -141,6 +142,13 @@ fun NebulaExplorerScreen() {
     var infoSizeLoading by remember { mutableStateOf(false) }
     val iadbStatus by NebulaIadbBridge.status.collectAsState()
     var storagePermissionGranted by remember { mutableStateOf(hasExplorerStorageAccess(context)) }
+    var vaultTapCount by remember { mutableIntStateOf(0) }
+    LaunchedEffect(vaultTapCount) {
+        if (vaultTapCount > 0) {
+            delay(2200)
+            vaultTapCount = 0
+        }
+    }
     val scope = rememberCoroutineScope()
     val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
     val active = if (activePane == 0) left else right
@@ -323,6 +331,23 @@ fun NebulaExplorerScreen() {
                     }
                 }
                 Text(iadbStatus, color = ExplorerMuted, fontSize = 8.sp, maxLines = 1)
+            }
+            if (BuildConfig.PERSONAL_EDITION) {
+                Box(Modifier.size(34.dp).clickable {
+                    vaultTapCount += 1
+                    if (vaultTapCount >= 6) {
+                        vaultTapCount = 0
+                        NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Hidden Explorer entry activated")
+                        runCatching {
+                            context.startActivity(Intent().setClassName(
+                                context,
+                                "de.firetvstick2k2.nebulastream.vault.VaultAccessActivity"
+                            ))
+                        }.onFailure {
+                            NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Could not open private area", "ERROR")
+                        }
+                    }
+                })
             }
         }
         Spacer(Modifier.height(9.dp))
