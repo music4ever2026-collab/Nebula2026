@@ -958,3 +958,16 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Package/Application ID, Lizenzsystem, TSL1, Licence Studio, Product Claim und Topf-Secret-Admin-Activation unverändert.
 - Keine manuelle Workflow-Auslösung; Push/Commits starten den regulären CI-Prozess automatisch.
 - Noch keine Geräteprüfung und kein grüner CI-Status für diese Änderung behauptet.
+
+
+## 48. Neustart-Entscheidung: neue Tresor-Architektur mit Passwort und optionaler Biometrie – 15.12.2026
+
+- Benutzerentscheidung bestätigt: Bei der ersten Einrichtung wird zuerst ein Passwort festgelegt. Direkt danach fragt NEBULA optional, ob Fingerabdruck/Biometrie aktiviert werden soll.
+- Das Passwort bleibt immer als alternative Anmeldemethode erhalten. Die Biometrie kann später in den Tresor-Einstellungen per Schalter deaktiviert oder aktiviert werden.
+- Der bisherige externe .nfault-Containeransatz wird für die neue Tresorversion nicht weitergeführt. Laut Benutzer sind die darin befindlichen Daten ausschließlich Kopien; ein Datenumzug ist nicht erforderlich.
+- Neue Grundlage: app-interner privater Speicher, keine Galerie-/MediaStore-Veröffentlichung, keine App-Backups für Tresordaten, Screenshot-Schutz, Sitzungsbereinigung beim Verlassen/Minimieren.
+- Medienansichten folgen nach stabiler Authentifizierung, Speicherung und Import; Videos starten stumm.
+- Technische Details, Grenzen der Android-Biometrie-API, Abnahmekriterien und Implementierungsreihenfolge stehen in docs/PRIVATE_VAULT_RESTART_SPEC.md.
+- Ausgangsbranch: development; Ausgangs-HEAD: ce487f289b55bafb9e44b6a6bd343d537a38d4fe. main bleibt unangetastet.
+- In diesem Dokumentationsschritt wurden noch keine App-Quelldateien geändert. Kein Build und kein Test gestartet.
+- Nächster Schritt: neue Vault-Activity/Authentifizierungslogik implementieren und alte SAF-/Containerkopplung kontrolliert ersetzen.
