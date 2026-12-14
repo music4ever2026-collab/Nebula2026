@@ -364,7 +364,8 @@ class VaultAccessActivity : ComponentActivity() {
                             categories[picked.name] = destinationCategory
                         }
                         VaultSafContainerStore.createFromFilesAndVerify(
-                            contentResolver, document, cacheDir, password, sources, categories
+                            contentResolver, document, cacheDir, password, sources, categories,
+                            authenticateAfterWrite = false
                         )
                         val reopened = VaultSafContainerStore.openAndExtract(
                             contentResolver, document, cacheDir, password
