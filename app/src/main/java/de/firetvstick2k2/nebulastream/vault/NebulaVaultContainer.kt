@@ -201,10 +201,11 @@ object NebulaVaultContainer {
             val iterations = ByteBuffer.wrap(header, 9, 4).order(ByteOrder.BIG_ENDIAN).int
             val key = deriveKey(password, salt, iterations)
             try {
-                // The authenticated extraction pass below also validates every ZIP entry.
-                // Keeping a separate verify + validation pass would decrypt the full payload
-                // two additional times without improving the publish boundary: plaintext stays
-                // private until CipherInputStream reaches EOF and AES-GCM authenticates its tag.
+                // Authenticate the complete ciphertext first. ZIP readers may stop at the
+                // central directory before CipherInputStream reaches the GCM tag, so this
+                // dedicated pass is required before any plaintext can be published.
+                verifyPayload(snapshot, header, key, nonce)
+                // Entry/path/duplicate validation is performed while writing only to private staging.
                 extractAuthenticatedPayload(snapshot, header, staged, key, nonce)
                 publishStagedFiles(staged, destinationDirectory)
             } finally {
