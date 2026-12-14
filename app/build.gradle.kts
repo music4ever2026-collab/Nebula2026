@@ -78,10 +78,6 @@ android {
     }
 
     buildTypes {
-        getByName("debug") {
-            // Keep the temporary benchmark app installable alongside the signed NEBULA release.
-            applicationIdSuffix = ".vaultbench"
-        }
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
@@ -140,8 +136,6 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
-    // Argon2id is included only in the temporary debug benchmark APK, never in release APKs.
-    debugImplementation("org.bouncycastle:bcprov-jdk18on:1.87")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

@@ -570,3 +570,15 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Sechs Taps innerhalb von 2,2 Sekunden öffnen die Vault-Authentifizierung.
 - `FLAG_SECURE` aus der Vault-Activity entfernt: Screenshots sind im Vault wieder möglich, damit Fehlerbilder zur Diagnose geteilt werden können. Beim Verlassen des Vordergrunds wird die Activity weiterhin geschlossen.
 - Änderungen auf `development`; Gerätetest und CI stehen noch aus.
+
+
+## 48. Debug-Test-App aus dem Auslieferungsweg entfernt – 14.12.2026
+
+- Die separate Debug-Launcher-App (Vault-Speichertest/Oberflächenvorschau) und ihre Debug-Activities wurden aus `app/src/debug` entfernt. Sie wird nicht mehr als zusätzliche installierbare App gebaut oder veröffentlicht.
+- Den Debug-Application-ID-Suffix `.vaultbench` entfernt. Die Debug-Varianten verwenden wieder dieselbe Application-ID wie NEBULA; sie sind keine separate Produkt-App.
+- Den Workflow-Schritt zum Bauen und Hochladen des zusätzlichen Personal-Debug-Benchmark-APK entfernt.
+- Der normale Workflow baut weiterhin die beiden signierten Release-Varianten `NEBULA-Share.apk` und `NEBULA-Personal.apk` und veröffentlicht genau diese APK-Dateien einzeln. Es wird kein ZIP-Paket erstellt.
+- Debug-Unit-Tests und die beiden Android-Kompatibilitätstests bleiben Bestandteil des Workflows.
+- Der Vault-Einstieg liegt in der globalen NEBULA-Kopfzeile oben rechts, nur wenn Personal-Edition und Explorer ausgewählt sind. Sechs Taps innerhalb von 2,2 Sekunden.
+- Screenshots im Vault sind wieder möglich; `FLAG_SECURE` ist entfernt, damit Fehlerbilder zur Diagnose geteilt werden können.
+- Containererstellung ist weiterhin noch nicht angebunden. Nächster Funktionsschritt bleibt echter SAF-/Download-Create-Flow nach Sicherheitsreview.
