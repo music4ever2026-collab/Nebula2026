@@ -751,3 +751,48 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Keine unnötigen Änderungen an Explorer, Player, iADB oder bestehenden privaten Bereichen.
 - Keine Quelldateien löschen/verschieben; keine bestehende Tresordatei überschreiben.
 - Kein Erfolg bei Build, Tests oder Geräteprüfung behaupten, bevor er tatsächlich nachgewiesen wurde.
+
+
+## 32. Freie SAF-Speicherorte – Implementierung auf development – 14.12.2026
+
+### Repository- und Datei-Stand nach Implementierung
+- Branch: `development`.
+- Code-Commit vor dieser Dokumentationsaktualisierung: `60353a9f521cf93eb80d03fbcc9962d9e52b0bfb`.
+- `app/src/personal/java/de/firetvstick2k2/nebulastream/vault/VaultAccessActivity.kt` Blob-SHA: `9a91d933ad1cc5d820155f3c8bb2034be8119d5c`.
+- `app/src/main/java/de/firetvstick2k2/nebulastream/vault/VaultSafContainerStore.kt` Blob-SHA: `527bddf72d6ed7716a740759b9ae4a118c9765b7` (unverändert).
+- `app/src/main/java/de/firetvstick2k2/nebulastream/vault/NebulaVaultContainer.kt` Blob-SHA: `59bf21e10e651ef0de1c67404ee89e9b8e7054ee` (unverändert).
+- Der tatsächliche Activity-Pfad ist `VaultAccessActivity.kt` im `personal`-Source-Set. Der zuvor angenommene Name `PrivateSpaceActivity.kt` war nicht korrekt.
+
+### Umgesetzte Änderungen
+- Die bisherige feste Download-Prüfung sowie die Pflicht zum Unterordner `Download/Nebula` wurden aus dem Erstellungsablauf entfernt.
+- Die Android-Ordnerauswahl bleibt über `OpenDocumentTree`; der Benutzer kann jetzt einen vom System/Provider freigegebenen Ordner auswählen.
+- Die Tresordatei wird unmittelbar im ausgewählten Ordner mit `DocumentsContract.createDocument` angelegt.
+- Vor der Erstellung wird der ausgewählte Ordner abgefragt; ein bereits vorhandener gleichnamiger Eintrag wird abgelehnt. Die SAF-Erstellung erzeugt ein neues Dokument, bestehende Dokumente werden nicht zum Schreiben geöffnet.
+- Die persistente Lese-/Schreibberechtigung wird für die ausgewählte Tree-URI angefordert und anschließend in `persistedUriPermissions` kontrolliert. Fehlt sie, wird abgebrochen.
+- Die Registrierung speichert weiterhin die tatsächliche Dokument-URI und nun zusätzlich die zugehörige Tree-URI pro Tresor. Ältere zweigliedrige Preference-Einträge bleiben lesbar.
+- Der vom Provider zurückgemeldete tatsächliche Dateiname wird nach erfolgreicher Verifikation gespeichert.
+- UI-Texte nennen keinen festen Download-Speicherort mehr.
+- Die vorhandene SAF-Brücke bleibt erhalten: Ciphertext schreiben, zurücklesen, exakte Größe und SHA-256 vergleichen und anschließend AES-GCM authentifizieren. Registrierung erfolgt erst nach erfolgreicher Rückleseprüfung.
+- Package/Application ID und Lizenz-/Aktivierungssystem wurden nicht geändert.
+
+### Noch offen / nicht als erledigt behaupten
+- Es wurde in diesem Arbeitsschritt kein Build und kein Testlauf gestartet.
+- Die neue Implementierung ist noch nicht auf dem Samsung SM-S908B mit Android 16 geprüft.
+- Tests für zwei Tresore in verschiedenen Ordnern, App-Neustart, Provider ohne persistente Rechte, Schreib-/Lesefehler und Namenskonflikte stehen noch aus.
+- Die SAF-Berechtigung wird vor dem Anlegen der Datei gesichert. Bei einem späteren Erstellungsfehler kann eine persistente Berechtigung für den gewählten Ordner verbleiben; es wird jedoch kein Tresor registriert.
+- Die Import-/Einbinden-Funktion für vorhandene `.nfault`-Dateien und Gerätewechsel bleibt ein separater Folgeschritt.
+
+### Nächste Schritte
+1. Auf dem Samsung SM-S908B / Android 16 einen Tresor in einem frei gewählten Ordner erstellen.
+2. Einen zweiten Tresor in einem anderen Ordner erstellen.
+3. Beide Dateien auf Existenz, tatsächlichen Namen, URI-Rechte und erfolgreichen Rücklese-/Authentifizierungsablauf prüfen.
+4. App vollständig schließen und neu öffnen; prüfen, ob beide Tresore weiterhin korrekt angezeigt werden.
+5. Providerfehler und Namenskonflikte prüfen. Keine Datei darf bei einem Fehler als gültiger Tresor registriert werden.
+6. Erst nach den tatsächlichen Geräte-/Build-Ergebnissen diesen Handoff-Status weiter abhaken.
+
+### Schutzregeln weiterhin verbindlich
+- Ausschließlich `development`; `main` bleibt unangetastet.
+- Package/Application ID bleibt `de.firetvstick2k2.nebulastream`.
+- Keine Änderungen an Lizenzsystem, TSL1, Licence Studio, Product Claim oder Topf-Secret-Admin-Activation.
+- Keine unnötigen Builds oder GitHub Actions starten.
+- Keine erfolgreiche Build-, Test- oder Geräteprüfung ohne tatsächlichen Nachweis behaupten.
