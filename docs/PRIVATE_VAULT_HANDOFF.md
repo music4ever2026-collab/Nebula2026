@@ -263,3 +263,65 @@
 
 
 - CI-Nachtrag 14.12.2026: Die durch die einzelnen Dateicommit-Schritte gestarteten Runs #926 und #927 wurden durch nachfolgende Pushes abgebrochen, bevor Gradle bzw. Unit-Tests liefen. Für eine belastbare Aussage ist ein neuer vollständiger Run auf dem konsolidierten Branch-Stand erforderlich.
+
+
+## 34. Übergabe für neuen Chat – Container-Prototyp und CI abgeschlossen – 14.12.2026
+
+### Verbindlicher Stand
+- Repository: `music4ever2026-collab/Nebula2026`
+- Arbeitsbranch: `development`
+- Branch-HEAD zum Zeitpunkt dieser Übergabe: `c4285d9b871125ce37f77ab04fcf08e3c3dd5f65`
+- Bestehende NEBULA-Funktionen wurden für den Vault-Prototyp nicht umgebaut.
+- Der erste Vault-Container-Baustein und die dazugehörigen JVM-Tests sind angelegt.
+- Der frühere komplexe Architekturentwurf bleibt als Historie erhalten; für den ersten Meilenstein gilt der vereinfachte Prototyp-Ansatz aus Abschnitt 33.
+
+### Neue Vault-Dateien
+1. `app/src/main/java/de/firetvstick2k2/nebulastream/vault/NebulaVaultContainer.kt`
+   - Erstellt einen einzelnen `.nfault`-Container aus ausgewählten Dateien.
+   - Verschlüsselt den vollständigen ZIP-Datenstrom einschließlich Dateinamen mit AES-256-GCM.
+   - Schlüsselableitung über PBKDF2-HMAC-SHA-256 (310.000 Iterationen), zufälligen 16-Byte-Salt und 12-Byte-Nonce.
+   - Authentifiziert den Header als AAD.
+   - Prüft den kompletten GCM-Datenstrom vor Beginn der Extraktion.
+   - Lehnt falsche Passwörter, manipulierte Daten, unsichere Pfade und Überschreibversuche ab.
+   - Legt keine unverschlüsselte ZIP-Zwischendatei an.
+2. `app/src/test/java/de/firetvstick2k2/nebulastream/vault/NebulaVaultContainerTest.kt`
+   - Round-trip und Bytevergleich.
+   - Falsches Passwort.
+   - Manipulierte Nutzdaten.
+   - Kein Überschreiben vorhandener Container oder Zieldateien.
+
+### CI – jetzt tatsächlich erfolgreich
+- Run #929, ID `49187424502`.
+- Commit: `c4285d9b871125ce37f77ab04fcf08e3c3dd5f65`.
+- Ergebnis: **SUCCESS**.
+- Job „Build and test“ vollständig erfolgreich; keine fehlgeschlagenen Schritte.
+- Link: https://github.com/music4ever2026-collab/Nebula2026/actions/runs/49187424502
+- Die vorherigen Zwischenläufe #926, #927 und #928 wurden abgebrochen, bevor die vollständigen Tests abgeschlossen waren. Maßgeblich ist Run #929.
+
+### Unverändert / ausdrücklich geschützt
+- PrivateSpaceActivity / Private Space
+- Explorer
+- Player
+- bestehende Browser-Funktionen
+- Lizenzsysteme und vorhandene Aktivierungslogik
+- Manifest und Application ID
+
+### Nächster Arbeitsschritt
+1. Neue Vault-Klasse und Tests gezielt reviewen, insbesondere Fehlerpfade und Verhalten bei unvollständigen Dateien.
+2. Danach einen echten Gerätetest auf dem Samsung SM-S908B / Android 16 mit ausschließlich entbehrlichen Testdateien durchführen:
+   - Container erstellen.
+   - Container schließen.
+   - App schließen und neu starten.
+   - Container mit Passwort öffnen.
+   - Datei wiederherstellen und Bytevergleich durchführen.
+3. Erst nach erfolgreichem Gerätetest eine kleine, getrennte Vault-Oberfläche beginnen.
+4. Neue UI-Texte ab dem ersten Schritt in allen zehn vorhandenen App-Sprachen pflegen.
+
+### Grenzen des aktuellen Stands
+- Es existiert noch keine Vault-Bedienoberfläche und keine Navigationseinbindung.
+- Der aktuelle Prototyp ist noch kein endgültig freigegebenes, langfristig stabiles Containerformat und kein unabhängiges Sicherheitsaudit.
+- Ordnerstruktur, komfortables Hinzufügen/Entfernen im geöffneten Container und große Container-Optimierungen sind spätere Schritte.
+- Der erfolgreiche CI-Run bestätigt den Workflow auf GitHub, ersetzt aber nicht den realen Gerätetest.
+
+### Arbeitsregel für den neuen Chat
+Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Ausschließlich auf `development` arbeiten. Bestehende Funktionen nicht umbauen. Keine weiteren Änderungen behaupten, bevor sie tatsächlich committed und geprüft wurden.
