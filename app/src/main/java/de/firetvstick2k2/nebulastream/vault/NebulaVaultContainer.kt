@@ -6,6 +6,8 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
@@ -44,6 +46,9 @@ object NebulaVaultContainer {
     private const val HEADER_BYTES = 8 + 1 + 4 + SALT_BYTES + NONCE_BYTES
     private const val BUFFER_BYTES = 64 * 1024
     private const val MAX_ENTRIES = 100_000
+    /** Hard ceiling for one container and its total restored plaintext: 10 GiB. */
+    const val MAX_CONTAINER_BYTES: Long = 10L * 1024L * 1024L * 1024L
+    private const val MAX_TOTAL_PLAINTEXT_BYTES = MAX_CONTAINER_BYTES
 
     private val random = SecureRandom()
 
@@ -58,6 +63,13 @@ object NebulaVaultContainer {
         }
         val names = canonicalInputs.map { it.name }
         require(names.toSet().size == names.size) { "Source filenames must be unique" }
+        canonicalInputs.fold(0L) { total, source ->
+            val size = source.length()
+            require(size <= MAX_TOTAL_PLAINTEXT_BYTES - total) {
+                "Container content exceeds the 10 GiB limit"
+            }
+            total + size
+        }
 
         container.parentFile?.let { parent ->
             require(parent.exists() || parent.mkdirs()) { "Cannot create container directory" }
@@ -83,15 +95,22 @@ object NebulaVaultContainer {
             createdByThisCall = true
 
             val cipher = newCipher(Cipher.ENCRYPT_MODE, key, nonce, header)
+            val copiedPlaintext = longArrayOf(0L)
             FileOutputStream(container, false).use { fileOut ->
                 fileOut.write(header)
                 ZipOutputStream(CipherOutputStream(BufferedOutputStream(fileOut), cipher)).use { zipOut ->
                     canonicalInputs.forEach { source ->
                         zipOut.putNextEntry(ZipEntry(source.name))
-                        FileInputStream(source).use { input -> input.copyTo(zipOut, BUFFER_BYTES) }
+                        FileInputStream(source).use { input ->
+                            copyLimited(input, zipOut, copiedPlaintext, MAX_TOTAL_PLAINTEXT_BYTES,
+                                "Container content exceeds the 10 GiB limit")
+                        }
                         zipOut.closeEntry()
                     }
                 }
+            }
+            require(container.length() <= MAX_CONTAINER_BYTES) {
+                "Encrypted container exceeds the 10 GiB limit"
             }
         } catch (failure: Throwable) {
             if (createdByThisCall) container.delete()
@@ -149,7 +168,10 @@ object NebulaVaultContainer {
             }
             // Snapshot encrypted bytes once; every later pass uses this exact file.
             FileInputStream(container).use { input ->
-                FileOutputStream(snapshot).use { output -> input.copyTo(output, BUFFER_BYTES) }
+                FileOutputStream(snapshot).use { output ->
+                    copyLimited(input, output, longArrayOf(0L), MAX_CONTAINER_BYTES,
+                        "Encrypted container exceeds the 10 GiB limit")
+                }
             }
             require(snapshot.length() > HEADER_BYTES + 16L) { "Container is too small or incomplete" }
             val header = readHeader(snapshot)
@@ -270,6 +292,9 @@ object NebulaVaultContainer {
             ZipInputStream(CipherInputStream(BufferedInputStream(raw), cipher)).use { zip ->
                 val seen = HashSet<String>()
                 var count = 0
+                var totalPlaintext = 0L
+                val buffer = ByteArray(BUFFER_BYTES)
+                try {
                 while (true) {
                     val entry = zip.nextEntry ?: break
                     count += 1
@@ -280,7 +305,18 @@ object NebulaVaultContainer {
                     require(!File(destination, name).exists()) {
                         "Refusing to overwrite an existing file: $name"
                     }
+                    while (true) {
+                        val read = zip.read(buffer)
+                        if (read < 0) break
+                        require(read.toLong() <= MAX_TOTAL_PLAINTEXT_BYTES - totalPlaintext) {
+                            "Restored content exceeds the 10 GiB limit"
+                        }
+                        totalPlaintext += read
+                    }
                     zip.closeEntry()
+                }
+                } finally {
+                    buffer.fill(0)
                 }
             }
         }
@@ -295,6 +331,7 @@ object NebulaVaultContainer {
     ) {
         val cipher = newCipher(Cipher.DECRYPT_MODE, key, nonce, header)
         val createdFiles = mutableListOf<File>()
+        var totalPlaintext = 0L
         try {
             FileInputStream(container).use { raw ->
                 skipFully(raw, HEADER_BYTES.toLong())
@@ -317,6 +354,10 @@ object NebulaVaultContainer {
                                 while (true) {
                                     val read = zip.read(buffer)
                                     if (read < 0) break
+                                    require(read.toLong() <= MAX_TOTAL_PLAINTEXT_BYTES - totalPlaintext) {
+                                        "Restored content exceeds the 10 GiB limit"
+                                    }
+                                    totalPlaintext += read
                                     fileOut.write(buffer, 0, read)
                                 }
                             } finally {
@@ -340,6 +381,27 @@ object NebulaVaultContainer {
             !name.contains('/') &&
             !name.contains('\\') &&
             !name.contains('\u0000')
+
+    private fun copyLimited(
+        input: InputStream,
+        output: OutputStream,
+        counter: LongArray,
+        limit: Long,
+        errorMessage: String
+    ) {
+        val buffer = ByteArray(BUFFER_BYTES)
+        try {
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                require(read.toLong() <= limit - counter[0]) { errorMessage }
+                output.write(buffer, 0, read)
+                counter[0] += read
+            }
+        } finally {
+            buffer.fill(0)
+        }
+    }
 
     private fun deriveKey(password: CharArray, salt: ByteArray, iterations: Int): ByteArray {
         val spec = PBEKeySpec(password, salt, iterations, KEY_BITS)
