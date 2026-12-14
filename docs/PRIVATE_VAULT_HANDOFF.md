@@ -690,3 +690,64 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 2. Auf dem S22 Ultra den Ordner Download auswählen.
 3. Erwartetes Ergebnis: `Download/Nebula/<Name>.nfault`, erfolgreicher Read-back und kryptografische Prüfung.
 4. Bei erneutem Fehler die jetzt angezeigten erwarteten/tatsächlichen Bytezahlen auswerten, bevor weitere Änderungen erfolgen.
+
+
+## 31. Freie Tresor-Speicherorte – Fehlerbild und neue Anforderung – 14.12.2026
+
+### Aktuelles Fehlerbild
+- Der Benutzer kann im Android-SAF den Download-Ordner nicht als Ziel bestätigen; „Diesen Ordner auswählen“ ist deaktiviert.
+- Der aktuelle Stand aus Abschnitt 30 erzwingt ausdrücklich den Ordner **Download** und validiert diesen fest. Das widerspricht inzwischen der gewünschten Bedienung.
+- Der Fehler ist damit nicht durch weiteres Hin- und Her-Navigieren zu lösen: Die App darf den Download-Ordner nicht länger als Pflichtziel voraussetzen.
+- Der aktuelle Branch-Head zu Beginn dieser Dokumentation: `e143d17a398cb792d9e8592e67a55a0566c747e9` auf `development`.
+
+### Verbindliche Zielanforderung des Benutzers
+- Jeder Tresor darf unabhängig an einem anderen, vom Benutzer ausgewählten Speicherort liegen.
+- Beispiele: `/storage/emulated/0/Test/`, `/storage/emulated/0/Backup/`, Download oder ein anderer selbst gewählter Ordner.
+- Mehrere Tresore dürfen gleichzeitig an unterschiedlichen Orten liegen; es gibt keinen globalen Pflichtordner und keine feste Nebula-Unterordnerpflicht.
+- NEBULA soll den ausgewählten Speicherort für jeden einzelnen Tresor separat speichern und nach App-Neustart wiederverwenden.
+- Die Erstellung darf erst als erfolgreich angezeigt/registriert werden, wenn Schreiben, Rücklesen und die vorhandene kryptografische Verifikation erfolgreich waren.
+- Bestehende Tresordateien dürfen bei Fehlern nicht überschrieben oder versehentlich gelöscht werden.
+- Ein späterer Gerätewechsel soll einen Import-/Einbinden-Ablauf ermöglichen: vorhandene `.nfault`-Datei auf dem neuen Gerät auswählen, Containerformat/Kennung prüfen, Passwort eingeben, kryptografisch authentifizieren und danach in NEBULA registrieren.
+- Windows-Unterstützung ist ausdrücklich **keine Pflicht** und darf die Android-Implementierung nicht verzögern. Plattformübergreifende Kompatibilität kann später geprüft werden; jetzt kein großer Formatumbau nur für Windows.
+
+### Technische Richtung für die Korrektur
+1. Feste Download-Validierung und feste Download/Nebula-Pfadannahmen aus dem Erstellungsablauf entfernen.
+2. Android Storage Access Framework mit `ACTION_OPEN_DOCUMENT_TREE` / `OpenDocumentTree` für die Auswahl eines vom Benutzer bestimmten Zielordners verwenden.
+3. Die vom Benutzer bestätigte Tree-URI samt persistierbarer Les-/Schreibberechtigung pro Tresor sichern (`takePersistableUriPermission`, soweit vom Provider gewährt).
+4. Innerhalb des ausgewählten Baums die neue `.nfault`-Datei mit `DocumentsContract.createDocument` erstellen; eindeutigen Namen verwenden und niemals bestehende Dateien überschreiben.
+5. Die bereits vorhandene `VaultSafContainerStore.createEmptyAndVerify(...)`-Brücke weiterverwenden bzw. so anpassen, dass sie die neu erzeugte Dokument-URI nutzt. IO-Arbeit bleibt auf `Dispatchers.IO`.
+6. Tatsächlichen Provider-Dateinamen und URI pro Tresor registrieren. Die Anzeige darf nicht nur den angefragten Namen voraussetzen.
+7. Bei Fehlern keine Registrierung; angelegte unvollständige Datei nur gezielt und best-effort löschen. Wenn der Provider Löschen nicht unterstützt, klar melden und die Datei nicht als gültigen Tresor anzeigen.
+8. Vorhandene Registrierungen und Tresordateien nicht migrieren oder löschen, ohne einen gesonderten sicheren Migrationsplan.
+
+### Android-/SAF-Grenzen
+- „Beliebiger Ort“ bedeutet jeden Ordner, den Android und der ausgewählte DocumentsProvider tatsächlich zur Auswahl und zum Schreiben freigeben. Android kann bestimmte System-/Speicherwurzeln oder geschützte Verzeichnisse weiterhin sperren; die App kann diese Betriebssystemgrenze nicht aufheben.
+- Die UI muss einen nicht verfügbaren/geschützten Ordner verständlich ablehnen und dem Benutzer ermöglichen, einen anderen zugänglichen Ordner zu wählen.
+- Nicht ungeprüft annehmen, dass jeder Provider persistente URI-Rechte, Lesen, Schreiben, Rücklesen oder Löschen unterstützt. Jede Operation prüfen; bei fehlgeschlagener Verifikation fail closed.
+- Die konkrete Samsung-DocumentsProvider-/Android-16-Geräteprüfung ist nach Implementierung erforderlich.
+
+### Aktueller Code-Stand und bekannte Referenzen
+- Branch: `development`; HEAD bei letzter Prüfung: `e143d17a398cb792d9e8592e67a55a0566c747e9`.
+- `VaultSafContainerStore.kt` Blob-SHA bei letzter Prüfung: `527bddf72d6ed7716a740759b9ae4a118c9765b7`. Adapter erwartet eine bereits erzeugte `content://`-Dokument-URI, schreibt Ciphertext, liest zurück, vergleicht Länge/SHA-256 und ruft anschließend `NebulaVaultContainer.verify` auf.
+- `NebulaVaultContainer.kt` Blob-SHA bei letzter Prüfung: `59bf21e10e651ef0de1c67404ee89e9b8e7054ee`. Container-Prototyp v1; weiterhin nicht als endgültiges, unabhängig auditiertes Langzeitformat freigegeben.
+- `PrivateSpaceActivity.kt` ist der relevante UI-/Picker-Integrationsbereich; vor jeder Änderung HEAD und aktuellen Datei-SHA erneut abrufen.
+- `docs/PRIVATE_VAULT_HANDOFF.md` Blob-SHA vor diesem Dokumentations-Commit: `d0ec0ee3b9ce2b8e622adef92be6bf88cf57b8ba`.
+
+### Status bei Übergabe
+- [x] Fehlerbild und neue freie Speicherort-Anforderung dokumentiert.
+- [x] Mehrere unabhängige Tresororte und späteres Android-Rebinding als Ziel festgehalten.
+- [x] Windows als optionale Zukunftsidee, nicht als aktuelle Pflicht, festgelegt.
+- [ ] Produktions-/UI-Code für freie Ordnerauswahl anpassen; noch keine Codeänderung in diesem Schritt.
+- [ ] Aktuelle Datei-SHAs und Branch-Head unmittelbar vor Codeänderungen erneut abrufen.
+- [ ] Tests für beliebige auswählbare Ordner, getrennte Speicherorte mehrerer Tresore, persistente URI-Rechte, Providerfehler und Namenskonflikte ergänzen.
+- [ ] GitHub Actions/Build-Ergebnis nur nach tatsächlicher Ausführung prüfen; keine Builds unnötig starten.
+- [ ] Auf Samsung SM-S908B / Android 16 mindestens zwei Tresore in unterschiedlichen Ordnern anlegen, App neu starten und beide Verknüpfungen prüfen.
+- [ ] Import-/Einbinden vorhandener Tresore auf einem neuen Android-Gerät als separaten Folgeschritt planen.
+
+### Schutzregeln
+- Nur `development`; `main` bleibt unangetastet.
+- Package/Application ID unverändert: `de.firetvstick2k2.nebulastream`.
+- Lizenzsystem, TSL1, Licence Studio, Product Claim und Topf-Secret-Admin-Activation nicht verändern.
+- Keine unnötigen Änderungen an Explorer, Player, iADB oder bestehenden privaten Bereichen.
+- Keine Quelldateien löschen/verschieben; keine bestehende Tresordatei überschreiben.
+- Kein Erfolg bei Build, Tests oder Geräteprüfung behaupten, bevor er tatsächlich nachgewiesen wurde.
