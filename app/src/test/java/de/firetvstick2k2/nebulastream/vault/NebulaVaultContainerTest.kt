@@ -8,6 +8,7 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
+import java.io.RandomAccessFile
 
 class NebulaVaultContainerTest {
 
@@ -135,6 +136,26 @@ class NebulaVaultContainerTest {
             assertTrue(runCatching {
                 NebulaVaultContainer.extract(container, File(root, "restored"), File(root, "private-work"), "password".toCharArray())
             }.isFailure)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun rejectsSourceFilesAboveTheTenGiBContainerLimitBeforeCreatingOutput() {
+        val root = Files.createTempDirectory("nebula-vault-size-limit").toFile()
+        try {
+            val oversized = File(root, "oversized.bin").apply {
+                RandomAccessFile(this, "rw").use {
+                    it.setLength(NebulaVaultContainer.MAX_CONTAINER_BYTES + 1L)
+                }
+            }
+            val container = File(root, "must-not-exist.nfault")
+
+            assertTrue(runCatching {
+                NebulaVaultContainer.create(container, listOf(oversized), "password".toCharArray())
+            }.isFailure)
+            assertFalse(container.exists())
         } finally {
             root.deleteRecursively()
         }
