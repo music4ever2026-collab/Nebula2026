@@ -374,7 +374,7 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 
 ### Umsetzungsgrenzen und nächste Schritte
 - Die sechs Tipp-Ereignisse sind nur der unauffällige Einstieg, nicht selbst die Sicherheitsmaßnahme. Der Schutz muss durch die PIN-/Passwortprüfung bzw. Biometrie erfolgen.
-- Kurze Passwörter sind technisch erlaubt, bieten aber entsprechend weniger Schutz. Die Oberfläche soll die freie Wahl nicht stillschweigend durch eine feste Länge einschränken.
+- Keine zusätzliche Warnmeldung für kurze Passwörter anzeigen; der Private-Bereich ist ausschließlich für den Benutzer selbst vorgesehen. Die frei wählbare Passwortlänge bleibt ohne künstliche feste Längenbegrenzung.
 - Noch nicht implementiert: Explorer-Hitbox/Sechs-Tipp-Erkennung, PIN-/Passwort-Einrichtung und -Prüfung, BiometricPrompt-Anbindung, Private-Bereich-UI sowie Container-Auswahl/Öffnen mit separater Passwortabfrage.
 - Bei der Umsetzung Explorer und bestehende Funktionen möglichst unangetastet lassen; die Einstiegserkennung und Private-Bereich-Funktionen eng isolieren.
 - Alle neuen sichtbaren Texte ab dem ersten UI-Schritt in allen zehn App-Sprachen ergänzen.
