@@ -930,3 +930,32 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Vorhandene Containerdateien werden nicht überschrieben; der bestehende sichere Neucontainer-/Verifikationsablauf bleibt bestehen.
 - CI/Run startet erst nach Abschluss sämtlicher Code- und Handoff-Änderungen durch Commit/Push. Frühere Runs sind nicht als Ergebnis dieses Stands zu werten.
 - Geräteprüfung (wiederholtes Hinzufügen, Abbruch, Auswahl übernehmen, mehrere Importe ohne erneute Passwortabfrage und App-Minimierung) bleibt nach dem CI-Ergebnis erforderlich.
+
+## 47. Vault-Import/Öffnen: redundante vollständige Entschlüsselungsläufe entfernt – 15.12.2026
+
+### Umsetzung auf development
+- `NebulaVaultContainer.extract()` führt die Wiederherstellung jetzt in einem einzigen authentifizierten ZIP-/AES-GCM-Entschlüsselungslauf aus.
+- Vorher wurden vor dem eigentlichen Entpacken zwei vollständige zusätzliche Durchläufe ausgeführt: einmal zur GCM-Authentifizierung und einmal zur ZIP-Eintragsvalidierung. Diese wurden zusammengeführt.
+- Die Eintragsgrenzen bleiben erhalten: maximal 100.000 Einträge, sichere flache Dateinamen, keine doppelten Namen, keine Überschreibung vorhandener Dateien und 10-GiB-Grenze.
+- Entschlüsselte Dateien werden weiterhin ausschließlich in einem privaten temporären Arbeitsverzeichnis geschrieben. Erst wenn der Stream vollständig gelesen und der AES-GCM-Authentifizierungstag erfolgreich geprüft wurde, werden Dateien veröffentlicht. Bei Fehlern wird die private Arbeitskopie verworfen.
+- `VaultSafContainerStore.openAndExtract()` ruft keine separate Vollprüfung mehr vor `extract()` auf; die authentifizierte Extraktion übernimmt diese Prüfung.
+- `createFromFilesAndVerify()` hat einen standardmäßig sicheren Parameter `authenticateAfterWrite=true`. Bei normalen/leeren Containererstellungen bleibt die eigenständige Authentifizierung aktiv. Der Importpfad setzt ihn auf `false`, weil er unmittelbar danach den neu geschriebenen Container erneut öffnet und dabei die vollständige authentifizierte Extraktion ausführt. Länge und SHA-256-Rücklesevergleich des SAF-Dokuments bleiben bestehen.
+- Bestehendes NFAULT01-Format, AES-256-GCM, PBKDF2-Parameter und Passwortkompatibilität wurden nicht geändert. Dies ist eine risikoarme Performance-Optimierung, noch nicht das geplante inkrementelle Containerformat.
+
+### Geänderte Dateien
+- `app/src/main/java/de/firetvstick2k2/nebulastream/vault/NebulaVaultContainer.kt`
+- `app/src/main/java/de/firetvstick2k2/nebulastream/vault/VaultSafContainerStore.kt`
+- `app/src/personal/java/de/firetvstick2k2/nebulastream/vault/VaultAccessActivity.kt`
+
+### Prüfstatus / nächste Schritte
+- [ ] Automatisch gestarteten CI-Lauf für den aktuellen Commit vollständig prüfen.
+- [ ] Gerätepraxisprüfung: 9-KB-Datei, mehrere Bilder und anschließend eine größere Videodatei importieren; Dauer und Verhalten dokumentieren.
+- [ ] Bei weiterhin auffälliger Dauer einzelne SAF-Lese-/Schreibphasen instrumentieren, da Provider-I/O weiterhin ein möglicher Engpass ist.
+- [ ] Danach separates, versioniertes Containerformat mit unabhängig verschlüsselten Dateieinträgen entwerfen. Bestehende NFAULT01-Dateien müssen lesbar bleiben; Migration nur über verifizierte Neuanlage, niemals In-place-Überschreiben.
+- [ ] Erst nach stabiler Import-/Öffnungsleistung die Bild- und Videobetrachter angehen (Video standardmäßig stumm).
+
+### Unverändert
+- Ausschließlich `development`; `main` unangetastet.
+- Package/Application ID, Lizenzsystem, TSL1, Licence Studio, Product Claim und Topf-Secret-Admin-Activation unverändert.
+- Keine manuelle Workflow-Auslösung; Push/Commits starten den regulären CI-Prozess automatisch.
+- Noch keine Geräteprüfung und kein grüner CI-Status für diese Änderung behauptet.
