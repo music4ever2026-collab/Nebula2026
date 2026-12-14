@@ -93,6 +93,90 @@ object VaultSafContainerStore {
         }
     }
 
+
+    data class OpenedVault(
+        val sessionDirectory: File,
+        val files: List<ExtractedFile>
+    )
+
+    data class ExtractedFile(
+        val name: String,
+        val file: File,
+        val mimeType: String,
+        val size: Long
+    )
+
+    /**
+     * Copies an encrypted SAF document into app-private cache, authenticates it,
+     * and extracts only after AES-GCM verification. The returned session directory
+     * contains plaintext and must be deleted when the Vault view closes.
+     */
+    @Throws(IOException::class)
+    fun openAndExtract(
+        resolver: ContentResolver,
+        source: Uri,
+        privateCacheDirectory: File,
+        password: CharArray
+    ): OpenedVault {
+        require(source.scheme == ContentResolver.SCHEME_CONTENT) { "A SAF content URI is required" }
+        require(password.isNotEmpty()) { "Password must not be empty" }
+        require(privateCacheDirectory.isDirectory || privateCacheDirectory.mkdirs()) {
+            "Private staging directory is unavailable"
+        }
+
+        val session = File.createTempFile("nebula-vault-session-", ".work", privateCacheDirectory)
+        require(session.delete() && session.mkdirs()) { "Cannot create private Vault session" }
+        try {
+            val encrypted = File(session, "container.nfault")
+            val input = resolver.openInputStream(source)
+                ?: throw IOException("The selected Vault cannot be read")
+            input.use { stream ->
+                FileOutputStream(encrypted, false).use { output ->
+                    val buffer = ByteArray(BUFFER_SIZE)
+                    var total = 0L
+                    try {
+                        while (true) {
+                            val count = stream.read(buffer)
+                            if (count < 0) break
+                            require(count.toLong() <= NebulaVaultContainer.MAX_CONTAINER_BYTES - total) {
+                                "Encrypted container exceeds the 10 GiB limit"
+                            }
+                            output.write(buffer, 0, count)
+                            total += count
+                        }
+                        output.fd.sync()
+                    } finally {
+                        buffer.fill(0)
+                    }
+                }
+            }
+
+            // Authenticate the complete encrypted payload before any plaintext is published.
+            NebulaVaultContainer.verify(encrypted, password)
+            val contents = File(session, "contents")
+            val privateWork = File(session, "restore-work")
+            require(contents.mkdirs()) { "Cannot prepare private Vault contents" }
+            require(privateWork.mkdirs()) { "Cannot prepare private Vault work area" }
+            NebulaVaultContainer.extract(encrypted, contents, privateWork, password)
+
+            val mimeMap = android.webkit.MimeTypeMap.getSingleton()
+            val files = contents.listFiles()?.filter { it.isFile }?.sortedBy { it.name.lowercase() }
+                ?.map { file ->
+                    val extension = file.extension.lowercase()
+                    ExtractedFile(
+                        name = file.name,
+                        file = file,
+                        mimeType = mimeMap.getMimeTypeFromExtension(extension) ?: "application/octet-stream",
+                        size = file.length()
+                    )
+                } ?: emptyList()
+            return OpenedVault(session, files)
+        } catch (failure: Throwable) {
+            session.deleteRecursively()
+            throw failure
+        }
+    }
+
     private fun sha256(file: File): ByteArray {
         val digest = MessageDigest.getInstance("SHA-256")
         FileInputStream(file).use { input ->
