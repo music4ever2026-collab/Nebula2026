@@ -41,6 +41,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import de.firetvstick2k2.nebulastream.R
 import de.firetvstick2k2.nebulastream.BuildConfig
 import de.firetvstick2k2.nebulastream.NebulaDiagnosticLogger
 import kotlinx.coroutines.Dispatchers

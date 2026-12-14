@@ -839,3 +839,12 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Echter Dateiimport/MOVE und Geräteprüfung auf Samsung SM-S908B / Android 16 bleiben offen.
 - Run #969 (Commit `f766c2be3d9cddab40bc0a2669039b9aceac202c`) erfolgreich: Unit-Tests, API-26/API-36-Kryptotests, signierter Release-APK-Build und Veröffentlichung.
 - Änderungen ausschließlich auf `development`; `main` bleibt unverändert.
+
+
+## 36. Run #970 – Kotlin-Ressourcenimport korrigiert – 14.12.2026
+- Run #970 (`096bff96e3604fd3c2ed0d40c5f1460dac6fe18e`) rot beim Schritt `compilePersonalDebugKotlin`.
+- Ursache laut Compilerprotokoll: In `VaultAccessActivity.kt` wurde `R.string.*` aus dem Vault-Unterpaket nicht eindeutig als App-Ressourcenklasse aufgelöst; der Wildcard-Import von Material3 machte die Auflösung mehrdeutig.
+- Korrektur: expliziter Import `de.firetvstick2k2.nebulastream.R`.
+- Die Unit-Tests waren dadurch bereits beim Kompilieren abgebrochen; API-26/API-36-Kryptotests und Release-APK wurden nicht ausgeführt.
+- Nächster Commit enthält nur den Import-Fix und dieses Handoff-Update. Keine manuelle Workflow-Auslösung; Push startet den regulären Workflow automatisch.
+- `main` bleibt unverändert. Kein erfolgreicher Build behauptet, bis ein neuer Run vollständig grün ist.
