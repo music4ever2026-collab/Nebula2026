@@ -325,3 +325,30 @@
 
 ### Arbeitsregel für den neuen Chat
 Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Ausschließlich auf `development` arbeiten. Bestehende Funktionen nicht umbauen. Keine weiteren Änderungen behaupten, bevor sie tatsächlich committed und geprüft wurden.
+
+
+## 36. Container-Prototyp auf development wiederhergestellt – 14.12.2026
+
+### Historienklärung
+- Die Container-Klasse und ihre Tests waren in den Commits `647e943` und `dd55d68` tatsächlich vorhanden.
+- Commit `d69f42f` entfernte beide Dateien wieder. Der spätere erfolgreiche Run #929 bezog sich deshalb nur auf den danach aktuellen Dokumentationsstand und hat den Container-Code nicht kompiliert oder getestet.
+- Die Dateien wurden jetzt als ein gemeinsamer, isolierter Commit auf `development` wiederhergestellt und an den dokumentierten einfachen Prototyp-v1-Umfang angepasst.
+
+### Wiederhergestellte Dateien
+- `app/src/main/java/de/firetvstick2k2/nebulastream/vault/NebulaVaultContainer.kt`
+- `app/src/test/java/de/firetvstick2k2/nebulastream/vault/NebulaVaultContainerTest.kt`
+
+### Inhalt und zusätzliche Schutzprüfungen
+- ZIP-Datenstrom inklusive Dateinamen mit AES-256-GCM verschlüsselt.
+- PBKDF2-HMAC-SHA-256 mit 310.000 Iterationen, zufälligem 16-Byte-Salt und 12-Byte-Nonce; Header als AAD.
+- Dateien werden gestreamt; es entsteht keine unverschlüsselte ZIP-Zwischendatei.
+- Container-Erstellung nutzt exklusives Anlegen statt eines vorherigen Existenzchecks mit anschließendem Überschreiben.
+- Vor der Extraktion werden GCM-Authentizität und ZIP-Einträge geprüft; unsichere Pfade, doppelte Namen und bestehende Zieldateien werden abgelehnt.
+- Bei einem Extraktionsfehler werden die in diesem Lauf neu angelegten Ausgabedateien wieder entfernt.
+- Sechs JVM-Tests decken Roundtrip/Bytevergleich, falsches Passwort, Manipulation, Überschreiben, doppelte Dateinamen und ungültige KDF-Headerwerte ab.
+
+### Grenzen / nächster Schritt
+- Noch kein UI, keine Navigationseinbindung und keine SAF-/DocumentProvider-Integration. Die Klasse arbeitet in diesem Schritt mit lokalen `File`-Objekten.
+- Noch keine unabhängige Sicherheitsprüfung und keine Freigabe als endgültiges Containerformat.
+- Der vollständige GitHub-Actions-Lauf auf dem neuen Commit muss abgewartet werden; bis dahin ist der Code nicht als grün bestätigt.
+- Nach erfolgreichem CI folgt der reale Geräte-Rundlauf mit entbehrlichen Testdateien auf dem Samsung SM-S908B: erstellen, App schließen/neustarten, öffnen, wiederherstellen und Bytevergleich.
