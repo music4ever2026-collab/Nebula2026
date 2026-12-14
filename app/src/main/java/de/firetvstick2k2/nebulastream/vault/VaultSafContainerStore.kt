@@ -38,7 +38,7 @@ object VaultSafContainerStore {
         val readBackStage = File.createTempFile("vault-readback-", ".stage", privateCacheDirectory)
         var published = false
         try {
-            NebulaVaultContainer.create(encryptedStage, emptyList(), password)
+            // create() deliberately requires an absent path to guarantee exclusive creation.\n            require(encryptedStage.delete()) { "Cannot prepare private encrypted staging file" }\n            NebulaVaultContainer.create(encryptedStage, emptyList(), password)
             require(encryptedStage.length() <= NebulaVaultContainer.MAX_CONTAINER_BYTES) {
                 "Encrypted container exceeds the 10 GiB limit"
             }

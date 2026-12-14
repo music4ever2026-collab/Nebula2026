@@ -634,3 +634,28 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 2. Adapter aus dem UI auf IO-Dispatcher aufrufen und Status/Fehler anzeigen.
 3. SAF-Dokument nach Erfolg erneut öffnen und erst nach vollständiger Verify-Prüfung in der Tresorübersicht anzeigen.
 4. Unit-Tests und GitHub Actions prüfen; anschließend erst auf dem S22 Ultra mit einem leeren Testcontainer beginnen.
+
+## 29. Tresor-Erstellungsdialog und SAF-Anbindung – 14.12.2026
+
+### Implementiert
+- Die leere Vault-Übersicht besitzt jetzt einen Erstellungsdialog mit Tresorname, eigenem Tresorpasswort und Bestätigung. Mindestlänge für das Containerpasswort in der UI: 8 Zeichen.
+- Die Dateiauswahl wird über Android `ACTION_CREATE_DOCUMENT` (`CreateDocument`) mit der festen `.nfault`-Endung geöffnet. Der Benutzer wählt den Speicherort selbst; der Dialog weist auf den Download-Ordner hin.
+- Die Vault-Activity bleibt während des externen Dokument-Pickers aktiv und wird nicht durch ihren regulären `onStop`-Schutz vorzeitig geschlossen.
+- Nach Rückkehr wird der Container über `VaultSafContainerStore` auf `Dispatchers.IO` leer und verschlüsselt erstellt, zurückgelesen, per SHA-256 verglichen und kryptografisch authentifiziert.
+- Erst nach erfolgreicher Prüfung wird der URI samt Tresornamen in den App-Einstellungen registriert und in der Übersicht als erstellter Tresor angezeigt.
+- Passwort-Char-Array wird nach dem Erstellungsversuch bestmöglich überschrieben. Diagnosemeldungen enthalten keine Zugangsdaten.
+- Ein Fehler im Speicheradapter wurde vor dem Commit korrigiert: Der Container-Prototyp verlangt einen noch nicht existierenden Zielpfad; die zuvor per `createTempFile` angelegte leere Stage-Datei wird daher vor der exklusiven Containererstellung entfernt.
+
+### Grenzen / nächster Test
+- Die Übersicht listet derzeit nur über diesen Erstellungsablauf registrierte Container. Bereits vorhandene `.nfault`-Dateien im Download-Ordner werden noch nicht automatisch entdeckt.
+- Container öffnen/entsperren, Anzeigen der drei Kategorien und Dateiimport sind noch nicht angebunden. Der Erstellungsdialog erzeugt zunächst ausschließlich einen leeren Container.
+- Der gewählte SAF-Provider muss Rücklesen und persistente URI-Berechtigungen unterstützen. Der reale Download-Provider auf dem S22 Ultra muss geprüft werden; bei Fehlern darf kein Container als erfolgreich registriert werden.
+- `ACTION_CREATE_DOCUMENT` kann bei Namenskonflikten automatisch einen abgewandelten Namen erzeugen. Die UI speichert aktuell den angefragten Anzeigenamen; Abgleich mit dem tatsächlichen Provider-Dateinamen bleibt ein kleiner Folgepunkt.
+- Die Sicherheits- und Formatvorbehalte des Prototyp-v1-Containers bleiben bestehen. Keine Aussage über atomare Veröffentlichung, Stromausfallfestigkeit oder unabhängiges Sicherheitsaudit.
+- Noch keine manuelle Geräteprüfung dieses Dialogs. CI-Ergebnis für den Commit separat prüfen.
+
+### Nächste Schritte
+1. CI abwarten und eventuelle Compile-/Testfehler beheben.
+2. Auf dem S22 Ultra zuerst einen leeren Testcontainer im Download-Ordner anlegen.
+3. Prüfen, ob die Datei existiert, nach App-Neustart in der registrierten Liste bleibt und die URI-Berechtigung erhalten ist.
+4. Anschließend Öffnen/Passwortprüfung und echte Discovery vorhandener `.nfault`-Dateien planen; erst danach Testdatei-Import.

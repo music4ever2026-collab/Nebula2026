@@ -1,9 +1,13 @@
 package de.firetvstick2k2.nebulastream.vault
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -24,8 +28,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.lifecycleScope
 import de.firetvstick2k2.nebulastream.BuildConfig
 import de.firetvstick2k2.nebulastream.NebulaDiagnosticLogger
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
@@ -39,9 +48,55 @@ private val VaultMuted = Color(0xFF91A4B5)
 private const val PREFS = "nebula_vault_access"
 private const val SALT_KEY = "access_salt"
 private const val HASH_KEY = "access_hash"
+private const val CONTAINERS_KEY = "created_containers"
 private const val KDF_ITERATIONS = 310_000
 
 class VaultAccessActivity : ComponentActivity() {
+    private var pendingContainerPassword: CharArray? = null
+    private var pendingContainerName: String? = null
+    private var launchingDocumentPicker = false
+
+    private val createDocument = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        launchingDocumentPicker = false
+        val password = pendingContainerPassword
+        val name = pendingContainerName
+        pendingContainerPassword = null
+        pendingContainerName = null
+
+        if (uri == null || password == null || name == null) {
+            password?.fill('\u0000')
+            return@registerForActivityResult
+        }
+
+        lifecycleScope.launch {
+            var failure: Throwable? = null
+            try {
+                withContext(Dispatchers.IO) {
+                    VaultSafContainerStore.createEmptyAndVerify(
+                        contentResolver, uri, cacheDir, password
+                    )
+                    contentResolver.takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    )
+                }
+            } catch (problem: Throwable) {
+                failure = problem
+            } finally {
+                password.fill('\u0000')
+            }
+
+            if (failure == null) {
+                rememberCreatedContainer(name, uri)
+                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Encrypted container created and read-back verified")
+                showOverview()
+            } else {
+                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Container creation failed: ${failure.javaClass.simpleName}", "WARN")
+                showOverview("Tresor konnte nicht sicher erstellt werden: ${failure.message ?: "Unbekannter Speicherfehler"}")
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (!BuildConfig.PERSONAL_EDITION) {
@@ -53,27 +108,13 @@ class VaultAccessActivity : ComponentActivity() {
         NebulaDiagnosticLogger.registerModule("VAULT", "NEBULA Vault")
         NebulaDiagnosticLogger.writeAsync(this, "VAULT", "Private area authentication screen opened")
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(
-                primary = VaultBlue, secondary = VaultBlueSoft,
-                background = VaultBlack, surface = VaultPanel,
-                onPrimary = Color.White, onBackground = VaultText, onSurface = VaultText
-            )) {
+            VaultTheme {
                 Surface(Modifier.fillMaxSize(), color = VaultBlack) {
                     VaultAccessScreen(
                         hasPassword = hasAccessPassword(),
                         onAuthenticated = {
                             NebulaDiagnosticLogger.writeAsync(this, "VAULT", "Private area authentication succeeded")
-                            setContent {
-                                MaterialTheme(colorScheme = darkColorScheme(
-                                    primary = VaultBlue, secondary = VaultBlueSoft,
-                                    background = VaultBlack, surface = VaultPanel,
-                                    onPrimary = Color.White, onBackground = VaultText, onSurface = VaultText
-                                )) {
-                                    Surface(Modifier.fillMaxSize(), color = VaultBlack) {
-                                        NebulaVaultOverview()
-                                    }
-                                }
-                            }
+                            showOverview()
                         }
                     )
                 }
@@ -83,7 +124,67 @@ class VaultAccessActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) finish()
+        if (!isChangingConfigurations && !launchingDocumentPicker) finish()
+    }
+
+    private fun showOverview(message: String? = null) {
+        setContent {
+            VaultTheme {
+                Surface(Modifier.fillMaxSize(), color = VaultBlack) {
+                    NebulaVaultOverview(
+                        containers = readCreatedContainers(),
+                        message = message,
+                        onCreateContainer = ::beginContainerCreation
+                    )
+                }
+            }
+        }
+    }
+
+    private fun beginContainerCreation(nameInput: String, password: CharArray) {
+        val safeName = nameInput.trim()
+            .removeSuffix(".nfault")
+            .replace(Regex("[^A-Za-z0-9 _.-]"), "_")
+            .trim()
+            .trim('.')
+            .ifBlank { "Mein Tresor" } + ".nfault"
+        pendingContainerName = safeName
+        pendingContainerPassword = password
+        launchingDocumentPicker = true
+        try {
+            createDocument.launch(safeName)
+        } catch (failure: Throwable) {
+            launchingDocumentPicker = false
+            pendingContainerPassword?.fill('\u0000')
+            pendingContainerPassword = null
+            pendingContainerName = null
+            showOverview("Dateiauswahl konnte nicht geöffnet werden: ${failure.message ?: "Unbekannter Fehler"}")
+        }
+    }
+
+    private fun rememberCreatedContainer(name: String, uri: Uri) {
+        val encodedName = Base64.encodeToString(name.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        val entry = "$encodedName|$uri"
+        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+        val entries = prefs.getStringSet(CONTAINERS_KEY, emptySet()).orEmpty().toMutableSet()
+        entries.removeAll { it.endsWith("|$uri") }
+        entries.add(entry)
+        prefs.edit().putStringSet(CONTAINERS_KEY, entries).apply()
+    }
+
+    private fun readCreatedContainers(): List<Pair<String, Uri>> {
+        val entries = getSharedPreferences(PREFS, MODE_PRIVATE)
+            .getStringSet(CONTAINERS_KEY, emptySet()).orEmpty()
+        return entries.mapNotNull { entry ->
+            val separator = entry.indexOf('|')
+            if (separator <= 0) return@mapNotNull null
+            try {
+                val name = String(Base64.decode(entry.substring(0, separator), Base64.NO_WRAP), Charsets.UTF_8)
+                name to Uri.parse(entry.substring(separator + 1))
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }.sortedBy { it.first.lowercase() }
     }
 
     private fun hasAccessPassword(): Boolean =
@@ -179,8 +280,22 @@ class VaultAccessActivity : ComponentActivity() {
 }
 
 @Composable
-private fun NebulaVaultOverview() {
-    val context = LocalContext.current
+private fun VaultTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = darkColorScheme(
+        primary = VaultBlue, secondary = VaultBlueSoft,
+        background = VaultBlack, surface = VaultPanel,
+        onPrimary = Color.White, onBackground = VaultText, onSurface = VaultText
+    ), content = content)
+}
+
+@Composable
+private fun NebulaVaultOverview(
+    containers: List<Pair<String, Uri>>,
+    message: String?,
+    onCreateContainer: (String, CharArray) -> Unit
+) {
+    var showCreateDialog by remember { mutableStateOf(false) }
+    var errorMessage by remember(message) { mutableStateOf(message) }
     Box(Modifier.fillMaxSize().background(VaultBlack)) {
         Column(Modifier.fillMaxSize()) {
             Row(
@@ -204,29 +319,114 @@ private fun NebulaVaultOverview() {
                         Spacer(Modifier.height(5.dp))
                         Text("Deine Tresore", color = VaultText, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                     }
-                    Text("0", color = VaultBlueSoft, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    Text(containers.size.toString(), color = VaultBlueSoft, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 28.dp), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(104.dp).background(Color(0xFF0D2031), CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.FolderZip, contentDescription = null, tint = VaultBlueSoft, modifier = Modifier.size(48.dp))
+            if (containers.isEmpty()) {
+                Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 28.dp), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(104.dp).background(Color(0xFF0D2031), CircleShape), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.FolderZip, contentDescription = null, tint = VaultBlueSoft, modifier = Modifier.size(48.dp))
+                        }
+                        Spacer(Modifier.height(22.dp))
+                        Text("Noch keine Tresore", color = VaultText, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(9.dp))
+                        Text("Deine .nfault-Container aus dem Download-Ordner erscheinen hier, sobald sie angelegt wurden.",
+                            color = VaultMuted, fontSize = 14.sp, lineHeight = 21.sp)
+                        Spacer(Modifier.height(22.dp))
+                        Button(onClick = { showCreateDialog = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = VaultBlue), shape = RoundedCornerShape(12.dp)) {
+                            Icon(Icons.Filled.Add, contentDescription = null)
+                            Text("  Ersten Tresor erstellen", fontWeight = FontWeight.SemiBold)
+                        }
                     }
-                    Spacer(Modifier.height(22.dp))
-                    Text("Noch keine Tresore", color = VaultText, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(9.dp))
-                    Text("Deine .nfault-Container aus dem Download-Ordner erscheinen hier.", color = VaultMuted, fontSize = 14.sp, lineHeight = 21.sp)
-                    Spacer(Modifier.height(22.dp))
-                    Button(onClick = {
-                        NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Create container action selected")
-                    }, colors = ButtonDefaults.buttonColors(containerColor = VaultBlue), shape = RoundedCornerShape(12.dp)) {
+                }
+            } else {
+                Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    containers.forEach { (name, _) ->
+                        Card(
+                            Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = VaultPanel)
+                        ) {
+                            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Outlined.FolderZip, contentDescription = null, tint = VaultBlueSoft, modifier = Modifier.size(30.dp))
+                                Spacer(Modifier.width(14.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(name, color = VaultText, fontWeight = FontWeight.SemiBold)
+                                    Text("Verschlüsselter Tresor", color = VaultMuted, fontSize = 12.sp)
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Button(onClick = { showCreateDialog = true },
+                        colors = ButtonDefaults.buttonColors(containerColor = VaultBlue), shape = RoundedCornerShape(12.dp)) {
                         Icon(Icons.Filled.Add, contentDescription = null)
-                        Text("  Ersten Tresor erstellen", fontWeight = FontWeight.SemiBold)
+                        Text("  Weiteren Tresor erstellen", fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
+            errorMessage?.let { Text(it, color = Color(0xFFFF8A80), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) }
             Text("GESCHÜTZTER PRIVATBEREICH", color = VaultMuted, fontSize = 10.sp, letterSpacing = 1.4.sp,
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 22.dp))
         }
     }
+
+    if (showCreateDialog) {
+        VaultCreateDialog(
+            onDismiss = { showCreateDialog = false },
+            onCreate = { name, password ->
+                showCreateDialog = false
+                errorMessage = null
+                onCreateContainer(name, password)
+            }
+        )
+    }
+}
+
+@Composable
+private fun VaultCreateDialog(
+    onDismiss: () -> Unit,
+    onCreate: (String, CharArray) -> Unit
+) {
+    var name by remember { mutableStateOf("Mein Tresor") }
+    var password by remember { mutableStateOf("") }
+    var confirmation by remember { mutableStateOf("") }
+    var visible by remember { mutableStateOf(false) }
+    val valid = name.isNotBlank() && password.length >= 8 && password == confirmation
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Neuen Tresor erstellen") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = name, onValueChange = { name = it }, singleLine = true,
+                    label = { Text("Tresorname") }, modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = password, onValueChange = { password = it }, singleLine = true,
+                    label = { Text("Tresorpasswort (mindestens 8 Zeichen)") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = confirmation, onValueChange = { confirmation = it }, singleLine = true,
+                    label = { Text("Passwort wiederholen") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text("Wähle im nächsten Schritt den Download-Ordner. Der Tresor wächst dynamisch bis maximal 10 GiB; es wird nichts vorreserviert.",
+                    color = VaultMuted, fontSize = 12.sp, lineHeight = 17.sp)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onCreate(name.trim(), password.toCharArray()) }, enabled = valid) {
+                Text("Speicherort wählen")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
+    )
 }
