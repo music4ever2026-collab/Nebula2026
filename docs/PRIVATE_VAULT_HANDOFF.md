@@ -260,3 +260,6 @@
 
 ### CI
 - Die Code-Commits wurden auf `development` erstellt. Der abschließende Workflow-Status ist zum Zeitpunkt dieses Handoff-Eintrags noch offen und wird nach dem Run ergänzt.
+
+
+- CI-Nachtrag 14.12.2026: Die durch die einzelnen Dateicommit-Schritte gestarteten Runs #926 und #927 wurden durch nachfolgende Pushes abgebrochen, bevor Gradle bzw. Unit-Tests liefen. Für eine belastbare Aussage ist ein neuer vollständiger Run auf dem konsolidierten Branch-Stand erforderlich.
