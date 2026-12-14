@@ -11,12 +11,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.material.icons.filled.Photo
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.*
@@ -57,6 +62,7 @@ class VaultAccessActivity : ComponentActivity() {
     private var pendingContainerPassword: CharArray? = null
     private var pendingContainerName: String? = null
     private var launchingDocumentPicker = false
+    private var activeVaultSession: VaultSafContainerStore.OpenedVault? = null
 
     private val chooseStorageFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { treeUri ->
         launchingDocumentPicker = false
@@ -124,6 +130,12 @@ class VaultAccessActivity : ComponentActivity() {
         if (!isChangingConfigurations && !launchingDocumentPicker) finish()
     }
 
+    override fun onDestroy() {
+        activeVaultSession?.sessionDirectory?.deleteRecursively()
+        activeVaultSession = null
+        super.onDestroy()
+    }
+
     private fun showOverview(message: String? = null) {
         setContent {
             VaultTheme {
@@ -131,7 +143,52 @@ class VaultAccessActivity : ComponentActivity() {
                     NebulaVaultOverview(
                         containers = readCreatedContainers(),
                         message = message,
-                        onCreateContainer = ::beginContainerCreation
+                        onCreateContainer = ::beginContainerCreation,
+                        onOpenContainer = ::beginContainerOpen
+                    )
+                }
+            }
+        }
+    }
+
+    private fun beginContainerOpen(name: String, uri: Uri, password: CharArray) {
+        lifecycleScope.launch {
+            var opened: VaultSafContainerStore.OpenedVault? = null
+            var failure: Throwable? = null
+            try {
+                opened = withContext(Dispatchers.IO) {
+                    VaultSafContainerStore.openAndExtract(contentResolver, uri, cacheDir, password)
+                }
+            } catch (problem: Throwable) {
+                failure = problem
+            } finally {
+                password.fill('\\u0000')
+            }
+
+            if (failure == null && opened != null) {
+                activeVaultSession?.sessionDirectory?.deleteRecursively()
+                activeVaultSession = opened
+                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Encrypted container authenticated and opened")
+                showVaultContents(name, opened)
+            } else {
+                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Vault opening failed: ${failure?.javaClass?.simpleName}", "WARN")
+                showOverview("Tresor konnte nicht geöffnet werden: ${failure?.message ?: "Unbekannter Fehler"}")
+            }
+        }
+    }
+
+    private fun showVaultContents(name: String, opened: VaultSafContainerStore.OpenedVault) {
+        setContent {
+            VaultTheme {
+                Surface(Modifier.fillMaxSize(), color = VaultBlack) {
+                    NebulaVaultContents(
+                        name = name,
+                        files = opened.files,
+                        onBack = {
+                            activeVaultSession?.sessionDirectory?.deleteRecursively()
+                            activeVaultSession = null
+                            showOverview()
+                        }
                     )
                 }
             }
@@ -363,9 +420,11 @@ private fun VaultTheme(content: @Composable () -> Unit) {
 private fun NebulaVaultOverview(
     containers: List<Pair<String, Uri>>,
     message: String?,
-    onCreateContainer: (String, CharArray) -> Unit
+    onCreateContainer: (String, CharArray) -> Unit,
+    onOpenContainer: (String, Uri, CharArray) -> Unit
 ) {
     var showCreateDialog by remember { mutableStateOf(false) }
+    var openingContainer by remember { mutableStateOf<Pair<String, Uri>?>(null) }
     var errorMessage by remember(message) { mutableStateOf(message) }
     Box(Modifier.fillMaxSize().background(VaultBlack)) {
         Column(Modifier.fillMaxSize()) {
@@ -416,7 +475,7 @@ private fun NebulaVaultOverview(
                 Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
                     containers.forEach { (name, _) ->
                         Card(
-                            Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                            Modifier.fillMaxWidth().padding(vertical = 5.dp).clickable { openingContainer = name to containers.first { it.first == name }.second },
                             shape = RoundedCornerShape(14.dp),
                             colors = CardDefaults.cardColors(containerColor = VaultPanel)
                         ) {
@@ -425,7 +484,7 @@ private fun NebulaVaultOverview(
                                 Spacer(Modifier.width(14.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(name, color = VaultText, fontWeight = FontWeight.SemiBold)
-                                    Text("Verschlüsselter Tresor", color = VaultMuted, fontSize = 12.sp)
+                                    Text("Antippen zum Öffnen · verschlüsselt", color = VaultMuted, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -442,6 +501,17 @@ private fun NebulaVaultOverview(
             Text("GESCHÜTZTER PRIVATBEREICH", color = VaultMuted, fontSize = 10.sp, letterSpacing = 1.4.sp,
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 22.dp))
         }
+    }
+
+    openingContainer?.let { selected ->
+        VaultUnlockDialog(
+            name = selected.first,
+            onDismiss = { openingContainer = null },
+            onUnlock = { password ->
+                openingContainer = null
+                onOpenContainer(selected.first, selected.second, password)
+            }
+        )
     }
 
     if (showCreateDialog) {
@@ -500,4 +570,134 @@ private fun VaultCreateDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
     )
+}
+
+@Composable
+private fun VaultUnlockDialog(
+    name: String,
+    onDismiss: () -> Unit,
+    onUnlock: (CharArray) -> Unit
+) {
+    var password by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Tresor entsperren") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(name, color = VaultMuted)
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    singleLine = true,
+                    label = { Text("Tresorpasswort") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onUnlock(password.toCharArray()); password = "" }, enabled = password.isNotEmpty()) {
+                Text("Öffnen")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
+    )
+}
+
+@Composable
+private fun NebulaVaultContents(
+    name: String,
+    files: List<VaultSafContainerStore.ExtractedFile>,
+    onBack: () -> Unit
+) {
+    var selectedTab by remember { mutableIntStateOf(0) }
+    val categories = listOf("Bilder", "Videos", "Dateien")
+    val visibleFiles = files.filter { file ->
+        when (selectedTab) {
+            0 -> file.mimeType.startsWith("image/")
+            1 -> file.mimeType.startsWith("video/")
+            else -> !file.mimeType.startsWith("image/") && !file.mimeType.startsWith("video/")
+        }
+    }
+    Column(Modifier.fillMaxSize().background(VaultBlack)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück", tint = VaultBlueSoft)
+            }
+            Column(Modifier.weight(1f)) {
+                Text("NEBULA VAULT", color = VaultBlueSoft, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Text(name, color = VaultText, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+            Text("${files.size}", color = VaultBlueSoft, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
+        TabRow(selectedTabIndex = selectedTab, containerColor = VaultPanel, contentColor = VaultBlueSoft) {
+            categories.forEachIndexed { index, label ->
+                Tab(selected = selectedTab == index, onClick = { selectedTab = index }, text = { Text(label) })
+            }
+        }
+        if (visibleFiles.isEmpty()) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(
+                    when (selectedTab) {
+                        0 -> "Noch keine Bilder im Tresor"
+                        1 -> "Noch keine Videos im Tresor"
+                        else -> "Noch keine weiteren Dateien im Tresor"
+                    },
+                    color = VaultMuted
+                )
+            }
+        } else {
+            Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+                visibleFiles.forEach { item ->
+                    Card(
+                        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        colors = CardDefaults.cardColors(containerColor = VaultPanel),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            when {
+                                item.mimeType.startsWith("image/") -> coil.compose.AsyncImage(
+                                    model = item.file,
+                                    contentDescription = item.name,
+                                    modifier = Modifier.size(58.dp)
+                                )
+                                item.mimeType.startsWith("video/") -> Icon(
+                                    Icons.Filled.VideoLibrary, contentDescription = null,
+                                    tint = VaultBlueSoft, modifier = Modifier.size(48.dp)
+                                )
+                                else -> Icon(
+                                    Icons.Filled.InsertDriveFile, contentDescription = null,
+                                    tint = VaultMuted, modifier = Modifier.size(42.dp)
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(item.name, color = VaultText, fontWeight = FontWeight.Medium, maxLines = 2)
+                                Text(formatVaultBytes(item.size), color = VaultMuted, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Text(
+            "Inhalt ist nur während der geöffneten Sitzung entschlüsselt.",
+            color = VaultMuted, fontSize = 11.sp,
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(12.dp)
+        )
+    }
+}
+
+private fun formatVaultBytes(bytes: Long): String = when {
+    bytes < 1024L -> "$bytes B"
+    bytes < 1024L * 1024L -> "${bytes / 1024L} KB"
+    bytes < 1024L * 1024L * 1024L -> "${bytes / (1024L * 1024L)} MB"
+    else -> "${bytes / (1024L * 1024L * 1024L)} GB"
 }
