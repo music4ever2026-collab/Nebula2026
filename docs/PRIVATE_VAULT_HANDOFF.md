@@ -428,3 +428,25 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Keine allgemeine Dateimanager-Oberfläche und keine ungefragten Zusatzfunktionen.
 - Diese Anforderungen beschreiben das gewünschte Verhalten; sie sind noch nicht implementiert.
 - Neue sichtbare Texte für alle drei Bereiche, Auswahl-/Importdialoge, Bildbetrachter, Videoplayer und Tonbestätigungen müssen ab dem ersten UI-Schritt in allen zehn App-Sprachen gepflegt werden.
+
+
+## 40. Sicherheitsmodus beim Verlassen/Minimieren – 14.12.2026
+
+### Verbindliches Verhalten
+- Sobald NEBULA in den Hintergrund geht bzw. vom Benutzer minimiert wird, muss der geöffnete Private-Bereich sofort vollständig geschlossen werden.
+- Alle geöffneten Ansichten und Inhalte des Tresors werden beendet: Bildbetrachter, Videoplayer, Dateiansicht und sonstige Unteransichten.
+- Die laufende Wiedergabe wird gestoppt; geöffnete Medien und temporäre Klartext-/Vorschaudaten werden soweit technisch möglich freigegeben bzw. bereinigt.
+- Der aktive Container wird geschlossen und die Sitzungsschlüssel/entschlüsselten Schlüsselmaterialien werden aus den verwalteten Speicherbereichen entfernt bzw. überschrieben, soweit die Plattform und Laufzeit dies zuverlässig erlauben.
+- Bei der Rückkehr landet der Benutzer auf der normalen NEBULA-Oberfläche, nicht in der vorherigen Private-Ansicht. Es darf kein automatisches Wiederherstellen der zuletzt geöffneten Bilder, Videos, Dateien oder Containeransicht geben.
+- Für den erneuten Zugang ist der normale versteckte Einstieg mit sechs Tipps und die Bereichs-Authentifizierung erneut erforderlich. Ein Container benötigt danach weiterhin sein eigenes Passwort.
+
+### Zusätzliche Schutzmaßnahmen
+- Keine sensiblen Inhalte in der Android-Recent-Apps-Vorschau anzeigen; passende Fenster-/Task-Schutzmaßnahmen (z. B. `FLAG_SECURE` und sichere Vorschau) für Private-Bereich und Medienansichten prüfen und einsetzen.
+- Back-Stack und gespeicherter Activity-/Fragment-Zustand dürfen keine Private-Ansicht beim Zurückkehren rekonstruieren.
+- Lifecycle-Ereignisse robust behandeln, insbesondere `onStop`/Hintergrundwechsel, Bildschirm sperren und Prozess-Neuerstellung. Bei unklarer Situation fail closed: Private-Sitzung schließen.
+- Es ist kein bloßes Verbergen der Oberfläche: Wiedergabe, Containerzugriff und Sitzung müssen beendet werden.
+
+### Technische Präzisierung
+- Betriebssysteme können Lifecycle-Callbacks verzögern oder Prozesse abrupt beenden. Deshalb zusätzlich sicherstellen, dass ein neu gestarteter Prozess niemals alte Private-Ansichten oder entschlüsselte Sitzungszustände wiederherstellt.
+- Vollständiges sicheres Löschen sämtlicher Kopien aus JVM-/Android-Speicher kann nicht garantiert werden; sensible Daten möglichst kurzlebig halten und keine unnötigen Klartextkopien oder persistenten Vorschaudateien erzeugen.
+- Anforderung ist verbindlich, aber noch nicht implementiert oder getestet.
