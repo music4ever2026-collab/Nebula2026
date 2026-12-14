@@ -112,7 +112,6 @@ class VaultAccessActivity : ComponentActivity() {
     private fun prefs() = getSharedPreferences(PREFS, MODE_PRIVATE)
     private fun hasPassword() = prefs().contains(SALT) && prefs().contains(WRAPPED_KEY)
     private fun isBiometricEnabled() = prefs().getBoolean(BIOMETRIC, false)
-    private fun setBiometric(value: Boolean) { prefs().edit().putBoolean(BIOMETRIC, value).apply() }
 
     private fun createVaultKey(password: CharArray): Boolean = runCatching {
         val (material, key) = VaultCryptoStore.create(password)
@@ -231,7 +230,7 @@ class VaultAccessActivity : ComponentActivity() {
                         if (enabled) enrollBiometric(
                             success = { showVaultHome() },
                             unavailable = { disableBiometric(); showVaultHome() }
-                        ) else { setBiometric(false); showVaultHome() }
+                        ) else { disableBiometric(); showVaultHome() }
                     },
                     onClose = { finish() }
                 )

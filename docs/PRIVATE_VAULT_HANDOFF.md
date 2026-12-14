@@ -1031,3 +1031,9 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Biometrie-Schlüssel wird bei Neuregistrierung biometrischer Merkmale invalidiert. In diesem Fall bleibt der Passwortzugang maßgeblich; die Biometrie muss neu eingerichtet werden.
 - Noch offen: Geräte-/API-Prüfung und Tests auf tatsächlicher Hardware; Android-Keystore-Verhalten ist nicht durch einen Build allein nachgewiesen. Noch kein Dateiimport mit diesem Datenschlüssel.
 - Keine Builds/Tests manuell gestartet; keine manuelle Action. Ausschließlich development; main und geschützte Lizenzmodule unverändert.
+
+
+### 53a. Biometrie-Schalter bereinigt
+- Das Ausschalten der Biometrie entfernt jetzt konsequent den Android-Keystore-Alias und die gespeicherte biometrische Schlüsselkopie.
+- Das Passwort-Wrapping des Tresorschlüssels bleibt dabei unangetastet.
+- Der Schalter zeigt weiterhin den gespeicherten Zustand; ein Abbruch/Lockout beim biometrischen Entsperren löscht nicht automatisch die Passwortalternative.
