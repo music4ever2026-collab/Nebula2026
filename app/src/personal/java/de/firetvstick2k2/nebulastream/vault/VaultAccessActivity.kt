@@ -473,9 +473,9 @@ private fun NebulaVaultOverview(
                 }
             } else {
                 Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
-                    containers.forEach { (name, _) ->
+                    containers.forEach { (name, uri) ->
                         Card(
-                            Modifier.fillMaxWidth().padding(vertical = 5.dp).clickable { openingContainer = name to containers.first { it.first == name }.second },
+                            Modifier.fillMaxWidth().padding(vertical = 5.dp).clickable { openingContainer = name to uri },
                             shape = RoundedCornerShape(14.dp),
                             colors = CardDefaults.cardColors(containerColor = VaultPanel)
                         ) {
