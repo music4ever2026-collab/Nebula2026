@@ -399,7 +399,7 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Dies ist eine verbindliche UI-/Produktanforderung, noch nicht implementiert.
 - Die vorhandene Container-Prototypklasse arbeitet derzeit mit lokalen `File`-Objekten und bildet die Download-Ordner-/SAF-Verwaltung sowie eine konfigurierbare Containergröße noch nicht ab.
 - Bestehende Explorer-Funktionen bleiben möglichst unangetastet; Private-Bereich und Containerübersicht werden isoliert ergänzt.
-- Alle neuen sichtbaren Texte ab dem ersten UI-Schritt in allen zehn App-Sprachen pflegen.
+- Die Vault-Oberfläche ist ausschließlich deutschsprachig. Die bestehende NEBULA-Mehrsprachigkeit bleibt davon unberührt.
 
 
 ## 39. Inhalt und Bedienung eines geöffneten Containers festgelegt – 14.12.2026
@@ -427,7 +427,7 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Der geöffnete Container ist eine einfache Inhaltsübersicht mit den drei Bereichen und den beschriebenen Funktionen zum Hinzufügen und Betrachten/Abspielen.
 - Keine allgemeine Dateimanager-Oberfläche und keine ungefragten Zusatzfunktionen.
 - Diese Anforderungen beschreiben das gewünschte Verhalten; sie sind noch nicht implementiert.
-- Neue sichtbare Texte für alle drei Bereiche, Auswahl-/Importdialoge, Bildbetrachter, Videoplayer und Tonbestätigungen müssen ab dem ersten UI-Schritt in allen zehn App-Sprachen gepflegt werden.
+- Neue sichtbare Texte für alle drei Bereiche, Auswahl-/Importdialoge, Bildbetrachter, Videoplayer und Tonbestätigungen werden ausschließlich auf Deutsch umgesetzt.
 
 
 ## 40. Sicherheitsmodus beim Verlassen/Minimieren – 14.12.2026
@@ -450,3 +450,12 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Betriebssysteme können Lifecycle-Callbacks verzögern oder Prozesse abrupt beenden. Deshalb zusätzlich sicherstellen, dass ein neu gestarteter Prozess niemals alte Private-Ansichten oder entschlüsselte Sitzungszustände wiederherstellt.
 - Vollständiges sicheres Löschen sämtlicher Kopien aus JVM-/Android-Speicher kann nicht garantiert werden; sensible Daten möglichst kurzlebig halten und keine unnötigen Klartextkopien oder persistenten Vorschaudateien erzeugen.
 - Anforderung ist verbindlich, aber noch nicht implementiert oder getestet.
+
+
+## 41. Editionsbeschränkung bestätigt – 14.12.2026
+
+- Der NEBULA Vault / Private-Bereich ist ausschließlich für die **Personal-Edition** vorgesehen.
+- Die Funktion wird in der Personal-Edition zu einem späteren Ausbauschritt integriert; sie gehört nicht in die Share-Edition.
+- Bis zur ausdrücklichen Umsetzung bleibt sie reine Planung. Keine Vault-Einstiegspunkte, UI oder Funktionalität in der Share-Edition ergänzen.
+- Die Vault-Oberfläche bleibt ausschließlich deutsch. Die zehn Sprachen der übrigen NEBULA-App bleiben unverändert und werden nicht für den privaten Vault erweitert.
+- Bestehende `PrivateSpaceActivity` (privater Browser) und andere bestehende Bereiche bleiben unangetastet.
