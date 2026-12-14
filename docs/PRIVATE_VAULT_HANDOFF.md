@@ -379,3 +379,24 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Bei der Umsetzung Explorer und bestehende Funktionen möglichst unangetastet lassen; die Einstiegserkennung und Private-Bereich-Funktionen eng isolieren.
 - Alle neuen sichtbaren Texte ab dem ersten UI-Schritt in allen zehn App-Sprachen ergänzen.
 - Vor der Implementierung erneut Branch-HEAD und betroffene Datei-SHAs auf development prüfen. main bleibt unangetastet.
+
+
+## 38. Container-Übersicht und Speicherort festgelegt – 14.12.2026
+
+### Inhalt des Private-Bereichs
+- Die Startansicht des Private-Bereichs ist ausschließlich eine Übersicht der eigenen `.nfault`-Container.
+- Es werden keine normalen Dateien oder allgemeinen Ordner angezeigt.
+- Jeder vorhandene Container wird als eigener Eintrag untereinander angezeigt: ein Container = ein Eintrag, zehn Container = zehn Einträge.
+- Alle Container müssen im Android-Ordner `Download` liegen. Es darf keinen stillen Ausweich-Speicherort geben.
+- Die Umsetzung muss den Android-konformen Zugriff auf den Download-Ordner berücksichtigen (z. B. passende SAF-/DocumentProvider-Freigabe, soweit erforderlich) und Fehler beim Zugriff klar behandeln.
+
+### Leerer Zustand und Erstellung
+- Wenn noch kein Container vorhanden ist, zeigt die Übersicht ein Plus-Symbol (+) zum Erstellen des ersten Containers.
+- Beim Erstellen soll der Benutzer die gewünschte Containergröße festlegen können.
+- Die genaue Bedeutung der Größenwahl (fest reservierte Kapazität oder maximale Nutzgröße ohne Vorabreservierung) ist noch zu klären, bevor das Containerformat und die Speicherlogik dafür angepasst werden.
+
+### Status
+- Dies ist eine verbindliche UI-/Produktanforderung, noch nicht implementiert.
+- Die vorhandene Container-Prototypklasse arbeitet derzeit mit lokalen `File`-Objekten und bildet die Download-Ordner-/SAF-Verwaltung sowie eine konfigurierbare Containergröße noch nicht ab.
+- Bestehende Explorer-Funktionen bleiben möglichst unangetastet; Private-Bereich und Containerübersicht werden isoliert ergänzt.
+- Alle neuen sichtbaren Texte ab dem ersten UI-Schritt in allen zehn App-Sprachen pflegen.
