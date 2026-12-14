@@ -1008,3 +1008,14 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Noch NICHT erledigt: Tests für Rundlauf, falsches Passwort, manipulierte Daten, abgeschnittene Dateien, große Dateien und Fehler während des Schreibens.
 - Kein Build/Test gestartet; keine manuelle GitHub Action gestartet.
 - Nächster Schritt: Activity so umbauen, dass Passwort-Setup den Datenschlüssel erzeugt und sicher verpackt, Passwort-Unlock ihn authentifiziert entpackt und der Sitzungsschlüssel beim Sperren zuverlässig geschlossen wird. Danach hardwaregebundene Biometrie-Freigabe ergänzen.
+
+
+## 52. Passwortanmeldung an den Tresor-Datenschlüssel gebunden – 15.12.2026
+
+- Die bisherige separate Passwort-Hashprüfung wurde aus der Vault-Activity entfernt.
+- Bei der Ersteinrichtung erzeugt VaultCryptoStore.create() einen zufälligen 256-Bit-Datenschlüssel und verpackt ihn mit dem Passwort; Salt und verschlüsselter Schlüssel werden in den privaten App-Einstellungen gespeichert.
+- Beim Passwort-Unlock wird der Datenschlüssel ausschließlich nach erfolgreicher AES-GCM-Authentifizierung freigegeben. Ein falsches Passwort oder beschädigte Schlüsseldaten öffnen die Sitzung nicht.
+- Der entschlüsselte Sitzungsschlüssel bleibt nur im Arbeitsspeicher der Activity und wird bei onStop() sowie onDestroy() geschlossen/überschrieben.
+- Wichtige Grenze: Der Dateiimport nutzt diesen Schlüssel noch nicht. Vorhandene Platzhalter-/Dateizählung ist daher noch kein Nachweis verschlüsselter gespeicherter Inhalte.
+- Die Biometrie ist in diesem Schritt weiterhin nur der bisherige Prompt-Status und noch NICHT kryptografisch an den Datenschlüssel gebunden. Sensible Dateiimporte bleiben gesperrt, bis der Android-Keystore-Baustein die Schlüssel-Freigabe übernimmt.
+- Keine Builds oder Tests gestartet; keine manuelle GitHub-Action ausgelöst. Ausschließlich development; main bleibt unverändert.

@@ -27,20 +27,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.security.SecureRandom
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
 
 private const val PREFS = "nebula_private_vault_v2"
 private const val SALT = "password_salt"
-private const val HASH = "password_hash"
+private const val WRAPPED_KEY = "wrapped_data_key"
 private const val BIOMETRIC = "biometric_enabled"
-private const val ITERATIONS = 310_000
 
 class VaultAccessActivity : ComponentActivity() {
     private var prompt: BiometricPrompt? = null
     private var biometricSuccess: (() -> Unit)? = null
     private var biometricFailure: (() -> Unit)? = null
+    private var sessionKey: VaultCryptoStore.SessionKey? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,7 +63,7 @@ class VaultAccessActivity : ComponentActivity() {
                     biometricEnabled = isBiometricEnabled(),
                     onCreatePassword = { password, enable ->
                         lifecycleScope.launch {
-                            val saved = withContext(Dispatchers.IO) { savePassword(password) }
+                            val saved = withContext(Dispatchers.IO) { createVaultKey(password) }
                             password.fill('\u0000')
                             if (saved) {
                                 if (enable) enrollBiometric(
@@ -78,7 +75,7 @@ class VaultAccessActivity : ComponentActivity() {
                     },
                     onPasswordUnlock = { password, result ->
                         lifecycleScope.launch {
-                            val valid = withContext(Dispatchers.IO) { verifyPassword(password) }
+                            val valid = withContext(Dispatchers.IO) { unlockVaultKey(password) }
                             password.fill('\u0000')
                             if (valid) showVaultHome() else result(false)
                         }
@@ -97,33 +94,48 @@ class VaultAccessActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) finish()
+        if (!isChangingConfigurations) {
+            sessionKey?.close()
+            sessionKey = null
+            finish()
+        }
+    }
+
+    override fun onDestroy() {
+        sessionKey?.close()
+        sessionKey = null
+        super.onDestroy()
     }
 
     private fun prefs() = getSharedPreferences(PREFS, MODE_PRIVATE)
-    private fun hasPassword() = prefs().contains(SALT) && prefs().contains(HASH)
+    private fun hasPassword() = prefs().contains(SALT) && prefs().contains(WRAPPED_KEY)
     private fun isBiometricEnabled() = prefs().getBoolean(BIOMETRIC, false)
     private fun setBiometric(value: Boolean) { prefs().edit().putBoolean(BIOMETRIC, value).apply() }
 
-    private fun savePassword(password: CharArray): Boolean = runCatching {
-        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
-        val hash = derive(password, salt)
-        prefs().edit().putString(SALT, Base64.encodeToString(salt, Base64.NO_WRAP))
-            .putString(HASH, Base64.encodeToString(hash, Base64.NO_WRAP))
-            .putBoolean(BIOMETRIC, false).commit()
+    private fun createVaultKey(password: CharArray): Boolean = runCatching {
+        val (material, key) = VaultCryptoStore.create(password)
+        val saved = prefs().edit()
+            .putString(SALT, Base64.encodeToString(material.salt, Base64.NO_WRAP))
+            .putString(WRAPPED_KEY, Base64.encodeToString(material.wrappedKey, Base64.NO_WRAP))
+            .putBoolean(BIOMETRIC, false)
+            .commit()
+        if (saved) {
+            sessionKey?.close()
+            sessionKey = key
+        } else {
+            key.close()
+        }
+        saved
     }.getOrDefault(false)
 
-    private fun verifyPassword(password: CharArray): Boolean = runCatching {
-        val saltBytes = Base64.decode(prefs().getString(SALT, null) ?: return false, Base64.NO_WRAP)
-        val expected = Base64.decode(prefs().getString(HASH, null) ?: return false, Base64.NO_WRAP)
-        derive(password, saltBytes).contentEquals(expected)
+    private fun unlockVaultKey(password: CharArray): Boolean = runCatching {
+        val salt = Base64.decode(prefs().getString(SALT, null) ?: return false, Base64.NO_WRAP)
+        val wrapped = Base64.decode(prefs().getString(WRAPPED_KEY, null) ?: return false, Base64.NO_WRAP)
+        val key = VaultCryptoStore.unlock(password, VaultCryptoStore.KeyMaterial(salt, wrapped))
+        sessionKey?.close()
+        sessionKey = key
+        true
     }.getOrDefault(false)
-
-    private fun derive(password: CharArray, salt: ByteArray): ByteArray {
-        val spec = PBEKeySpec(password, salt, ITERATIONS, 256)
-        return try { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded }
-        finally { spec.clearPassword() }
-    }
 
     private fun enrollBiometric(success: () -> Unit, unavailable: () -> Unit) {
         if (BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
@@ -149,6 +161,7 @@ class VaultAccessActivity : ComponentActivity() {
     }
 
     private fun showVaultHome() {
+        if (sessionKey == null) { finish(); return }
         val dir = File(noBackupFilesDir, "private_vault").apply { mkdirs() }
         setContent {
             MaterialTheme {
