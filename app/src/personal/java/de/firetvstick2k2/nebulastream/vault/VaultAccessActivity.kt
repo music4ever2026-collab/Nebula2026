@@ -194,7 +194,7 @@ class VaultAccessActivity : ComponentActivity() {
             val nameColumn = cursor.getColumnIndex(Document.COLUMN_DISPLAY_NAME)
             if (nameColumn < 0) throw IOException("Der Speicheranbieter liefert keine Dateinamen")
             while (cursor.moveToNext()) {
-                if (cursor.getString(nameColumn) == fileName) {
+                if (cursor.getString(nameColumn).equals(fileName, ignoreCase = true)) {
                     throw IOException("Eine Datei mit dem Namen '$fileName' existiert in diesem Ordner bereits. Bitte einen anderen Namen oder Ordner wählen.")
                 }
             }
@@ -237,7 +237,7 @@ class VaultAccessActivity : ComponentActivity() {
         val entry = "$encodedName|$uri|$encodedTreeUri"
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
         val entries = prefs.getStringSet(CONTAINERS_KEY, emptySet()).orEmpty().toMutableSet()
-        entries.removeAll { it.endsWith("|$uri") }
+        entries.removeAll { it.split('|', limit = 3).getOrNull(1) == uri.toString() }
         entries.add(entry)
         prefs.edit().putStringSet(CONTAINERS_KEY, entries).apply()
     }
