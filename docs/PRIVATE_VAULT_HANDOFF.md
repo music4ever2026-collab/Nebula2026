@@ -459,3 +459,39 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Bis zur ausdrücklichen Umsetzung bleibt sie reine Planung. Keine Vault-Einstiegspunkte, UI oder Funktionalität in der Share-Edition ergänzen.
 - Die Vault-Oberfläche bleibt ausschließlich deutsch. Die zehn Sprachen der übrigen NEBULA-App bleiben unverändert und werden nicht für den privaten Vault erweitert.
 - Bestehende `PrivateSpaceActivity` (privater Browser) und andere bestehende Bereiche bleiben unangetastet.
+
+
+## 42. Dateimanager und echtes Verschieben in beide Richtungen festgelegt – 14.12.2026
+
+### Dateimanager beim Hinzufügen
+- Im geöffneten und entsperrten Container öffnet das Plus-Symbol (+) einen integrierten NEBULA-Dateimanager.
+- Der Dateimanager soll dieselben Speicherzugriffsrechte und erreichbaren Speicherorte wie der bestehende NEBULA-Explorer nutzen, einschließlich des internen gemeinsamen Speichers unter `/storage/emulated/0` und erreichbarer Unterordner. Es gelten die tatsächlich vorhandenen Android-Berechtigungen bzw. SAF-Freigaben; keine Berechtigungsumgehung.
+- Gegenüber dem normalen Explorer bietet diese Ansicht zusätzlich Bildvorschauen/Thumbnails. Liegen beispielsweise acht Bilder in einem Ordner, sollen diese dort als Vorschau sichtbar sein.
+- Mehrfachauswahl ist erforderlich: einzelne Dateien, „Alle markieren“ und Auswahl aufheben. Gemischte Dateitypen dürfen gemeinsam ausgewählt werden.
+- Nach der Auswahl wird der Zielbereich im Container gewählt: **Bilder**, **Videos** oder **Dateien**.
+
+### Verschieben vom Gerät in den Container
+- Die Aktion ist ausdrücklich **Verschieben**, nicht Kopieren.
+- Die ausgewählten Dateien werden zuerst vollständig und überprüfbar in den verschlüsselten Container übernommen.
+- Erst nach erfolgreichem Abschluss und Integritätsprüfung werden die ursprünglichen Quelldateien am Gerät entfernt.
+- Schlägt das Übernehmen, Schreiben oder Prüfen fehl, bleiben die Quelldateien unverändert erhalten. Keine Teil-Löschung und kein stiller Datenverlust.
+
+### Verschieben aus dem Container zurück auf das Gerät
+- Im Container können einzelne oder mehrere Einträge ausgewählt und über eine Verschieben-Aktion exportiert werden.
+- Der Benutzer wählt den Zielordner auf dem Gerät frei über eine geeignete Android-Ordner-/SAF-Auswahl.
+- Die entschlüsselten Zieldateien werden vollständig geschrieben und überprüft. Erst danach werden die entsprechenden Einträge aus dem Container entfernt.
+- Bei Fehlern bleiben die Einträge im Container erhalten. Namenskonflikte müssen vor dem Überschreiben ausdrücklich behandelt werden; niemals still überschreiben.
+
+### Abgrenzung
+- Die Anforderungen ergänzen Abschnitt 39. Wo dort allgemein vom „Übernehmen“ ausgewählter Dateien die Rede ist, gilt ab jetzt verbindlich die hier präzisierte Verschiebe-Semantik.
+- Der Dateimanager ist eine Auswahl-/Verschiebeansicht für den Vault; die bestehende Explorer-Funktionalität wird nicht umgebaut.
+- Bildvorschauen dürfen keine unverschlüsselten, dauerhaft gespeicherten Vorschaudateien außerhalb des Containers hinterlassen. Temporäre Daten sind so kurzlebig wie möglich zu halten und beim Schließen der Private-Sitzung zu bereinigen.
+- Diese Funktionen sind geplant und noch nicht implementiert.
+
+## 43. Gradle-Cache-Konfiguration und CI-Status – 14.12.2026
+
+- Workflow-Datei: `.github/workflows/android.yml`.
+- Commit `8530ca23a1d497b7164f82888aebf8aaade6306e` ergänzt bei `gradle/actions/setup-gradle@v4` explizit `cache-read-only: false` sowie die zu persistierenden Gradle-Home-Bereiche `caches`, `notifications` und `wrapper/dists`.
+- Run #938 (ID `49192222903`) auf diesem Commit: **SUCCESS**. Unit-Tests, Android-API-26- und API-36-Kompatibilität sowie die übrigen Workflow-Schritte liefen erfolgreich.
+- Damit ist die Workflow-Konfiguration grün. Ob der Cache beim nächsten Lauf tatsächlich wiederhergestellt wird, ist noch offen und wird anhand des nächsten Runs geprüft.
+- Kein zusätzlicher Run manuell gestartet.
