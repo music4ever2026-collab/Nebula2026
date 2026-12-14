@@ -495,3 +495,44 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Run #938 (ID `49192222903`) auf diesem Commit: **SUCCESS**. Unit-Tests, Android-API-26- und API-36-Kompatibilität sowie die übrigen Workflow-Schritte liefen erfolgreich.
 - Damit ist die Workflow-Konfiguration grün. Ob der Cache beim nächsten Lauf tatsächlich wiederhergestellt wird, ist noch offen und wird anhand des nächsten Runs geprüft.
 - Kein zusätzlicher Run manuell gestartet.
+
+
+## 44. Review des vereinfachten Container-Prototyps – 14.12.2026
+
+### Geprüfte Dateien
+- `NebulaVaultContainer.kt` – Blob SHA `d351d47c71b8b5e0062a1fcd90486451fc9ae160`.
+- `NebulaVaultContainerTest.kt` – Blob SHA `1c7c262ba32117331a2be6a778de286f941dbafb`.
+- Die separaten AAD- und Key-Envelope-Spikes wurden als Test-/Forschungsmaterial betrachtet, nicht als Produktionsformat.
+
+### Positiv
+- Container wird exklusiv angelegt; vorhandene Container werden nicht überschrieben.
+- Dateinamen und ZIP-Nutzdaten liegen gemeinsam innerhalb des AES-256-GCM-verschlüsselten Datenstroms.
+- Header wird als AAD authentifiziert; KDF-Parameter werden vor der Ableitung begrenzt.
+- Vor dem Extrahieren erfolgt ein vollständiger Authentifizierungsdurchlauf.
+- Flache Dateinamen werden geprüft; Pfad-Traversal und doppelte Namen werden abgewiesen.
+- Vorhandene Zieldateien werden nicht überschrieben; bei Fehlern werden neu angelegte Ausgabedateien bestmöglich zurückgerollt.
+- Der Prototyp erzeugt kein unverschlüsseltes ZIP-Zwischenarchiv.
+
+### Offene Punkte vor einer Freigabe
+1. **Zwei-Pass-TOCTOU:** Zwischen Authentifizierungs-/Validierungslauf und eigentlichem Extraktionslauf wird der Container erneut über den Pfad geöffnet. Eine gleichzeitige Änderung/Ersetzung der Datei zwischen den Läufen ist nicht ausgeschlossen. Für eine robuste Umsetzung sollte die zweite Phase in einen app-privaten Staging-Bereich schreiben und erst nach vollständiger erneuter Authentifizierung die fertigen Dateien in das gewählte Ziel übernehmen. Fehler müssen Staging-Inhalte entfernen.
+2. **Rollback und atomare Zielübernahme:** Die aktuelle Implementierung schreibt direkt in den Zielordner und löscht neu angelegte Dateien bei Fehlern. Das ist für den lokalen Spike brauchbar, aber kein atomarer Mehrdatei-Commit. Für die spätere SAF-/DocumentProvider-Variante ist ein explizites Staging-/Commit-Verfahren oder ein klarer fail-closed-Abbruch erforderlich.
+3. **Ressourcenlimits:** Es gibt ein Limit für die Anzahl der ZIP-Einträge, aber noch keine belastbare Policy für Gesamtgröße, Einzeldateigröße, expandierte Datenmenge oder Laufzeit. Grenzen müssen zur später vom Benutzer festgelegten Containergröße passen; keine willkürlichen kleinen Limits einführen.
+4. **Dateiquelle während Erstellung:** Quelldateien können theoretisch während des Lesens verändert werden. Für spätere Verschiebeoperationen muss vor dem Löschen der Quelle sichergestellt werden, dass genau der vollständige gelesene Inhalt im Container authentifiziert gespeichert wurde.
+5. **Format-/KDF-Status:** PBKDF2-HMAC-SHA-256 mit 310.000 Iterationen ist nur die aktuelle Prototyp-Konfiguration. Die Argon2id- und Key-Envelope-Spikes sind noch nicht in dieses Containerformat integriert. Keine Produktionsfreigabe und keine dauerhafte Formatkompatibilitätszusage.
+6. **Fehler- und Gerätegrenzen:** JVM-Tests bestätigen die derzeitigen lokalen File-Rundläufe, nicht SAF-/DocumentProvider-Verhalten, Prozessabbruch, Stromausfall-Dauerhaftigkeit oder sichere Speicherbereinigung in Android/JVM.
+
+### Testabdeckung aktuell
+- Sechs Container-JVM-Tests: Roundtrip/Bytevergleich, falsches Passwort, Überschreiben verhindern, manipulierte Nutzdaten, doppelte Quelldateinamen und ungültige KDF-Iterationswerte.
+- Die Tests decken noch keine großen Dateien, leere Dateien/Container-Randfälle, parallele Containeränderung, Teilfehler beim Schreiben, Rollback nach mehreren Dateien oder Ressourcenerschöpfung ab.
+
+### Nächste Schritte
+1. Zuerst gezielte Regressionstests für Fehler-/Rollback-Verhalten und Containeränderung zwischen den beiden Lesephasen entwerfen.
+2. Danach die Extraktion so umbauen, dass Klartext zunächst ausschließlich in einem app-privaten Staging-Bereich entsteht und erst nach erfolgreichem Abschluss in den Zielordner übernommen wird.
+3. Für spätere echte Verschiebeoperationen eine transaktionale Reihenfolge festlegen: Ziel vollständig schreiben und prüfen → Quelle erst danach entfernen; bei jedem unklaren Ergebnis Quelle erhalten.
+4. Anschließend Größen-/Ressourcenpolicy passend zur noch offenen Containergrößen-Entscheidung festlegen.
+5. Erst danach Android-/SAF-Storage-Integration und Gerätetest planen.
+
+### Arbeitsentscheidung
+- In diesem Schritt wurden keine Produktionsklassen geändert.
+- Keine Änderung an Explorer, Player, PrivateSpaceActivity, Manifest, Package/Application ID, Lizenzsystemen oder Runtime-Kryptobibliotheken.
+- Der aktuelle Prototyp bleibt Forschungs-/Teststand und ist nicht als produktionsreif freigegeben.
