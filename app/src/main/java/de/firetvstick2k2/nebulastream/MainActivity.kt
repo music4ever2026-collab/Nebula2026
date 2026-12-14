@@ -46,6 +46,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.lifecycleScope
 import de.firetvstick2k2.nebulastream.licensing.NebulaLicenseGate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -541,6 +542,13 @@ private fun NebulaHome(
     var showBrowser by remember { mutableStateOf(false) }
     var showDiscovery by remember { mutableStateOf(false) }
     var selectedSection by remember { mutableStateOf("TV") }
+    var vaultHeaderTapCount by remember { mutableIntStateOf(0) }
+    LaunchedEffect(vaultHeaderTapCount) {
+        if (vaultHeaderTapCount > 0) {
+            delay(2200)
+            vaultHeaderTapCount = 0
+        }
+    }
     LaunchedEffect(selectedSection) {
         NebulaWidgetLog.writeAsync(context, "MENU", "section selected=$selectedSection")
         val module = when (selectedSection) {
@@ -645,6 +653,23 @@ private fun NebulaHome(
                     Text("NEBULA", color = NeonBlue, fontSize = 15.sp,
                         fontWeight = FontWeight.Black, letterSpacing = 5.sp)
                     Text(selectedSection, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
+                if (BuildConfig.PERSONAL_EDITION && selectedSection == "Explorer") {
+                    Box(Modifier.size(48.dp).clickable {
+                        vaultHeaderTapCount += 1
+                        if (vaultHeaderTapCount >= 6) {
+                            vaultHeaderTapCount = 0
+                            NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Hidden Explorer header entry activated")
+                            runCatching {
+                                context.startActivity(Intent().setClassName(
+                                    context,
+                                    "de.firetvstick2k2.nebulastream.vault.VaultAccessActivity"
+                                ))
+                            }.onFailure {
+                                NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Could not open private area", "ERROR")
+                            }
+                        }
+                    })
                 }
             }
 

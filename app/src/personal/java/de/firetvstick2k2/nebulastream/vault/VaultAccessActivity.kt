@@ -1,7 +1,6 @@
 package de.firetvstick2k2.nebulastream.vault
 
 import android.os.Bundle
-import android.view.WindowManager
 import android.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -49,7 +48,6 @@ class VaultAccessActivity : ComponentActivity() {
             finish()
             return
         }
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         window.statusBarColor = android.graphics.Color.rgb(5, 8, 13)
         window.navigationBarColor = android.graphics.Color.rgb(5, 8, 13)
         NebulaDiagnosticLogger.registerModule("VAULT", "NEBULA Vault")

@@ -562,3 +562,11 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - `FLAG_SECURE` schützt die private Activity vor Screenshots/Recent-Apps-Vorschau. Beim Verlassen des Vordergrunds wird die Activity geschlossen.
 - Diagnosemodul `VAULT` protokolliert Einstieg und Authentifizierungsereignisse ohne Zugangsdaten.
 - Noch offen: BiometricPrompt, SAF-/Download-Anbindung, echte Containerliste und Erstellungsdialog. Nicht auf Gerät getestet; keine Produktionsfreigabe.
+
+## 47. Rückmeldung aus Gerätetest – Korrektur Einstieg & Screenshot – 14.12.2026
+
+- Sechs-Tipp-Hitbox aus der Explorer-Unterkopfzeile neben iAdb entfernt.
+- Einstieg liegt nun in der globalen NEBULA-Kopfzeile oben rechts und wird nur angezeigt/aktiviert, wenn Personal-Edition und Explorer ausgewählt sind.
+- Sechs Taps innerhalb von 2,2 Sekunden öffnen die Vault-Authentifizierung.
+- `FLAG_SECURE` aus der Vault-Activity entfernt: Screenshots sind im Vault wieder möglich, damit Fehlerbilder zur Diagnose geteilt werden können. Beim Verlassen des Vordergrunds wird die Activity weiterhin geschlossen.
+- Änderungen auf `development`; Gerätetest und CI stehen noch aus.
