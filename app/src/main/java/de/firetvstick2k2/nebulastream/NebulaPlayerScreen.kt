@@ -275,6 +275,12 @@ fun NebulaPlayerScreen(
 
     LaunchedEffect(activeSource.url) {
         playbackError = null
+        // Start every channel/source with subtitles disabled. Users can enable
+        // them explicitly from the track dialog when they want captions.
+        player.trackSelectionParameters = player.trackSelectionParameters
+            .buildUpon()
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+            .build()
         // Reset detection for every source change, including switching back to a
         // previously visited channel/source.
         hasAudioTrack = false
@@ -416,7 +422,9 @@ fun NebulaPlayerScreen(
                         onClick = {
                             if (subtitlesAvailable) {
                                 runCatching {
-                                    TrackSelectionDialogBuilder(context, "Untertitel", player, C.TRACK_TYPE_TEXT).build().show()
+                                    TrackSelectionDialogBuilder(context, "Untertitel", player, C.TRACK_TYPE_TEXT)
+                                        .setShowDisableOption(true)
+                                        .build().show()
                                 }
                             }
                         },
