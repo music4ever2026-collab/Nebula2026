@@ -648,4 +648,18 @@
     <string name="private_browser_error_page_load">تعذر تحميل الصفحة (رمز الخطأ %1$d).</string>
     <string name="private_browser_error_server_response">استجابة الخادم: HTTP %1$d %2$s</string>
     <string name="private_browser_error_ssl">تم رفض الاتصال الآمن لأن شهادة SSL للصفحة غير صالحة.</string>
+    <string name="live_filter_all">الكل</string>
+    <string name="live_filter_tv">التلفزيون</string>
+    <string name="live_filter_radio">الراديو</string>
+    <string name="tv_live_empty_tv">لا توجد قنوات تلفزيونية في هذا الاختيار.</string>
+    <string name="tv_live_empty_radio">لا توجد محطات راديو في هذا الاختيار.</string>
+    <string name="vault_images">الصور</string>
+    <string name="vault_videos">الفيديوهات</string>
+    <string name="vault_files">الملفات</string>
+    <string name="vault_add_files">إضافة ملفات</string>
+    <string name="vault_add_files_pending">ستُضاف في الخطوة التالية ميزة الاستيراد الآمن التي تنقل الملفات الأصلية.</string>
+    <string name="vault_empty_images">لا توجد صور في الخزنة بعد</string>
+    <string name="vault_empty_videos">لا توجد فيديوهات في الخزنة بعد</string>
+    <string name="vault_empty_files">لا توجد ملفات أخرى في الخزنة بعد</string>
+    <string name="vault_session_notice">يظل المحتوى مفكوك التشفير أثناء الجلسة المفتوحة فقط.</string>
 </resources>

@@ -634,4 +634,18 @@
     <string name="private_browser_error_page_load">ГӀирс хьажор юккъе йоацуш йисира (гӀалат код %1$d).</string>
     <string name="private_browser_error_server_response">Серверо жоп делира: HTTP %1$d %2$s</string>
     <string name="private_browser_error_ssl">Декъашхочун SSL-сертификат бакъ воацуш хиларна, лоралуш долу дувзара хьалха дийр ду.</string>
+    <string name="live_filter_all">Массо</string>
+    <string name="live_filter_tv">Телевидени</string>
+    <string name="live_filter_radio">Радио</string>
+    <string name="tv_live_empty_tv">ХӀокху талламехь ТВ-каналш яц.</string>
+    <string name="tv_live_empty_radio">ХӀокху талламехь радио-станцеш яц.</string>
+    <string name="vault_images">Суртш</string>
+    <string name="vault_videos">Видео</string>
+    <string name="vault_files">Файлаш</string>
+    <string name="vault_add_files">Файлаш тӀеяла</string>
+    <string name="vault_add_files_pending">ТӀехьарчу этапехь оригинал файлаш йохуш, хьалха хьалхадаьккхина импорт хӀотто йиш ю.</string>
+    <string name="vault_empty_images">ТӀехьара хӀинца а суртш яц.</string>
+    <string name="vault_empty_videos">ТӀехьара хӀинца а видео яц.</string>
+    <string name="vault_empty_files">ТӀехьара хӀинца а кхин файлаш яц.</string>
+    <string name="vault_session_notice">Чулацам дешарх лаьцна кхетам бу, сессин юкъара.</string>
 </resources>

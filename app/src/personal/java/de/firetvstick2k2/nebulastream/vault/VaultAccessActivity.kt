@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.provider.DocumentsContract
 import android.util.Base64
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -30,11 +31,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import de.firetvstick2k2.nebulastream.BuildConfig
 import de.firetvstick2k2.nebulastream.NebulaDiagnosticLogger
@@ -107,12 +112,17 @@ class VaultAccessActivity : ComponentActivity() {
             return
         }
         window.statusBarColor = android.graphics.Color.rgb(5, 8, 13)
-        window.navigationBarColor = android.graphics.Color.rgb(5, 8, 13)
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.navigationBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
         NebulaDiagnosticLogger.registerModule("VAULT", "NEBULA Vault")
         NebulaDiagnosticLogger.writeAsync(this, "VAULT", "Private area authentication screen opened")
         setContent {
             VaultTheme {
-                Surface(Modifier.fillMaxSize(), color = VaultBlack) {
+                Surface(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars), color = VaultBlack) {
                     VaultAccessScreen(
                         hasPassword = hasAccessPassword(),
                         onAuthenticated = {
@@ -139,7 +149,7 @@ class VaultAccessActivity : ComponentActivity() {
     private fun showOverview(message: String? = null) {
         setContent {
             VaultTheme {
-                Surface(Modifier.fillMaxSize(), color = VaultBlack) {
+                Surface(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars), color = VaultBlack) {
                     NebulaVaultOverview(
                         containers = readCreatedContainers(),
                         message = message,
@@ -180,7 +190,7 @@ class VaultAccessActivity : ComponentActivity() {
     private fun showVaultContents(name: String, opened: VaultSafContainerStore.OpenedVault) {
         setContent {
             VaultTheme {
-                Surface(Modifier.fillMaxSize(), color = VaultBlack) {
+                Surface(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars), color = VaultBlack) {
                     NebulaVaultContents(
                         name = name,
                         files = opened.files,
@@ -611,90 +621,101 @@ private fun NebulaVaultContents(
     files: List<VaultSafContainerStore.ExtractedFile>,
     onBack: () -> Unit
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) }
-    val categories = listOf("Bilder", "Videos", "Dateien")
+    var selectedCategory by remember { mutableStateOf<String?>(null) }
+    var showAddInfo by remember { mutableStateOf(false) }
     val visibleFiles = files.filter { file ->
-        when (selectedTab) {
-            0 -> file.mimeType.startsWith("image/")
-            1 -> file.mimeType.startsWith("video/")
-            else -> !file.mimeType.startsWith("image/") && !file.mimeType.startsWith("video/")
+        when (selectedCategory) {
+            "images" -> file.mimeType.startsWith("image/")
+            "videos" -> file.mimeType.startsWith("video/")
+            "files" -> !file.mimeType.startsWith("image/") && !file.mimeType.startsWith("video/")
+            else -> false
         }
     }
+    BackHandler(enabled = selectedCategory != null) { selectedCategory = null }
     Column(Modifier.fillMaxSize().background(VaultBlack)) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück", tint = VaultBlueSoft)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { if (selectedCategory != null) selectedCategory = null else onBack() }) {
+                Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.menu_back), tint = VaultBlueSoft)
             }
             Column(Modifier.weight(1f)) {
                 Text("NEBULA VAULT", color = VaultBlueSoft, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                Text(name, color = VaultText, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            }
-            Text("${files.size}", color = VaultBlueSoft, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        }
-        TabRow(selectedTabIndex = selectedTab, containerColor = VaultPanel, contentColor = VaultBlueSoft) {
-            categories.forEachIndexed { index, label ->
-                Tab(selected = selectedTab == index, onClick = { selectedTab = index }, text = { Text(label) })
-            }
-        }
-        if (visibleFiles.isEmpty()) {
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(
-                    when (selectedTab) {
-                        0 -> "Noch keine Bilder im Tresor"
-                        1 -> "Noch keine Videos im Tresor"
-                        else -> "Noch keine weiteren Dateien im Tresor"
-                    },
-                    color = VaultMuted
+                    selectedCategory?.let {
+                        when (it) {
+                            "images" -> stringResource(R.string.vault_images)
+                            "videos" -> stringResource(R.string.vault_videos)
+                            else -> stringResource(R.string.vault_files)
+                        }
+                    } ?: name,
+                    color = VaultText, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1
                 )
             }
+            Text(if (selectedCategory == null) "${files.size}" else "${visibleFiles.size}", color = VaultBlueSoft, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
+        if (selectedCategory == null) {
+            Spacer(Modifier.height(22.dp))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                VaultCategoryCard(Modifier.weight(1f), { Icon(Icons.Filled.Photo, null, tint = VaultBlueSoft, modifier = Modifier.size(66.dp)) }, stringResource(R.string.vault_images), files.count { it.mimeType.startsWith("image/") }) { selectedCategory = "images" }
+                VaultCategoryCard(Modifier.weight(1f), { Icon(Icons.Filled.VideoLibrary, null, tint = VaultBlueSoft, modifier = Modifier.size(66.dp)) }, stringResource(R.string.vault_videos), files.count { it.mimeType.startsWith("video/") }) { selectedCategory = "videos" }
+                VaultCategoryCard(Modifier.weight(1f), { Icon(Icons.Filled.InsertDriveFile, null, tint = VaultBlueSoft, modifier = Modifier.size(66.dp)) }, stringResource(R.string.vault_files), files.count { !it.mimeType.startsWith("image/") && !it.mimeType.startsWith("video/") }) { selectedCategory = "files" }
+            }
+            Spacer(Modifier.height(24.dp))
+            Button(onClick = { showAddInfo = true }, colors = ButtonDefaults.buttonColors(containerColor = VaultBlue), shape = RoundedCornerShape(14.dp), modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Icon(Icons.Filled.Add, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.vault_add_files), fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.weight(1f))
+            Text("GESCHÜTZTER PRIVATBEREICH", color = VaultMuted, fontSize = 10.sp, letterSpacing = 1.4.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp))
         } else {
-            Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
-                visibleFiles.forEach { item ->
-                    Card(
-                        Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        colors = CardDefaults.cardColors(containerColor = VaultPanel),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            when {
-                                item.mimeType.startsWith("image/") -> coil.compose.AsyncImage(
-                                    model = item.file,
-                                    contentDescription = item.name,
-                                    modifier = Modifier.size(58.dp)
-                                )
-                                item.mimeType.startsWith("video/") -> Icon(
-                                    Icons.Filled.VideoLibrary, contentDescription = null,
-                                    tint = VaultBlueSoft, modifier = Modifier.size(48.dp)
-                                )
-                                else -> Icon(
-                                    Icons.Filled.InsertDriveFile, contentDescription = null,
-                                    tint = VaultMuted, modifier = Modifier.size(42.dp)
-                                )
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(item.name, color = VaultText, fontWeight = FontWeight.Medium, maxLines = 2)
-                                Text(formatVaultBytes(item.size), color = VaultMuted, fontSize = 12.sp)
+            if (visibleFiles.isEmpty()) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(when (selectedCategory) {
+                        "images" -> stringResource(R.string.vault_empty_images)
+                        "videos" -> stringResource(R.string.vault_empty_videos)
+                        else -> stringResource(R.string.vault_empty_files)
+                    }, color = VaultMuted)
+                }
+            } else {
+                Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+                    visibleFiles.forEach { item ->
+                        Card(Modifier.fillMaxWidth().padding(vertical = 4.dp), colors = CardDefaults.cardColors(containerColor = VaultPanel), shape = RoundedCornerShape(12.dp)) {
+                            Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                when {
+                                    item.mimeType.startsWith("image/") -> coil.compose.AsyncImage(model = item.file, contentDescription = item.name, modifier = Modifier.size(58.dp))
+                                    item.mimeType.startsWith("video/") -> Icon(Icons.Filled.VideoLibrary, null, tint = VaultBlueSoft, modifier = Modifier.size(48.dp))
+                                    else -> Icon(Icons.Filled.InsertDriveFile, null, tint = VaultMuted, modifier = Modifier.size(42.dp))
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(item.name, color = VaultText, fontWeight = FontWeight.Medium, maxLines = 2)
+                                    Text(formatVaultBytes(item.size), color = VaultMuted, fontSize = 12.sp)
+                                }
                             }
                         }
                     }
                 }
             }
+            Text(stringResource(R.string.vault_session_notice), color = VaultMuted, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(12.dp))
         }
-        Text(
-            "Inhalt ist nur während der geöffneten Sitzung entschlüsselt.",
-            color = VaultMuted, fontSize = 11.sp,
-            modifier = Modifier.align(Alignment.CenterHorizontally).padding(12.dp)
-        )
+    }
+    if (showAddInfo) {
+        AlertDialog(onDismissRequest = { showAddInfo = false }, title = { Text(stringResource(R.string.vault_add_files)) },
+            text = { Text(stringResource(R.string.vault_add_files_pending)) },
+            confirmButton = { TextButton(onClick = { showAddInfo = false }) { Text(stringResource(R.string.menu_close)) } })
     }
 }
 
+@Composable
+private fun VaultCategoryCard(modifier: Modifier, icon: @Composable () -> Unit, label: String, count: Int, onClick: () -> Unit) {
+    Card(modifier = modifier.clickable(onClick = onClick), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = VaultPanel)) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 18.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            icon()
+            Text(label, color = VaultText, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(count.toString(), color = VaultMuted, fontSize = 12.sp)
+        }
+    }
+}
 private fun formatVaultBytes(bytes: Long): String = when {
     bytes < 1024L -> "$bytes B"
     bytes < 1024L * 1024L -> "${bytes / 1024L} KB"

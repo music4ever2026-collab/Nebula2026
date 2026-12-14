@@ -816,3 +816,26 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Keine Funktionsänderung an Tresorformat, SAF-Speicherort, Verschlüsselung oder Registry.
 - Korrektur und Handoff werden gemeinsam in einem Commit auf `development` gespeichert; `main` bleibt unverändert.
 - Der neue CI-Lauf muss die Kotlin-Kompilierung, Unit-Tests, API-26/API-36-Kryptotests und den Release-Build noch bestätigen. Bis dahin kein grüner Build behaupten.
+
+
+## 35. Vault-Dashboard, Vollbild und Live-TV/Radio-Trennung – 14.12.2026
+
+### Vault-Oberfläche
+- Nach dem Entsperren erscheint ein Dashboard mit drei großen Kacheln: Bilder, Videos und Dateien. Keine Kategorie öffnet sich automatisch.
+- Jede Kachel zeigt Symbol, Kategorie und Anzahl. Erst Antippen öffnet die zugehörige Dateiliste; Zurück führt zum Dashboard.
+- Unter den drei Kacheln liegt „Dateien hinzufügen“. Der sichere Import-/MOVE-Ablauf ist noch nicht angebunden; die Schaltfläche weist transparent darauf hin.
+- Die Android-Navigationsleiste wird im Vault standardmäßig ausgeblendet und kann per Wischgeste vorübergehend eingeblendet werden. Systemleisten-Insets verhindern, dass Inhalte bei eingeblendeter Leiste verdeckt werden.
+- Neue UI-Texte werden über Android-Ressourcen lokalisiert.
+
+### NEBULA Live TV: TV und Radio trennen
+- In NEBULA Live TV gibt es Filter „Alle“, „Fernsehen“ und „Radio“. Die separate Hauptmenü-Radiofunktion bleibt unverändert.
+- Erkennung über M3U-Metadaten `tvg-type`, Sendername/Gruppenbezeichnung sowie eindeutige Audio-Endungen MP3, AAC, M4A, OGG/OGA, OPUS, FLAC, WAV, WMA und PLS. `.m3u8` allein ist kein Klassifizierungsmerkmal.
+- `tvg-type` wird beim Parsen und im Cache gespeichert; bestehende Cache-Einträge ohne Feld bleiben lesbar.
+- TV behält die bisherige Sprachgruppierung. Bei Radiosendern bleibt die ursprüngliche M3U-Gruppe erhalten.
+- Deduplizierung berücksichtigt den Medientyp, damit gleichnamige TV- und Radiosender getrennt bleiben.
+
+### Status und Grenzen
+- Metadaten-/URL-Erkennung ist nicht unfehlbar; Streams ohne passende Angaben können falsch einsortiert sein. Keine echte Track-Erkennung ohne Streamstart vortäuschen.
+- Echter Dateiimport/MOVE und Geräteprüfung auf Samsung SM-S908B / Android 16 bleiben offen.
+- Run #969 (Commit `f766c2be3d9cddab40bc0a2669039b9aceac202c`) erfolgreich: Unit-Tests, API-26/API-36-Kryptotests, signierter Release-APK-Build und Veröffentlichung.
+- Änderungen ausschließlich auf `development`; `main` bleibt unverändert.

@@ -72,8 +72,20 @@ data class TvChannel(
     val group: String = "Allgemein",
     val logo: String = "",
     val tvgId: String = "",
-    val sources: List<TvStreamSource> = emptyList()
+    val sources: List<TvStreamSource> = emptyList(),
+    val tvgType: String = ""
 )
+
+private fun isRadioStream(channel: TvChannel): Boolean {
+    val type = channel.tvgType.trim().lowercase()
+    if (type in setOf("radio", "audio", "webradio")) return true
+    if (type in setOf("tv", "television", "video")) return false
+    val description = "${channel.name} ${channel.group} ${channel.tvgId}".lowercase()
+    val terms = listOf("radio", "webradio", "web radio", "internet radio", "radio station", "deutschlandfunk", "deutschlandradio", "bbc radio", "wdr 2", "wdr 3", "wdr 4", "wdr 5", "hr info", "ndr info", "br24", "swr1", "swr2")
+    if (terms.any { it in description }) return true
+    val path = channel.streamUrl.substringBefore('?').substringBefore('#').lowercase()
+    return listOf(".mp3", ".aac", ".m4a", ".ogg", ".oga", ".opus", ".flac", ".wav", ".wma", ".pls").any(path::endsWith)
+}
 
 data class TvPlaylist(
     val id: String,
@@ -201,7 +213,8 @@ class MainActivity : ComponentActivity() {
                     val channels = (0 until entries.length()).map { j ->
                         val c = entries.getJSONObject(j)
                         TvChannel(c.optString("name"), c.optString("url"),
-                            c.optString("group", "Allgemein"), c.optString("logo"), c.optString("tvgId"))
+                            c.optString("group", "Allgemein"), c.optString("logo"), c.optString("tvgId"),
+                            tvgType = c.optString("tvgType"))
                     }
                     TvPlaylist(item.optString("id", UUID.randomUUID().toString()),
                         item.optString("name", "Playlist"), channels)
@@ -216,7 +229,8 @@ class MainActivity : ComponentActivity() {
             val channels = (0 until array.length()).map { i ->
                 val c = array.getJSONObject(i)
                 TvChannel(c.optString("name"), c.optString("url"),
-                    c.optString("group", "Allgemein"), c.optString("logo"), c.optString("tvgId"))
+                    c.optString("group", "Allgemein"), c.optString("logo"), c.optString("tvgId"),
+                    tvgType = c.optString("tvgType"))
             }
             if (channels.isEmpty()) emptyList<TvPlaylist>() to null
             else {
@@ -233,7 +247,7 @@ class MainActivity : ComponentActivity() {
             playlist.channels.forEach { c ->
                 channels.put(JSONObject().apply {
                     put("name", c.name); put("url", c.streamUrl); put("group", c.group)
-                    put("logo", c.logo); put("tvgId", c.tvgId)
+                    put("logo", c.logo); put("tvgId", c.tvgId); put("tvgType", c.tvgType)
                 })
             }
             array.put(JSONObject().apply {
@@ -260,7 +274,7 @@ class MainActivity : ComponentActivity() {
                 }.filter { it.url.isNotBlank() }
                 TvChannel(item.optString("name"), item.optString("url"),
                     item.optString("group", "Weitere Sprachen"), item.optString("logo"),
-                    item.optString("tvgId"), streamSources)
+                    item.optString("tvgId"), streamSources, item.optString("tvgType"))
             }
         }.getOrDefault(emptyList())
     }
@@ -305,9 +319,10 @@ class MainActivity : ComponentActivity() {
                             value.contains("visit-x") || value.contains("adult")
                     }
                     .forEach { channel ->
-                        val key = channel.tvgId.trim().lowercase().ifBlank {
+                        val identity = channel.tvgId.trim().lowercase().ifBlank {
                             channel.name.lowercase().replace(Regex("[^a-z0-9]"), "")
                         }
+                        val key = (if (isRadioStream(channel)) "radio:" else "tv:") + identity
                         if (key.isNotBlank()) grouped.getOrPut(key) { mutableListOf() }.add(channel)
                     }
 
@@ -323,7 +338,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     first.copy(
-                        group = liveTvLanguage(first),
+                        group = if (isRadioStream(first)) first.group else liveTvLanguage(first),
                         sources = variants
                     )
                 }
@@ -337,6 +352,7 @@ class MainActivity : ComponentActivity() {
                             put("group", channel.group)
                             put("logo", channel.logo)
                             put("tvgId", channel.tvgId)
+                            put("tvgType", channel.tvgType)
                             put("sources", JSONArray().apply {
                                 channel.sources.forEach { source ->
                                     put(JSONObject().apply {
@@ -452,12 +468,14 @@ internal fun parseM3u(content: String): List<TvChannel> {
     var pendingGroup = "Allgemein"
     var pendingLogo = ""
     var pendingTvgId = ""
+    var pendingTvgType = ""
 
     fun resetPending() {
         pendingName = null
         pendingGroup = "Allgemein"
         pendingLogo = ""
         pendingTvgId = ""
+        pendingTvgType = ""
     }
 
     for (line in lines) {
@@ -472,6 +490,8 @@ internal fun parseM3u(content: String): List<TvChannel> {
                 pendingLogo = Regex("""tvg-logo="([^"]*)"""").find(attributes)
                     ?.groupValues?.get(1).orEmpty()
                 pendingTvgId = Regex("""tvg-id="([^"]*)"""").find(attributes)
+                    ?.groupValues?.get(1).orEmpty()
+                pendingTvgType = Regex("""tvg-type="([^"]*)"""").find(attributes)
                     ?.groupValues?.get(1).orEmpty()
             }
             line.startsWith("#EXTGRP:", ignoreCase = true) -> {
@@ -489,7 +509,7 @@ internal fun parseM3u(content: String): List<TvChannel> {
                         .trimEnd('/')
                         .substringAfterLast('/')
                         .ifBlank { line.substringAfter("://").substringBefore('/').ifBlank { "Sender ${channels.size + 1}" } }
-                channels += TvChannel(name, line, pendingGroup, pendingLogo, pendingTvgId)
+                channels += TvChannel(name, line, pendingGroup, pendingLogo, pendingTvgId, tvgType = pendingTvgType)
                 resetPending()
             }
             else -> {
@@ -577,11 +597,18 @@ private fun NebulaHome(
     var liveUpdatedAt by remember { mutableLongStateOf(initialLiveTvUpdatedAt) }
     var liveMessage by remember { mutableStateOf<String?>(null) }
     var liveSearchQuery by remember { mutableStateOf("") }
+    var liveMediaFilter by remember { mutableStateOf("Alle") }
     var liveTvPanelExpanded by remember { mutableStateOf(true) }
 
     val isLandscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     val activePlaylist = playlists.firstOrNull { it.id == activeId } ?: playlists.firstOrNull()
-    val channels = if (isNebulaLiveTv) liveChannels else activePlaylist?.channels.orEmpty()
+    val channels = if (isNebulaLiveTv) liveChannels.filter { channel ->
+        when (liveMediaFilter) {
+            "Fernsehen" -> !isRadioStream(channel)
+            "Radio" -> isRadioStream(channel)
+            else -> true
+        }
+    } else activePlaylist?.channels.orEmpty()
     fun persist(updated: List<TvPlaylist>, selected: String?) {
         NebulaDiagnosticLogger.writeAsync(context, "PLAYLIST", "Playlist library changed; playlists=" + updated.size)
         playlists.clear(); playlists.addAll(updated); activeId = selected
@@ -720,6 +747,7 @@ private fun NebulaHome(
                                         RoundedCornerShape(50.dp)
                                     ).clickable {
                                         isNebulaLiveTv = true
+                                        liveMediaFilter = "Alle"
                                         selectedGroup = "Alle"
                                         liveMessage = if (liveChannels.isEmpty()) {
                                             context.getString(R.string.tv_live_no_saved_list_prompt)
@@ -750,6 +778,21 @@ private fun NebulaHome(
                                 style = MaterialTheme.typography.labelMedium)
                         }
                         if (isNebulaLiveTv) {
+                            Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf("Alle", "Fernsehen", "Radio").forEach { filter ->
+                                    val selected = liveMediaFilter == filter
+                                    val label = when (filter) {
+                                        "Alle" -> stringResource(R.string.live_filter_all)
+                                        "Fernsehen" -> stringResource(R.string.live_filter_tv)
+                                        else -> stringResource(R.string.live_filter_radio)
+                                    }
+                                    Text(label, color = if (selected) NebulaBlack else NeonBlueSoft,
+                                        modifier = Modifier.background(if (selected) NeonBlue else NebulaPanel, RoundedCornerShape(50))
+                                            .clickable { liveMediaFilter = filter; selectedGroup = "Alle"; selectedChannel = null }
+                                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                                        style = MaterialTheme.typography.labelMedium)
+                                }
+                            }
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -848,7 +891,8 @@ private fun NebulaHome(
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                                 Text(
                                     if (isNebulaLiveTv && searchTerm.isNotBlank()) stringResource(R.string.tv_live_no_search_results, searchTerm)
-                                    else if (isNebulaLiveTv) stringResource(R.string.tv_live_load_failed)
+                                    else if (isNebulaLiveTv && liveMediaFilter == "Radio") stringResource(R.string.tv_live_empty_radio)
+                                    else if (isNebulaLiveTv) stringResource(R.string.tv_live_empty_tv)
                                     else if (playlists.isEmpty()) stringResource(R.string.tv_playlist_empty_state)
                                     else stringResource(R.string.tv_category_empty_state),
                                     color = MutedText

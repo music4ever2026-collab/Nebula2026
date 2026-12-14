@@ -634,4 +634,18 @@
     <string name="private_browser_error_page_load">Не удалось загрузить страницу (код ошибки %1$d).</string>
     <string name="private_browser_error_server_response">Ответ сервера: HTTP %1$d %2$s</string>
     <string name="private_browser_error_ssl">Защищённое соединение отклонено: сертификат SSL страницы недействителен.</string>
+    <string name="live_filter_all">Все</string>
+    <string name="live_filter_tv">Телевидение</string>
+    <string name="live_filter_radio">Радио</string>
+    <string name="tv_live_empty_tv">В этой выборке нет телеканалов.</string>
+    <string name="tv_live_empty_radio">В этой выборке нет радиостанций.</string>
+    <string name="vault_images">Изображения</string>
+    <string name="vault_videos">Видео</string>
+    <string name="vault_files">Файлы</string>
+    <string name="vault_add_files">Добавить файлы</string>
+    <string name="vault_add_files_pending">Безопасный импорт с перемещением исходных файлов будет добавлен на следующем этапе.</string>
+    <string name="vault_empty_images">В хранилище пока нет изображений</string>
+    <string name="vault_empty_videos">В хранилище пока нет видео</string>
+    <string name="vault_empty_files">В хранилище пока нет других файлов</string>
+    <string name="vault_session_notice">Содержимое расшифровано только во время открытого сеанса.</string>
 </resources>
