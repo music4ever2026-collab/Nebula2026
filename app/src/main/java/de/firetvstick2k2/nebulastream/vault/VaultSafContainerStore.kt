@@ -11,10 +11,9 @@ import java.security.MessageDigest
 
 /**
  * SAF bridge for encrypted .nfault documents.
- *
  * Only ciphertext is staged in the app cache. The completed document is read back,
- * compared byte-for-byte by digest, and authenticated before the operation succeeds.
- * Call from an IO dispatcher; this class deliberately does not own UI or source files.
+ * compared byte-for-byte, and authenticated before the operation succeeds.
+ * Call from an IO dispatcher.
  */
 object VaultSafContainerStore {
     private const val BUFFER_SIZE = 64 * 1024
@@ -26,9 +25,7 @@ object VaultSafContainerStore {
         privateCacheDirectory: File,
         password: CharArray
     ) {
-        require(destination.scheme == ContentResolver.SCHEME_CONTENT) {
-            "A SAF content URI is required"
-        }
+        require(destination.scheme == ContentResolver.SCHEME_CONTENT) { "A SAF content URI is required" }
         require(password.isNotEmpty()) { "Password must not be empty" }
         require(privateCacheDirectory.isDirectory || privateCacheDirectory.mkdirs()) {
             "Private staging directory is unavailable"
@@ -36,14 +33,16 @@ object VaultSafContainerStore {
 
         val encryptedStage = File.createTempFile("vault-encrypted-", ".stage", privateCacheDirectory)
         val readBackStage = File.createTempFile("vault-readback-", ".stage", privateCacheDirectory)
-        var published = false
         try {
-            // create() deliberately requires an absent path to guarantee exclusive creation.\n            require(encryptedStage.delete()) { "Cannot prepare private encrypted staging file" }\n            NebulaVaultContainer.create(encryptedStage, emptyList(), password)
-            require(encryptedStage.length() <= NebulaVaultContainer.MAX_CONTAINER_BYTES) {
-                "Encrypted container exceeds the 10 GiB limit"
+            // Container creation requires a path that does not exist yet.
+            require(encryptedStage.delete()) { "Cannot prepare private encrypted staging file" }
+            NebulaVaultContainer.create(encryptedStage, emptyList(), password)
+            val expectedLength = encryptedStage.length()
+            require(expectedLength in 58L..NebulaVaultContainer.MAX_CONTAINER_BYTES) {
+                "Locally generated container has invalid size: $expectedLength bytes"
             }
 
-            val output = resolver.openOutputStream(destination, "w")
+            val output = resolver.openOutputStream(destination, "wt")
                 ?: throw IOException("The selected storage provider cannot write this document")
             output.use { target ->
                 FileInputStream(encryptedStage).use { input -> input.copyTo(target, BUFFER_SIZE) }
@@ -73,25 +72,25 @@ object VaultSafContainerStore {
                 }
             }
 
-            require(encryptedStage.length() == readBackStage.length() &&
-                sha256(encryptedStage).contentEquals(sha256(readBackStage))) {
-                "The storage provider changed or truncated the encrypted container"
+            val actualLength = readBackStage.length()
+            require(expectedLength == actualLength) {
+                "Storage read-back size mismatch: expected $expectedLength bytes, received $actualLength bytes"
+            }
+            require(sha256(encryptedStage).contentEquals(sha256(readBackStage))) {
+                "Storage read-back checksum mismatch"
             }
             NebulaVaultContainer.verify(readBackStage, password)
-            published = true
         } catch (failure: Throwable) {
             try {
                 DocumentsContract.deleteDocument(resolver, destination)
             } catch (_: Exception) {
-                // A provider may not support deletion. The incomplete document must not
-                // be treated as valid; callers should surface its cleanup limitation.
+                // Some providers cannot delete. The incomplete document must never be registered.
             }
             throw failure
         } finally {
             encryptedStage.delete()
             readBackStage.delete()
         }
-        check(published) { "Container publication was not verified" }
     }
 
     private fun sha256(file: File): ByteArray {

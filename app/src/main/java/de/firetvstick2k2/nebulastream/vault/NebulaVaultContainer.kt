@@ -125,8 +125,9 @@ object NebulaVaultContainer {
     fun verify(container: File, password: CharArray) {
         require(password.isNotEmpty()) { "Password must not be empty" }
         require(container.isFile && container.canRead()) { "Container cannot be read" }
-        require(container.length() in (HEADER_BYTES + 17L)..MAX_CONTAINER_BYTES) {
-            "Container size is invalid"
+        val containerLength = container.length()
+        require(containerLength in (HEADER_BYTES + 17L)..MAX_CONTAINER_BYTES) {
+            "Container size is invalid: $containerLength bytes"
         }
         val header = readHeader(container)
         val salt = header.copyOfRange(13, 13 + SALT_BYTES)

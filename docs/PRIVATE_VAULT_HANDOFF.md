@@ -659,3 +659,34 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 2. Auf dem S22 Ultra zuerst einen leeren Testcontainer im Download-Ordner anlegen.
 3. Prüfen, ob die Datei existiert, nach App-Neustart in der registrierten Liste bleibt und die URI-Berechtigung erhalten ist.
 4. Anschließend Öffnen/Passwortprüfung und echte Discovery vorhandener `.nfault`-Dateien planen; erst danach Testdatei-Import.
+
+## 30. SAF-Fehlerdiagnose und fester Speicherort Download/Nebula – 14.12.2026
+
+### Anlass
+- Gerätetest auf Samsung SM-S908B zeigte nach dem Erstellungsversuch: „Container size is invalid“.
+- Die Tresorübersicht blieb korrekt leer; ein nicht verifizierter Container wurde nicht registriert.
+- Der gewünschte feste Ablageort ist **Download/Nebula/**, nicht ein beliebiger vom Benutzer ausgewählter Speicherort.
+
+### Änderungen vorbereitet
+- Der Dialog startet jetzt die Android-Ordnerauswahl (`ACTION_OPEN_DOCUMENT_TREE`) statt einer freien Dateiauswahl.
+- Es wird ausdrücklich der Ordner **Download** validiert. Bei Auswahl eines anderen Ordners wird abgebrochen und eine klare Meldung angezeigt.
+- Innerhalb von Download wird der Unterordner **Nebula** verwendet beziehungsweise angelegt.
+- Die `.nfault`-Datei wird innerhalb dieses Ordners per `DocumentsContract.createDocument` erstellt.
+- Die tatsächlich vom Provider zurückgemeldete Datei-Bezeichnung wird nach erfolgreicher Prüfung für die Übersicht verwendet.
+- SAF-Zugriff wird auf dem ausgewählten Download-Baum persistent gesichert.
+- Der SAF-Adapter nutzt den expliziten Truncate-Modus `wt`, prüft zunächst die lokal erzeugte Containergröße, vergleicht danach die exakte Rücklesegröße und anschließend SHA-256, bevor AES-GCM authentifiziert wird.
+- Größenfehler enthalten jetzt die erwartete und tatsächlich gelesene Bytezahl; die generische Verify-Fehlermeldung enthält ebenfalls die konkrete Dateigröße.
+- Temporäre Dateien bleiben auf den privaten App-Cache beschränkt und werden bestmöglich entfernt.
+
+### Noch zu verifizieren
+- Die konkrete Samsung-DocumentsProvider-Unterstützung für Ordnerauswahl, Erstellen des Unterordners und `wt`-Schreibmodus ist noch nicht auf Gerät bestätigt.
+- Der Fehler wird nicht durch Absenken der Sicherheitsgrenze kaschiert. Die Mindestgröße des verschlüsselten Formats bleibt unverändert.
+- Vor Commit muss der neue Activity-/SAF-Code auf Compilefehler geprüft werden. Danach CI abwarten und erst dann erneut auf dem Gerät testen.
+- Falls der Provider das Löschen eines fehlgeschlagen angelegten Dokuments nicht unterstützt, kann ein ungültiges Dokument verbleiben; es wird nicht in der App registriert.
+- Noch keine Containeröffnung, Dateierkennung vorhandener Tresore, Dateiimport oder Move-Funktion.
+
+### Nächster Schritt
+1. Änderungen auf development committen und CI prüfen.
+2. Auf dem S22 Ultra den Ordner Download auswählen.
+3. Erwartetes Ergebnis: `Download/Nebula/<Name>.nfault`, erfolgreicher Read-back und kryptografische Prüfung.
+4. Bei erneutem Fehler die jetzt angezeigten erwarteten/tatsächlichen Bytezahlen auswerten, bevor weitere Änderungen erfolgen.

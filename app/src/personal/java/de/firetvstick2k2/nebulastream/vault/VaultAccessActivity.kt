@@ -2,6 +2,7 @@ package de.firetvstick2k2.nebulastream.vault
 
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract.Document
 import android.os.Bundle
 import android.provider.DocumentsContract
 import android.util.Base64
@@ -56,29 +57,24 @@ class VaultAccessActivity : ComponentActivity() {
     private var pendingContainerName: String? = null
     private var launchingDocumentPicker = false
 
-    private val createDocument = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+    private val chooseDownloadFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { treeUri ->
         launchingDocumentPicker = false
         val password = pendingContainerPassword
         val name = pendingContainerName
         pendingContainerPassword = null
         pendingContainerName = null
 
-        if (uri == null || password == null || name == null) {
+        if (treeUri == null || password == null || name == null) {
             password?.fill('\u0000')
             return@registerForActivityResult
         }
 
         lifecycleScope.launch {
+            var created: Pair<String, Uri>? = null
             var failure: Throwable? = null
             try {
-                withContext(Dispatchers.IO) {
-                    VaultSafContainerStore.createEmptyAndVerify(
-                        contentResolver, uri, cacheDir, password
-                    )
-                    contentResolver.takePersistableUriPermission(
-                        uri,
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                    )
+                created = withContext(Dispatchers.IO) {
+                    createContainerInDownloadNebula(treeUri, name, password)
                 }
             } catch (problem: Throwable) {
                 failure = problem
@@ -86,13 +82,13 @@ class VaultAccessActivity : ComponentActivity() {
                 password.fill('\u0000')
             }
 
-            if (failure == null) {
-                rememberCreatedContainer(name, uri)
-                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Encrypted container created and read-back verified")
+            if (failure == null && created != null) {
+                rememberCreatedContainer(created.first, created.second)
+                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Encrypted container created and verified in Download/Nebula")
                 showOverview()
             } else {
-                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Container creation failed: ${failure.javaClass.simpleName}", "WARN")
-                showOverview("Tresor konnte nicht sicher erstellt werden: ${failure.message ?: "Unbekannter Speicherfehler"}")
+                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Container creation failed: ${failure?.javaClass?.simpleName}", "WARN")
+                showOverview("Tresor konnte nicht sicher erstellt werden: ${failure?.message ?: "Unbekannter Speicherfehler"}")
             }
         }
     }
@@ -152,13 +148,57 @@ class VaultAccessActivity : ComponentActivity() {
         pendingContainerPassword = password
         launchingDocumentPicker = true
         try {
-            createDocument.launch(safeName)
+            chooseDownloadFolder.launch(null)
         } catch (failure: Throwable) {
             launchingDocumentPicker = false
             pendingContainerPassword?.fill('\u0000')
             pendingContainerPassword = null
             pendingContainerName = null
-            showOverview("Dateiauswahl konnte nicht geöffnet werden: ${failure.message ?: "Unbekannter Fehler"}")
+            showOverview("Ordnerauswahl konnte nicht geöffnet werden: ${failure.message ?: "Unbekannter Fehler"}")
+        }
+    }
+
+    private fun createContainerInDownloadNebula(treeUri: Uri, fileName: String, password: CharArray): Pair<String, Uri> {
+        val rootDocumentId = DocumentsContract.getTreeDocumentId(treeUri)
+        val rootUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, rootDocumentId)
+        val rootName = contentResolver.query(rootUri, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)
+            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+        require(rootName.equals("Download", ignoreCase = true) &&
+            rootDocumentId.substringAfterLast(':').equals("Download", ignoreCase = true)) {
+            "Bitte direkt den Ordner Download auswählen. NEBULA legt darin den Unterordner Nebula an."
+        }
+        contentResolver.takePersistableUriPermission(treeUri,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+
+        val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, rootDocumentId)
+        var folderId: String? = null
+        contentResolver.query(childrenUri,
+            arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE),
+            null, null, null)?.use { cursor ->
+            while (cursor.moveToNext()) {
+                if (cursor.getString(1).equals("Nebula", ignoreCase = true) &&
+                    cursor.getString(2) == Document.MIME_TYPE_DIR) {
+                    folderId = cursor.getString(0)
+                    break
+                }
+            }
+        }
+        val folderUri = if (folderId != null) {
+            DocumentsContract.buildDocumentUriUsingTree(treeUri, folderId!!)
+        } else {
+            DocumentsContract.createDocument(contentResolver, rootUri, Document.MIME_TYPE_DIR, "Nebula")
+                ?: throw IOException("Download/Nebula konnte nicht angelegt werden")
+        }
+        val fileUri = DocumentsContract.createDocument(contentResolver, folderUri, "application/octet-stream", fileName)
+            ?: throw IOException("Die .nfault-Datei konnte nicht angelegt werden")
+        try {
+            VaultSafContainerStore.createEmptyAndVerify(contentResolver, fileUri, cacheDir, password)
+            val actualName = contentResolver.query(fileUri, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)
+                ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null } ?: fileName
+            return actualName to fileUri
+        } catch (failure: Throwable) {
+            runCatching { DocumentsContract.deleteDocument(contentResolver, fileUri) }
+            throw failure
         }
     }
 
@@ -418,13 +458,13 @@ private fun VaultCreateDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text("Wähle im nächsten Schritt den Download-Ordner. Der Tresor wächst dynamisch bis maximal 10 GiB; es wird nichts vorreserviert.",
+                Text("Wähle den Ordner Download. NEBULA speichert den Tresor fest unter Download/Nebula. Maximal 10 GiB, ohne Vorreservierung.",
                     color = VaultMuted, fontSize = 12.sp, lineHeight = 17.sp)
             }
         },
         confirmButton = {
             TextButton(onClick = { onCreate(name.trim(), password.toCharArray()) }, enabled = valid) {
-                Text("Speicherort wählen")
+                Text("Download-Ordner wählen")
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
