@@ -125,8 +125,14 @@ object NebulaVaultContainer {
         }
         val privateRoot = privateWorkDirectory.canonicalFile
         val destinationRoot = destinationDirectory.canonicalFile
-        require(privateRoot != destinationRoot && !privateRoot.toPath().startsWith(destinationRoot.toPath())) {
-            "Private work directory must be separate from the destination"
+        val privatePath = privateRoot.toPath()
+        val destinationPath = destinationRoot.toPath()
+        require(
+            privatePath != destinationPath &&
+                !privatePath.startsWith(destinationPath) &&
+                !destinationPath.startsWith(privatePath)
+        ) {
+            "Private work directory and destination must not contain one another"
         }
         if (!privateWorkDirectory.exists()) {
             require(privateWorkDirectory.mkdirs()) { "Cannot create private work directory" }
@@ -136,11 +142,11 @@ object NebulaVaultContainer {
         }
 
         val work = Files.createTempDirectory(privateWorkDirectory.toPath(), "nebula-vault-").toFile()
-        val snapshot = File(work, "container.snapshot")
-        val staged = File(work, "restored").apply {
-            require(mkdirs()) { "Cannot create private extraction staging directory" }
-        }
         try {
+            val snapshot = File(work, "container.snapshot")
+            val staged = File(work, "restored").apply {
+                require(mkdirs()) { "Cannot create private extraction staging directory" }
+            }
             // Snapshot encrypted bytes once; every later pass uses this exact file.
             FileInputStream(container).use { input ->
                 FileOutputStream(snapshot).use { output -> input.copyTo(output, BUFFER_BYTES) }
