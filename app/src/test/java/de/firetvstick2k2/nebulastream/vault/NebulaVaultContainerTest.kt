@@ -1,0 +1,100 @@
+package de.firetvstick2k2.nebulastream.vault
+
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.nio.file.Files
+
+class NebulaVaultContainerTest {
+
+    @Test
+    fun createsAndReopensEncryptedContainerWithOriginalFileBytes() {
+        val root = Files.createTempDirectory("nebula-vault-roundtrip").toFile()
+        try {
+            val source = File(root, "private-note.txt").apply {
+                writeText("NEBULA Vault round-trip test\nPrivate content stays encrypted.")
+            }
+            val container = File(root, "nebula.nfault")
+            val destination = File(root, "restored")
+
+            NebulaVaultContainer.create(container, listOf(source), "test-password-123".toCharArray())
+
+            assertTrue(container.isFile)
+            assertFalse(String(container.readBytes(), Charsets.UTF_8).contains("private-note.txt"))
+            assertFalse(String(container.readBytes(), Charsets.UTF_8).contains("Private content stays encrypted."))
+
+            NebulaVaultContainer.extract(container, destination, "test-password-123".toCharArray())
+
+            assertArrayEquals(source.readBytes(), File(destination, source.name).readBytes())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun wrongPasswordIsRejectedBeforeDestinationIsCreated() {
+        val root = Files.createTempDirectory("nebula-vault-wrong-password").toFile()
+        try {
+            val source = File(root, "sample.bin").apply { writeBytes(ByteArray(4096) { it.toByte() }) }
+            val container = File(root, "nebula.nfault")
+            val destination = File(root, "must-not-exist")
+            NebulaVaultContainer.create(container, listOf(source), "correct-password".toCharArray())
+
+            val result = runCatching {
+                NebulaVaultContainer.extract(container, destination, "incorrect-password".toCharArray())
+            }
+
+            assertTrue(result.isFailure)
+            assertFalse(destination.exists())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun refusesToOverwriteContainerOrExtractedFiles() {
+        val root = Files.createTempDirectory("nebula-vault-no-overwrite").toFile()
+        try {
+            val source = File(root, "sample.txt").apply { writeText("original") }
+            val container = File(root, "nebula.nfault")
+            NebulaVaultContainer.create(container, listOf(source), "password".toCharArray())
+
+            assertTrue(runCatching {
+                NebulaVaultContainer.create(container, listOf(source), "password".toCharArray())
+            }.isFailure)
+
+            val destination = File(root, "restored").apply { mkdirs() }
+            File(destination, source.name).writeText("keep-existing")
+            assertTrue(runCatching {
+                NebulaVaultContainer.extract(container, destination, "password".toCharArray())
+            }.isFailure)
+            assertTrue(File(destination, source.name).readText() == "keep-existing")
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun rejectsTamperedPayloadBeforeExtractingAnything() {
+        val root = Files.createTempDirectory("nebula-vault-tamper").toFile()
+        try {
+            val source = File(root, "sample.txt").apply { writeText("tamper detection") }
+            val container = File(root, "nebula.nfault")
+            NebulaVaultContainer.create(container, listOf(source), "password".toCharArray())
+
+            val bytes = container.readBytes()
+            bytes[bytes.lastIndex - 4] = (bytes[bytes.lastIndex - 4].toInt() xor 0x40).toByte()
+            container.writeBytes(bytes)
+            val destination = File(root, "restored")
+
+            assertTrue(runCatching {
+                NebulaVaultContainer.extract(container, destination, "password".toCharArray())
+            }.isFailure)
+            assertFalse(destination.exists())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+}
