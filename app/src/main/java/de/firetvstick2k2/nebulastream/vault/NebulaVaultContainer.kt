@@ -55,8 +55,6 @@ object NebulaVaultContainer {
     @Throws(IOException::class)
     fun create(container: File, sourceFiles: List<File>, password: CharArray) {
         require(password.isNotEmpty()) { "Password must not be empty" }
-        require(sourceFiles.isNotEmpty()) { "At least one file is required" }
-
         val canonicalInputs = sourceFiles.map { source ->
             require(source.isFile && source.canRead()) { "Source is not a readable file" }
             source.canonicalFile

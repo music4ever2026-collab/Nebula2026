@@ -37,6 +37,31 @@ class NebulaVaultContainerTest {
         }
     }
 
+
+    @Test
+    fun createsAndReopensAnEmptyContainer() {
+        val root = Files.createTempDirectory("nebula-vault-empty").toFile()
+        try {
+            val container = File(root, "empty.nfault")
+            val destination = File(root, "restored")
+
+            NebulaVaultContainer.create(container, emptyList(), "empty-vault-password".toCharArray())
+
+            assertTrue(container.isFile)
+            assertTrue(container.length() > 57L)
+            NebulaVaultContainer.extract(
+                container,
+                destination,
+                File(root, "private-work"),
+                "empty-vault-password".toCharArray()
+            )
+            assertTrue(destination.isDirectory)
+            assertTrue(destination.listFiles().orEmpty().isEmpty())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
     @Test
     fun wrongPasswordIsRejectedBeforeDestinationIsCreated() {
         val root = Files.createTempDirectory("nebula-vault-wrong-password").toFile()
