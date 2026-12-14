@@ -47,6 +47,9 @@ import de.firetvstick2k2.nebulastream.NebulaDiagnosticLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.io.IOException
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
@@ -69,6 +72,10 @@ class VaultAccessActivity : ComponentActivity() {
     private var pendingContainerName: String? = null
     private var launchingDocumentPicker = false
     private var activeVaultSession: VaultSafContainerStore.OpenedVault? = null
+    private var activeVaultName: String? = null
+    private var activeVaultUri: Uri? = null
+    private var activeVaultTreeUri: Uri? = null
+    private var pendingImportPassword: CharArray? = null
 
     private val chooseStorageFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { treeUri ->
         launchingDocumentPicker = false
@@ -144,6 +151,8 @@ class VaultAccessActivity : ComponentActivity() {
     override fun onDestroy() {
         activeVaultSession?.sessionDirectory?.deleteRecursively()
         activeVaultSession = null
+        pendingImportPassword?.fill('\u0000')
+        pendingImportPassword = null
         super.onDestroy()
     }
 
@@ -163,6 +172,15 @@ class VaultAccessActivity : ComponentActivity() {
     }
 
     private fun beginContainerOpen(name: String, uri: Uri, password: CharArray) {
+        val treeUri = findTreeUri(uri)
+        if (treeUri == null) {
+            password.fill('\u0000')
+            showOverview("Der Speicherordner dieses Tresors ist nicht mehr registriert. Bitte den Tresor neu einbinden.")
+            return
+        }
+        activeVaultName = name
+        activeVaultUri = uri
+        activeVaultTreeUri = treeUri
         lifecycleScope.launch {
             var opened: VaultSafContainerStore.OpenedVault? = null
             var failure: Throwable? = null
@@ -188,22 +206,217 @@ class VaultAccessActivity : ComponentActivity() {
         }
     }
 
-    private fun showVaultContents(name: String, opened: VaultSafContainerStore.OpenedVault) {
+    private fun showVaultContents(name: String, opened: VaultSafContainerStore.OpenedVault, notice: String? = null) {
         setContent {
             VaultTheme {
                 Surface(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars), color = VaultBlack) {
                     NebulaVaultContents(
                         name = name,
                         files = opened.files,
+                        notice = notice,
                         onBack = {
                             activeVaultSession?.sessionDirectory?.deleteRecursively()
                             activeVaultSession = null
+                            activeVaultName = null
+                            activeVaultUri = null
+                            activeVaultTreeUri = null
                             showOverview()
+                        },
+                        onAddFiles = { password -> showVaultFilePicker(password) }
+                    )
+                }
+            }
+        }
+    }
+
+    private fun showVaultFilePicker(password: CharArray) {
+        pendingImportPassword?.fill('\u0000')
+        pendingImportPassword = password
+        setContent {
+            VaultTheme {
+                Surface(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars), color = VaultBlack) {
+                    VaultFilePickerScreen(
+                        onCancel = {
+                            pendingImportPassword?.fill('\u0000')
+                            pendingImportPassword = null
+                            val current = activeVaultSession
+                            val currentName = activeVaultName
+                            if (current != null && currentName != null) showVaultContents(currentName, current)
+                        },
+                        onFilesSelected = { selected ->
+                            val current = activeVaultSession
+                            val currentName = activeVaultName
+                            val currentUri = activeVaultUri
+                            val treeUri = activeVaultTreeUri
+                            val secret = pendingImportPassword
+                            pendingImportPassword = null
+                            if (current == null || currentName == null || currentUri == null || treeUri == null || secret == null) {
+                                secret?.fill('\u0000')
+                                showOverview("Der Tresor ist nicht mehr geöffnet. Bitte erneut entsperren.")
+                            } else if (selected.isEmpty()) {
+                                secret.fill('\u0000')
+                                showVaultContents(currentName, current)
+                            } else {
+                                beginVaultImport(currentName, currentUri, treeUri, current, selected, secret)
+                            }
                         }
                     )
                 }
             }
         }
+    }
+
+    private fun beginVaultImport(
+        vaultName: String,
+        oldVaultUri: Uri,
+        treeUri: Uri,
+        current: VaultSafContainerStore.OpenedVault,
+        selected: List<VaultPickedFile>,
+        password: CharArray
+    ) {
+        lifecycleScope.launch {
+            var newDocument: Uri? = null
+            try {
+                val created = withContext(Dispatchers.IO) {
+                    val rootId = DocumentsContract.getTreeDocumentId(treeUri)
+                    require(rootId.isNotBlank()) { "Der Tresor-Speicherordner ist ungültig." }
+                    val rootUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, rootId)
+                    val baseName = vaultName.removeSuffix(".nfault")
+                    val newName = baseName + "-test-" + System.currentTimeMillis() + ".nfault"
+                    val document = DocumentsContract.createDocument(
+                        contentResolver, rootUri, "application/octet-stream", newName
+                    ) ?: throw IOException("Im Tresor-Ordner konnte keine neue Container-Version angelegt werden.")
+                    newDocument = document
+                    val stage = File.createTempFile("vault-import-", ".work", cacheDir)
+                    try {
+                        require(stage.delete() && stage.mkdirs()) { "Import-Arbeitsordner konnte nicht angelegt werden." }
+                        val names = HashSet<String>()
+                        val sources = mutableListOf<File>()
+                        current.files.forEach { existing ->
+                            require(names.add(existing.name.lowercase())) {
+                                "Doppelter Dateiname im bestehenden Tresor: " + existing.name
+                            }
+                            val target = File(stage, existing.name)
+                            FileInputStream(existing.file).use { input ->
+                                FileOutputStream(target, false).use { output ->
+                                    input.copyTo(output, 64 * 1024)
+                                    output.fd.sync()
+                                }
+                            }
+                            sources += target
+                        }
+                        selected.forEach { picked ->
+                            require(!picked.isDirectory) { "Ordner müssen vorerst einzeln geöffnet werden; bitte nur Dateien auswählen." }
+                            require(picked.name.isNotBlank() && picked.name == File(picked.name).name &&
+                                !picked.name.contains('\u0000')) { "Ungültiger Dateiname: " + picked.name }
+                            require(names.add(picked.name.lowercase())) {
+                                "Eine Datei namens '" + picked.name + "' ist bereits im Tresor vorhanden. Bitte umbenennen oder die Auswahl ändern."
+                            }
+                            val target = File(stage, picked.name)
+                            val input = when (picked.uri.scheme) {
+                                "file" -> FileInputStream(File(picked.uri.path ?: error("Ungültiger Dateipfad.")))
+                                ContentResolver.SCHEME_CONTENT -> contentResolver.openInputStream(picked.uri)
+                                    ?: throw IOException("Die ausgewählte Datei kann nicht gelesen werden: " + picked.name)
+                                else -> throw IOException("Nicht unterstützter Speicherort für " + picked.name)
+                            }
+                            input.use { source ->
+                                FileOutputStream(target, false).use { output ->
+                                    val buffer = ByteArray(64 * 1024)
+                                    var total = 0L
+                                    try {
+                                        while (true) {
+                                            val count = source.read(buffer)
+                                            if (count < 0) break
+                                            require(count.toLong() <= NebulaVaultContainer.MAX_CONTAINER_BYTES - total) {
+                                                "Die ausgewählten Dateien überschreiten die 10-GiB-Grenze."
+                                            }
+                                            output.write(buffer, 0, count)
+                                            total += count
+                                        }
+                                        output.fd.sync()
+                                    } finally {
+                                        buffer.fill(0)
+                                    }
+                                }
+                            }
+                            require(picked.size <= 0L || target.length() == picked.size) {
+                                "Die Datei '" + picked.name + "' wurde nicht vollständig gelesen."
+                            }
+                            sources += target
+                        }
+                        VaultSafContainerStore.createFromFilesAndVerify(
+                            contentResolver, document, cacheDir, password, sources
+                        )
+                        val reopened = VaultSafContainerStore.openAndExtract(
+                            contentResolver, document, cacheDir, password
+                        )
+                        Pair(document, reopened)
+                    } catch (problem: Throwable) {
+                        runCatching { DocumentsContract.deleteDocument(contentResolver, document) }
+                        throw problem
+                    } finally {
+                        stage.deleteRecursively()
+                    }
+                }
+                newDocument = created.first
+                if (!replaceRegisteredContainer(oldVaultUri, vaultName, created.first, treeUri)) {
+                    created.second.sessionDirectory.deleteRecursively()
+                    throw IOException("Der neue Tresor wurde geprüft, aber die Registrierung konnte nicht sicher aktualisiert werden. Die Quelldateien bleiben erhalten.")
+                }
+                activeVaultSession?.sessionDirectory?.deleteRecursively()
+                activeVaultSession = created.second
+                activeVaultUri = created.first
+                activeVaultName = vaultName
+                activeVaultTreeUri = treeUri
+
+                val deletion = withContext(Dispatchers.IO) {
+                    selected.map { picked ->
+                        val deleted = runCatching {
+                            when (picked.uri.scheme) {
+                                "file" -> File(picked.uri.path ?: return@runCatching false).delete()
+                                ContentResolver.SCHEME_CONTENT -> DocumentsContract.deleteDocument(contentResolver, picked.uri)
+                                else -> false
+                            }
+                        }.getOrDefault(false)
+                        picked.name to deleted
+                    }
+                }
+                val failedDeletes = deletion.filterNot { it.second }.map { it.first }
+                val notice = if (failedDeletes.isEmpty()) {
+                    "Import erfolgreich: " + selected.size + " Datei(en) verschlüsselt übernommen und Quelldateien verschoben."
+                } else {
+                    "Tresor sicher aktualisiert. Einige Quelldateien konnten nicht entfernt werden: " + failedDeletes.joinToString()
+                }
+                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Verified encrypted file import completed; source deletions: " + (selected.size - failedDeletes.size) + "/" + selected.size)
+                showVaultContents(vaultName, created.second, notice)
+            } catch (problem: Throwable) {
+                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "File import failed: " + problem.javaClass.simpleName, "WARN")
+                val currentSession = activeVaultSession
+                if (currentSession != null) showVaultContents(vaultName, currentSession, "Import fehlgeschlagen: " + (problem.message ?: "Unbekannter Fehler"))
+                else showOverview("Import fehlgeschlagen: " + (problem.message ?: "Unbekannter Fehler"))
+            } finally {
+                password.fill('\u0000')
+            }
+        }
+    }
+
+    private fun findTreeUri(documentUri: Uri): Uri? {
+        val entries = getSharedPreferences(PREFS, MODE_PRIVATE)
+            .getStringSet(CONTAINERS_KEY, emptySet()).orEmpty()
+        val entry = entries.firstOrNull { it.split('|', limit = 3).getOrNull(1) == documentUri.toString() }
+            ?: return null
+        val encoded = entry.split('|', limit = 3).getOrNull(2) ?: return null
+        return runCatching { Uri.parse(String(Base64.decode(encoded, Base64.NO_WRAP), Charsets.UTF_8)) }.getOrNull()
+    }
+
+    private fun replaceRegisteredContainer(oldUri: Uri, name: String, newUri: Uri, treeUri: Uri): Boolean {
+        val encodedName = Base64.encodeToString(name.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        val encodedTreeUri = Base64.encodeToString(treeUri.toString().toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+        val entries = prefs.getStringSet(CONTAINERS_KEY, emptySet()).orEmpty().toMutableSet()
+        entries.removeAll { it.split('|', limit = 3).getOrNull(1) == oldUri.toString() }
+        entries.add("$encodedName|$newUri|$encodedTreeUri")
+        return prefs.edit().putStringSet(CONTAINERS_KEY, entries).commit()
     }
 
     private fun beginContainerCreation(nameInput: String, password: CharArray) {
@@ -620,10 +833,13 @@ private fun VaultUnlockDialog(
 private fun NebulaVaultContents(
     name: String,
     files: List<VaultSafContainerStore.ExtractedFile>,
-    onBack: () -> Unit
+    notice: String? = null,
+    onBack: () -> Unit,
+    onAddFiles: (CharArray) -> Unit
 ) {
     var selectedCategory by remember { mutableStateOf<String?>(null) }
-    var showAddInfo by remember { mutableStateOf(false) }
+    var showImportPassword by remember { mutableStateOf(false) }
+    var importPassword by remember { mutableStateOf("") }
     val visibleFiles = files.filter { file ->
         when (selectedCategory) {
             "images" -> file.mimeType.startsWith("image/")
@@ -661,11 +877,12 @@ private fun NebulaVaultContents(
                 VaultCategoryCard(Modifier.weight(1f), { Icon(Icons.Filled.InsertDriveFile, null, tint = VaultBlueSoft, modifier = Modifier.size(66.dp)) }, stringResource(R.string.vault_files), files.count { !it.mimeType.startsWith("image/") && !it.mimeType.startsWith("video/") }) { selectedCategory = "files" }
             }
             Spacer(Modifier.height(24.dp))
-            Button(onClick = { showAddInfo = true }, colors = ButtonDefaults.buttonColors(containerColor = VaultBlue), shape = RoundedCornerShape(14.dp), modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Button(onClick = { showImportPassword = true }, colors = ButtonDefaults.buttonColors(containerColor = VaultBlue), shape = RoundedCornerShape(14.dp), modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Icon(Icons.Filled.Add, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.vault_add_files), fontWeight = FontWeight.SemiBold)
             }
+            notice?.let { Text(it, color = VaultBlueSoft, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
             Spacer(Modifier.weight(1f))
             Text("GESCHÜTZTER PRIVATBEREICH", color = VaultMuted, fontSize = 10.sp, letterSpacing = 1.4.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp))
         } else {
@@ -700,10 +917,34 @@ private fun NebulaVaultContents(
             Text(stringResource(R.string.vault_session_notice), color = VaultMuted, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(12.dp))
         }
     }
-    if (showAddInfo) {
-        AlertDialog(onDismissRequest = { showAddInfo = false }, title = { Text(stringResource(R.string.vault_add_files)) },
-            text = { Text(stringResource(R.string.vault_add_files_pending)) },
-            confirmButton = { TextButton(onClick = { showAddInfo = false }) { Text(stringResource(R.string.menu_close)) } })
+    if (showImportPassword) {
+        AlertDialog(
+            onDismissRequest = { showImportPassword = false; importPassword = "" },
+            title = { Text("Tresorpasswort bestätigen") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Zum Erstellen und Prüfen der neuen verschlüsselten Tresorversion bitte das Tresorpasswort erneut eingeben.", color = VaultMuted)
+                    OutlinedTextField(
+                        value = importPassword,
+                        onValueChange = { importPassword = it },
+                        singleLine = true,
+                        label = { Text("Tresorpasswort") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val chars = importPassword.toCharArray()
+                    importPassword = ""
+                    showImportPassword = false
+                    onAddFiles(chars)
+                }, enabled = importPassword.isNotEmpty()) { Text("Dateien auswählen") }
+            },
+            dismissButton = { TextButton(onClick = { showImportPassword = false; importPassword = "" }) { Text("Abbrechen") } }
+        )
     }
 }
 

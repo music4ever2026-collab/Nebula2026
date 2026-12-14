@@ -848,3 +848,39 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Die Unit-Tests waren dadurch bereits beim Kompilieren abgebrochen; API-26/API-36-Kryptotests und Release-APK wurden nicht ausgeführt.
 - Nächster Commit enthält nur den Import-Fix und dieses Handoff-Update. Keine manuelle Workflow-Auslösung; Push startet den regulären Workflow automatisch.
 - `main` bleibt unverändert. Kein erfolgreicher Build behauptet, bis ein neuer Run vollständig grün ist.
+
+## 43. Testdateien in geöffneten Tresor übernehmen – 14.12.2026
+
+### Ziel des Praxisschritts
+- Entbehrliche Testkopien werden im geöffneten Tresor über die vorhandene Mehrfachauswahl gewählt und übernommen.
+- Praxistest: Tresor öffnen, Dateien auswählen, verschlüsselte Container-Version erzeugen, Tresor schließen, NEBULA vollständig beenden, neu starten, Tresor erneut öffnen und Vorhandensein/Lesbarkeit der Dateien prüfen.
+- Nur die ausgewählten Testkopien dürfen nach erfolgreicher Verifikation entfernt werden. Andere Originaldateien bleiben unangetastet.
+
+### Geplanter technischer Ablauf
+1. Bestehende Tresordatei und bisherige Inhalte unverändert lassen.
+2. Bisherige entschlüsselte Sitzung und ausgewählte Testdateien in einem temporären app-privaten Arbeitsordner zusammenführen.
+3. Doppelte Dateinamen case-insensitiv ablehnen; keine stille Überschreibung.
+4. Eine neue .nfault-Datei im selben SAF-Speicherordner anlegen.
+5. Gesamten Inhalt neu verschlüsseln, neue Datei zurücklesen, Länge und SHA-256 vergleichen und AES-GCM authentifizieren.
+6. Neue Datei erneut öffnen/entschlüsseln und erst danach die Registry auf die neue aktive Version umstellen.
+7. Erst nach erfolgreicher Registrierung und erfolgreichem erneuten Öffnen die ausgewählten Testkopien löschen. Nicht löschbare Quellen bleiben erhalten und werden angezeigt.
+8. Alte verschlüsselte Containerdatei als Sicherung im Speicherordner belassen; keine Überschreibung oder vorzeitige Löschung.
+
+### Implementierungsstatus vor dem nächsten Commit
+- Branch development, HEAD 2b000bafa781008ba471bd82fa40d24c2a516236.
+- Run #972 auf genau diesem Commit vollständig erfolgreich: Unit-Tests, API 26, API 36, signierter Release-APK und Veröffentlichung.
+- VaultAccessActivity.kt Blob-SHA vor dieser Änderung: 5a3cd676c3b88495aa93ff91246f0721447df97f.
+- VaultSafContainerStore.kt Blob-SHA vor dieser Änderung: 909fb9ba64a548e85a01ed9ae8e6dfb1d3150e0a.
+- Dieses Handoff Blob-SHA vor dieser Änderung: 7dcb3a47a7503291631f363b7083c09df7a64005.
+- VaultFilePicker.kt ist eine eigenständige read-only Auswahlansicht; die Auswahl verändert Quelldateien nicht.
+- Der Store kann leere Container schreiben/verifizieren sowie bestehende Container öffnen und in eine private Sitzung extrahieren.
+- Der Container-Prototyp kann mehrere lokale Dateien als eine vollständig verschlüsselte Nutzlast speichern; inkrementelle Änderungen am bestehenden Dokument sind nicht vorgesehen.
+
+### Schutz- und Testgrenzen
+- Quellen nur nach vollständigem Schreiben, Rücklesen, Hashvergleich, AES-GCM-Prüfung, erfolgreicher Registrierung und erfolgreichem erneuten Öffnen löschen.
+- Bei jedem Fehler vor diesem Punkt bleiben die Quellen erhalten.
+- Vorhandene .nfault-Datei wird nicht überschrieben; die vorherige verschlüsselte Version bleibt als Sicherung liegen.
+- Kategorien werden in diesem ersten Test anhand Dateiendung/MIME erkannt. Frei wählbare Kategoriezuordnung und persistente Metadatenstruktur sind nicht Bestandteil dieses ersten Durchlaufs.
+- Ordnerhierarchien und doppelte Dateinamen werden im aktuellen flachen Containerformat nicht unterstützt.
+- Nach dem Commit den automatisch gestarteten CI-Lauf vollständig abwarten. Danach auf Samsung SM-S908B / Android 16 den vollständigen Neustart-Test durchführen.
+- Keine erfolgreiche Geräteprüfung behaupten, bevor der Benutzer sie durchgeführt und bestätigt hat.

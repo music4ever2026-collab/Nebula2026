@@ -24,6 +24,15 @@ object VaultSafContainerStore {
         destination: Uri,
         privateCacheDirectory: File,
         password: CharArray
+    ) = createFromFilesAndVerify(resolver, destination, privateCacheDirectory, password, emptyList())
+
+    @Throws(IOException::class)
+    fun createFromFilesAndVerify(
+        resolver: ContentResolver,
+        destination: Uri,
+        privateCacheDirectory: File,
+        password: CharArray,
+        sourceFiles: List<File>
     ) {
         require(destination.scheme == ContentResolver.SCHEME_CONTENT) { "A SAF content URI is required" }
         require(password.isNotEmpty()) { "Password must not be empty" }
@@ -36,7 +45,7 @@ object VaultSafContainerStore {
         try {
             // Container creation requires a path that does not exist yet.
             require(encryptedStage.delete()) { "Cannot prepare private encrypted staging file" }
-            NebulaVaultContainer.create(encryptedStage, emptyList(), password)
+            NebulaVaultContainer.create(encryptedStage, sourceFiles, password)
             val expectedLength = encryptedStage.length()
             require(expectedLength in 58L..NebulaVaultContainer.MAX_CONTAINER_BYTES) {
                 "Locally generated container has invalid size: $expectedLength bytes"
