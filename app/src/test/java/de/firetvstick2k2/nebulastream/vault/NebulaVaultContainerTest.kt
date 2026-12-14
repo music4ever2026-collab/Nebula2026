@@ -28,7 +28,7 @@ class NebulaVaultContainerTest {
             assertFalse(encryptedText.contains("private-note.txt"))
             assertFalse(encryptedText.contains("Private content stays encrypted."))
 
-            NebulaVaultContainer.extract(container, destination, "test-password-123".toCharArray())
+            NebulaVaultContainer.extract(container, destination, File(root, "private-work"), "test-password-123".toCharArray())
 
             assertArrayEquals(source.readBytes(), File(destination, source.name).readBytes())
         } finally {
@@ -46,7 +46,7 @@ class NebulaVaultContainerTest {
             NebulaVaultContainer.create(container, listOf(source), "correct-password".toCharArray())
 
             val result = runCatching {
-                NebulaVaultContainer.extract(container, destination, "incorrect-password".toCharArray())
+                NebulaVaultContainer.extract(container, destination, File(root, "private-work"), "incorrect-password".toCharArray())
             }
 
             assertTrue(result.isFailure)
@@ -71,7 +71,7 @@ class NebulaVaultContainerTest {
             val destination = File(root, "restored").apply { mkdirs() }
             File(destination, source.name).writeText("keep-existing")
             assertTrue(runCatching {
-                NebulaVaultContainer.extract(container, destination, "password".toCharArray())
+                NebulaVaultContainer.extract(container, destination, File(root, "private-work"), "password".toCharArray())
             }.isFailure)
             assertTrue(File(destination, source.name).readText() == "keep-existing")
         } finally {
@@ -93,7 +93,7 @@ class NebulaVaultContainerTest {
             val destination = File(root, "restored")
 
             assertTrue(runCatching {
-                NebulaVaultContainer.extract(container, destination, "password".toCharArray())
+                NebulaVaultContainer.extract(container, destination, File(root, "private-work"), "password".toCharArray())
             }.isFailure)
             assertFalse(destination.exists())
         } finally {
@@ -133,7 +133,7 @@ class NebulaVaultContainerTest {
             container.writeBytes(bytes)
 
             assertTrue(runCatching {
-                NebulaVaultContainer.extract(container, File(root, "restored"), "password".toCharArray())
+                NebulaVaultContainer.extract(container, File(root, "restored"), File(root, "private-work"), "password".toCharArray())
             }.isFailure)
         } finally {
             root.deleteRecursively()
