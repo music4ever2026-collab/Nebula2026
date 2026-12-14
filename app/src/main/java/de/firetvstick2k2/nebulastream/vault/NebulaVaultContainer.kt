@@ -201,8 +201,10 @@ object NebulaVaultContainer {
             val iterations = ByteBuffer.wrap(header, 9, 4).order(ByteOrder.BIG_ENDIAN).int
             val key = deriveKey(password, salt, iterations)
             try {
-                verifyPayload(snapshot, header, key, nonce)
-                validateEntriesBeforeWriting(snapshot, header, staged, key, nonce)
+                // The authenticated extraction pass below also validates every ZIP entry.
+                // Keeping a separate verify + validation pass would decrypt the full payload
+                // two additional times without improving the publish boundary: plaintext stays
+                // private until CipherInputStream reaches EOF and AES-GCM authenticates its tag.
                 extractAuthenticatedPayload(snapshot, header, staged, key, nonce)
                 publishStagedFiles(staged, destinationDirectory)
             } finally {
@@ -353,14 +355,19 @@ object NebulaVaultContainer {
         val cipher = newCipher(Cipher.DECRYPT_MODE, key, nonce, header)
         val createdFiles = mutableListOf<File>()
         var totalPlaintext = 0L
+        val seenNames = HashSet<String>()
+        var entryCount = 0
         try {
             FileInputStream(container).use { raw ->
                 skipFully(raw, HEADER_BYTES.toLong())
                 ZipInputStream(CipherInputStream(BufferedInputStream(raw), cipher)).use { zip ->
                     while (true) {
                         val entry = zip.nextEntry ?: break
+                        entryCount += 1
+                        require(entryCount <= MAX_ENTRIES) { "Container has too many entries" }
                         val name = entry.name
                         require(isSafeFlatName(name)) { "Unsafe or unsupported file path in container" }
+                        require(seenNames.add(name)) { "Duplicate filename in container" }
                         val output = File(destination, name)
                         require(output.canonicalFile.parentFile == destination.canonicalFile) {
                             "Entry would leave the destination directory"
