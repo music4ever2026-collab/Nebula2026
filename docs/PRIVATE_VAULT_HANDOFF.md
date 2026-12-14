@@ -400,3 +400,31 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Die vorhandene Container-Prototypklasse arbeitet derzeit mit lokalen `File`-Objekten und bildet die Download-Ordner-/SAF-Verwaltung sowie eine konfigurierbare Containergröße noch nicht ab.
 - Bestehende Explorer-Funktionen bleiben möglichst unangetastet; Private-Bereich und Containerübersicht werden isoliert ergänzt.
 - Alle neuen sichtbaren Texte ab dem ersten UI-Schritt in allen zehn App-Sprachen pflegen.
+
+
+## 39. Inhalt und Bedienung eines geöffneten Containers festgelegt – 14.12.2026
+
+### Startansicht im geöffneten Tresor
+- Nach erfolgreicher Eingabe des separaten Container-Passworts erscheint eine einfache, kachelartige Übersicht, optisch angelehnt an den vom Benutzer gezeigten Tresor-Screenshot.
+- Die Übersicht enthält genau diese drei Bereiche: **Bilder**, **Videos** und **Dateien**.
+- Unter „Dateien“ können beliebige Dateitypen abgelegt werden, die nicht in die beiden Medienbereiche einsortiert werden sollen.
+- Keine zusätzlichen Funktionen oder Kategorien aus der Referenz-App übernehmen, die der Benutzer nicht ausdrücklich angefordert hat.
+
+### Dateien in den Container übernehmen
+- In der Übersicht gibt es ein Plus-Symbol (+) zum Hinzufügen.
+- Der Benutzer kann mehrere Dateien auf einmal auswählen, zum Beispiel drei Bilder.
+- Anschließend fragt die App nach dem Zielbereich (Bilder, Videos oder Dateien).
+- Die ausgewählten Dateien werden in den gewählten Bereich des geöffneten Containers übernommen.
+- Der gleiche Ablauf gilt für andere Dateitypen und Mehrfachauswahl.
+
+### Integrierte Medienwiedergabe
+- Bilder werden direkt im integrierten Bildbetrachter angezeigt.
+- Videos werden ausschließlich standardmäßig und ohne Ton abgespielt.
+- Ton bleibt gesperrt, bis der Benutzer ausdrücklich Ton anfordert und mehrere aufeinanderfolgende Sicherheits-/Bestätigungsabfragen (vom Benutzer gewünschte Größenordnung: zwei bis drei) bestätigt hat.
+- Ohne vollständige ausdrückliche Bestätigung bleibt die Wiedergabe stumm. Kein automatisches Einschalten des Tons und keine Übernahme einer früheren Tonfreigabe als dauerhafte Standardeinstellung.
+
+### Bewusste Begrenzung
+- Der geöffnete Container ist eine einfache Inhaltsübersicht mit den drei Bereichen und den beschriebenen Funktionen zum Hinzufügen und Betrachten/Abspielen.
+- Keine allgemeine Dateimanager-Oberfläche und keine ungefragten Zusatzfunktionen.
+- Diese Anforderungen beschreiben das gewünschte Verhalten; sie sind noch nicht implementiert.
+- Neue sichtbare Texte für alle drei Bereiche, Auswahl-/Importdialoge, Bildbetrachter, Videoplayer und Tonbestätigungen müssen ab dem ersten UI-Schritt in allen zehn App-Sprachen gepflegt werden.
