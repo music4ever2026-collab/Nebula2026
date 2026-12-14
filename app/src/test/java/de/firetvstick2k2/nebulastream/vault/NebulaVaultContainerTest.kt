@@ -138,6 +138,7 @@ class NebulaVaultContainerTest {
         } finally {
             root.deleteRecursively()
         }
+    }
 
     @Test
     fun privateWorkspaceIsCleanedAfterSuccessfulExtraction() {
@@ -199,6 +200,5 @@ class NebulaVaultContainerTest {
         } finally {
             root.deleteRecursively()
         }
-    }
     }
 }
