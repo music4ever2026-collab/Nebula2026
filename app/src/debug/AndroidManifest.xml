@@ -16,5 +16,10 @@
             android:exported="false"
             android:label="NEBULA Vault-Benchmark"
             android:screenOrientation="unspecified" />
+        <activity
+            android:name=".vault.VaultOverviewPreviewActivity"
+            android:exported="false"
+            android:label="NEBULA Vault – Vorschau"
+            android:screenOrientation="unspecified" />
     </application>
 </manifest>

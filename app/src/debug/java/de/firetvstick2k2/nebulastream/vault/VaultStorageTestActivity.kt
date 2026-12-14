@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream.vault
 
 import android.net.Uri
+import android.content.Intent
 import android.os.Bundle
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
@@ -79,6 +80,11 @@ class VaultStorageTestActivity : ComponentActivity() {
                             "Der Capability-Test prüft grundlegendes Schreiben, Positionsschreiben, force(true), " +
                                 "erneutes Öffnen und Bytevergleich auf einer neu angelegten Datei."
                         )
+                        Button(
+                            onClick = { startActivity(Intent(this@VaultStorageTestActivity, VaultOverviewPreviewActivity::class.java)) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("NEBULA Vault-Oberfläche ansehen") }
+
                         Button(
                             onClick = { createCapabilityDocument.launch("nebula-vault-saf-test.bin") },
                             enabled = !running,

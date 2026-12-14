@@ -536,3 +536,17 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - In diesem Schritt wurden keine Produktionsklassen geändert.
 - Keine Änderung an Explorer, Player, PrivateSpaceActivity, Manifest, Package/Application ID, Lizenzsystemen oder Runtime-Kryptobibliotheken.
 - Der aktuelle Prototyp bleibt Forschungs-/Teststand und ist nicht als produktionsreif freigegeben.
+
+
+## 45. Erste Vault-Oberflächenvorschau – 14.12.2026
+
+- Neue, ausschließlich im Debug-Source-Set enthaltene Vorschau-Activity: VaultOverviewPreviewActivity.kt.
+- Aufruf über einen zusätzlichen Button im bestehenden Debug-Speichertest. Die vorhandene SAF-Testfunktion bleibt unverändert.
+- Gestaltung: dunkle NEBULA-Oberfläche mit blauem Akzent, Kopfbereich NEBULA VAULT, Kennzeichnung „Privater Bereich“, Tresorübersicht und leerem Zustand mit Plus-/Erstellen-Aktion.
+- Die Vorschau zeigt bewusst null echte Container und behauptet keine vorhandene Speicheranbindung.
+- Die Erstellen-Aktion erklärt sichtbar, dass dies noch eine reine UI-Vorschau ist. Es wird keine Datei angelegt, kein Speicherzugriff ausgeführt und keine Verschlüsselung gestartet.
+- Die Activity ist nicht im Main-Manifest registriert und nicht Teil des Release-Source-Sets. Es gibt keinen Vault-Einstieg in Explorer, MainActivity oder Share-Edition.
+- Keine Änderung an Explorer, Player, PrivateSpaceActivity, Lizenz-/Aktivierungssystem, Package/Application ID oder bestehender Container-Kryptografie.
+- Vault-Texte bleiben ausschließlich deutsch.
+- Nächster Schritt nach Sichtprüfung: Containerzeilen für echte .nfault-Dateien und anschließend den Erstellungsdialog/SAF-Download-Zugriff isoliert anbinden. Vorher kein echter Tresor-Create-Flow.
+
