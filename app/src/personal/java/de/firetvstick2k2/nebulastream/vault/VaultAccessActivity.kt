@@ -40,6 +40,7 @@ private const val ITERATIONS = 310_000
 class VaultAccessActivity : ComponentActivity() {
     private var prompt: BiometricPrompt? = null
     private var biometricSuccess: (() -> Unit)? = null
+    private var biometricFailure: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,9 +51,12 @@ class VaultAccessActivity : ComponentActivity() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     biometricSuccess?.invoke()
                     biometricSuccess = null
+                    biometricFailure = null
                 }
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                     biometricSuccess = null
+                    biometricFailure?.invoke()
+                    biometricFailure = null
                 }
             })
         setContent {
@@ -72,11 +76,11 @@ class VaultAccessActivity : ComponentActivity() {
                             }
                         }
                     },
-                    onPasswordUnlock = { password ->
+                    onPasswordUnlock = { password, result ->
                         lifecycleScope.launch {
                             val valid = withContext(Dispatchers.IO) { verifyPassword(password) }
                             password.fill('\u0000')
-                            if (valid) showVaultHome()
+                            if (valid) showVaultHome() else result(false)
                         }
                     },
                     onBiometricUnlock = { authenticateBiometric { showVaultHome() } },
@@ -125,6 +129,7 @@ class VaultAccessActivity : ComponentActivity() {
         if (BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
             != BiometricManager.BIOMETRIC_SUCCESS) { unavailable(); return }
         biometricSuccess = success
+        biometricFailure = unavailable
         prompt?.authenticate(BiometricPrompt.PromptInfo.Builder()
             .setTitle(getString(R.string.vault_biometric_title))
             .setSubtitle(getString(R.string.vault_biometric_setup_subtitle))
@@ -168,7 +173,7 @@ private fun VaultAuthScreen(
     hasPassword: Boolean,
     biometricEnabled: Boolean,
     onCreatePassword: (CharArray, Boolean) -> Unit,
-    onPasswordUnlock: (CharArray) -> Unit,
+    onPasswordUnlock: (CharArray, (Boolean) -> Unit) -> Unit,
     onBiometricUnlock: () -> Unit,
     onBiometricToggle: (Boolean) -> Unit
 ) {
@@ -202,7 +207,7 @@ private fun VaultAuthScreen(
             Spacer(Modifier.height(18.dp))
             Button(modifier = Modifier.fillMaxWidth(), onClick = {
                 if (password.isBlank()) error = true
-                else if (hasPassword) onPasswordUnlock(password.toCharArray())
+                else if (hasPassword) onPasswordUnlock(password.toCharArray()) { valid -> if (!valid) error = true }
                 else if (password == confirmation) askBiometric = true else error = true
             }) { Text(stringResource(if (hasPassword) R.string.vault_unlock else R.string.vault_create)) }
             if (hasPassword && biometricEnabled) {
