@@ -8,6 +8,8 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.nio.file.Files
+import java.util.UUID
 import java.security.SecureRandom
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -102,33 +104,113 @@ object NebulaVaultContainer {
     }
 
     /**
-     * Authenticates the complete encrypted payload before creating the destination
-     * directory or writing any extracted file. A second pass then restores the files.
+     * Restores through an app-private work directory. The encrypted input is snapshotted
+     * once, and all authentication, validation and extraction passes use that same copy.
+     * Plaintext is staged privately and published only after the complete payload succeeds.
+     *
+     * The caller must supply an app-private directory (for example cacheDir or
+     * noBackupFilesDir), never shared/external storage.
      */
     @Throws(IOException::class)
-    fun extract(container: File, destinationDirectory: File, password: CharArray) {
+    fun extract(
+        container: File,
+        destinationDirectory: File,
+        privateWorkDirectory: File,
+        password: CharArray
+    ) {
         require(password.isNotEmpty()) { "Password must not be empty" }
         require(container.isFile && container.canRead()) { "Container cannot be read" }
         require(!destinationDirectory.exists() || destinationDirectory.isDirectory) {
             "Destination must be a directory"
         }
+        val privateRoot = privateWorkDirectory.canonicalFile
+        val destinationRoot = destinationDirectory.canonicalFile
+        require(privateRoot != destinationRoot && !privateRoot.toPath().startsWith(destinationRoot.toPath())) {
+            "Private work directory must be separate from the destination"
+        }
+        if (!privateWorkDirectory.exists()) {
+            require(privateWorkDirectory.mkdirs()) { "Cannot create private work directory" }
+        }
+        require(privateWorkDirectory.isDirectory && privateWorkDirectory.canWrite()) {
+            "Private work directory is not writable"
+        }
 
-        val header = readHeader(container)
-        val salt = header.copyOfRange(13, 13 + SALT_BYTES)
-        val nonce = header.copyOfRange(13 + SALT_BYTES, HEADER_BYTES)
-        val iterations = ByteBuffer.wrap(header, 9, 4).order(ByteOrder.BIG_ENDIAN).int
-        val key = deriveKey(password, salt, iterations)
+        val work = Files.createTempDirectory(privateWorkDirectory.toPath(), "nebula-vault-").toFile()
+        val snapshot = File(work, "container.snapshot")
+        val staged = File(work, "restored").apply {
+            require(mkdirs()) { "Cannot create private extraction staging directory" }
+        }
         try {
-            verifyPayload(container, header, key, nonce)
-            validateEntriesBeforeWriting(container, header, destinationDirectory, key, nonce)
-            if (!destinationDirectory.exists()) {
-                require(destinationDirectory.mkdirs()) { "Cannot create destination directory" }
+            // Snapshot encrypted bytes once; every later pass uses this exact file.
+            FileInputStream(container).use { input ->
+                FileOutputStream(snapshot).use { output -> input.copyTo(output, BUFFER_BYTES) }
             }
-            extractAuthenticatedPayload(container, header, destinationDirectory, key, nonce)
+            require(snapshot.length() > HEADER_BYTES + 16L) { "Container is too small or incomplete" }
+            val header = readHeader(snapshot)
+            val salt = header.copyOfRange(13, 13 + SALT_BYTES)
+            val nonce = header.copyOfRange(13 + SALT_BYTES, HEADER_BYTES)
+            val iterations = ByteBuffer.wrap(header, 9, 4).order(ByteOrder.BIG_ENDIAN).int
+            val key = deriveKey(password, salt, iterations)
+            try {
+                verifyPayload(snapshot, header, key, nonce)
+                validateEntriesBeforeWriting(snapshot, header, staged, key, nonce)
+                extractAuthenticatedPayload(snapshot, header, staged, key, nonce)
+                publishStagedFiles(staged, destinationDirectory)
+            } finally {
+                key.fill(0)
+                salt.fill(0)
+                nonce.fill(0)
+            }
         } finally {
-            key.fill(0)
-            salt.fill(0)
-            nonce.fill(0)
+            // Best-effort cleanup; the JVM/filesystem cannot promise secure erasure.
+            work.deleteRecursively()
+        }
+    }
+
+    /**
+     * Copies staged data to temporary siblings and publishes with no-replace moves.
+     * On failure, this operation's temporary and already-published files are rolled back
+     * on a best-effort basis.
+     */
+    private fun publishStagedFiles(staging: File, destination: File) {
+        val files = staging.listFiles()?.sortedBy { it.name }
+            ?: throw IOException("Cannot list staged files")
+        if (!destination.exists()) {
+            require(destination.mkdirs()) { "Cannot create destination directory" }
+        }
+        require(destination.isDirectory && destination.canWrite()) {
+            "Destination directory is not writable"
+        }
+        val temporaryFiles = mutableListOf<File>()
+        val publishedFiles = mutableListOf<File>()
+        try {
+            files.forEach { stagedFile ->
+                require(stagedFile.isFile) { "Unexpected non-file in staging directory" }
+                val target = File(destination, stagedFile.name)
+                require(!target.exists()) {
+                    "Refusing to overwrite an existing file: ${stagedFile.name}"
+                }
+                val temporary = File(destination, ".nfault-${UUID.randomUUID()}.tmp")
+                require(temporary.createNewFile()) { "Cannot create destination staging file" }
+                temporaryFiles += temporary
+                FileInputStream(stagedFile).use { input ->
+                    FileOutputStream(temporary).use { output ->
+                        input.copyTo(output, BUFFER_BYTES)
+                        output.fd.sync()
+                    }
+                }
+                require(temporary.length() == stagedFile.length()) {
+                    "Destination verification failed: ${stagedFile.name}"
+                }
+                // No REPLACE_EXISTING: a concurrent file creation must fail closed.
+                Files.move(temporary.toPath(), target.toPath())
+                temporaryFiles.remove(temporary)
+                publishedFiles += target
+            }
+        } catch (failure: Throwable) {
+            temporaryFiles.forEach { it.delete() }
+            publishedFiles.forEach { it.delete() }
+            throw failure
         }
     }
 
