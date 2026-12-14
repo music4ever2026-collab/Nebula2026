@@ -796,3 +796,13 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Keine Änderungen an Lizenzsystem, TSL1, Licence Studio, Product Claim oder Topf-Secret-Admin-Activation.
 - Keine unnötigen Builds oder GitHub Actions starten.
 - Keine erfolgreiche Build-, Test- oder Geräteprüfung ohne tatsächlichen Nachweis behaupten.
+
+
+## 33. Compile-Vorprüfung – Korrektur des Tresor-Ergebnis-Typs – 14.12.2026
+
+- Bei der ersten Codeprüfung wurde eine Typinkonsistenz im SAF-Erstellungsablauf gefunden: Die lokale Ergebnisvariable war als `Pair<String, Uri>` deklariert, während `createContainerInSelectedFolder(...)` ein `Triple<String, Uri, Uri>` zurückgibt und anschließend auch `.third` verwendet wird.
+- Korrektur auf `Triple<String, Uri, Uri>` in `app/src/personal/java/de/firetvstick2k2/nebulastream/vault/VaultAccessActivity.kt`.
+- Code-Commit: `16bdc5488500a9a04396f46a5429c18f0460878c`.
+- Neuer Activity-Blob-SHA: `1c94e647c9740827f78fc15085703610fc672b63`.
+- Keine Build-, Test- oder GitHub-Actions-Ausführung gestartet.
+- Nächster Schritt: restliche statische Prüfung abschließen; anschließend Build/Test nur nach ausdrücklicher Abstimmung und Geräteprüfung auf Samsung SM-S908B / Android 16.
