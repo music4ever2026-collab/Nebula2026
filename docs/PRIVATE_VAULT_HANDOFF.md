@@ -806,3 +806,13 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Neuer Activity-Blob-SHA: `1c94e647c9740827f78fc15085703610fc672b63`.
 - Keine Build-, Test- oder GitHub-Actions-Ausführung gestartet.
 - Nächster Schritt: restliche statische Prüfung abschließen; anschließend Build/Test nur nach ausdrücklicher Abstimmung und Geräteprüfung auf Samsung SM-S908B / Android 16.
+
+
+## 34. Build-Fehler Run #968 korrigiert (14.12.2026)
+
+- Ausgangsstand: `development` bei `2b0305516c3d5285f64e721c32a0fc279a30396e`.
+- GitHub Actions Run #968 / ID `49360110102` schlug in ` :app:compilePersonalDebugKotlin` fehl; Ursache war ein ungültiges Kotlin-Escape in `VaultAccessActivity.kt`, Zeile 165: `password.fill('\\\\u0000')`.
+- Korrektur: Das Passwort-Array wird dort nun mit dem gültigen Kotlin-Zeichenliteral `password.fill('\\u0000')` überschrieben (Null-Zeichen statt ungültiger Escape-Sequenz).
+- Keine Funktionsänderung an Tresorformat, SAF-Speicherort, Verschlüsselung oder Registry.
+- Korrektur und Handoff werden gemeinsam in einem Commit auf `development` gespeichert; `main` bleibt unverändert.
+- Der neue CI-Lauf muss die Kotlin-Kompilierung, Unit-Tests, API-26/API-36-Kryptotests und den Release-Build noch bestätigen. Bis dahin kein grüner Build behaupten.

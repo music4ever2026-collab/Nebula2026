@@ -162,7 +162,7 @@ class VaultAccessActivity : ComponentActivity() {
             } catch (problem: Throwable) {
                 failure = problem
             } finally {
-                password.fill('\\u0000')
+                password.fill('\u0000')
             }
 
             if (failure == null && opened != null) {
