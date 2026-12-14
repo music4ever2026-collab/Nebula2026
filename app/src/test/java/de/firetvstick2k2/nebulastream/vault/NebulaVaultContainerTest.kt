@@ -138,5 +138,67 @@ class NebulaVaultContainerTest {
         } finally {
             root.deleteRecursively()
         }
+
+    @Test
+    fun privateWorkspaceIsCleanedAfterSuccessfulExtraction() {
+        val root = Files.createTempDirectory("nebula-vault-workspace-cleanup").toFile()
+        try {
+            val source = File(root, "sample.txt").apply { writeText("cleanup check") }
+            val container = File(root, "nebula.nfault")
+            val destination = File(root, "restored")
+            val privateWork = File(root, "private-work").apply { mkdirs() }
+            NebulaVaultContainer.create(container, listOf(source), "password".toCharArray())
+
+            NebulaVaultContainer.extract(container, destination, privateWork, "password".toCharArray())
+
+            assertTrue(privateWork.listFiles().orEmpty().isEmpty())
+            assertArrayEquals(source.readBytes(), File(destination, source.name).readBytes())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun privateWorkspaceIsCleanedAfterAuthenticationFailure() {
+        val root = Files.createTempDirectory("nebula-vault-workspace-failure").toFile()
+        try {
+            val source = File(root, "sample.txt").apply { writeText("failure cleanup check") }
+            val container = File(root, "nebula.nfault")
+            val privateWork = File(root, "private-work").apply { mkdirs() }
+            NebulaVaultContainer.create(container, listOf(source), "password".toCharArray())
+
+            assertTrue(runCatching {
+                NebulaVaultContainer.extract(container, File(root, "restored"), privateWork, "wrong-password".toCharArray())
+            }.isFailure)
+
+            assertTrue(privateWork.listFiles().orEmpty().isEmpty())
+            assertFalse(File(root, "restored").exists())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun rejectsOverlappingPrivateWorkspaceAndDestinationDirectories() {
+        val root = Files.createTempDirectory("nebula-vault-overlapping-paths").toFile()
+        try {
+            val source = File(root, "sample.txt").apply { writeText("path validation") }
+            val container = File(root, "nebula.nfault")
+            NebulaVaultContainer.create(container, listOf(source), "password".toCharArray())
+            val sharedRoot = File(root, "shared").apply { mkdirs() }
+            val nestedWorkspace = File(sharedRoot, "private-work").apply { mkdirs() }
+            val nestedDestination = File(sharedRoot, "destination").apply { mkdirs() }
+
+            assertTrue(runCatching {
+                NebulaVaultContainer.extract(container, sharedRoot, nestedWorkspace, "password".toCharArray())
+            }.isFailure)
+            assertTrue(runCatching {
+                NebulaVaultContainer.extract(container, nestedDestination, sharedRoot, "password".toCharArray())
+            }.isFailure)
+            assertTrue(sharedRoot.listFiles().orEmpty().all { it == nestedWorkspace || it == nestedDestination })
+        } finally {
+            root.deleteRecursively()
+        }
+    }
     }
 }
