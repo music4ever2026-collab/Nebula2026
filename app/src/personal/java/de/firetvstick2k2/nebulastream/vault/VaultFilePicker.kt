@@ -82,7 +82,9 @@ private data class VaultPickerEntry(
 @Composable
 fun VaultFilePickerScreen(
     onCancel: () -> Unit,
-    onFilesSelected: (List<VaultPickedFile>) -> Unit
+    onFilesSelected: (List<VaultPickedFile>) -> Unit,
+    onExternalPickerLaunched: () -> Unit = {},
+    onExternalPickerReturned: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val directRoot = remember(context) {
@@ -101,6 +103,7 @@ fun VaultFilePickerScreen(
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val treePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        onExternalPickerReturned()
         if (uri != null) {
             runCatching {
                 val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
@@ -153,7 +156,10 @@ fun VaultFilePickerScreen(
             Spacer(Modifier.height(20.dp))
             Text("Wähle den internen Speicher oder einen freigegebenen Ordner aus.", color = VaultPickerMuted)
             Spacer(Modifier.height(12.dp))
-            Button(onClick = { treePicker.launch(null) }) { Text("Ordnerzugriff auswählen") }
+            Button(onClick = {
+                onExternalPickerLaunched()
+                treePicker.launch(null)
+            }) { Text("Ordnerzugriff auswählen") }
         }
         error?.let {
             Text(it, color = Color(0xFFFF8A80), modifier = Modifier.padding(vertical = 8.dp))

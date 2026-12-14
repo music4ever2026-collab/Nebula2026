@@ -884,3 +884,14 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Ordnerhierarchien und doppelte Dateinamen werden im aktuellen flachen Containerformat nicht unterstützt.
 - Nach dem Commit den automatisch gestarteten CI-Lauf vollständig abwarten. Danach auf Samsung SM-S908B / Android 16 den vollständigen Neustart-Test durchführen.
 - Keine erfolgreiche Geräteprüfung behaupten, bevor der Benutzer sie durchgeführt und bestätigt hat.
+
+
+## 44. SAF-Dateiauswahl-Lifecycle und Import-Aufräumen – 14.12.2026
+
+- Run #973 für Commit `6e46286afa015486801ae2e80bbff22520292f40` vollständig erfolgreich: Unit-Tests, API-26/API-36-Kryptotests, signierter Release-APK-Build und Veröffentlichung.
+- Die Dateiauswahl kann bei fehlendem direktem Speicherzugriff einen externen Android-SAF-Ordnerdialog öffnen. Die Vault-Activity darf währenddessen nicht durch `onStop()` beendet werden.
+- `VaultFilePickerScreen` meldet vor dem Start des externen Ordnerdialogs `onExternalPickerLaunched` und bei jeder Rückkehr (auch Abbruch) `onExternalPickerReturned`. `VaultAccessActivity.launchingDocumentPicker` schützt dadurch die geöffnete Tresorsitzung während des Systemdialogs.
+- Bei einem Importfehler wird ein neu angelegtes, noch nicht registriertes Dokument best-effort gelöscht. Ist die Registry bereits erfolgreich auf den neuen Container umgestellt, wird dieser nicht gelöscht.
+- Quellen bleiben bei Fehlern erhalten; Quelldateien werden weiterhin erst nach erfolgreicher Container-Verifikation, erneutem Öffnen und Registry-Update entfernt.
+- Keine Änderung an Package/Application ID, Lizenzsystem oder `main`.
+- Nach diesem Commit den automatisch gestarteten CI-Lauf vollständig prüfen; der reale Import-/Neustart-Test auf Samsung SM-S908B / Android 16 bleibt anschließend erforderlich.

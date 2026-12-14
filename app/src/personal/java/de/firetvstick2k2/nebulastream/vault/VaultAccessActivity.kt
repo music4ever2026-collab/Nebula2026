@@ -243,6 +243,8 @@ class VaultAccessActivity : ComponentActivity() {
                             val currentName = activeVaultName
                             if (current != null && currentName != null) showVaultContents(currentName, current)
                         },
+                        onExternalPickerLaunched = { launchingDocumentPicker = true },
+                        onExternalPickerReturned = { launchingDocumentPicker = false },
                         onFilesSelected = { selected ->
                             val current = activeVaultSession
                             val currentName = activeVaultName
@@ -390,6 +392,12 @@ class VaultAccessActivity : ComponentActivity() {
                 NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Verified encrypted file import completed; source deletions: " + (selected.size - failedDeletes.size) + "/" + selected.size)
                 showVaultContents(vaultName, created.second, notice)
             } catch (problem: Throwable) {
+                val orphan = newDocument
+                if (orphan != null && activeVaultUri == oldVaultUri) {
+                    withContext(Dispatchers.IO) {
+                        runCatching { DocumentsContract.deleteDocument(contentResolver, orphan) }
+                    }
+                }
                 NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "File import failed: " + problem.javaClass.simpleName, "WARN")
                 val currentSession = activeVaultSession
                 if (currentSession != null) showVaultContents(vaultName, currentSession, "Import fehlgeschlagen: " + (problem.message ?: "Unbekannter Fehler"))
