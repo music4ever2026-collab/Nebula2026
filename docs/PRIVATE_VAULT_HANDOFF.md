@@ -612,3 +612,25 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Personal-Edition only; Share-Edition bleibt frei von Vault-Funktionalität.
 - Bestehenden NEBULA-Explorer, PrivateSpaceActivity, Lizenz-/Aktivierungssysteme, Package/Application ID und Runtime-Kryptobibliotheken nicht verändern.
 - Kein iADB im Vault-Explorer.
+
+## 28. SAF-Ciphertext-Brücke und Verify-only – 14.12.2026
+
+### Implementierter Zwischenstand (noch nicht in development committed)
+- `NebulaVaultContainer.verify(container, password)` authentifiziert einen vorhandenen Container vollständig, ohne ZIP-Einträge zu extrahieren oder Klartextdateien anzulegen.
+- JVM-Regressionstests ergänzen korrekte Passwortprüfung, Ablehnung falscher Passwörter und Erkennung manipulierter verschlüsselter Nutzdaten.
+- Neue Klasse `VaultSafContainerStore` erstellt einen leeren verschlüsselten Container zunächst ausschließlich als Ciphertext-Datei im privaten Cache, schreibt diesen in eine vom Benutzer bereits ausgewählte SAF-Document-URI, liest das Dokument zurück, vergleicht Länge und SHA-256 und authentifiziert anschließend den zurückgelesenen Container.
+- Der Adapter begrenzt die gelesene Containergröße auf 10 GiB und löscht temporäre Ciphertext-Dateien im finally-Block. Es wird in diesem Ablauf kein Klartext-Staging erzeugt.
+- Bei Fehlern wird versucht, das neu angelegte SAF-Dokument über `DocumentsContract.deleteDocument` zu entfernen. Einige Provider unterstützen Löschen möglicherweise nicht; in diesem Fall kann ein unvollständiges Dokument zurückbleiben und muss als ungültig behandelt werden.
+
+### Noch nicht umgesetzt / Einschränkungen
+- Noch keine UI-Anbindung und kein `ACTION_CREATE_DOCUMENT`-Dialog. Der Adapter erwartet eine bereits vom Benutzer gewählte `content://`-URI.
+- Noch keine echte Geräteprüfung des konkreten Download-Providers, keine Abbruch-/Stromausfallprüfung und keine Garantie atomarer Veröffentlichung.
+- Der Adapter ist nur für neu angelegte, leere Container gedacht. Keine Testdaten-/Import-/Move-Operation und keine Löschung von Quelldateien.
+- `VaultSafContainerStore` muss auf einem IO-Dispatcher aufgerufen werden; UI-Integration muss Fehler und fehlgeschlagene Provider-Bereinigung sichtbar behandeln.
+- Das Containerformat bleibt Prototyp v1, nicht unabhängig auditiert und nicht als endgültiges Langzeitformat freigegeben.
+
+### Nächster Schritt
+1. UI-Flow mit `ACTION_CREATE_DOCUMENT` (Dateityp `.nfault`) und Name/Containerpasswort/Bestätigung ergänzen.
+2. Adapter aus dem UI auf IO-Dispatcher aufrufen und Status/Fehler anzeigen.
+3. SAF-Dokument nach Erfolg erneut öffnen und erst nach vollständiger Verify-Prüfung in der Tresorübersicht anzeigen.
+4. Unit-Tests und GitHub Actions prüfen; anschließend erst auf dem S22 Ultra mit einem leeren Testcontainer beginnen.

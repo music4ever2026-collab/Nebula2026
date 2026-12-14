@@ -120,6 +120,28 @@ object NebulaVaultContainer {
         }
     }
 
+    /** Authenticates a container without extracting or writing plaintext. */
+    @Throws(IOException::class)
+    fun verify(container: File, password: CharArray) {
+        require(password.isNotEmpty()) { "Password must not be empty" }
+        require(container.isFile && container.canRead()) { "Container cannot be read" }
+        require(container.length() in (HEADER_BYTES + 17L)..MAX_CONTAINER_BYTES) {
+            "Container size is invalid"
+        }
+        val header = readHeader(container)
+        val salt = header.copyOfRange(13, 13 + SALT_BYTES)
+        val nonce = header.copyOfRange(13 + SALT_BYTES, HEADER_BYTES)
+        val iterations = ByteBuffer.wrap(header, 9, 4).order(ByteOrder.BIG_ENDIAN).int
+        val key = deriveKey(password, salt, iterations)
+        try {
+            verifyPayload(container, header, key, nonce)
+        } finally {
+            key.fill(0)
+            salt.fill(0)
+            nonce.fill(0)
+        }
+    }
+
     /**
      * Restores through an app-private work directory. The encrypted input is snapshotted
      * once, and all authentication, validation and extraction passes use that same copy.

@@ -63,6 +63,43 @@ class NebulaVaultContainerTest {
     }
 
     @Test
+    fun verifyAuthenticatesWithoutExtractingPlaintext() {
+        val root = Files.createTempDirectory("nebula-vault-verify-only").toFile()
+        try {
+            val source = File(root, "sample.txt").apply { writeText("verification only") }
+            val container = File(root, "verify.nfault")
+            NebulaVaultContainer.create(container, listOf(source), "verify-password".toCharArray())
+
+            NebulaVaultContainer.verify(container, "verify-password".toCharArray())
+            assertTrue(root.listFiles().orEmpty().none { it.name == "restored" })
+            assertTrue(runCatching {
+                NebulaVaultContainer.verify(container, "wrong-password".toCharArray())
+            }.isFailure)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun verifyRejectsTamperedEncryptedPayload() {
+        val root = Files.createTempDirectory("nebula-vault-verify-tamper").toFile()
+        try {
+            val source = File(root, "sample.txt").apply { writeText("verification tamper") }
+            val container = File(root, "verify.nfault")
+            NebulaVaultContainer.create(container, listOf(source), "verify-password".toCharArray())
+            val bytes = container.readBytes()
+            bytes[bytes.lastIndex - 2] = (bytes[bytes.lastIndex - 2].toInt() xor 0x20).toByte()
+            container.writeBytes(bytes)
+
+            assertTrue(runCatching {
+                NebulaVaultContainer.verify(container, "verify-password".toCharArray())
+            }.isFailure)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun wrongPasswordIsRejectedBeforeDestinationIsCreated() {
         val root = Files.createTempDirectory("nebula-vault-wrong-password").toFile()
         try {
