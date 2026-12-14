@@ -993,3 +993,18 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Ein falsches Passwort wird in der Anmeldeoberfläche sichtbar als Fehler angezeigt.
 - Korrekturcommit: 834d25fb10301bc845322c7d954d952e930bbd81 auf development.
 - Kein Build/Test gestartet. Biometrie ist weiterhin noch nicht an einen hardwaregebundenen Android-Keystore-Datenschlüssel gekoppelt; vor Speicherung sensibler Dateien ist diese Sicherheitsstufe zwingend umzusetzen.
+
+
+## 51. Verschlüsselungs-Kern hinzugefügt – 15.12.2026
+
+- Neue Datei `VaultCryptoStore.kt` auf development.
+- Erzeugt einen zufälligen 256-Bit-Datenschlüssel und verpackt ihn mit einem aus dem Tresorpasswort abgeleiteten PBKDF2-HMAC-SHA256-Schlüssel (310.000 Iterationen, zufälliges 128-Bit-Salt).
+- Einzeldatei-Verschlüsselung mit AES-256-GCM, zufälliger 96-Bit-Nonce und 128-Bit-Authentifizierungstag.
+- Dateiname wird als zusätzliche authentifizierte Information (AAD) gebunden.
+- Verschlüsselung und Entschlüsselung arbeiten gepuffert mit 64-KiB-Blöcken. Entschlüsselte Ausgabe wird zunächst als temporäre Datei geschrieben und erst nach erfolgreicher GCM-Tag-Prüfung veröffentlicht.
+- Sitzungs-Datenschlüssel bietet explizites Schließen/Nullsetzen.
+- Noch NICHT erledigt: Die neue Crypto-Komponente ist noch nicht in den UI-Anmeldeablauf und Dateiimport integriert. Die bisherige Activity verwendet aktuell noch die separate Passwortprüfung. Vor Nutzung muss diese Verbindung umgesetzt werden.
+- Noch NICHT erledigt: Biometrie ist noch nicht mit einem Android-Keystore-Schlüssel verbunden, der den Datenschlüssel freigibt. Die aktuelle Biometrie-Einstellung ist noch kein Schutz der Dateischlüssel.
+- Noch NICHT erledigt: Tests für Rundlauf, falsches Passwort, manipulierte Daten, abgeschnittene Dateien, große Dateien und Fehler während des Schreibens.
+- Kein Build/Test gestartet; keine manuelle GitHub Action gestartet.
+- Nächster Schritt: Activity so umbauen, dass Passwort-Setup den Datenschlüssel erzeugt und sicher verpackt, Passwort-Unlock ihn authentifiziert entpackt und der Sitzungsschlüssel beim Sperren zuverlässig geschlossen wird. Danach hardwaregebundene Biometrie-Freigabe ergänzen.
