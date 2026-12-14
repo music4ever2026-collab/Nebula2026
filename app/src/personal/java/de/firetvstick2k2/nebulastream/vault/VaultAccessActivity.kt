@@ -232,31 +232,27 @@ class VaultAccessActivity : ComponentActivity() {
                             activeVaultTreeUri = null
                             showOverview()
                         },
-                        onAddFiles = { showVaultFilePicker() }
+                        onAddFiles = { category -> showVaultFilePicker(category) }
                     )
                 }
             }
         }
     }
 
-    private fun showVaultFilePicker() {
-        val password = activeVaultPassword?.copyOf()
-        if (password == null) {
+    private fun showVaultFilePicker(destinationCategory: String) {
+        require(destinationCategory in setOf("images", "videos", "files"))
+        if (activeVaultPassword == null || activeVaultSession == null) {
             val current = activeVaultSession
             val name = activeVaultName
-            if (current != null && name != null) showVaultContents(name, current, "Bitte den Tresor erneut entsperren.")
+            if (current != null && name != null) showVaultContents(name, current, "Die Tresorsitzung ist nicht verfügbar. Bitte erneut entsperren.")
             else showOverview("Bitte den Tresor erneut entsperren.")
             return
         }
-        pendingImportPassword?.fill('\u0000')
-        pendingImportPassword = password
         setContent {
             VaultTheme {
                 Surface(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars), color = VaultBlack) {
                     VaultFilePickerScreen(
                         onCancel = {
-                            pendingImportPassword?.fill('\u0000')
-                            pendingImportPassword = null
                             val current = activeVaultSession
                             val currentName = activeVaultName
                             if (current != null && currentName != null) showVaultContents(currentName, current)
@@ -268,8 +264,7 @@ class VaultAccessActivity : ComponentActivity() {
                             val currentName = activeVaultName
                             val currentUri = activeVaultUri
                             val treeUri = activeVaultTreeUri
-                            val secret = pendingImportPassword
-                            pendingImportPassword = null
+                            val secret = activeVaultPassword?.copyOf()
                             if (current == null || currentName == null || currentUri == null || treeUri == null || secret == null) {
                                 secret?.fill('\u0000')
                                 showOverview("Der Tresor ist nicht mehr geöffnet. Bitte erneut entsperren.")
@@ -277,7 +272,7 @@ class VaultAccessActivity : ComponentActivity() {
                                 secret.fill('\u0000')
                                 showVaultContents(currentName, current)
                             } else {
-                                beginVaultImport(currentName, currentUri, treeUri, current, selected, secret)
+                                beginVaultImport(currentName, currentUri, treeUri, current, selected, destinationCategory, secret)
                             }
                         }
                     )
@@ -292,6 +287,7 @@ class VaultAccessActivity : ComponentActivity() {
         treeUri: Uri,
         current: VaultSafContainerStore.OpenedVault,
         selected: List<VaultPickedFile>,
+        destinationCategory: String,
         password: CharArray
     ) {
         lifecycleScope.launch {
@@ -311,6 +307,7 @@ class VaultAccessActivity : ComponentActivity() {
                     try {
                         require(stage.delete() && stage.mkdirs()) { "Import-Arbeitsordner konnte nicht angelegt werden." }
                         val names = HashSet<String>()
+                        val categories = linkedMapOf<String, String>()
                         val sources = mutableListOf<File>()
                         current.files.forEach { existing ->
                             require(names.add(existing.name.lowercase())) {
@@ -324,6 +321,7 @@ class VaultAccessActivity : ComponentActivity() {
                                 }
                             }
                             sources += target
+                            categories[existing.name] = existing.category
                         }
                         selected.forEach { picked ->
                             require(!picked.isDirectory) { "Ordner müssen vorerst einzeln geöffnet werden; bitte nur Dateien auswählen." }
@@ -363,9 +361,10 @@ class VaultAccessActivity : ComponentActivity() {
                                 "Die Datei '" + picked.name + "' wurde nicht vollständig gelesen."
                             }
                             sources += target
+                            categories[picked.name] = destinationCategory
                         }
                         VaultSafContainerStore.createFromFilesAndVerify(
-                            contentResolver, document, cacheDir, password, sources
+                            contentResolver, document, cacheDir, password, sources, categories
                         )
                         val reopened = VaultSafContainerStore.openAndExtract(
                             contentResolver, document, cacheDir, password
@@ -861,17 +860,10 @@ private fun NebulaVaultContents(
     files: List<VaultSafContainerStore.ExtractedFile>,
     notice: String? = null,
     onBack: () -> Unit,
-    onAddFiles: () -> Unit
+    onAddFiles: (String) -> Unit
 ) {
     var selectedCategory by remember { mutableStateOf<String?>(null) }
-    val visibleFiles = files.filter { file ->
-        when (selectedCategory) {
-            "images" -> file.mimeType.startsWith("image/")
-            "videos" -> file.mimeType.startsWith("video/")
-            "files" -> !file.mimeType.startsWith("image/") && !file.mimeType.startsWith("video/")
-            else -> false
-        }
-    }
+    val visibleFiles = files.filter { it.category == selectedCategory }
     BackHandler(enabled = selectedCategory != null) { selectedCategory = null }
     Column(Modifier.fillMaxSize().background(VaultBlack)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -900,20 +892,25 @@ private fun NebulaVaultContents(
         if (selectedCategory == null) {
             Spacer(Modifier.height(22.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                VaultCategoryCard(Modifier.weight(1f), { Icon(Icons.Filled.Photo, null, tint = VaultBlueSoft, modifier = Modifier.size(66.dp)) }, stringResource(R.string.vault_images), files.count { it.mimeType.startsWith("image/") }) { selectedCategory = "images" }
-                VaultCategoryCard(Modifier.weight(1f), { Icon(Icons.Filled.VideoLibrary, null, tint = VaultBlueSoft, modifier = Modifier.size(66.dp)) }, stringResource(R.string.vault_videos), files.count { it.mimeType.startsWith("video/") }) { selectedCategory = "videos" }
-                VaultCategoryCard(Modifier.weight(1f), { Icon(Icons.Filled.InsertDriveFile, null, tint = VaultBlueSoft, modifier = Modifier.size(66.dp)) }, stringResource(R.string.vault_files), files.count { !it.mimeType.startsWith("image/") && !it.mimeType.startsWith("video/") }) { selectedCategory = "files" }
-            }
-            Spacer(Modifier.height(24.dp))
-            Button(onClick = onAddFiles, colors = ButtonDefaults.buttonColors(containerColor = VaultBlue), shape = RoundedCornerShape(14.dp), modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Icon(Icons.Filled.Add, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.vault_add_files), fontWeight = FontWeight.SemiBold)
+                VaultCategoryCard(Modifier.weight(1f), { Icon(Icons.Filled.Photo, null, tint = VaultBlueSoft, modifier = Modifier.size(66.dp)) }, stringResource(R.string.vault_images), files.count { it.category == "images" }) { selectedCategory = "images" }
+                VaultCategoryCard(Modifier.weight(1f), { Icon(Icons.Filled.VideoLibrary, null, tint = VaultBlueSoft, modifier = Modifier.size(66.dp)) }, stringResource(R.string.vault_videos), files.count { it.category == "videos" }) { selectedCategory = "videos" }
+                VaultCategoryCard(Modifier.weight(1f), { Icon(Icons.Filled.InsertDriveFile, null, tint = VaultBlueSoft, modifier = Modifier.size(66.dp)) }, stringResource(R.string.vault_files), files.count { it.category == "files" }) { selectedCategory = "files" }
             }
             notice?.let { Text(it, color = VaultBlueSoft, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
             Spacer(Modifier.weight(1f))
             Text("GESCHÜTZTER PRIVATBEREICH", color = VaultMuted, fontSize = 10.sp, letterSpacing = 1.4.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp))
         } else {
+            Button(
+                onClick = { onAddFiles(selectedCategory!!) },
+                colors = ButtonDefaults.buttonColors(containerColor = VaultBlue),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp)
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.vault_add_files), fontWeight = FontWeight.SemiBold)
+            }
+            notice?.let { Text(it, color = VaultBlueSoft, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
             if (visibleFiles.isEmpty()) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Text(when (selectedCategory) {

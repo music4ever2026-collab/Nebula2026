@@ -100,6 +100,7 @@ fun VaultFilePickerScreen(
     }
     var entries by remember { mutableStateOf<List<VaultPickerEntry>>(emptyList()) }
     var selected by remember { mutableStateOf<Map<String, VaultPickedFile>>(emptyMap()) }
+    var submitting by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val treePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -223,11 +224,19 @@ fun VaultFilePickerScreen(
                 }
             }
         }
+        if (submitting) {
+            LinearProgressIndicator(Modifier.fillMaxWidth(), color = VaultPickerAccent)
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) { Text("Abbrechen") }
+            OutlinedButton(onClick = onCancel, enabled = !submitting, modifier = Modifier.weight(1f)) { Text("Abbrechen") }
             Button(
-                onClick = { onFilesSelected(selected.values.toList()) },
-                enabled = selected.isNotEmpty(),
+                onClick = {
+                    if (!submitting && selected.isNotEmpty()) {
+                        submitting = true
+                        onFilesSelected(selected.values.toList())
+                    }
+                },
+                enabled = selected.isNotEmpty() && !submitting,
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = VaultPickerAccent)
             ) { Text("Auswahl übernehmen") }

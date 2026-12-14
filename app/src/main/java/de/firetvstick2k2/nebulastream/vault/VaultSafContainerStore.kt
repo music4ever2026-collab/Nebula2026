@@ -17,6 +17,8 @@ import java.security.MessageDigest
  */
 object VaultSafContainerStore {
     private const val BUFFER_SIZE = 64 * 1024
+    private const val CATEGORY_MANIFEST = ".nebula-vault-categories-v1"
+    private val VALID_CATEGORIES = setOf("images", "videos", "files")
 
     @Throws(IOException::class)
     fun createEmptyAndVerify(
@@ -32,7 +34,8 @@ object VaultSafContainerStore {
         destination: Uri,
         privateCacheDirectory: File,
         password: CharArray,
-        sourceFiles: List<File>
+        sourceFiles: List<File>,
+        categories: Map<String, String> = emptyMap()
     ) {
         require(destination.scheme == ContentResolver.SCHEME_CONTENT) { "A SAF content URI is required" }
         require(password.isNotEmpty()) { "Password must not be empty" }
@@ -40,12 +43,23 @@ object VaultSafContainerStore {
             "Private staging directory is unavailable"
         }
 
+        require(sourceFiles.none { it.name == CATEGORY_MANIFEST }) { "Reserved Vault metadata filename is not allowed" }
+        require(categories.values.all { it in VALID_CATEGORIES }) { "Unknown Vault category" }
+        val manifestDirectory = File.createTempFile("vault-category-", ".work", privateCacheDirectory)
+        require(manifestDirectory.delete() && manifestDirectory.mkdirs()) { "Cannot prepare Vault category metadata" }
+        val manifest = File(manifestDirectory, CATEGORY_MANIFEST)
         val encryptedStage = File.createTempFile("vault-encrypted-", ".stage", privateCacheDirectory)
         val readBackStage = File.createTempFile("vault-readback-", ".stage", privateCacheDirectory)
         try {
-            // Container creation requires a path that does not exist yet.
+            val encodedManifest = sourceFiles.mapNotNull { file ->
+                val category = categories[file.name] ?: return@mapNotNull null
+                val encodedName = android.util.Base64.encodeToString(file.name.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP)
+                "$encodedName\t$category"
+            }
+            manifest.writeText(encodedManifest.joinToString("\n"), Charsets.UTF_8)
+            // The manifest is part of the encrypted ZIP payload and never exposed in the file list.
             require(encryptedStage.delete()) { "Cannot prepare private encrypted staging file" }
-            NebulaVaultContainer.create(encryptedStage, sourceFiles, password)
+            NebulaVaultContainer.create(encryptedStage, sourceFiles + manifest, password)
             val expectedLength = encryptedStage.length()
             require(expectedLength in 58L..NebulaVaultContainer.MAX_CONTAINER_BYTES) {
                 "Locally generated container has invalid size: $expectedLength bytes"
@@ -99,6 +113,7 @@ object VaultSafContainerStore {
         } finally {
             encryptedStage.delete()
             readBackStage.delete()
+            manifestDirectory.deleteRecursively()
         }
     }
 
@@ -112,7 +127,8 @@ object VaultSafContainerStore {
         val name: String,
         val file: File,
         val mimeType: String,
-        val size: Long
+        val size: Long,
+        val category: String
     )
 
     /**
@@ -169,14 +185,38 @@ object VaultSafContainerStore {
             NebulaVaultContainer.extract(encrypted, contents, privateWork, password)
 
             val mimeMap = android.webkit.MimeTypeMap.getSingleton()
+            val manifest = File(contents, CATEGORY_MANIFEST)
+            val storedCategories = linkedMapOf<String, String>()
+            if (manifest.isFile) {
+                require(manifest.length() <= 1024L * 1024L) { "Vault category metadata is too large" }
+                manifest.readLines(Charsets.UTF_8).forEach { line ->
+                    if (line.isBlank()) return@forEach
+                    val separator = line.lastIndexOf('\t')
+                    require(separator > 0) { "Vault category metadata is malformed" }
+                    val name = String(android.util.Base64.decode(line.substring(0, separator), android.util.Base64.NO_WRAP), Charsets.UTF_8)
+                    val category = line.substring(separator + 1)
+                    require(name.isNotBlank() && name == File(name).name && category in VALID_CATEGORIES) {
+                        "Vault category metadata contains an invalid entry"
+                    }
+                    require(storedCategories.put(name, category) == null) { "Duplicate Vault category metadata entry" }
+                }
+                require(manifest.delete()) { "Cannot hide Vault category metadata" }
+            }
             val files = contents.listFiles()?.filter { it.isFile }?.sortedBy { it.name.lowercase() }
                 ?.map { file ->
                     val extension = file.extension.lowercase()
+                    val mime = mimeMap.getMimeTypeFromExtension(extension) ?: "application/octet-stream"
+                    val legacyCategory = when {
+                        mime.startsWith("image/") -> "images"
+                        mime.startsWith("video/") -> "videos"
+                        else -> "files"
+                    }
                     ExtractedFile(
                         name = file.name,
                         file = file,
-                        mimeType = mimeMap.getMimeTypeFromExtension(extension) ?: "application/octet-stream",
-                        size = file.length()
+                        mimeType = mime,
+                        size = file.length(),
+                        category = storedCategories[file.name] ?: legacyCategory
                     )
                 } ?: emptyList()
             return OpenedVault(session, files)

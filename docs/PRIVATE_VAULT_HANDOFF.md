@@ -910,3 +910,23 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 ### Teststatus
 - Änderung vorbereitet; CI muss nach Commit/Push den Personal-Kotlin-Compile, Unit-Tests, API-26/API-36-Kryptotests sowie signierten Release-Build bestätigen.
 - Geräteprüfung auf Samsung SM-S908B / Android 16 bleibt offen: einmal entsperren, Dateien hinzufügen, weitere Dateiaktion ohne Passwortabfrage, „Tresor schließen“ und erneut öffnen.
+
+
+## 46. Kategoriezuordnung und Sitzungsimport – 14.12.2026
+
+### Umsetzung
+- Die drei Vault-Kategorien verwenden stabile interne Werte: `images`, `videos`, `files`.
+- Jede Kategorieansicht erhält dieselbe Schaltfläche „Dateien hinzufügen“. Die Auswahl wird direkt in die gerade geöffnete Kategorie übernommen; es gibt keine nachträgliche Kategorieauswahl.
+- MIME/Dateityp bleibt ausschließlich für Vorschau und Dateisymbol zuständig. Dateiname und Erweiterung bleiben unverändert.
+- Kategoriezuordnungen werden als Manifest `.nebula-vault-categories-v1` innerhalb der verschlüsselten ZIP-Nutzlast gespeichert. Das Manifest wird nach dem Entschlüsseln ausgewertet und vor der Anzeige aus dem Inhaltsordner entfernt.
+- Bestehende Tresore ohne Manifest bleiben kompatibel; ihre Kategorien werden beim Öffnen anhand des MIME-Typs vorbelegt. Bei einem neuen Import werden bestehende Zuordnungen übernommen und ausgewählte Dateien erhalten die Zielkategorie.
+- Das Passwort für den Import wird erst beim Bestätigen der Auswahl aus der aktiven Sitzung kopiert. Ein separater, zwischen Bildschirmwechseln verwalteter Passwort-Puffer entfällt. Abbruch lässt die Sitzung unverändert; jede Importkopie wird nach Abschluss überschrieben.
+- Die Schaltfläche „Auswahl übernehmen“ wird unmittelbar nach dem ersten Antippen deaktiviert; während der Verarbeitung erscheint eine Fortschrittsanzeige. So werden parallele Importtransaktionen durch Mehrfachbetätigung verhindert.
+- Die Sitzung bleibt bis „Tresor schließen“ aktiv. App-/Prozessende sperrt und bereinigt weiterhin Passwort und Klartext-Sitzung.
+
+### Schutz- und Prüfstatus
+- Ausschließlich `development`; `main` bleibt unverändert.
+- Package/Application ID und Lizenz-/Aktivierungssystem bleiben unverändert.
+- Vorhandene Containerdateien werden nicht überschrieben; der bestehende sichere Neucontainer-/Verifikationsablauf bleibt bestehen.
+- CI/Run startet erst nach Abschluss sämtlicher Code- und Handoff-Änderungen durch Commit/Push. Frühere Runs sind nicht als Ergebnis dieses Stands zu werten.
+- Geräteprüfung (wiederholtes Hinzufügen, Abbruch, Auswahl übernehmen, mehrere Importe ohne erneute Passwortabfrage und App-Minimierung) bleibt nach dem CI-Ergebnis erforderlich.
