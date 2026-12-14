@@ -352,3 +352,30 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Noch keine unabhängige Sicherheitsprüfung und keine Freigabe als endgültiges Containerformat.
 - Der vollständige GitHub-Actions-Lauf auf dem neuen Commit muss abgewartet werden; bis dahin ist der Code nicht als grün bestätigt.
 - Nach erfolgreichem CI folgt der reale Geräte-Rundlauf mit entbehrlichen Testdateien auf dem Samsung SM-S908B: erstellen, App schließen/neustarten, öffnen, wiederherstellen und Bytevergleich.
+
+
+## 37. Gewünschter Einstieg in den Private-Bereich festgelegt – 14.12.2026
+
+### Position in der Oberfläche
+- Der Zugang zum Private-Bereich wird in der Explorer-Kopfzeile oben rechts in der freien Ecke platziert (siehe vom Benutzer bereitgestellten Screenshot; rot markierter Bereich).
+- Der Einstieg ist bewusst unauffällig und wird durch genau sechs gezielte Tipps auf diese freie Ecke ausgelöst.
+- Es wird kein zusätzlicher dauerhaft sichtbarer Navigationspunkt in der unteren Hauptnavigation ergänzt.
+
+### Zugangsschutz
+- Nach sechs Tipps erscheint die Zugangssperre mit PIN- oder Passwortabfrage.
+- Die Länge ist benutzerdefiniert und wird nicht auf eine feste Mindest- oder Höchstlänge wie 4 oder 6 Zeichen festgelegt. Der Benutzer möchte ausdrücklich auch sehr kurze oder lange Eingaben (Beispiele: 1, 2, 4 oder 100 Zeichen).
+- Zusätzlich soll nach Einrichtung die biometrische Anmeldung per Fingerabdruck angeboten werden.
+- Die konkrete technische Verfügbarkeit der Biometrie richtet sich nach Android BiometricPrompt und der Geräte-/Benutzereinrichtung; PIN/Passwort bleibt der alternative Zugang.
+
+### Private-Bereich und Container
+- Nach erfolgreicher Bereichs-Authentifizierung wird der Private-Bereich geöffnet.
+- Jeder .nfault-Container erhält beim Öffnen zusätzlich eine eigene, separate Passwortabfrage. Die Bereichs-Anmeldung ersetzt oder überspringt das Container-Passwort ausdrücklich nicht.
+- Damit bestehen zwei getrennte Ebenen: Zugang zum Private-Bereich und Entschlüsselung des jeweiligen Containers.
+
+### Umsetzungsgrenzen und nächste Schritte
+- Die sechs Tipp-Ereignisse sind nur der unauffällige Einstieg, nicht selbst die Sicherheitsmaßnahme. Der Schutz muss durch die PIN-/Passwortprüfung bzw. Biometrie erfolgen.
+- Kurze Passwörter sind technisch erlaubt, bieten aber entsprechend weniger Schutz. Die Oberfläche soll die freie Wahl nicht stillschweigend durch eine feste Länge einschränken.
+- Noch nicht implementiert: Explorer-Hitbox/Sechs-Tipp-Erkennung, PIN-/Passwort-Einrichtung und -Prüfung, BiometricPrompt-Anbindung, Private-Bereich-UI sowie Container-Auswahl/Öffnen mit separater Passwortabfrage.
+- Bei der Umsetzung Explorer und bestehende Funktionen möglichst unangetastet lassen; die Einstiegserkennung und Private-Bereich-Funktionen eng isolieren.
+- Alle neuen sichtbaren Texte ab dem ersten UI-Schritt in allen zehn App-Sprachen ergänzen.
+- Vor der Implementierung erneut Branch-HEAD und betroffene Datei-SHAs auf development prüfen. main bleibt unangetastet.
