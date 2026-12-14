@@ -138,7 +138,6 @@ fun VaultFilePickerScreen(
             IconButton(onClick = if (canGoBack) {
                 {
                     val parent = vaultPickerParent(location)
-                    selected = emptyMap()
                     refresh(parent)
                 }
             } else onCancel) {
@@ -187,7 +186,6 @@ fun VaultFilePickerScreen(
                         .background(if (isSelected) Color(0xFF12314A) else VaultPickerCard)
                         .clickable {
                             if (entry.directory) {
-                                selected = emptyMap()
                                 refresh(vaultPickerOpen(location, entry))
                             } else {
                                 selected = if (isSelected) selected - key else selected + (key to
