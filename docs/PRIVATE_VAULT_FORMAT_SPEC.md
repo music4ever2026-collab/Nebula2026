@@ -592,3 +592,40 @@ Bestandsanalyse abgeschlossen; der eigentliche SAF-Prototyp ist noch nicht imple
 - Die Tests decken noch keine vollständige Unicode-Normalisierungstest-Suite, keine Passwortlängen-/DoS-Policy und keine gemessenen Peak-RAM-Grenzen auf dem S22 Ultra ab.
 - Die vorhandenen Argon2id-Smoke-Tests behalten absichtlich schwache Parameter. Sie dienen nicht als Produktions-KDF-Profil.
 - Noch offen: produktive Passwortrepräsentation und Normalisierung, endgültige KDF-Parameter nach RAM-/Bedrohungsmodellreview sowie Verifikation, dass der spätere Containerparser den Validator zwingend vor jeder speicherintensiven Ableitung aufruft.
+
+
+## 27. AAD-Binärkodierung – isolierter Test-Spike – 14.12.2026
+
+### Ziel und Status
+
+Ein erster kanonischer AAD-Encoder/Decoder wurde ausschließlich als JVM-Test-Spike ergänzt. Er untersucht eindeutige Byte-Repräsentation und Parser-Grenzen für zwei Schlüsselumschlag-Kontexte. **Dieses Layout ist ausdrücklich kein freigegebenes Containerformat und darf nicht als Produktionsformat übernommen werden.**
+
+### Test-Wire-Layout
+
+Alle Integer sind vorzeichenlos zu interpretierende Big-Endian-Felder:
+
+| Feld | Breite | Bedeutung |
+|---|---:|---|
+| Magic | 4 Byte | ASCII-Kennung `NVAD` |
+| Version | 2 Byte | aktuell im Spike: 1 |
+| Purpose | 2 Byte | 1 = VMK-Keyset, 2 = Object-Keyset |
+| Feldanzahl | 2 Byte | Anzahl der folgenden Felder |
+| Feld-ID | 2 Byte | registrierte Feldkennung |
+| Wertlänge | 4 Byte | Länge des unmittelbar folgenden Werts |
+| Wert | variabel | Feldinhalt |
+
+Die VMK-Keyset-AAD verlangt genau Feld 1 (Vault-ID, 16 Byte). Die Object-Keyset-AAD verlangt genau Feld 1 (Vault-ID, 16 Byte) und Feld 2 (Object-ID, 16 Byte). Felder müssen in aufsteigender, hier fest registrierter Reihenfolge vorkommen. Fehlende, doppelte, unbekannte oder umsortierte Felder werden abgewiesen.
+
+### Grenzen und Fehlerverhalten im Spike
+
+- Maximal zwei Felder, maximal 1.024 Byte je Feld und maximal 8.192 Byte kodierte AAD.
+- Unbekannte Versionen und Zwecke, falsche Magic, ungültige Feldanzahl, abgeschnittene Header/Werte, übergroße Längen und nachgestellte Bytes werden abgewiesen.
+- Der Decoder validiert die Feldstruktur und verlangt, dass eine erneute Kodierung bytegenau dieselbe Eingabe ergibt.
+- Zwei feste Hex-Testvektoren decken VMK-Keyset- und Object-Keyset-Kontexte ab; Roundtrip- und Negativtests prüfen die Parsergrenzen.
+
+### Sicherheits- und Formatvorbehalte
+
+- Feldregister, Zweckkennungen, Magic, Version, Längenlimits und Einbindung in konkrete AEAD-Aufrufe sind nur Spike-Vorschläge.
+- Noch nicht festgelegt sind die vollständigen AAD-Felder für Header, Manifest, Commit-Slots und Dateiobjekte sowie deren Bindung an Generation, Offset, Länge, Segmentnummer und Formatversion.
+- Es gibt noch keinen produktiven Containerparser und keine produktive AAD-Nutzung. Die bisherigen String-Kontexte im Key-Envelope-Test bleiben davon getrennt.
+- Die Testvektoren belegen die deterministische Kodierung dieses Spikes, nicht die kryptografische Sicherheit oder endgültige Eignung des Formats.

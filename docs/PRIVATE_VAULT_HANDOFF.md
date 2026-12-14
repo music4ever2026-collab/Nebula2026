@@ -210,3 +210,26 @@
 ### Nächster Schritt
 1. Vollständigen CI-Lauf für den Korrektur-Commit abwarten und alle Test-/Kompatibilitäts-/Build-Schritte prüfen.
 2. Nur bei grünem Lauf mit AAD-Binärkodierung und Feld-/Längenvalidierung fortfahren.
+
+
+## 35. AAD-Binärkodierung – isolierter JVM-Test-Spike – 14.12.2026
+
+### Änderung
+- Neue Testdatei: `app/src/test/java/de/firetvstick2k2/nebulastream/vault/VaultAadEncodingSpikeTest.kt`.
+- Test-only Wire-Layout: Magic `NVAD`, Version u16 Big-Endian, Purpose u16, Feldanzahl u16, danach Feld-ID u16, Wertlänge u32 und Wertbytes.
+- Zwei Zwecke: VMK-Keyset (Vault-ID, 16 Byte) und Object-Keyset (Vault-ID und Object-ID, jeweils 16 Byte).
+- Strikte Feldregistrierung/Reihenfolge; fehlende, doppelte, unbekannte oder unsortierte Felder werden abgewiesen.
+- Decoder prüft Magic, Version, Zweck, Feldanzahl, abgeschnittene Daten, Längenlimits, Feldlängen, nachgestellte Bytes und kanonische Re-Serialisierung.
+- Feste Hex-Testvektoren für beide Zwecke sowie Roundtrip- und Negativtests ergänzt.
+
+### Grenzen
+- Ausschließlich JVM-Testcode; keine Produktionsklassen, keine Runtime-Abhängigkeiten und keine Änderung an Explorer, Player, Manifest, Berechtigungen, Application ID oder Lizenzbereichen.
+- Magic, Feldregister, Zwecke, Limits und Layout sind vorläufige Spike-Vorschläge, keine Freigabe des Containerformats.
+- Die bisherigen String-AAD-Kontexte im Key-Envelope-Spike werden noch nicht ersetzt. AAD-Felder für Header, Manifest, Commit-Slots und Dateiobjekte sowie Generation/Offset/Länge/Segmentbindung bleiben offen.
+- Testvektoren belegen deterministische Serialisierung, nicht kryptografische Sicherheit oder Produktionsreife.
+
+### Nächste Schritte
+1. Vollständigen GitHub-Actions-Lauf prüfen; Unit-Tests, API-26-/API-36-Kompatibilität, Benchmark-APK und Release-Pipeline kontrollieren.
+2. Falls CI grün: AAD-Feldregister und Bindungsumfang gegen die geplanten Container-Datensätze reviewen.
+3. Danach GCM-Nonce-/Key-Usage-Design und Peak-RAM-Budget auf dem S22 Ultra bewerten.
+4. Keine Produktions-AAD- oder Containerimplementierung ohne separates Format-/Sicherheitsreview und bewusste Freigabe.
