@@ -985,3 +985,11 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Import, Inhaltsverschlüsselung, Dateiansichten und Medienwiedergabe sind noch nicht implementiert.
 - Wichtige Einschränkung: Diese Biometrie-Etappe ist noch keine hardwaregebundene Freigabe eines Tresor-Datenschlüssels. Vor dem Speichern sensibler Dateien muss Biometrie an einen Android-Keystore-Schlüssel gebunden und Tresordatenverschlüsselung umgesetzt werden.
 - Ausschließlich development. Keine Änderung an Package/Application ID oder Lizenz-/Aktivierungsmodulen. Kein Build/Test gestartet; keine manuelle Action gestartet.
+
+
+## 50. Anmelde-Fehlerpfade abgesichert – 15.12.2026
+
+- Abbruch/Fehler während der optionalen Biometrie-Ersteinrichtung führt jetzt ohne aktivierte Biometrie in den Tresor weiter; das zuvor gespeicherte Passwort bleibt nutzbar.
+- Ein falsches Passwort wird in der Anmeldeoberfläche sichtbar als Fehler angezeigt.
+- Korrekturcommit: 834d25fb10301bc845322c7d954d952e930bbd81 auf development.
+- Kein Build/Test gestartet. Biometrie ist weiterhin noch nicht an einen hardwaregebundenen Android-Keystore-Datenschlüssel gekoppelt; vor Speicherung sensibler Dateien ist diese Sicherheitsstufe zwingend umzusetzen.
