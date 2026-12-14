@@ -895,3 +895,18 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Quellen bleiben bei Fehlern erhalten; Quelldateien werden weiterhin erst nach erfolgreicher Container-Verifikation, erneutem Öffnen und Registry-Update entfernt.
 - Keine Änderung an Package/Application ID, Lizenzsystem oder `main`.
 - Nach diesem Commit den automatisch gestarteten CI-Lauf vollständig prüfen; der reale Import-/Neustart-Test auf Samsung SM-S908B / Android 16 bleibt anschließend erforderlich.
+
+
+## 45. Tresor-Passwort an geöffnete Sitzung binden – 14.12.2026
+
+### Korrektur
+- Das Passwort wird nach erfolgreicher Entschlüsselung als `CharArray` ausschließlich im Arbeitsspeicher der `VaultAccessActivity` gehalten.
+- Der Dateiimport verwendet für jeden Import eine kurzlebige Kopie dieses Sitzungs-Passworts. Die Kopie wird nach dem Import überschrieben; die Sitzungskopie bleibt bis „Tresor schließen“ verfügbar.
+- Die erneute Passwortabfrage vor „Dateien hinzufügen“ wurde entfernt.
+- Im Tresor-Dashboard gibt es nun eine explizite Schaltfläche „Tresor schließen“. Beim Schließen werden Passwort und entschlüsselte Sitzung gelöscht.
+- Beim Zerstören/Beenden der Activity werden Passwort und ausgelesene Sitzung ebenfalls bereinigt. Das Passwort wird nicht persistent gespeichert.
+- Branch: `development`. `main` bleibt unangetastet.
+
+### Teststatus
+- Änderung vorbereitet; CI muss nach Commit/Push den Personal-Kotlin-Compile, Unit-Tests, API-26/API-36-Kryptotests sowie signierten Release-Build bestätigen.
+- Geräteprüfung auf Samsung SM-S908B / Android 16 bleibt offen: einmal entsperren, Dateien hinzufügen, weitere Dateiaktion ohne Passwortabfrage, „Tresor schließen“ und erneut öffnen.

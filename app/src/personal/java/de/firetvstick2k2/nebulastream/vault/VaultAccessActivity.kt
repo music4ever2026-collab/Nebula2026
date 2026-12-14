@@ -75,6 +75,8 @@ class VaultAccessActivity : ComponentActivity() {
     private var activeVaultName: String? = null
     private var activeVaultUri: Uri? = null
     private var activeVaultTreeUri: Uri? = null
+    // In-memory credential, retained only until the user closes the Vault.
+    private var activeVaultPassword: CharArray? = null
     private var pendingImportPassword: CharArray? = null
 
     private val chooseStorageFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { treeUri ->
@@ -151,6 +153,8 @@ class VaultAccessActivity : ComponentActivity() {
     override fun onDestroy() {
         activeVaultSession?.sessionDirectory?.deleteRecursively()
         activeVaultSession = null
+        activeVaultPassword?.fill('\u0000')
+        activeVaultPassword = null
         pendingImportPassword?.fill('\u0000')
         pendingImportPassword = null
         super.onDestroy()
@@ -181,6 +185,7 @@ class VaultAccessActivity : ComponentActivity() {
         activeVaultName = name
         activeVaultUri = uri
         activeVaultTreeUri = treeUri
+        val sessionPassword = password.copyOf()
         lifecycleScope.launch {
             var opened: VaultSafContainerStore.OpenedVault? = null
             var failure: Throwable? = null
@@ -196,10 +201,13 @@ class VaultAccessActivity : ComponentActivity() {
 
             if (failure == null && opened != null) {
                 activeVaultSession?.sessionDirectory?.deleteRecursively()
+                activeVaultPassword?.fill('\u0000')
+                activeVaultPassword = sessionPassword
                 activeVaultSession = opened
                 NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Encrypted container authenticated and opened")
                 showVaultContents(name, opened)
             } else {
+                sessionPassword.fill('\u0000')
                 NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Vault opening failed: ${failure?.javaClass?.simpleName}", "WARN")
                 showOverview("Tresor konnte nicht geöffnet werden: ${failure?.message ?: "Unbekannter Fehler"}")
             }
@@ -215,6 +223,8 @@ class VaultAccessActivity : ComponentActivity() {
                         files = opened.files,
                         notice = notice,
                         onBack = {
+                            activeVaultPassword?.fill('\u0000')
+                            activeVaultPassword = null
                             activeVaultSession?.sessionDirectory?.deleteRecursively()
                             activeVaultSession = null
                             activeVaultName = null
@@ -222,14 +232,22 @@ class VaultAccessActivity : ComponentActivity() {
                             activeVaultTreeUri = null
                             showOverview()
                         },
-                        onAddFiles = { password -> showVaultFilePicker(password) }
+                        onAddFiles = { showVaultFilePicker() }
                     )
                 }
             }
         }
     }
 
-    private fun showVaultFilePicker(password: CharArray) {
+    private fun showVaultFilePicker() {
+        val password = activeVaultPassword?.copyOf()
+        if (password == null) {
+            val current = activeVaultSession
+            val name = activeVaultName
+            if (current != null && name != null) showVaultContents(name, current, "Bitte den Tresor erneut entsperren.")
+            else showOverview("Bitte den Tresor erneut entsperren.")
+            return
+        }
         pendingImportPassword?.fill('\u0000')
         pendingImportPassword = password
         setContent {
@@ -843,11 +861,9 @@ private fun NebulaVaultContents(
     files: List<VaultSafContainerStore.ExtractedFile>,
     notice: String? = null,
     onBack: () -> Unit,
-    onAddFiles: (CharArray) -> Unit
+    onAddFiles: () -> Unit
 ) {
     var selectedCategory by remember { mutableStateOf<String?>(null) }
-    var showImportPassword by remember { mutableStateOf(false) }
-    var importPassword by remember { mutableStateOf("") }
     val visibleFiles = files.filter { file ->
         when (selectedCategory) {
             "images" -> file.mimeType.startsWith("image/")
@@ -875,7 +891,11 @@ private fun NebulaVaultContents(
                     color = VaultText, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1
                 )
             }
-            Text(if (selectedCategory == null) "${files.size}" else "${visibleFiles.size}", color = VaultBlueSoft, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            if (selectedCategory == null) {
+                TextButton(onClick = onBack) { Text("Tresor schließen", color = VaultBlueSoft) }
+            } else {
+                Text("${visibleFiles.size}", color = VaultBlueSoft, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            }
         }
         if (selectedCategory == null) {
             Spacer(Modifier.height(22.dp))
@@ -885,7 +905,7 @@ private fun NebulaVaultContents(
                 VaultCategoryCard(Modifier.weight(1f), { Icon(Icons.Filled.InsertDriveFile, null, tint = VaultBlueSoft, modifier = Modifier.size(66.dp)) }, stringResource(R.string.vault_files), files.count { !it.mimeType.startsWith("image/") && !it.mimeType.startsWith("video/") }) { selectedCategory = "files" }
             }
             Spacer(Modifier.height(24.dp))
-            Button(onClick = { showImportPassword = true }, colors = ButtonDefaults.buttonColors(containerColor = VaultBlue), shape = RoundedCornerShape(14.dp), modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Button(onClick = onAddFiles, colors = ButtonDefaults.buttonColors(containerColor = VaultBlue), shape = RoundedCornerShape(14.dp), modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Icon(Icons.Filled.Add, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.vault_add_files), fontWeight = FontWeight.SemiBold)
@@ -925,35 +945,7 @@ private fun NebulaVaultContents(
             Text(stringResource(R.string.vault_session_notice), color = VaultMuted, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(12.dp))
         }
     }
-    if (showImportPassword) {
-        AlertDialog(
-            onDismissRequest = { showImportPassword = false; importPassword = "" },
-            title = { Text("Tresorpasswort bestätigen") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Zum Erstellen und Prüfen der neuen verschlüsselten Tresorversion bitte das Tresorpasswort erneut eingeben.", color = VaultMuted)
-                    OutlinedTextField(
-                        value = importPassword,
-                        onValueChange = { importPassword = it },
-                        singleLine = true,
-                        label = { Text("Tresorpasswort") },
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val chars = importPassword.toCharArray()
-                    importPassword = ""
-                    showImportPassword = false
-                    onAddFiles(chars)
-                }, enabled = importPassword.isNotEmpty()) { Text("Dateien auswählen") }
-            },
-            dismissButton = { TextButton(onClick = { showImportPassword = false; importPassword = "" }) { Text("Abbrechen") } }
-        )
-    }
+
 }
 
 @Composable
