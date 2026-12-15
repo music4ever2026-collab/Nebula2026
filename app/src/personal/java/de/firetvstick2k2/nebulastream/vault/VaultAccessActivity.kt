@@ -1,6 +1,8 @@
 package de.firetvstick2k2.nebulastream.vault
 
 import android.net.Uri
+import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import android.os.Bundle
 import android.content.res.Configuration
 import android.view.View
@@ -28,9 +30,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileOutputStream
 
 private enum class VaultScreen { HOME, PASSWORD, OPEN, IMAGE, VIDEO }
-private enum class VaultPasswordMode { CREATE, OPEN, UPDATE }
+private enum class VaultPasswordMode { CREATE, OPEN, UPDATE, IMPORT_COPY, IMPORT_MOVE }
 
 class VaultAccessActivity : FragmentActivity() {
     private var screen by mutableStateOf(VaultScreen.HOME)
@@ -46,6 +49,10 @@ class VaultAccessActivity : FragmentActivity() {
     private lateinit var createVersionDocument: ActivityResultLauncher<String>
     private var pendingVersionStage: File? = null
     private var pendingVersionOriginal: Uri? = null
+    private var pendingImportUris: List<Uri> = emptyList()
+    private var pendingMoveSources: List<Uri> = emptyList()
+    private var requestedImportMode = VaultPasswordMode.IMPORT_COPY
+    private lateinit var importFiles: ActivityResultLauncher<Array<String>>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,6 +73,18 @@ class VaultAccessActivity : FragmentActivity() {
         createVersionDocument = registerForActivityResult(
             ActivityResultContracts.CreateDocument("application/octet-stream")
         ) { uri -> publishPreparedVersion(uri) }
+        importFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            if (uris.isNotEmpty()) {
+                pendingImportUris = uris
+                passwordMode = requestedImportMode
+                errorMessage = null
+                screen = VaultScreen.PASSWORD
+            } else {
+                pendingImportUris = emptyList()
+                passwordMode = VaultPasswordMode.OPEN
+                screen = VaultScreen.HOME
+            }
+        }
 
         setContent {
             SideEffect {
@@ -84,6 +103,8 @@ class VaultAccessActivity : FragmentActivity() {
                     onCreate = { createContainer.launch("NEBULA-Privat.nfault") },
                     onOpen = { openContainer.launch(arrayOf("*/*")) },
                     onCreateVersion = { beginVersionPasswordFlow() },
+                    onImportCopy = { launchImportPicker(VaultPasswordMode.IMPORT_COPY) },
+                    onImportMove = { launchImportPicker(VaultPasswordMode.IMPORT_MOVE) },
                     onPasswordSubmit = { password, confirmation -> unlockOrCreate(password, confirmation) },
                     onCancelPassword = {
                         errorMessage = null
@@ -91,6 +112,8 @@ class VaultAccessActivity : FragmentActivity() {
                             screen = VaultScreen.OPEN
                         } else {
                             pendingContainer = null
+                            pendingImportUris = emptyList()
+                            passwordMode = VaultPasswordMode.OPEN
                             screen = VaultScreen.HOME
                         }
                     },
@@ -476,6 +499,8 @@ private fun VaultAccessScreen(
     onCreate: () -> Unit,
     onOpen: () -> Unit,
     onCreateVersion: () -> Unit,
+    onImportCopy: () -> Unit,
+    onImportMove: () -> Unit,
     onPasswordSubmit: (CharArray, CharArray) -> Unit,
     onCancelPassword: () -> Unit,
     onDismount: () -> Unit,
@@ -542,6 +567,14 @@ private fun VaultAccessScreen(
             ) {
                 Text(stringResource(R.string.vault_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.vault_mounted_count, files.size))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(onClick = onImportCopy, enabled = !busy, modifier = Modifier.weight(1f)) {
+                        Text("Kopieren")
+                    }
+                    Button(onClick = onImportMove, enabled = !busy, modifier = Modifier.weight(1f)) {
+                        Text("Verschieben")
+                    }
+                }
                 if (files.isEmpty()) {
                     Text(stringResource(R.string.vault_empty_container), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
@@ -604,6 +637,8 @@ private fun PasswordScreen(
                 VaultPasswordMode.CREATE -> stringResource(R.string.vault_set_container_password)
                 VaultPasswordMode.OPEN -> stringResource(R.string.vault_enter_password)
                 VaultPasswordMode.UPDATE -> "Bitte bestätige das aktuelle Tresor-Passwort, um eine neue Version zu erstellen."
+                VaultPasswordMode.IMPORT_COPY -> "Bestätige dein Tresor-Passwort, um die ausgewählten Dateien zu kopieren."
+                VaultPasswordMode.IMPORT_MOVE -> "Bestätige dein Tresor-Passwort, um die ausgewählten Dateien sicher zu verschieben."
             }
         )
         Spacer(Modifier.height(16.dp))
@@ -645,6 +680,8 @@ private fun PasswordScreen(
                     VaultPasswordMode.CREATE -> stringResource(R.string.vault_create)
                     VaultPasswordMode.OPEN -> stringResource(R.string.vault_mount_container)
                     VaultPasswordMode.UPDATE -> "Neue Version vorbereiten"
+                    VaultPasswordMode.IMPORT_COPY -> "Dateien kopieren"
+                    VaultPasswordMode.IMPORT_MOVE -> "Dateien verschieben"
                 }
             )
         }
