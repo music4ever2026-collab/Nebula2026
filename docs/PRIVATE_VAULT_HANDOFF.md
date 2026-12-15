@@ -42,7 +42,7 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - Die alte Dateiregistrierung, Dateiauswahl und Medienansicht wurden entfernt.
 - Die alten Crypto-/Container-Tests und Format-/Restart-Spezifikationen wurden entfernt.
 - Nachträglich entdeckte Android-Krypto-Kompatibilitäts- und Argon2-Benchmark-Spike-Tests wurden ebenfalls entfernt.
-- Die ausschließlich dafür verwendeten Tink- und Bouncy-Castle-Testabhängigkeiten wurden aus `app/build.gradle.kts` entfernt. Eine produktive Krypto-Bibliothek für NFC ist noch nicht ausgewählt oder eingebunden.
+- Bouncy Castle 1.87 ist inzwischen als Laufzeitabhängigkeit für Argon2id eingebunden; dies ist neu für NFC und unabhängig von den unveränderten Explorer-Archivabhängigkeiten.
 - `VaultAccessActivity` ist weiterhin nur eine Startoberfläche mit deaktiviertem Button „Container erstellen“.
 - Der Sechs-Tap-Einstieg in `MainActivity.kt` wurde nicht verändert.
 - Package/Application ID und Lizenz-/Aktivierungslogik wurden nicht verändert.
@@ -64,7 +64,7 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - `NfcManifest.kt` implementiert ein begrenztes Binärschema für Einträge und Blockreferenzen samt Pfad-, ID-, Elternordner-, Größen-, Index- und Überlappungsprüfung.
 - `NfcManifestRecord.kt` verschlüsselt das Inhaltsverzeichnis als eigenen AES-GCM-Datensatz, gebunden an die Container-ID.
 - Unit-Tests: `NfcManifestTest.kt` und `NfcManifestRecordTest.kt`.
-- Der vollständige Container-Reader/Writer und die Datenblock-Datensatzverarbeitung sind noch nicht implementiert.
+- `NfcDataBlock.kt` implementiert den 41-Byte-Datenblock-Header, zufällige GCM-Nonce, AES-GCM-Ciphertext und AAD-Bindung an Version, Container-ID, Objekt-ID, Blockindex, Klartextlänge und Datensatztyp.\n- Der Codec prüft die erwarteten Manifestdaten und die exakte Datensatzlänge; Tests liegen in `NfcDataBlockTest.kt`.\n- Der vollständige Container-Reader/Writer ist noch nicht implementiert.
 - Die Spezifikation bleibt ein Architekturentwurf, bis das vollständige Format festgelegt ist.
 
 ## Nächste Schritte
