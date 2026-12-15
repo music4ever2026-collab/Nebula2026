@@ -203,6 +203,7 @@ class VaultAccessActivity : FragmentActivity() {
         busy = true
         errorMessage = null
         lifecycleScope.launch {
+            var transientMount: VaultSafContainerStore.OpenedVault? = null
             try {
                 val mounted = withContext(Dispatchers.IO) {
                     if (passwordMode == VaultPasswordMode.CREATE) {
@@ -214,6 +215,7 @@ class VaultAccessActivity : FragmentActivity() {
                         contentResolver, uri, File(cacheDir, "vault_sessions"), password
                     )
                 }
+                transientMount = mounted
                 if (passwordMode == VaultPasswordMode.IMPORT_COPY || passwordMode == VaultPasswordMode.IMPORT_MOVE) {
                     val candidate = withContext(Dispatchers.IO) {
                         prepareImportCandidate(uri, mounted, password, pendingImportUris)
@@ -221,7 +223,10 @@ class VaultAccessActivity : FragmentActivity() {
                     if (activityStopped || isFinishing || isDestroyed) {
                         candidate.delete()
                         mounted.sessionDirectory.deleteRecursively()
+                        transientMount = null
                     } else {
+                        mounted.sessionDirectory.deleteRecursively()
+                        transientMount = null
                         pendingVersionStage = candidate
                         pendingVersionOriginal = uri
                         pendingMoveSources = if (passwordMode == VaultPasswordMode.IMPORT_MOVE) pendingImportUris else emptyList()
@@ -232,13 +237,16 @@ class VaultAccessActivity : FragmentActivity() {
                     }
                 } else if (activityStopped || isFinishing || isDestroyed) {
                     mounted.sessionDirectory.deleteRecursively()
+                    transientMount = null
                 } else {
                     clearMountedVault()
                     openedVault = mounted
+                    transientMount = null
                     pendingContainer = uri
                     screen = VaultScreen.OPEN
                 }
             } catch (failure: Exception) {
+                transientMount?.sessionDirectory?.deleteRecursively()
                 errorMessage = failure.message ?: getString(R.string.vault_error_open_failed)
             } finally {
                 password.fill('\u0000')
