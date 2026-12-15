@@ -1060,3 +1060,33 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Added `paths-ignore: docs/**` for pushes to development so documentation-only handoff updates no longer consume build minutes or cancel a code build. Pull request and manual workflow triggers remain available.
 - Current verification run: #994, Android Build, for commit `c3bc2295867fcb05fcc0148ddec5c13e90bac874`. It was observed in progress; result and tests are not yet verified.
 - No manual build was started. Main remains untouched.
+
+
+
+## 56. Verschlüsselte Tresor-Registry als erste neue Speicherkomponente – 15.12.2026
+
+### Umsetzung
+- Neue Personal-Komponente: `app/src/personal/java/de/firetvstick2k2/nebulastream/vault/VaultFileRegistry.kt`.
+- Die Registry speichert Dateimetadaten ausschließlich in einem AES-GCM-verschlüsselten Index. Dateiname, MIME-Typ, Größe und Zeitstempel stehen nicht im Klartext auf dem Datenträger.
+- Jedes Element erhält eine zufällige UUID und einen separaten zufälligen, undurchsichtigen Speichernamen mit der Endung `.nvf`. Die Registry selbst importiert oder löscht noch keine Nutzdateien.
+- Indexänderungen werden als neue, unveränderliche verschlüsselte Generation geschrieben, vollständig entschlüsselt und geprüft und erst danach über einen atomar ersetzten Pointer veröffentlicht.
+- Der Pointer enthält ausschließlich eine zufällige Generations-UUID. Alte verschlüsselte Generationen bleiben vorerst erhalten; automatische Bereinigung ist bewusst noch nicht implementiert.
+- Wenn atomare Pointer-Veröffentlichung nicht unterstützt wird, schlägt die Änderung fehl, statt einen unsicheren Fallback zu verwenden.
+- Neue JVM-Testklasse liegt im Personal-Test-Source-Set: `app/src/testPersonal/java/de/firetvstick2k2/nebulastream/vault/VaultFileRegistryTest.kt`. Sie deckt Metadaten-Rundlauf, verschlüsselte Ablage, undurchsichtige Namen, Register/Remove und Eingabevalidierung ab.
+
+### Altarchitektur / SAF
+- Die alten NFAULT01-/SAF-Klassen wurden in diesem Schritt noch nicht gelöscht. Die aktuelle neue Personal-Vault-Activity bindet sie nicht ein; die alten Klassen liegen getrennt im Main-Source-Set.
+- Vor einer Entfernung erfolgt eine Referenzprüfung über das gesamte Repository. Nur eindeutig ungenutzte, nicht mehr benötigte Altbausteine werden in einem separaten, kontrollierten Schritt entfernt. Bestehende Explorer-/Dateimanager-SAF-Funktionen bleiben unangetastet.
+
+### Prüfstatus und Grenzen
+- Code und Testdatei wurden vorbereitet; GitHub Actions muss nach dem Code-Commit automatisch laufen.
+- Kein manueller Build, keine manuelle Action und keine Geräteprüfung gestartet.
+- Die Registry ist noch nicht mit dem Dateiimport verbunden. Es existiert noch keine produktive Import-/MOVE-Transaktion und noch keine Dateiansicht.
+- Der Index-Pointer wird bewusst fail-closed atomar ersetzt. Alte verschlüsselte Indexgenerationen werden aktuell nicht automatisch gelöscht.
+- Ausschließlich `development`; `main`, Package/Application ID und geschützte Lizenz-/Aktivierungsbereiche bleiben unverändert.
+
+### Nächste Schritte
+1. Personal-Kotlin-Compile und Unit-Tests im automatischen CI-Lauf prüfen.
+2. Registry mit einem transaktionalen verschlüsselten Dateiobjekt-Store verbinden.
+3. Import mit Größen-/Namensprüfung, Staging, vollständiger Verifikation und sicherem MOVE-Verhalten implementieren.
+4. Danach Lifecycle-/Fehlerpfade und Geräteprüfung durchführen.
