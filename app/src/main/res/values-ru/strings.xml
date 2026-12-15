@@ -639,26 +639,4 @@
     <string name="live_filter_radio">Радио</string>
     <string name="tv_live_empty_tv">В этой выборке нет телеканалов.</string>
     <string name="tv_live_empty_radio">В этой выборке нет радиостанций.</string>
-    <string name="vault_portable_description">Создайте зашифрованное хранилище в виде одного файла. После закрытия его можно переместить через файловый менеджер.</string>
-    <string name="vault_create_container">Создать новое хранилище</string>
-    <string name="vault_mount_container">Открыть существующее хранилище</string>
-    <string name="vault_error_invalid_location">Выберите корректный файл хранилища в общей памяти.</string>
-    <string name="vault_error_open_failed">Не удалось открыть хранилище. Проверьте файл и пароль.</string>
-    <string name="vault_mounted_count">Хранилище открыто · файлов: %1$d</string>
-    <string name="vault_empty_container">Хранилище пусто.</string>
-    <string name="vault_dismount_hint">При закрытии сеанс завершается. После этого файл хранилища можно переместить.</string>
-    <string name="vault_dismount">Безопасно закрыть хранилище</string>
-    <string name="vault_set_container_password">Задайте пароль для этого файла хранилища.</string>
-    <string name="vault_cancel">Отмена</string>
-    <string name="vault_portable_description">Создайте зашифрованное хранилище в виде одного файла. После закрытия его можно переместить через файловый менеджер.</string>
-    <string name="vault_create_container">Создать новое хранилище</string>
-    <string name="vault_mount_container">Открыть существующее хранилище</string>
-    <string name="vault_error_invalid_location">Выберите корректный файл хранилища в общей памяти.</string>
-    <string name="vault_error_open_failed">Не удалось открыть хранилище. Проверьте файл и пароль.</string>
-    <string name="vault_mounted_count">Хранилище открыто · файлов: %1$d</string>
-    <string name="vault_empty_container">Хранилище пусто.</string>
-    <string name="vault_dismount_hint">При закрытии сеанс завершается. После этого файл хранилища можно переместить.</string>
-    <string name="vault_dismount">Безопасно закрыть хранилище</string>
-    <string name="vault_set_container_password">Задайте пароль для этого файла хранилища.</string>
-    <string name="vault_cancel">Отмена</string>
 </resources>
