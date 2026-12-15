@@ -444,12 +444,12 @@ class VaultAccessActivity : FragmentActivity() {
                     withContext(Dispatchers.IO) { deleteImportedSources(moveSources) }
                 } else 0
                 errorMessage = if (moveSources.isEmpty()) {
-                    "Kopie erfolgreich: Die neue Tresor-Datei wurde gespeichert und bytegenau geprüft. Die Originaldateien bleiben unverändert. Bitte binde anschließend 'NEBULA-Privat-neu.nfault' ein, um den Inhalt zu kontrollieren."
+                    "Kopie erfolgreich: Die neue Tresor-Datei wurde gespeichert und bytegenau geprüft. Die Originaldateien bleiben unverändert. Bitte binde anschließend die soeben angelegte neue Tresordatei ein, um den Inhalt zu kontrollieren."
                 } else {
                     val remaining = moveSources.size - deletedCount
-                    "Tresor-Version gespeichert und geprüft. $deletedCount von ${moveSources.size} Quelldateien wurden anschließend verschoben. " +
+                    "Tresor-Version gespeichert und geprüft. Quelldateien gelöscht: $deletedCount von ${moveSources.size}. " +
                         if (remaining > 0) "$remaining Quelldatei(en) blieben erhalten, weil Android das Löschen nicht freigegeben hat. " +
-                        "Binde nun 'NEBULA-Privat-neu.nfault' ein."
+                        "Binde nun die soeben angelegte neue Tresordatei ein."
                         else "Alle ausgewählten Originaldateien wurden gelöscht. Binde nun 'NEBULA-Privat-neu.nfault' ein."
                 }
             } catch (failure: Exception) {
