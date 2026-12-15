@@ -58,6 +58,7 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - Die Kryptografie-Bausteine sind noch nicht durch einen Build oder Tests verifiziert.
 - Das Version-1-Binärlayout wurde nun spezifiziert: fester Header, blockweise verschlüsselte Nutzdaten, authentifiziert verschlüsseltes Inhaltsverzeichnis und Footer mit Manifest-Offset/Länge.
 - Blockgröße: maximal 1 MiB; Dateiinhalte werden unkomprimiert gespeichert.
+- Festgelegte Grenzen: maximal 10 GiB pro NFC-Container und 10.000 Einträge (Dateien und Ordner zusammen). Die Gesamtzahl der Container ist nicht künstlich begrenzt.
 - Schreibmodell: vollständige temporäre Neuschreibung und atomare Ersetzung, sofern der Provider dies unterstützt; kein unsicheres In-Place-Update.
 - Der Reader/Writer ist noch nicht implementiert.
 - Die Spezifikation bleibt ein Architekturentwurf, bis das vollständige Format festgelegt ist.
@@ -65,7 +66,7 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 ## Nächste Schritte
 
 1. Kryptografie-API nach lokalem Build/Test prüfen und härten.
-2. Maximale Containergröße, Eintrags-/Pfadlimits und finale Bibliotheks-/Runtime-Kompatibilität festlegen.
+2. Noch offene Pfad-/Metadatenlimits und finale Bibliotheks-/Runtime-Kompatibilität festlegen.
 3. Eigenständigen Kotlin/JVM-Kern für NFC-Reader/Writer entwickeln.
 4. Unit-Tests von Grund auf ergänzen: Roundtrip, falsches Passwort, manipulierte/trunkierte Daten, ungültige Längen/Pfade und unterbrochene Schreibvorgänge.
 5. Android-SAF/iAdb-Speicheradapter ergänzen.
