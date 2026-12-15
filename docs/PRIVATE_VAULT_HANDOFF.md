@@ -220,3 +220,50 @@ Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passw
 - Die fehlende schließende Klammer wurde unmittelbar vor `HorizontalDivider()` ergänzt. Die Trennlinie ist damit wieder Geschwisterelement der Dateizeile innerhalb des LazyColumn-Eintrags.
 - Korrektur committed auf `development`; ein neuer öffentlicher Repository-Workflow darf den Commit automatisch prüfen. Der neue Run muss die Kompilierung erst noch bestätigen.
 - Die Änderungen an Kopieren/Verschieben und Mehrfach-Löschen bleiben ansonsten unverändert. Geräte-/SAF-Tests stehen weiterhin aus.
+
+## 21. Aktueller Übergabestand – 15.12.2026
+
+### Repository
+- Repository: `music4ever2026-collab/Nebula2026`
+- Ausschließlich Branch `development`; `main` bleibt unangetastet.
+- Vor diesem Dokumentationsupdate: HEAD `293ce3a2e50c1da436e4441ea7dacdb8c84cf41d`.
+- Letzter Code-Commit: `50b4e78e60662f352db4057e0624e39ab8426092`.
+- Letzter Code-Datei-Blob: `139673a5f50042967dcfcd7a2ec15677036d765f`.
+
+### Behobener Fehler
+- Run #1058 schlug mit `VaultAccessActivity.kt:816:2 Syntax error: Expecting '}'` fehl.
+- Ursache: Die innere Compose-`Column` für den Dateitext war vor `HorizontalDivider()` nicht geschlossen.
+- Fehlende Klammer wurde ergänzt. `HorizontalDivider()` steht wieder außerhalb der Dateitext-Column, aber innerhalb des LazyColumn-Eintrags.
+- Änderung: Commit `50b4e78e60662f352db4057e0624e39ab8426092`.
+- Es wurde nur die betroffene Kotlin-Datei geändert; die Import- und Mehrfach-Löschlogik blieb unverändert.
+
+### Laufender Workflow
+- Run #1059 – Android Build:
+  https://github.com/music4ever2026-collab/Nebula2026/actions/runs/49654098920
+- Run-ID: `49654098920`
+- Getesteter Commit: `50b4e78e60662f352db4057e0624e39ab8426092`
+- Zuletzt abgefragter Status: `in_progress`; Ergebnis: `noch nicht abgeschlossen`.
+- Sobald der Run abgeschlossen ist, Ergebnis und Job-Logs kontrollieren. Insbesondere prüfen, ob Kotlin-Compile und Unit-Tests erfolgreich sind. Ein grüner Build ist bis zur bestätigten Abschlussmeldung nicht behauptet.
+
+### Nächste Schritte
+1. Run #1059 bis zum Abschluss beobachten und Ergebnis/Logs prüfen.
+2. Falls erneut rot: konkreten ersten Compiler-/Testfehler aus den Logs beheben. Vor jeder Änderung HEAD und Datei-SHA frisch abrufen.
+3. Bei erfolgreicher Kompilierung die Vault-Funktionen auf dem Gerät testen:
+   - Tresor öffnen und Dateiliste prüfen.
+   - Mehrfachauswahl und Löschen testen.
+   - Neue Tresor-Version speichern, dismounten und neu einbinden.
+   - Kopieren testen: Quelldateien müssen erhalten bleiben.
+   - Verschieben separat testen: Quellen dürfen erst nach erfolgreichem Read-back-Vergleich gelöscht sein.
+   - App-Neustart, Abbruch des Dateidialogs und SAF-Provider-Verhalten prüfen.
+4. Geräte-/SAF-Tests sind noch nicht durchgeführt und dürfen nicht als bestanden bezeichnet werden.
+
+### Arbeitsregeln / Build-Policy
+- Öffentliche Repositories: Builds und GitHub Actions dürfen bei Bedarf gestartet werden.
+- Private Repositories: wegen begrenztem Kontingent keine unnötigen Builds oder Actions starten; nur bei ausdrücklichem Bedarf.
+- Keine Änderungen an `main`.
+- Package/Application ID bleibt `de.firetvstick2k2.nebulastream`.
+- Lizenzsystem, TSL1, Licence Studio, Product Claim, Topf-Secret-Admin-Activation und Ephemeriden-Engine nicht verändern.
+- Vor jedem Datei-Edit aktuellen Branch-HEAD und SHA der betroffenen Datei abrufen.
+- Benutzerdateien und bestehende Tresorcontainer niemals ungeprüft überschreiben oder löschen.
+- Keine Build-, Test- oder Geräteerfolge behaupten, ohne die konkreten Ergebnisse geprüft zu haben.
+
