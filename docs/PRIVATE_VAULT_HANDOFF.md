@@ -62,11 +62,11 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - Festgelegte Grenzen: maximal 10 GiB pro NFC-Container und 10.000 Einträge (Dateien und Ordner zusammen). Die Gesamtzahl der Container ist nicht künstlich begrenzt.
 - Schreibmodell: vollständige temporäre Neuschreibung und atomare Ersetzung, sofern der Provider dies unterstützt; kein unsicheres In-Place-Update.
 - `NfcManifest.kt` implementiert ein begrenztes Binärschema für Einträge und Blockreferenzen samt Pfad-, ID-, Elternordner-, Größen-, Index- und Überlappungsprüfung.
-- `NfcManifestRecord.kt` verschlüsselt das Inhaltsverzeichnis als eigenen AES-GCM-Datensatz, gebunden an die Container-ID.
+- `NfcManifestRecord.kt` verschlüsselt das Inhaltsverzeichnis als eigenen AES-GCM-Datensatz; die AAD bindet Version, Datensatztyp und Container-ID.
 - Unit-Tests: `NfcManifestTest.kt` und `NfcManifestRecordTest.kt`.
 - `NfcDataBlock.kt` implementiert den 41-Byte-Datenblock-Header, zufällige GCM-Nonce, AES-GCM-Ciphertext und AAD-Bindung an Version, Container-ID, Objekt-ID, Blockindex, Klartextlänge und Datensatztyp.
 - Der Codec prüft die erwarteten Manifestdaten und die exakte Datensatzlänge; Tests liegen in `NfcDataBlockTest.kt`.
-- Der vollständige Container-Reader/Writer ist noch nicht implementiert.
+- `NfcContainer.kt` implementiert den JVM-Streaming-Writer (OutputStream) und Seekable-Reader. Dateien werden in höchstens 1-MiB-Blöcken geschrieben und extrahiert; Manifest/Footer werden beim Öffnen validiert.\n- Der Writer prüft Pfade, Elternordner, Quellgrößen und Containerlimits. Der Reader löscht den abgeleiteten Schlüssel bei `close()`.\n- Tests liegen in `NfcContainerTest.kt` (Roundtrip mit Datei über 1 MiB, leere Datei, falsches Passwort, abgeschnittene Datei und fehlerhafte Quelldatenströme). Noch nicht ausgeführt.
 - Die Spezifikation bleibt ein Architekturentwurf, bis das vollständige Format festgelegt ist.
 
 ## Nächste Schritte
