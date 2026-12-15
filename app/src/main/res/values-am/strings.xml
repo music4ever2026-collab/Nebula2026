@@ -650,4 +650,15 @@
     <string name="vault_dismount">ማከማቻውን በደህና ዝጋ</string>
     <string name="vault_set_container_password">ለዚህ የማከማቻ ፋይል የይለፍ ቃል ያዘጋጁ።</string>
     <string name="vault_cancel">ሰርዝ</string>
+    <string name="vault_portable_description">እንደ አንድ የተመሰጠረ ፋይል የግል ማከማቻ ይፍጠሩ። ከዘጉት በኋላ በፋይል አስተዳዳሪዎ ማንቀሳቀስ ይችላሉ።</string>
+    <string name="vault_create_container">አዲስ ማከማቻ ፍጠር</string>
+    <string name="vault_mount_container">ያለ ማከማቻ ክፈት</string>
+    <string name="vault_error_invalid_location">በጋራ ማከማቻ ውስጥ ትክክለኛ የማከማቻ ፋይል ይምረጡ።</string>
+    <string name="vault_error_open_failed">ማከማቻውን መክፈት አልተቻለም። ፋይሉንና የይለፍ ቃሉን ያረጋግጡ።</string>
+    <string name="vault_mounted_count">ማከማቻው ተከፍቷል · %1$d ፋይሎች</string>
+    <string name="vault_empty_container">ማከማቻው ባዶ ነው።</string>
+    <string name="vault_dismount_hint">መዝጋት ክፍለ ጊዜውን ያበቃል። ከዚያ የማከማቻውን ፋይል ማንቀሳቀስ ይችላሉ።</string>
+    <string name="vault_dismount">ማከማቻውን በደህና ዝጋ</string>
+    <string name="vault_set_container_password">ለዚህ የማከማቻ ፋይል የይለፍ ቃል ያዘጋጁ።</string>
+    <string name="vault_cancel">ሰርዝ</string>
 </resources>
