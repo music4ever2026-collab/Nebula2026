@@ -663,26 +663,4 @@
     <string name="live_filter_radio">Radio</string>
     <string name="tv_live_empty_tv">Šajā atlasē nav TV kanālu.</string>
     <string name="tv_live_empty_radio">Šajā atlasē nav radio staciju.</string>
-    <string name="vault_portable_description">Izveidojiet šifrētu seifu kā vienu failu. Pēc aizvēršanas varat to pārvietot ar failu pārvaldnieku.</string>
-    <string name="vault_create_container">Izveidot jaunu seifu</string>
-    <string name="vault_mount_container">Atvērt esošu seifu</string>
-    <string name="vault_error_invalid_location">Izvēlieties derīgu seifa failu koplietojamajā krātuvē.</string>
-    <string name="vault_error_open_failed">Neizdevās atvērt seifu. Pārbaudiet failu un paroli.</string>
-    <string name="vault_mounted_count">Seifs atvērts · %1$d faili</string>
-    <string name="vault_empty_container">Seifs ir tukšs.</string>
-    <string name="vault_dismount_hint">Aizverot sesija tiek pārtraukta. Pēc tam varat pārvietot seifa failu.</string>
-    <string name="vault_dismount">Droši aizvērt seifu</string>
-    <string name="vault_set_container_password">Iestatiet paroli šim seifa failam.</string>
-    <string name="vault_cancel">Atcelt</string>
-    <string name="vault_portable_description">Izveidojiet šifrētu seifu kā vienu failu. Pēc aizvēršanas varat to pārvietot ar failu pārvaldnieku.</string>
-    <string name="vault_create_container">Izveidot jaunu seifu</string>
-    <string name="vault_mount_container">Atvērt esošu seifu</string>
-    <string name="vault_error_invalid_location">Izvēlieties derīgu seifa failu koplietojamajā krātuvē.</string>
-    <string name="vault_error_open_failed">Neizdevās atvērt seifu. Pārbaudiet failu un paroli.</string>
-    <string name="vault_mounted_count">Seifs atvērts · %1$d faili</string>
-    <string name="vault_empty_container">Seifs ir tukšs.</string>
-    <string name="vault_dismount_hint">Aizverot sesija tiek pārtraukta. Pēc tam varat pārvietot seifa failu.</string>
-    <string name="vault_dismount">Droši aizvērt seifu</string>
-    <string name="vault_set_container_password">Iestatiet paroli šim seifa failam.</string>
-    <string name="vault_cancel">Atcelt</string>
 </resources>
