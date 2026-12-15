@@ -23,10 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +40,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun VaultImageViewer(
@@ -56,6 +57,7 @@ internal fun VaultImageViewer(
 
     val start = initialIndex.coerceIn(0, files.lastIndex)
     val pagerState = rememberPagerState(initialPage = start, pageCount = { files.size })
+    val pagerScope = rememberCoroutineScope()
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         HorizontalPager(
             state = pagerState,
@@ -100,15 +102,13 @@ internal fun VaultImageViewer(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(
-                    onClick = { if (pagerState.currentPage > 0) {
-                        // Pager animation is handled by the coroutine scope below.
-                    } },
+                    onClick = { pagerScope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
                     enabled = pagerState.currentPage > 0
                 ) {
                     Icon(Icons.Default.ChevronLeft, contentDescription = "Vorheriges Bild", tint = Color.White)
                 }
                 IconButton(
-                    onClick = { },
+                    onClick = { pagerScope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
                     enabled = pagerState.currentPage < files.lastIndex
                 ) {
                     Icon(Icons.Default.ChevronRight, contentDescription = "Nächstes Bild", tint = Color.White)
@@ -143,6 +143,7 @@ internal fun VaultVideoViewer(
     }
 
     var soundConfirmation by remember(file.file.absolutePath) { mutableIntStateOf(0) }
+    var soundEnabled by remember(file.file.absolutePath) { androidx.compose.runtime.mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
@@ -166,7 +167,7 @@ internal fun VaultVideoViewer(
             Icon(Icons.Default.ArrowBack, contentDescription = "Zurück", tint = Color.White)
         }
 
-        if (player.volume == 0f) {
+        if (!soundEnabled) {
             Button(
                 onClick = { soundConfirmation = 1 },
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 76.dp)
@@ -190,6 +191,7 @@ internal fun VaultVideoViewer(
                 TextButton(onClick = {
                     if (soundConfirmation == 3) {
                         player.volume = 1f
+                        soundEnabled = true
                         soundConfirmation = 0
                     } else {
                         soundConfirmation += 1

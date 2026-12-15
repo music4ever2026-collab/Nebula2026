@@ -3,7 +3,7 @@
 Stand: 15.12.2026
 Repository: music4ever2026-collab/Nebula2026
 Arbeitsbranch: development
-Branch-HEAD vor dieser Übergabe: dd88bd1e2716507e454e290fdd1ebc4fe99970eb
+Branch-HEAD vor dieser Übergabe: a708728666f19056686f9e81ed83f82caeb254ec
 
 ## 1. Verbindliche Produktentscheidung
 
