@@ -1,7 +1,7 @@
 # NEBULA NFC – Dateiformat-Spezifikation (Entwurf 1)
 
 Stand: 15.12.2026  
-Status: Architekturentwurf mit erstem Kryptografie-Baustein – Formatcontainer noch nicht implementiert
+Status: Architekturentwurf mit Kryptografie- und Header/Footer-Grundbausteinen – vollständiger Container noch nicht implementiert
 
 ## Ziel
 
@@ -115,13 +115,14 @@ Der Header soll keine ZIP-/RAR-/7z-Signaturen imitieren oder enthalten.
 
 ## Implementierungsphasen
 
-1. Kryptografie-Grundbausteine Argon2id/AES-GCM ergänzen (erledigt, noch nicht ausgeführt oder getestet).
-2. Binäres Dateilayout, Inhaltsverzeichnis, Block-/Nonce-Regeln und Größenlimits finalisieren.
-3. Kotlin/JVM-Kernschicht mit Reader/Writer, Limits und Validierung entwickeln.
-4. Unit-Tests: Roundtrip, falsches Passwort, manipulierte Blöcke, abgeschnittene Datei, ungültige Längen/Pfade, doppelte IDs, alte/neue Versionen, Absturz vor/nach Commit.
-5. Android-Speicheradapter für SAF/iAdb ergänzen, ohne Explorer-Archivcode zu verändern.
-6. Erstellen/Öffnen-Oberfläche und später unauffällige Darstellung integrieren.
-7. Builds/Tests nur nach Abstimmung; keine unnötigen GitHub Actions.
+1. Kryptografie-Grundbausteine Argon2id/AES-GCM ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).
+2. Version-1-Header/Footer-Codecs, Formatlimits und Pfadvalidierung ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).
+3. Inhaltsverzeichnis-Codec und Container-Reader/Writer entwickeln.
+4. Kotlin/JVM-Reader/Writer mit verschlüsseltem Inhaltsverzeichnis und Blockstreaming entwickeln.
+5. Unit-Tests: Roundtrip, falsches Passwort, manipulierte Blöcke, abgeschnittene Datei, ungültige Längen/Pfade, doppelte IDs, alte/neue Versionen, Absturz vor/nach Commit.
+6. Android-Speicheradapter für SAF/iAdb ergänzen, ohne Explorer-Archivcode zu verändern.
+7. Erstellen/Öffnen-Oberfläche und später unauffällige Darstellung integrieren.
+8. Builds/Tests nur nach Abstimmung; keine unnötigen GitHub Actions.
 
 ## Noch nicht entschieden
 
