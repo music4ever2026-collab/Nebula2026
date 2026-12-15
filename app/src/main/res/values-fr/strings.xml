@@ -653,4 +653,15 @@
     <string name="live_filter_radio">Radio</string>
     <string name="tv_live_empty_tv">Aucune chaîne TV dans cette sélection.</string>
     <string name="tv_live_empty_radio">Aucune station radio dans cette sélection.</string>
+    <string name="vault_portable_description">Créez un coffre chiffré dans un fichier unique. Après fermeture, vous pouvez le déplacer avec votre gestionnaire de fichiers.</string>
+    <string name="vault_create_container">Créer un coffre</string>
+    <string name="vault_mount_container">Ouvrir un coffre existant</string>
+    <string name="vault_error_invalid_location">Sélectionnez un fichier de coffre valide dans le stockage partagé.</string>
+    <string name="vault_error_open_failed">Impossible d’ouvrir le coffre. Vérifiez le fichier et le mot de passe.</string>
+    <string name="vault_mounted_count">Coffre ouvert · %1$d fichiers</string>
+    <string name="vault_empty_container">Le coffre est vide.</string>
+    <string name="vault_dismount_hint">La fermeture termine la session. Vous pourrez ensuite déplacer le fichier du coffre.</string>
+    <string name="vault_dismount">Fermer le coffre en sécurité</string>
+    <string name="vault_set_container_password">Définissez un mot de passe pour ce fichier coffre.</string>
+    <string name="vault_cancel">Annuler</string>
 </resources>
