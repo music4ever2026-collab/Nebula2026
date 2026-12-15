@@ -514,8 +514,7 @@ class VaultAccessActivity : FragmentActivity() {
     }
 
     private fun deleteSessionFiles(names: Set<String>) {
-        val current = openedVault ?: return
-        if (names.isEmpty() || busy) return
+        if (openedVault == null || names.isEmpty() || busy) return
         val targets = vaultFiles.filter { it.name in names }
         if (targets.size != names.size) {
             errorMessage = "Mindestens eine ausgewählte Datei ist nicht mehr vorhanden."
