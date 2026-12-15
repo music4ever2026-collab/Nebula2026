@@ -64,18 +64,19 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - `NfcManifest.kt` implementiert ein begrenztes Binärschema für Einträge und Blockreferenzen samt Pfad-, ID-, Elternordner-, Größen-, Index- und Überlappungsprüfung.
 - `NfcManifestRecord.kt` verschlüsselt das Inhaltsverzeichnis als eigenen AES-GCM-Datensatz, gebunden an die Container-ID.
 - Unit-Tests: `NfcManifestTest.kt` und `NfcManifestRecordTest.kt`.
-- `NfcDataBlock.kt` implementiert den 41-Byte-Datenblock-Header, zufällige GCM-Nonce, AES-GCM-Ciphertext und AAD-Bindung an Version, Container-ID, Objekt-ID, Blockindex, Klartextlänge und Datensatztyp.\n- Der Codec prüft die erwarteten Manifestdaten und die exakte Datensatzlänge; Tests liegen in `NfcDataBlockTest.kt`.\n- Der vollständige Container-Reader/Writer ist noch nicht implementiert.
+- `NfcDataBlock.kt` implementiert den 41-Byte-Datenblock-Header, zufällige GCM-Nonce, AES-GCM-Ciphertext und AAD-Bindung an Version, Container-ID, Objekt-ID, Blockindex, Klartextlänge und Datensatztyp.
+- Der Codec prüft die erwarteten Manifestdaten und die exakte Datensatzlänge; Tests liegen in `NfcDataBlockTest.kt`.
+- Der vollständige Container-Reader/Writer ist noch nicht implementiert.
 - Die Spezifikation bleibt ein Architekturentwurf, bis das vollständige Format festgelegt ist.
 
 ## Nächste Schritte
 
-1. Kryptografie-API nach lokalem Build/Test prüfen und härten.
-2. Datenblock-Datensatzcodec mit AAD, Nonce und Längenvalidierung implementieren.
-3. Eigenständigen Kotlin/JVM-Kern für NFC-Reader/Writer entwickeln.
-4. Unit-Tests von Grund auf ergänzen: Roundtrip, falsches Passwort, manipulierte/trunkierte Daten, ungültige Längen/Pfade und unterbrochene Schreibvorgänge.
-5. Android-SAF/iAdb-Speicheradapter ergänzen.
-6. Erstellungs-/Öffnungsoberfläche integrieren.
-7. Später neutrale äußere Darstellung und Dateisymbol gestalten.
+1. Eigenständigen Kotlin/JVM-Kern für NFC-Reader/Writer mit begrenztem Speicher und Blockstreaming entwickeln.
+2. Unit-Tests für den vollständigen Container ergänzen: Roundtrip, falsches Passwort, manipulierte/trunkierte Daten, ungültige Längen/Pfade und unterbrochene Schreibvorgänge.
+3. Kryptografie-/Formatcode nach dem ersten lokalen Build/Test härten.
+4. Android-SAF/iAdb-Speicheradapter ergänzen.
+5. Erstellungs-/Öffnungsoberfläche integrieren.
+6. Später neutrale äußere Darstellung und Dateisymbol gestalten.
 
 ## Verifizierungsstatus
 
