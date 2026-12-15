@@ -56,17 +56,18 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - Implementierung: `vault/nfc/NfcCrypto.kt`; Unit-Testdatei: `vault/nfc/NfcCryptoTest.kt`.
 - Bouncy Castle 1.87 ist als Laufzeitabhängigkeit für Argon2id eingebunden; die Explorer-Archivabhängigkeiten bleiben unverändert.
 - Die Kryptografie-Bausteine sind noch nicht durch einen Build oder Tests verifiziert.
-- Das Version-1-Binärlayout wurde nun spezifiziert: fester Header, blockweise verschlüsselte Nutzdaten, authentifiziert verschlüsseltes Inhaltsverzeichnis und Footer mit Manifest-Offset/Länge.
+- Das Version-1-Binärlayout wurde spezifiziert: fester Header, blockweise verschlüsselte Nutzdaten, authentifiziert verschlüsseltes Inhaltsverzeichnis und Footer mit Manifest-Offset/Länge.
+- Erste Kotlin-Grundbausteine: `NfcFormat.kt` mit Header-/Footer-Codecs, festen Limits und strikter relativer Pfadvalidierung; Unit-Tests in `NfcFormatTest.kt`.
 - Blockgröße: maximal 1 MiB; Dateiinhalte werden unkomprimiert gespeichert.
 - Festgelegte Grenzen: maximal 10 GiB pro NFC-Container und 10.000 Einträge (Dateien und Ordner zusammen). Die Gesamtzahl der Container ist nicht künstlich begrenzt.
 - Schreibmodell: vollständige temporäre Neuschreibung und atomare Ersetzung, sofern der Provider dies unterstützt; kein unsicheres In-Place-Update.
-- Der Reader/Writer ist noch nicht implementiert.
+- Inhaltsverzeichnis-Codec und vollständiger Reader/Writer sind noch nicht implementiert.
 - Die Spezifikation bleibt ein Architekturentwurf, bis das vollständige Format festgelegt ist.
 
 ## Nächste Schritte
 
 1. Kryptografie-API nach lokalem Build/Test prüfen und härten.
-2. Noch offene Pfad-/Metadatenlimits und finale Bibliotheks-/Runtime-Kompatibilität festlegen.
+2. Inhaltsverzeichnis-Codec mit harten Größen- und Pfadgrenzen implementieren.
 3. Eigenständigen Kotlin/JVM-Kern für NFC-Reader/Writer entwickeln.
 4. Unit-Tests von Grund auf ergänzen: Roundtrip, falsches Passwort, manipulierte/trunkierte Daten, ungültige Längen/Pfade und unterbrochene Schreibvorgänge.
 5. Android-SAF/iAdb-Speicheradapter ergänzen.
