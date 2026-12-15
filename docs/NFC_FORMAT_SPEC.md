@@ -1,7 +1,7 @@
 # NEBULA NFC – Dateiformat-Spezifikation (Entwurf 1)
 
 Stand: 15.12.2026  
-Status: Architekturentwurf mit Kryptografie- und Header/Footer-Grundbausteinen – vollständiger Container noch nicht implementiert
+Status: Architekturentwurf; Kryptografie-, Header/Footer-, Manifest- und Datenblock-Codecs sind angelegt – der vollständige Container-Reader/Writer ist noch nicht implementiert
 
 ## Ziel
 
@@ -39,7 +39,7 @@ Vorgesehener Ansatz für die erste produktive Version:
 - Inhaltsverzeichnis/Metadaten werden ebenfalls authentifiziert verschlüsselt.
 - Schlüssel und Passwort-Zwischenwerte werden nach Gebrauch so gut wie auf der Plattform möglich aus Speicherbereichen entfernt.
 
-Die Argon2id-Parameter und die kryptografischen Grundbausteine sind im ersten Code-Schritt festgelegt. Die Blockgröße, Nonce-Erzeugung pro Datensatz, Schlüsselableitung für mehrere Schlüsselrollen und Bibliotheksversion müssen vor dem vollständigen Dateiformat noch überprüft und auf Zielgeräten gemessen werden. Keine selbst entworfenen Kryptoprimitiven. Wenn eine kryptografische Bibliothek eingesetzt wird, wird ihre Lizenz und Android-Kompatibilität vor Einbindung geprüft.
+Die Argon2id-Parameter und kryptografischen Grundbausteine sind im Code festgelegt. Bouncy Castle 1.87 wird für Argon2id verwendet; die Abhängigkeit und Android-Kompatibilität müssen im Build bestätigt werden. Jeder Datensatz erhält eine kryptografisch zufällige 96-Bit-GCM-Nonce. Keine selbst entworfenen Kryptoprimitiven.
 
 ## Binäres Layout – Entwurf Version 1
 
@@ -70,7 +70,7 @@ Dateiinhalte werden unkomprimiert in Blöcke von höchstens 1 MiB geteilt. Jeder
 - 4 Byte Länge der verschlüsselten Nutzlast.
 - Ciphertext einschließlich 16-Byte-GCM-Tag.
 
-Die AAD umfasst Formatversion, Container-ID, Objekt-ID, Blockindex, Klartextlänge und Datensatztyp. Blockindex und Objekt-ID müssen innerhalb eines Objekts eindeutig sein. Ein Datensatz darf niemals mit derselben Kombination aus Schlüssel und Nonce erneut verschlüsselt werden.
+Der Datenblock-Codec ist in `vault/nfc/NfcDataBlock.kt` implementiert. Die AAD umfasst Formatversion, Container-ID, Objekt-ID, Blockindex, Klartextlänge und Datensatztyp. Der Codec prüft Datensatztyp, erwartete Objekt-ID, Blockindex, Klartextlänge, Ciphertext-Länge und exakte Datensatzgröße vor bzw. nach der Authentifizierung. Blockindex und Objekt-ID müssen innerhalb eines Objekts eindeutig sein. Ein Datensatz darf niemals mit derselben Kombination aus Schlüssel und Nonce erneut verschlüsselt werden.
 
 ### Verschlüsseltes Inhaltsverzeichnis
 
@@ -120,12 +120,12 @@ Der Header soll keine ZIP-/RAR-/7z-Signaturen imitieren oder enthalten.
 1. Kryptografie-Grundbausteine Argon2id/AES-GCM ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).
 2. Version-1-Header/Footer-Codecs, Formatlimits und Pfadvalidierung ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).
 3. Binärcodec und authentifizierten Verschlüsselungsdatensatz für das Inhaltsverzeichnis ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).
-4. Container-Reader/Writer entwickeln.
-5. Kotlin/JVM-Reader/Writer mit verschlüsseltem Inhaltsverzeichnis und Blockstreaming entwickeln.
-6. Unit-Tests: Roundtrip, falsches Passwort, manipulierte Blöcke, abgeschnittene Datei, ungültige Längen/Pfade, doppelte IDs, alte/neue Versionen, Absturz vor/nach Commit.
-7. Android-Speicheradapter für SAF/iAdb ergänzen, ohne Explorer-Archivcode zu verändern.
-8. Erstellen/Öffnen-Oberfläche und später unauffällige Darstellung integrieren.
-9. Builds/Tests nur nach Abstimmung; keine unnötigen GitHub Actions.
+4. Datenblock-Codec und Tests ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).\n5. Container-Reader/Writer entwickeln.
+6. Kotlin/JVM-Reader/Writer mit verschlüsseltem Inhaltsverzeichnis und Blockstreaming entwickeln.
+7. Unit-Tests: Roundtrip, falsches Passwort, manipulierte Blöcke, abgeschnittene Datei, ungültige Längen/Pfade, doppelte IDs, alte/neue Versionen, Absturz vor/nach Commit.
+8. Android-Speicheradapter für SAF/iAdb ergänzen, ohne Explorer-Archivcode zu verändern.
+9. Erstellen/Öffnen-Oberfläche und später unauffällige Darstellung integrieren.
+10. Builds/Tests nur nach Abstimmung; keine unnötigen GitHub Actions.
 
 ## Noch nicht entschieden
 
