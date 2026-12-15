@@ -44,7 +44,11 @@ tasks.named("preBuild").configure { dependsOn(downloadIadbAars) }
 
 android {
     namespace = "de.firetvstick2k2.nebulastream"
-    compileSdk = 36
+    compileSdk {
+        version = release(36) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "de.firetvstick2k2.nebulastream"

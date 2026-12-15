@@ -3,6 +3,8 @@ name: Android Build
 on:
   push:
     branches: [development]
+    paths-ignore:
+      - 'docs/**'
   pull_request:
     branches: [development]
   workflow_dispatch:
@@ -34,8 +36,8 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android 36 SDK
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Install Android 16 QPR2 SDK
+        run: sdkmanager "platforms;android-36.1" "build-tools;36.1.0"
 
       - name: Enable KVM group permissions
         run: |
