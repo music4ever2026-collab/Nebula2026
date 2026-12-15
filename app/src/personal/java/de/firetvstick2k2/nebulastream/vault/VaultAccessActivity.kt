@@ -177,7 +177,7 @@ class VaultAccessActivity : FragmentActivity() {
         lifecycleScope.launch {
             var candidate: File? = null
             try {
-                candidate = withContext(Dispatchers.IO) {
+                val prepared = withContext(Dispatchers.IO) {
                     VaultSafContainerStore.prepareNewVersionStage(
                         resolver = contentResolver,
                         original = original,
@@ -187,11 +187,12 @@ class VaultAccessActivity : FragmentActivity() {
                         categories = current.files.associate { it.name to it.category }
                     )
                 }
+                candidate = prepared
                 if (activityStopped || isFinishing || isDestroyed) {
-                    candidate.delete()
+                    prepared.delete()
                     candidate = null
                 } else {
-                    pendingVersionStage = candidate
+                    pendingVersionStage = prepared
                     pendingVersionOriginal = original
                     clearMountedVault()
                     screen = VaultScreen.HOME
