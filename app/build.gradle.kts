@@ -44,6 +44,7 @@ tasks.named("preBuild").configure { dependsOn(downloadIadbAars) }
 
 android {
     namespace = "de.firetvstick2k2.nebulastream"
+    // Biometric 1.4.0 requires the Android 16 QPR2 (API 36.1) compile SDK.
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
