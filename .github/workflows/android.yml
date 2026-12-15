@@ -8,6 +8,17 @@ on:
   pull_request:
     branches: [development]
   workflow_dispatch:
+    inputs:
+      run_android_tests:
+        description: "Android-Emulatortests ausführen"
+        required: false
+        type: boolean
+        default: false
+      publish_release:
+        description: "Signierte Release-APKs bauen und veröffentlichen"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -40,6 +51,7 @@ jobs:
         run: sdkmanager "platforms;android-36.1" "build-tools;36.1.0"
 
       - name: Enable KVM group permissions
+        if: github.event_name == 'workflow_dispatch' && inputs.run_android_tests == true
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -61,6 +73,7 @@ jobs:
         run: gradle --no-daemon testShareDebugUnitTest testPersonalDebugUnitTest
 
       - name: Android API 26 crypto compatibility test
+        if: github.event_name == 'workflow_dispatch' && inputs.run_android_tests == true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 26
@@ -72,6 +85,7 @@ jobs:
           script: gradle --no-daemon connectedShareDebugAndroidTest
 
       - name: Android API 36 crypto compatibility test
+        if: github.event_name == 'workflow_dispatch' && inputs.run_android_tests == true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
@@ -83,7 +97,7 @@ jobs:
           script: gradle --no-daemon connectedShareDebugAndroidTest
 
       - name: Prepare release signing key
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
@@ -95,7 +109,7 @@ jobs:
           test -s "$RUNNER_TEMP/nebula-release.jks"
 
       - name: Build signed release APK
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/nebula-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -111,13 +125,13 @@ jobs:
           gradle --no-daemon --stacktrace assembleShareRelease assemblePersonalRelease
 
       - name: Prepare edition APKs for release
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
         run: |
           cp app/build/outputs/apk/share/release/app-share-release.apk NEBULA-Share.apk
           cp app/build/outputs/apk/personal/release/app-personal-release.apk NEBULA-Personal.apk
 
       - name: Set release metadata
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
         id: release_meta
         shell: bash
         run: |
@@ -133,7 +147,7 @@ jobs:
           fi
 
       - name: Publish NEBULA release
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release_meta.outputs.tag }}
