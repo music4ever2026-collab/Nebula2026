@@ -117,3 +117,13 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - Bei Fehlern nach dem Entfernen des Originals wird aus der Sicherung wiederhergestellt. Wenn das fehlschlägt, bleibt die Sicherung bestehen und wird über `ReplacementException.recoveryDocument` gemeldet.
 - Staging wird separat gehalten und bei Abschluss bereinigt. Sicherungen werden nur nach erfolgreichem Commit oder sicherem Abbruch mit vorhandenem Original entfernt.
 - Der Code ist noch nicht kompiliert oder getestet. Fake-Provider-Tests und echte SAF-Provider-Prüfungen fehlen. Der Adapter ist noch nicht mit der UI verbunden.
+
+
+## Aktualisierung nach Run #1112 – 16.12.2026
+
+- Der GitHub-Actions-Run #1112 auf `development` wurde vollständig mit `success` abgeschlossen.
+- Der Schritt `Run unit tests` war erfolgreich. Android-Emulator-/Gerätekompatibilitätstests und Release-/APK-Schritte wurden gemäß der vereinbarten Testphase übersprungen; es wurde keine Release-APK veröffentlicht.
+- Die SAF-Transaktionslogik ist in einen plattformunabhängigen Koordinator (`NfcSafContainerTransaction.kt`) und einen Android-Adapter (`NfcSafContainerStore.kt`) getrennt.
+- Fake-Provider-Tests decken Erstellung/Prüfung, Wiederherstellung nach fehlgeschlagener Finalisierung, abgelehnte Löschung und Erhalt einer Sicherung bei fehlgeschlagener Wiederherstellung ab.
+- Zusätzlich wird jetzt ein mehrdeutiger Löschfehler simuliert: Der Provider entfernt das Original und wirft danach einen Fehler. Der Koordinator muss in diesem Fall aus der zuvor verifizierten Sicherung wiederherstellen. Dieser zusätzliche Test ist committed; sein Ergebnis wird im nächsten Actions-Run geprüft.
+- Echte Android-SAF-Provider, unterschiedliche Cloud-/Dokumentanbieter, Strom-/Prozessabbrüche und das Verhalten auf einem realen Gerät sind weiterhin offen. Die UI ist noch nicht angebunden.
