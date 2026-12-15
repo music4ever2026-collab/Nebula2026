@@ -4,6 +4,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.FragmentActivity
 import androidx.compose.foundation.layout.*
@@ -26,7 +27,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 private enum class VaultScreen { HOME, PASSWORD, OPEN }
-private enum class VaultPasswordMode { CREATE, OPEN }
+private enum class VaultPasswordMode { CREATE, OPEN, UPDATE }
 
 class VaultAccessActivity : FragmentActivity() {
     private var screen by mutableStateOf(VaultScreen.HOME)
@@ -36,6 +37,9 @@ class VaultAccessActivity : FragmentActivity() {
     private var errorMessage by mutableStateOf<String?>(null)
     private var busy by mutableStateOf(false)
     private var activityStopped = false
+    private lateinit var createVersionDocument: ActivityResultLauncher<String>
+    private var pendingVersionStage: File? = null
+    private var pendingVersionOriginal: Uri? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,6 +55,9 @@ class VaultAccessActivity : FragmentActivity() {
         val openContainer = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             beginPasswordFlow(uri, VaultPasswordMode.OPEN)
         }
+        createVersionDocument = registerForActivityResult(
+            ActivityResultContracts.CreateDocument("application/octet-stream")
+        ) { uri -> publishPreparedVersion(uri) }
 
         setContent {
             MaterialTheme {
@@ -62,11 +69,16 @@ class VaultAccessActivity : FragmentActivity() {
                     busy = busy,
                     onCreate = { createContainer.launch("NEBULA-Privat.nfault") },
                     onOpen = { openContainer.launch(arrayOf("*/*")) },
+                    onCreateVersion = { beginVersionPasswordFlow() },
                     onPasswordSubmit = { password, confirmation -> unlockOrCreate(password, confirmation) },
                     onCancelPassword = {
-                        pendingContainer = null
                         errorMessage = null
-                        screen = VaultScreen.HOME
+                        if (passwordMode == VaultPasswordMode.UPDATE && openedVault != null) {
+                            screen = VaultScreen.OPEN
+                        } else {
+                            pendingContainer = null
+                            screen = VaultScreen.HOME
+                        }
                     },
                     onDismount = { dismountVault() }
                 )
@@ -92,7 +104,19 @@ class VaultAccessActivity : FragmentActivity() {
         screen = VaultScreen.PASSWORD
     }
 
+    private fun beginVersionPasswordFlow() {
+        if (openedVault == null || pendingContainer == null || busy) return
+        passwordMode = VaultPasswordMode.UPDATE
+        errorMessage = null
+        screen = VaultScreen.PASSWORD
+    }
+
     private fun unlockOrCreate(password: CharArray, confirmation: CharArray) {
+        if (passwordMode == VaultPasswordMode.UPDATE) {
+            prepareVersionAndChooseDestination(password)
+            confirmation.fill('\\u0000')
+            return
+        }
         val uri = pendingContainer
         if (uri == null || busy) {
             password.fill('\u0000')
@@ -141,6 +165,90 @@ class VaultAccessActivity : FragmentActivity() {
         }
     }
 
+    private fun prepareVersionAndChooseDestination(password: CharArray) {
+        val original = pendingContainer
+        val current = openedVault
+        if (original == null || current == null || busy) {
+            password.fill('\\u0000')
+            return
+        }
+        busy = true
+        errorMessage = null
+        lifecycleScope.launch {
+            var candidate: File? = null
+            try {
+                candidate = withContext(Dispatchers.IO) {
+                    VaultSafContainerStore.prepareNewVersionStage(
+                        resolver = contentResolver,
+                        original = original,
+                        privateCacheDirectory = File(cacheDir, "vault_sessions"),
+                        password = password,
+                        sourceFiles = current.files.map { it.file },
+                        categories = current.files.associate { it.name to it.category }
+                    )
+                }
+                if (activityStopped || isFinishing || isDestroyed) {
+                    candidate.delete()
+                    candidate = null
+                } else {
+                    pendingVersionStage = candidate
+                    pendingVersionOriginal = original
+                    clearMountedVault()
+                    screen = VaultScreen.HOME
+                    createVersionDocument.launch("NEBULA-Privat-neu.nfault")
+                }
+            } catch (failure: Exception) {
+                errorMessage = failure.message ?: "Die neue Tresor-Version konnte nicht vorbereitet werden."
+                screen = if (openedVault != null) VaultScreen.OPEN else VaultScreen.HOME
+                candidate?.delete()
+            } finally {
+                password.fill('\\u0000')
+                busy = false
+            }
+        }
+    }
+
+    private fun publishPreparedVersion(destination: Uri?) {
+        val candidate = pendingVersionStage
+        val original = pendingVersionOriginal
+        if (destination == null || candidate == null || original == null) {
+            candidate?.delete()
+            pendingVersionStage = null
+            pendingVersionOriginal = null
+            if (destination == null) errorMessage = "Speichern abgebrochen. Der ursprüngliche Tresor blieb unverändert."
+            screen = VaultScreen.HOME
+            return
+        }
+        if (destination.scheme != "content") {
+            candidate.delete()
+            pendingVersionStage = null
+            pendingVersionOriginal = null
+            errorMessage = getString(R.string.vault_error_invalid_location)
+            screen = VaultScreen.HOME
+            return
+        }
+
+        busy = true
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    VaultSafContainerStore.writePreparedVersionAndVerify(
+                        contentResolver, original, destination, candidate
+                    )
+                }
+                errorMessage = "Die neue Tresor-Version wurde gespeichert und bytegenau geprüft. Der ursprüngliche Tresor wurde nicht verändert. Beide Dateien bleiben erhalten; bitte entscheide selbst, welche du künftig verwendest."
+            } catch (failure: Exception) {
+                errorMessage = failure.message ?: "Die neue Tresor-Version konnte nicht sicher gespeichert werden. Der ursprüngliche Tresor blieb erhalten."
+            } finally {
+                candidate.delete()
+                pendingVersionStage = null
+                pendingVersionOriginal = null
+                busy = false
+                screen = VaultScreen.HOME
+            }
+        }
+    }
+
     private fun dismountVault() {
         clearMountedVault()
         pendingContainer = null
@@ -162,6 +270,8 @@ class VaultAccessActivity : FragmentActivity() {
 
     override fun onDestroy() {
         clearMountedVault()
+        pendingVersionStage?.delete()
+        pendingVersionStage = null
         super.onDestroy()
     }
 }
@@ -175,6 +285,7 @@ private fun VaultAccessScreen(
     busy: Boolean,
     onCreate: () -> Unit,
     onOpen: () -> Unit,
+    onCreateVersion: () -> Unit,
     onPasswordSubmit: (CharArray, CharArray) -> Unit,
     onCancelPassword: () -> Unit,
     onDismount: () -> Unit
@@ -236,6 +347,9 @@ private fun VaultAccessScreen(
                 Spacer(Modifier.weight(1f, fill = false))
                 Text(stringResource(R.string.vault_dismount_hint), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = onCreateVersion, modifier = Modifier.fillMaxWidth()) {
+                    Text("Neue Tresor-Version speichern")
+                }
                 Button(onClick = onDismount, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.vault_dismount))
                 }
@@ -261,7 +375,13 @@ private fun PasswordScreen(
     ) {
         Text(stringResource(R.string.vault_title), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(16.dp))
-        Text(stringResource(if (mode == VaultPasswordMode.CREATE) R.string.vault_set_container_password else R.string.vault_enter_password))
+        Text(
+            when (mode) {
+                VaultPasswordMode.CREATE -> stringResource(R.string.vault_set_container_password)
+                VaultPasswordMode.OPEN -> stringResource(R.string.vault_enter_password)
+                VaultPasswordMode.UPDATE -> "Bitte bestätige das aktuelle Tresor-Passwort, um eine neue Version zu erstellen."
+            }
+        )
         Spacer(Modifier.height(16.dp))
         OutlinedTextField(
             value = password,
@@ -295,7 +415,15 @@ private fun PasswordScreen(
             onClick = { onSubmit(password.toCharArray(), confirmation.toCharArray()) },
             enabled = !busy && password.isNotEmpty(),
             modifier = Modifier.fillMaxWidth()
-        ) { Text(stringResource(if (mode == VaultPasswordMode.CREATE) R.string.vault_create else R.string.vault_mount_container)) }
+        ) {
+            Text(
+                when (mode) {
+                    VaultPasswordMode.CREATE -> stringResource(R.string.vault_create)
+                    VaultPasswordMode.OPEN -> stringResource(R.string.vault_mount_container)
+                    VaultPasswordMode.UPDATE -> "Neue Version vorbereiten"
+                }
+            )
+        }
         TextButton(onClick = onCancel, enabled = !busy) { Text(stringResource(R.string.vault_cancel)) }
     }
 }
