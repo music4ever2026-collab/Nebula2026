@@ -1049,3 +1049,14 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Der Handoff wird separat aktualisiert. Durch den Push kann GitHub Actions automatisch einen neuen Lauf starten; keine manuelle Action und kein manueller Build wurden ausgelöst.
 - Ergebnis des neuen CI-Laufs und tatsächliche Geräte-/Keystore-Prüfung stehen noch aus. Kein grüner Build und keine bestandenen Tests behauptet.
 - `main`, Package/Application ID und geschützte Lizenz-/Aktivierungsmodule bleiben unverändert.
+
+
+## 55. Biometric SDK baseline and CI trigger correction (2026-12-15)
+
+- Run #992 was cancelled because the documentation-only handoff commit triggered a second push workflow run. The workflow used the same concurrency group with `cancel-in-progress: true`, so the newer run cancelled #992 before checkout completed.
+- Run #993 reached Gradle and exposed the actual dependency compatibility issue: `androidx.biometric:biometric:1.4.0` requires compile SDK 36.1 or later; the app was still compiled against API 36.
+- Updated `app/build.gradle.kts` to Android 16 QPR2 compile SDK 36.1 using the Android Gradle Plugin `release(36) { minorApiLevel = 1 }` DSL. The runtime target SDK remains 36 and min SDK remains 26; package/application ID unchanged.
+- Updated the Android workflow to install `platforms;android-36.1` and `build-tools;36.1.0`.
+- Added `paths-ignore: docs/**` for pushes to development so documentation-only handoff updates no longer consume build minutes or cancel a code build. Pull request and manual workflow triggers remain available.
+- Current verification run: #994, Android Build, for commit `c3bc2295867fcb05fcc0148ddec5c13e90bac874`. It was observed in progress; result and tests are not yet verified.
+- No manual build was started. Main remains untouched.
