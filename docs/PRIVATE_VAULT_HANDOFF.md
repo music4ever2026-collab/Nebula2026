@@ -16,10 +16,12 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 ### Neues Dateiformat
 
 - Festgelegte Dateiendung: **`.NFC`**.
-- `.NFC` ist die Dateiendung unseres neuen NEBULA-Containerformats.
-- Die Endung ist nicht mit dem NFC-Funkstandard oder NFC-Chip gleichzusetzen.
-- Format, Passwortverfahren, Datenlayout, Inhaltsverzeichnis, Integritätsprüfung und Speicherablauf werden neu entworfen.
+- Eine einzelne `.NFC`-Datei enthält später mehrere Dateien und Verzeichnisse.
+- Das Format wird eigenständig entwickelt und ist kein umbenanntes ZIP-, RAR- oder 7z-Archiv.
+- Die vorhandenen ZIP-, 7z- und RAR-Funktionen des normalen Explorers bleiben unverändert.
+- Verschlüsselung mit Passwort ist für das neue Format vorgesehen; Dateiinhalte und Inhaltsverzeichnis sollen authentifiziert verschlüsselt sein.
 - Keine Übernahme von NFAULT01, alten Headern, Schlüsselumschlägen, Kryptoparametern, SAF-Updateverfahren oder alten Manifesten.
+- Der äußere Dateiname und das Symbol sollen später neutral/unauffällig sein. Das ist optische Diskretion, keine Garantie forensischer Unsichtbarkeit.
 
 ## Arbeitsregeln
 
@@ -38,20 +40,32 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - Die alte SAF-Speicher- und Update-Engine `VaultSafContainerStore` wurde entfernt.
 - Die alten Schlüssel-/Krypto-Komponenten `VaultCryptoStore` und `VaultBiometricKeyStore` wurden entfernt.
 - Die alte Dateiregistrierung, Dateiauswahl und Medienansicht wurden entfernt.
-- Die zugehörigen alten Crypto-/Container-Tests und Format-/Restart-Spezifikationen wurden entfernt.
-- `VaultAccessActivity` ist jetzt nur noch eine Startoberfläche mit deaktiviertem Button „Container erstellen“ und Hinweis auf das neue Format.
+- Die alten Crypto-/Container-Tests und Format-/Restart-Spezifikationen wurden entfernt.
+- Nachträglich entdeckte Android-Krypto-Kompatibilitäts- und Argon2-Benchmark-Spike-Tests wurden ebenfalls entfernt.
+- Die ausschließlich dafür verwendeten Tink- und Bouncy-Castle-Testabhängigkeiten wurden aus `app/build.gradle.kts` entfernt. Eine produktive Krypto-Bibliothek für NFC ist noch nicht ausgewählt oder eingebunden.
+- `VaultAccessActivity` ist weiterhin nur eine Startoberfläche mit deaktiviertem Button „Container erstellen“.
 - Der Sechs-Tap-Einstieg in `MainActivity.kt` wurde nicht verändert.
 - Package/Application ID und Lizenz-/Aktivierungslogik wurden nicht verändert.
+- Die Archivimplementierung `NebulaExplorerArchive`, die zugehörigen Explorer-Tests und ZIP/7z/RAR-Abhängigkeiten bleiben unverändert.
 
-## Noch offen
+## NFC-Formatentwurf
 
-1. Verbleibende alte Vault-Strings und Diagnosebeschriftungen aufräumen, ohne die allgemeine Diagnosefunktion zu beschädigen.
-2. Prüfen, ob Vault-spezifische Gradle-Abhängigkeiten ausschließlich vom alten Code benötigt wurden.
-3. Neue .NFC-Produktspezifikation von null an entwerfen.
-4. Erst danach die neue Container-Erstellung implementieren.
-5. Tests für das neue Format von Grund auf schreiben.
+- Neue Spezifikation: `docs/NFC_FORMAT_SPEC.md`.
+- Festgehalten sind Zielbild, Abgrenzung zum Explorer, unkomprimierte Speicherung in Version 1, verschlüsselte Metadaten, blockweise authentifizierte Datenverschlüsselung, Absturzsicherheit und Implementierungsphasen.
+- Vorgesehener Kryptografieansatz: Argon2id zur Passwortableitung und AES-256-GCM für Datenblöcke. Parameter, Bibliothek und genaue Bytebelegung sind ausdrücklich noch zu finalisieren.
+- Die Spezifikation ist ein Architekturentwurf, noch keine produktive Implementierung.
+
+## Nächste Schritte
+
+1. KDF-Parameter, Bibliotheksversion, Blockformat, Größenlimits und Commit-Verfahren final festlegen.
+2. Eigenständigen Kotlin/JVM-Kern für NFC-Reader/Writer entwickeln.
+3. Unit-Tests von Grund auf ergänzen: Roundtrip, falsches Passwort, manipulierte/trunkierte Daten, ungültige Längen/Pfade und unterbrochene Schreibvorgänge.
+4. Android-SAF/iAdb-Speicheradapter ergänzen.
+5. Erstellungs-/Öffnungsoberfläche integrieren.
+6. Später neutrale äußere Darstellung und Dateisymbol gestalten.
 
 ## Verifizierungsstatus
 
-- Keine Builds, Tests oder GitHub Actions in diesem Neustartschritt gestartet.
-- Kompilierung und Geräteverhalten sind daher noch nicht bestätigt.
+- Der vorherige Signed-Release-Run wurde vom Benutzer als grün bestätigt.
+- In diesem Arbeitsschritt wurden keine Builds, Tests oder GitHub Actions gestartet.
+- Die neuen NFC-Spezifikationsdatei und Bereinigungen sind committed; Kompilierung und Geräteverhalten sind nicht geprüft.
