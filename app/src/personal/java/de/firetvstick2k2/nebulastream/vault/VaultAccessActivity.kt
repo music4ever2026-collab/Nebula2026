@@ -75,6 +75,19 @@ class VaultAccessActivity : FragmentActivity() {
         ) { uri -> publishPreparedVersion(uri) }
         importFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             if (uris.isNotEmpty()) {
+                // Keep provider grants for the later verified write/delete step when the provider allows it.
+                uris.forEach { uri ->
+                    runCatching {
+                        contentResolver.takePersistableUriPermission(
+                            uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        )
+                    }
+                    runCatching {
+                        contentResolver.takePersistableUriPermission(
+                            uri, android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        )
+                    }
+                }
                 pendingImportUris = uris
                 passwordMode = requestedImportMode
                 errorMessage = null
@@ -289,7 +302,10 @@ class VaultAccessActivity : FragmentActivity() {
                     "Die Datei '$displayName' existiert bereits im Tresor. Bitte benenne eine der Dateien vorher um."
                 }
                 val target = File(importDirectory, displayName)
-                val mime = contentResolver.getType(uri) ?: "application/octet-stream"
+                val extension = displayName.substringAfterLast('.', "").lowercase()
+                val mime = contentResolver.getType(uri)
+                    ?: android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
+                    ?: "application/octet-stream"
                 contentResolver.openInputStream(uri)?.use { input ->
                     FileOutputStream(target, false).use { output ->
                         val buffer = ByteArray(64 * 1024)
