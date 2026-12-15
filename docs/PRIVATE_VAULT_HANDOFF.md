@@ -74,7 +74,7 @@ Der Tresor ist **eine einzelne, eigenständige und portable verschlüsselte Date
 - Package/Application ID bleibt `de.firetvstick2k2.nebulastream`.
 - Lizenzsystem, TSL1, Licence Studio, Product Claim und Topf-Secret-Admin-Activation nicht ändern.
 - Ephemeriden-Engine nicht anfassen.
-- Keine manuellen GitHub Actions oder Builds starten. Reguläre Workflows dürfen durch Pushes ausgelöst werden.
+- Öffentliche Repositories: Builds und GitHub Actions dürfen bei Bedarf gestartet werden. Private Repositories: wegen des begrenzten Kontingents keine unnötigen Builds oder Actions starten; nur nach ausdrücklichem Bedarf.
 - Niemals Builds, Tests oder Geräteprüfungen als erfolgreich bezeichnen, ohne das konkrete Ergebnis geprüft zu haben.
 - Bestehende Testdateien und Benutzerdateien nicht automatisch löschen oder überschreiben.
 - `docs/PRIVATE_VAULT_HANDOFF.md` nach wesentlichen abgeschlossenen Änderungen knapp und aktuell halten.
@@ -211,3 +211,12 @@ Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passw
 - Wichtig: Die Änderung ist zunächst nur in der geöffneten Sitzung. Zum dauerhaften Übernehmen muss anschließend „Neue Tresor-Version speichern“ verwendet und die neue separate Tresordatei gespeichert werden. Die bisherige Tresordatei bleibt unverändert und enthält bis zu einer späteren bewussten Bereinigung weiterhin ihre ursprünglichen Dateien.
 - Nach Dismount ohne Speichern ist die Sitzung verworfen; beim erneuten Einbinden der bisherigen Containerdatei erscheinen die zuvor gelöschten Dateien wieder. Das ist beabsichtigter Schutz vor versehentlichem Verlust.
 - Noch nicht kompiliert oder auf Gerät getestet. Zu prüfen: Einzeldaten löschen, Mehrfachauswahl, Abbruch der Sicherheitsabfrage, Speichern der neuen Version, Dismount/App-Neustart/Remount und Kontrolle, dass die gelöschten Dateien in der neuen Version fehlen.
+
+
+## 20. Compose-Syntaxfehler nach Run #1058 korrigiert
+
+- Run #1058 meldete in `VaultAccessActivity.kt` bei Zeile 816 einen Kotlin-Parserfehler: `Expecting '}'`.
+- Ursache war eine nicht geschlossene Compose-`Column` innerhalb der Dateizeile. Dadurch war `HorizontalDivider()` noch innerhalb der Column verschachtelt und die umgebenden Row-/LazyColumn-Blöcke waren strukturell unausgeglichen.
+- Die fehlende schließende Klammer wurde unmittelbar vor `HorizontalDivider()` ergänzt. Die Trennlinie ist damit wieder Geschwisterelement der Dateizeile innerhalb des LazyColumn-Eintrags.
+- Korrektur committed auf `development`; ein neuer öffentlicher Repository-Workflow darf den Commit automatisch prüfen. Der neue Run muss die Kompilierung erst noch bestätigen.
+- Die Änderungen an Kopieren/Verschieben und Mehrfach-Löschen bleiben ansonsten unverändert. Geräte-/SAF-Tests stehen weiterhin aus.
