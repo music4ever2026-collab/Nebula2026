@@ -81,3 +81,8 @@ Ausgangsstand: ce487f289b55bafb9e44b6a6bd343d537a38d4fe
 - Vor jeder Dateiänderung Branch-HEAD und Blob-SHA neu abrufen.
 - Keine manuellen GitHub-Actions-/Build-Starts.
 - Build-, Test- und Geräteergebnisse nur nach tatsächlicher Prüfung melden.
+
+
+## Sprache der Vault-Oberfläche
+
+Die eigenständige Private-Vault-Oberfläche ist ausschließlich deutsch. Dafür werden keine neuen Vault-Übersetzungen in den übrigen Sprachressourcen gepflegt. Die übrige NEBULA-App behält ihre vorhandenen Übersetzungen unverändert.
