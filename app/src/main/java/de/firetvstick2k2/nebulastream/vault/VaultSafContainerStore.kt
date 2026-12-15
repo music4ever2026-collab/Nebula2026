@@ -45,20 +45,52 @@ object VaultSafContainerStore {
         require(destination.scheme == ContentResolver.SCHEME_CONTENT) { "A SAF destination URI is required" }
         requireDifferentDocuments(original, destination)
 
-        // Confirm that the original remains readable, without ever opening it for writing.
-        resolver.openInputStream(original)?.use { input ->
-            if (input.read() < 0) throw IOException("The original Vault is empty or unreadable")
-        } ?: throw IOException("The original Vault cannot be read")
+        require(password.isNotEmpty()) { "Password must not be empty" }
+        require(privateCacheDirectory.isDirectory || privateCacheDirectory.mkdirs()) {
+            "Private staging directory is unavailable"
+        }
 
-        createFromFilesAndVerify(
-            resolver = resolver,
-            destination = destination,
-            privateCacheDirectory = privateCacheDirectory,
-            password = password,
-            sourceFiles = sourceFiles,
-            categories = categories,
-            authenticateAfterWrite = true
-        )
+        // Authenticate a complete private snapshot of the original before creating a
+        // new version. Merely checking that the SAF stream is readable is not sufficient:
+        // a stale session or a wrong password must never produce a replacement candidate.
+        val originalSnapshot = File.createTempFile("vault-original-", ".snapshot", privateCacheDirectory)
+        try {
+            val input = resolver.openInputStream(original)
+                ?: throw IOException("The original Vault cannot be read")
+            input.use { source ->
+                FileOutputStream(originalSnapshot, false).use { target ->
+                    val buffer = ByteArray(BUFFER_SIZE)
+                    var total = 0L
+                    try {
+                        while (true) {
+                            val count = source.read(buffer)
+                            if (count < 0) break
+                            require(count.toLong() <= NebulaVaultContainer.MAX_CONTAINER_BYTES - total) {
+                                "Original Vault exceeds the 10 GiB limit"
+                            }
+                            target.write(buffer, 0, count)
+                            total += count
+                        }
+                        target.fd.sync()
+                    } finally {
+                        buffer.fill(0)
+                    }
+                }
+            }
+            NebulaVaultContainer.verify(originalSnapshot, password)
+
+            createFromFilesAndVerify(
+                resolver = resolver,
+                destination = destination,
+                privateCacheDirectory = privateCacheDirectory,
+                password = password,
+                sourceFiles = sourceFiles,
+                categories = categories,
+                authenticateAfterWrite = true
+            )
+        } finally {
+            originalSnapshot.delete()
+        }
     }
 
     /**
