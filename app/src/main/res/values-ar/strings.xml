@@ -664,4 +664,15 @@
     <string name="vault_dismount">إغلاق الخزنة بأمان</string>
     <string name="vault_set_container_password">عيّن كلمة مرور لملف الخزنة هذا.</string>
     <string name="vault_cancel">إلغاء</string>
+    <string name="vault_portable_description">أنشئ خزنة مشفّرة في ملف واحد. بعد إغلاقها يمكنك نقل الملف باستخدام مدير الملفات.</string>
+    <string name="vault_create_container">إنشاء خزنة جديدة</string>
+    <string name="vault_mount_container">فتح خزنة موجودة</string>
+    <string name="vault_error_invalid_location">اختر ملف خزنة صالحًا من مساحة التخزين المشتركة.</string>
+    <string name="vault_error_open_failed">تعذّر فتح الخزنة. تحقق من الملف وكلمة المرور.</string>
+    <string name="vault_mounted_count">الخزنة مفتوحة · %1$d ملفًا</string>
+    <string name="vault_empty_container">الخزنة فارغة.</string>
+    <string name="vault_dismount_hint">يؤدي الإغلاق إلى إنهاء الجلسة. بعد ذلك يمكنك نقل ملف الخزنة.</string>
+    <string name="vault_dismount">إغلاق الخزنة بأمان</string>
+    <string name="vault_set_container_password">عيّن كلمة مرور لملف الخزنة هذا.</string>
+    <string name="vault_cancel">إلغاء</string>
 </resources>
