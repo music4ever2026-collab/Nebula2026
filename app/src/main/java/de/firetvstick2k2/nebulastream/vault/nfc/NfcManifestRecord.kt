@@ -48,8 +48,9 @@ internal object NfcManifestRecord {
     }
 
     private fun associatedData(containerId: ByteArray): ByteArray =
-        ByteBuffer.allocate(2 + 16).order(ByteOrder.BIG_ENDIAN)
+        ByteBuffer.allocate(2 + 1 + 16).order(ByteOrder.BIG_ENDIAN)
             .putShort(NfcFormat.VERSION.toShort())
+            .put(NfcFormat.RECORD_MANIFEST.toByte())
             .put(containerId)
             .array()
 }
