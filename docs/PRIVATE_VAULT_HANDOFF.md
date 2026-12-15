@@ -3,7 +3,7 @@
 Stand: 15.12.2026
 Repository: music4ever2026-collab/Nebula2026
 Arbeitsbranch: development
-Branch-HEAD vor dieser Übergabe: 384b92e2a9d25692298fc23772e0f624609edf65
+Branch-HEAD vor dieser Übergabe: 8d253f9bc7b4b81fbc5d7d8a971c1fc393da58e4
 
 ## 1. Verbindliche Produktentscheidung
 
@@ -129,3 +129,10 @@ Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passw
 - Beim Drehen ins Querformat wechseln beide Ansichten automatisch in den immersiven Vollbildmodus; beim Zurückdrehen ins Hochformat erscheinen Systemleisten und normale Ansicht wieder.
 - Die Vault-Activity verarbeitet Orientierungs-/Größenänderungen ohne Activity-Neustart, damit eine geöffnete entschlüsselte Sitzung beim Drehen nicht durch einen Lifecycle-Neustart verloren geht.
 - Noch nicht auf dem Gerät geprüft; insbesondere Rotation während laufender Videowiedergabe und die sofortige Rückkehr aus Quer- in Hochformat testen.
+
+
+## 11. Medien-Zoom per Zwei-Finger-Geste
+
+- Bildbetrachter: Pinch-to-Zoom bis 5x sowie Verschieben des vergrößerten Bildes mit zwei Fingern; Doppeltippen setzt Zoom und Position zurück. Wischen zwischen Bildern bleibt als Pager-Geste vorgesehen.
+- Videobetrachter: Pinch-to-Zoom bis 4x sowie Verschieben des vergrößerten Bildes; Doppeltippen setzt Zoom und Position zurück. Die Skalierung liegt auf der PlayerView, der Player selbst bleibt unverändert.
+- Noch nicht auf Gerät getestet. Zu prüfen sind Gestenkonflikte zwischen Bild-Pager und Zoom, Touch-Steuerung des Videoplayers, Zoomgrenzen und Rücksetzen beim Wechsel der Datei.

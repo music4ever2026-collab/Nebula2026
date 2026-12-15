@@ -31,6 +31,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -64,10 +71,31 @@ internal fun VaultImageViewer(
             modifier = Modifier.fillMaxSize(),
             key = { page -> files[page].name }
         ) { page ->
+            var scale by remember(files[page].file.absolutePath) { mutableFloatStateOf(1f) }
+            var offset by remember(files[page].file.absolutePath) { mutableStateOf(Offset.Zero) }
             AsyncImage(
                 model = files[page].file,
                 contentDescription = files[page].name,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize()
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = offset.x
+                        translationY = offset.y
+                    }
+                    .pointerInput(files[page].file.absolutePath) {
+                        detectTransformGestures { _, pan, zoom, _ ->
+                            val nextScale = (scale * zoom).coerceIn(1f, 5f)
+                            offset = if (nextScale <= 1f) Offset.Zero else offset + pan
+                            scale = nextScale
+                        }
+                    }
+                    .pointerInput(files[page].file.absolutePath) {
+                        detectTapGestures(onDoubleTap = {
+                            scale = 1f
+                            offset = Offset.Zero
+                        })
+                    },
                 contentScale = ContentScale.Fit
             )
         }
@@ -144,10 +172,31 @@ internal fun VaultVideoViewer(
 
     var soundConfirmation by remember(file.file.absolutePath) { mutableIntStateOf(0) }
     var soundEnabled by remember(file.file.absolutePath) { androidx.compose.runtime.mutableStateOf(false) }
+    var videoScale by remember(file.file.absolutePath) { mutableFloatStateOf(1f) }
+    var videoOffset by remember(file.file.absolutePath) { mutableStateOf(Offset.Zero) }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize()
+                .graphicsLayer {
+                    scaleX = videoScale
+                    scaleY = videoScale
+                    translationX = videoOffset.x
+                    translationY = videoOffset.y
+                }
+                .pointerInput(file.file.absolutePath) {
+                    detectTransformGestures { _, pan, zoom, _ ->
+                        val nextScale = (videoScale * zoom).coerceIn(1f, 4f)
+                        videoOffset = if (nextScale <= 1f) Offset.Zero else videoOffset + pan
+                        videoScale = nextScale
+                    }
+                }
+                .pointerInput(file.file.absolutePath) {
+                    detectTapGestures(onDoubleTap = {
+                        videoScale = 1f
+                        videoOffset = Offset.Zero
+                    })
+                },
             factory = { viewContext ->
                 PlayerView(viewContext).apply {
                     player = player
