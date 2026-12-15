@@ -2,12 +2,14 @@ package de.firetvstick2k2.nebulastream.vault
 
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.FragmentActivity
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -26,7 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private enum class VaultScreen { HOME, PASSWORD, OPEN }
+private enum class VaultScreen { HOME, PASSWORD, OPEN, IMAGE, VIDEO }
 private enum class VaultPasswordMode { CREATE, OPEN, UPDATE }
 
 class VaultAccessActivity : FragmentActivity() {
@@ -34,6 +36,8 @@ class VaultAccessActivity : FragmentActivity() {
     private var passwordMode by mutableStateOf(VaultPasswordMode.OPEN)
     private var pendingContainer: Uri? = null
     private var openedVault: VaultSafContainerStore.OpenedVault? = null
+    private var imageIndex by mutableIntStateOf(0)
+    private var videoFile by mutableStateOf<VaultSafContainerStore.ExtractedFile?>(null)
     private var errorMessage by mutableStateOf<String?>(null)
     private var busy by mutableStateOf(false)
     private var activityStopped = false
@@ -60,6 +64,7 @@ class VaultAccessActivity : FragmentActivity() {
         ) { uri -> publishPreparedVersion(uri) }
 
         setContent {
+            SideEffect { setImmersiveMediaMode(screen == VaultScreen.IMAGE || screen == VaultScreen.VIDEO) }
             MaterialTheme {
                 VaultAccessScreen(
                     screen = screen,
@@ -80,7 +85,26 @@ class VaultAccessActivity : FragmentActivity() {
                             screen = VaultScreen.HOME
                         }
                     },
-                    onDismount = { dismountVault() }
+                    onDismount = { dismountVault() },
+                    onOpenFile = { file ->
+                        when {
+                            file.category == "images" || file.mimeType.startsWith("image/") -> {
+                                val images = openedVault?.files.orEmpty().filter {
+                                    it.category == "images" || it.mimeType.startsWith("image/")
+                                }
+                                imageIndex = images.indexOfFirst { it.file == file.file }.coerceAtLeast(0)
+                                screen = VaultScreen.IMAGE
+                            }
+                            file.category == "videos" || file.mimeType.startsWith("video/") -> {
+                                videoFile = file
+                                screen = VaultScreen.VIDEO
+                            }
+                        }
+                    },
+                    onCloseViewer = {
+                        videoFile = null
+                        screen = VaultScreen.OPEN
+                    }
                 )
             }
         }
@@ -250,7 +274,22 @@ class VaultAccessActivity : FragmentActivity() {
         }
     }
 
+    private fun setImmersiveMediaMode(enabled: Boolean) {
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = if (enabled) {
+            (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+        } else {
+            View.SYSTEM_UI_FLAG_VISIBLE
+        }
+    }
+
     private fun dismountVault() {
+        videoFile = null
         clearMountedVault()
         pendingContainer = null
         errorMessage = null
@@ -264,8 +303,10 @@ class VaultAccessActivity : FragmentActivity() {
 
     override fun onStop() {
         activityStopped = true
+        videoFile = null
         clearMountedVault()
-        if (screen == VaultScreen.OPEN) screen = VaultScreen.HOME
+        if (screen != VaultScreen.HOME && screen != VaultScreen.PASSWORD) screen = VaultScreen.HOME
+        setImmersiveMediaMode(false)
         super.onStop()
     }
 
@@ -289,10 +330,32 @@ private fun VaultAccessScreen(
     onCreateVersion: () -> Unit,
     onPasswordSubmit: (CharArray, CharArray) -> Unit,
     onCancelPassword: () -> Unit,
-    onDismount: () -> Unit
+    onDismount: () -> Unit,
+    onOpenFile: (VaultSafContainerStore.ExtractedFile) -> Unit,
+    onCloseViewer: () -> Unit
 ) {
     Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color(0xFF05080D)) {
         when (screen) {
+            VaultScreen.IMAGE -> {
+                val images = files.filter { it.category == "images" || it.mimeType.startsWith("image/") }
+                VaultImageViewer(
+                    files = images,
+                    initialIndex = imageIndex,
+                    onClose = onCloseViewer
+                )
+            }
+
+            VaultScreen.VIDEO -> {
+                val currentVideo = videoFile
+                if (currentVideo != null) {
+                    VaultVideoViewer(file = currentVideo, onClose = onCloseViewer)
+                } else {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Video nicht verfügbar")
+                    }
+                }
+            }
+
             VaultScreen.HOME -> Column(
                 Modifier.fillMaxSize().padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -336,10 +399,19 @@ private fun VaultAccessScreen(
                 } else {
                     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(files, key = { it.name }) { file ->
-                            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                            Column(
+                                Modifier.fillMaxWidth()
+                                    .clickable { onOpenFile(file) }
+                                    .padding(vertical = 10.dp)
+                            ) {
                                 Text(file.name, style = MaterialTheme.typography.titleMedium)
                                 Text("${file.category} · ${file.size} Byte", style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (file.category == "images" || file.category == "videos" ||
+                                    file.mimeType.startsWith("image/") || file.mimeType.startsWith("video/")) {
+                                    Text("Antippen zum Öffnen", style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary)
+                                }
                             }
                             HorizontalDivider()
                         }

@@ -3,7 +3,7 @@
 Stand: 15.12.2026
 Repository: music4ever2026-collab/Nebula2026
 Arbeitsbranch: development
-Branch-HEAD vor dieser Übergabe: 79cba8eb636f0192ebfee162146131fe6f1b6a7b
+Branch-HEAD vor dieser Übergabe: dd88bd1e2716507e454e290fdd1ebc4fe99970eb
 
 ## 1. Verbindliche Produktentscheidung
 
@@ -109,3 +109,15 @@ Zuerst den aktuellen Stand von `development` samt HEAD-SHA prüfen und diese Üb
 
 ### Nächster konkreter Schritt
 Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passwortfall, leeres und gefülltes Vault, Dateinamen/Kategorien, Abbruch des Dateidialogs, Fehler/Verweigerung durch SAF-Provider, Ziel mit gleichem Namen, Rücklesen und erneutes Einbinden der neuen Datei. Prüfen, dass beim Öffnen des Systemdialogs keine entschlüsselten Sitzungsdateien mehr vorhanden sind. Erst nach erfolgreicher Geräte-/Providerprüfung transaktionalen Import/MOVE entwickeln und freigeben.
+
+
+## 9. Medienansichten – Implementierungsschritt
+
+- Die bestehende Tresor-Dateiliste öffnet erkannte Bild- und Videodateien per Antippen in einer Vollbildansicht.
+- Bilder werden mit Coil angezeigt und lassen sich per horizontalem Wischen durchblättern. Die Vollbildansicht zeigt Dateiname und Bildposition.
+- Videos werden über die bereits vorhandene Media3-Abhängigkeit abgespielt. Der Player startet mit Lautstärke 0 und spielt standardmäßig lautlos.
+- Eine Tonfreigabe erfordert drei aufeinanderfolgende ausdrückliche Bestätigungen. Bei Abbruch bleibt die Wiedergabe stumm.
+- Beim Verlassen der Videoansicht wird die Wiedergabe gestoppt und der ExoPlayer freigegeben. Beim Wechsel in den Hintergrund wird die Vault-Sitzung geschlossen und die Medienansicht beendet.
+- FLAG_SECURE bleibt aktiv; zusätzlich werden Systemleisten in den Medienansichten ausgeblendet.
+- Noch nicht auf Gerät/SAF-Providern getestet. Zu prüfen sind Bildformate, sehr große Bilder, Videoformate/Codecs, Vollbildverhalten, Audio-Bestätigungsdialoge und sofortiges Stoppen bei App-Minimierung.
+- Import/MOVE, Löschen, Export und dauerhafte Aktualisierung des Containers sind weiterhin nicht umgesetzt. Die Dateiliste ist derzeit noch keine vollständige Dateiverwaltung.
