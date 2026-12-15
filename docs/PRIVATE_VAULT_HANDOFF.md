@@ -83,3 +83,11 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - Der vorherige Signed-Release-Run wurde vom Benutzer als grün bestätigt.
 - In diesem Arbeitsschritt wurden keine Builds, Tests oder GitHub Actions gestartet.
 - Die neuen NFC-Spezifikationsdatei und Bereinigungen sind committed; Kompilierung und Geräteverhalten sind nicht geprüft.
+
+
+## Sichere lokale NFC-Transaktionen
+
+- `NfcContainerFileStore.kt` ergänzt die lokale Transaktionsschicht: temporäre Datei im Zielverzeichnis, Flush/ `force(true)`, erneutes Öffnen und vollständige Authentifizierung aller Datenblöcke vor der Übernahme.
+- Es wird ausschließlich atomar ersetzt; ein nicht-atomarer Fallback ist ausgeschlossen. Fehler führen zur Bereinigung der temporären Datei.
+- `NfcContainerFileStoreTest.kt` deckt erfolgreiche Ersetzung, unverändertes Original bei fehlerhaftem Quellstrom sowie nicht unterstützte atomare Ersetzung inklusive Temp-Bereinigung ab.
+- Die Tests sind noch nicht ausgeführt. Android-SAF/iAdb und provider-spezifische Wiederherstellung bleiben offen.
