@@ -18,7 +18,10 @@ Die äußere Darstellung soll neutral und unauffällig sein. Das ist eine optisc
 ## Produktziele
 
 - Eine physische `.NFC`-Datei pro Container.
-- Interne Ordnerstruktur und beliebig viele Einträge innerhalb der festgelegten Größen-/Ressourcengrenzen.
+- Maximale Containergröße: 10 GiB (10 × 1024³ Byte).
+- Maximal 10.000 Einträge pro Container (Dateien und Verzeichnisse zusammen).
+- Die Anzahl der Container insgesamt ist nicht künstlich begrenzt.
+- Interne Ordnerstruktur innerhalb dieser Grenzen.
 - Keine Komprimierung in der ersten Formatversion; Inhalte werden unverändert gespeichert.
 - Passwortgeschützter, authentifizierter verschlüsselter Inhalt.
 - Streaming-Zugriff auf große Dateien; keine Notwendigkeit, den gesamten Container in den RAM zu laden.
@@ -123,8 +126,7 @@ Der Header soll keine ZIP-/RAR-/7z-Signaturen imitieren oder enthalten.
 ## Noch nicht entschieden
 
 - Finale KDF-Parameter und Bibliotheksversion.
-- Finale maximale Containergröße und Limits für Einträge/Metadaten.
-- Finale Grenzwerte für Pfadlängen und Blockanzahl.
+- Finale Grenzwerte für Pfadlängen und Blockanzahl sowie Speicher-/Metadatenbudgets.
 - Konkrete Bibliotheks- und Android-Laufzeitkompatibilität muss im Build bestätigt werden.
 - Ob spätere Versionen optionale Komprimierung pro Datei unterstützen sollen (Version 1 bleibt STORE/uncompressed).
 - Passwortänderung und Wiederherstellung sind nicht Teil des ersten Minimalumfangs.
