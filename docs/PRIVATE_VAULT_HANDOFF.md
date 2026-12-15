@@ -3,7 +3,7 @@
 Stand: 15.12.2026
 Repository: music4ever2026-collab/Nebula2026
 Arbeitsbranch: development
-Branch-HEAD vor dieser Übergabe: 72287610f135b13795db13be0d714bb7c6a9aeff
+Branch-HEAD vor dieser Übergabe: 994c3da70f86fb167011e434c069bd248a27c8ca
 
 ## 1. Verbindliche Produktentscheidung
 
@@ -41,15 +41,15 @@ Der Tresor ist **eine einzelne, eigenständige und portable verschlüsselte Date
 ### Vorhandene Bausteine
 - `NebulaVaultContainer.kt` im Main-Source-Set: Prototyp eines einzelnen NFAULT01-Containers. Der komplette ZIP-Inhalt einschließlich Dateinamen wird als AES-256-GCM-Payload verschlüsselt. Passwort-KDF ist aktuell PBKDF2-HMAC-SHA256 mit 310.000 Iterationen. Der Prototyp verwendet lokale `File`-Pfade und ist noch keine vollständige SAF-/Personal-Edition-Integration.
 - `VaultSafContainerStore.kt` im Main-Source-Set: SAF-Brücke zum Erstellen, Zurücklesen/Prüfen und Öffnen eines Containers. Sie nutzt private temporäre Arbeitsverzeichnisse und extrahiert nach erfolgreicher Authentifizierung in eine Sitzung. Providerverhalten und Fehlerpfade müssen für die gewünschte portable Nutzung überprüft werden.
-- `VaultAccessActivity.kt` im Personal-Source-Set: Passwort-Setup/-Unlock, optionale starke Biometrie über Android Keystore/BiometricPrompt, FLAG_SECURE und Schließen des Sitzungsschlüssels beim Verlassen. Die aktuelle Startoberfläche ist noch ein Platzhalter und zählt Dateien in `noBackupFilesDir/private_vault`; sie ist nicht mit der portablen Container-API verbunden.
+- `VaultAccessActivity.kt` im Personal-Source-Set: portabler SAF-Einstieg zum Erstellen und Öffnen einer Containerdatei, Passwort-Setup/-Unlock, Anzeige der extrahierten Dateiliste, FLAG_SECURE und Dismount-/Lifecycle-Bereinigung. Die Activity bietet noch keine Inhaltsbearbeitung.
 - `VaultFileRegistry.kt` und `VaultCryptoStore.kt`: neuere app-interne Registry-/Einzeldatei-Verschlüsselungsgrundlage. Diese Architektur ist **nicht** der gewünschte dauerhafte Speicher des portablen Tresors. Nicht ungeprüft weiterverwenden oder ausbauen. Vor Änderungen Referenzen und Datenfluss prüfen.
 
 ### Noch nicht umgesetzt
-- Die Personal-Vault-Activity kann noch keinen portablen Container erstellen, auswählen, einbinden oder dismounten.
+- Die Activity kann Container erstellen, auswählen, einbinden und dismounten; die vollständige Geräte-/Providerstrecke einschließlich Verschieben und erneutem Einbinden ist aber noch nicht nachgewiesen.
 - Die Explorer-Speicherplätze sind noch nicht als reine Container-Verknüpfungen integriert.
 - Der Import-/MOVE- und Export-Ablauf ist noch nicht an die neue portable Architektur angeschlossen.
 - Die gesamte Strecke Erstellen → Öffnen → Dismount → Verschieben → erneutes Einbinden ist noch nicht als zusammenhängende Funktion nachgewiesen.
-- Keine Aussage über einen aktuellen grünen Build oder aktuelle bestandene Tests: Für die nun beschlossene portable Integration wurde noch kein neuer Code-Build verifiziert.
+- Run #1030 wurde vom Benutzer als grün bestätigt. Für die heute ergänzte Authentifizierungs-Härtung liegt noch kein neuer Build-/Testnachweis vor.
 
 ## 5. Nächste Arbeitsschritte
 
@@ -98,9 +98,9 @@ Zuerst den aktuellen Stand von `development` samt HEAD-SHA prüfen und diese Üb
 ### Noch ausdrücklich nicht fertig
 - Im geöffneten Tresor werden aktuell nur Dateinamen/Kategorien/Größen angezeigt. Import, MOVE, Export, Datei löschen, Bild-/Videobetrachter und echte Inhaltsbearbeitung sind noch nicht integriert.
 - Ein erster nicht-destruktiver Schreibbaustein wurde ergänzt: `createNewVersionAndVerify(...)` schreibt eine aktualisierte Version ausschließlich in ein separates SAF-Dokument. Die Original-URI wird nur lesend geöffnet und niemals an `openOutputStream` übergeben. Quell- und Ziel-URI sowie bei gleichem Provider die Document-IDs werden auf Verschiedenheit geprüft. Die neue Datei wird zurückgelesen, byteweise per SHA-256 verglichen und AES-GCM-authentifiziert. Bei Fehlern darf nur das neu angelegte Zieldokument bereinigt werden.
-- Dieser Baustein ist noch nicht in die Activity eingebunden und wurde noch nicht auf realen SAF-Providern/Geräten geprüft. Die Erzeugung einer neuen Version über einen frischen `ACTION_CREATE_DOCUMENT`-Vorgang und die spätere Benutzerentscheidung zum Ersetzen der alten Datei fehlen noch. Import/MOVE bleibt deshalb weiterhin gesperrt.
+- Dieser Baustein ist noch nicht in die Activity eingebunden und wurde noch nicht auf realen SAF-Providern/Geräten geprüft. Die zusätzliche Original-Authentifizierung wurde am 15.12.2026 ergänzt. Die Erzeugung einer neuen Version über einen frischen `ACTION_CREATE_DOCUMENT`-Vorgang und die spätere Benutzerentscheidung zum Ersetzen der alten Datei fehlen noch. Import/MOVE bleibt deshalb weiterhin gesperrt.
 - SAF-Provider-Kompatibilität, Erstellen im gewünschten Startordner, Geräteverhalten und tatsächliches Verschieben/erneutes Einbinden wurden noch nicht auf Gerät geprüft.
 - Kein Build/Test wurde manuell gestartet; es gibt daher keine neue Build- oder Testaussage.
 
 ### Nächster konkreter Schritt
-Den neuen `createNewVersionAndVerify`-Baustein in die Activity integrieren: aktualisierte Version unter neuem Namen via frischem SAF-CreateDocument anlegen, read-back/SHA-256/AES-GCM prüfen und erst danach beide Versionen dem Benutzer anzeigen. Original niemals automatisch überschreiben oder löschen. Anschließend Provider-/Gerätetests durchführen. Erst danach transaktionalen Import/MOVE freigeben.
+`createNewVersionAndVerify` kontrolliert in die Activity integrieren: Passwort für den Update-Vorgang erneut abfragen, aktualisierte Version unter eindeutig neuem Namen via frischem SAF-CreateDocument anlegen, Original-Snapshot authentifizieren, Read-back/SHA-256/AES-GCM prüfen und erst danach beide Versionen dem Benutzer anzeigen. Original niemals automatisch überschreiben oder löschen. Anschließend Provider-/Gerätetests durchführen. Erst danach transaktionalen Import/MOVE freigeben.
