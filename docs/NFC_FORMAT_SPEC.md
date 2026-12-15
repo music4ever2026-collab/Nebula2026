@@ -1,7 +1,7 @@
 # NEBULA NFC – Dateiformat-Spezifikation (Entwurf 1)
 
 Stand: 15.12.2026  
-Status: Architekturentwurf; Kryptografie-, Header/Footer-, Manifest- und Datenblock-Codecs sind angelegt – der vollständige Container-Reader/Writer ist noch nicht implementiert
+Status: Architekturentwurf; Streaming-Container-Writer und Seekable-Reader sind als JVM-Kern angelegt, noch nicht kompiliert oder getestet
 
 ## Ziel
 
@@ -79,11 +79,11 @@ Das Inhaltsverzeichnis folgt nach den Datenblöcken als einzelner authentifizier
 - Für jeden Eintrag: zufällige Objekt-ID, relativer Pfad, Typ (Datei/Verzeichnis), Dateigröße und geordnete Blockreferenzen (Offset, Datensatzlänge, Blockindex).
 - Keine absoluten Pfade, keine Pfadsegmente `.` oder `..`, keine doppelten normalisierten Pfade und keine doppelten Objekt-IDs.
 
-Das Inhaltsverzeichnis wird mit eigener zufälliger GCM-Nonce verschlüsselt. Der Manifest-Datensatz besteht aus 1 Byte Datensatztyp, 12 Byte Nonce, 4 Byte Ciphertext-Länge und Ciphertext einschließlich 16-Byte-GCM-Tag. Seine AAD bindet Formatversion, Container-ID und den Datensatztyp „Manifest“.
+Das Inhaltsverzeichnis wird mit eigener zufälliger GCM-Nonce verschlüsselt. Der Manifest-Datensatz besteht aus 1 Byte Datensatztyp, 12 Byte Nonce, 4 Byte Ciphertext-Länge und Ciphertext einschließlich 16-Byte-GCM-Tag. Seine AAD bindet Formatversion, Container-ID und den Datensatztyp „Manifest“; der Datensatztyp ist zusätzlich im Klartext-Header enthalten.
 
 Das entschlüsselte Manifest ist ein begrenztes Binärschema: 4 Byte Schema-Version, 4 Byte Eintragsanzahl, danach je Eintrag Typ (1 Byte), Objekt-ID (16 Byte), UTF-8-Pfadlänge (2 Byte), Pfad, Dateigröße (8 Byte), Blockanzahl (4 Byte) und je Block Offset (8 Byte), Datensatzlänge (4 Byte), Blockindex (4 Byte) sowie Klartextlänge (4 Byte). Der Decoder prüft doppelte IDs/Pfade, übergeordnete Verzeichnisse, Blockanzahl, lückenlose Blockindizes, Größen, Überschneidungen und Dateigrenzen.
 
-### Abschlussdatensatz
+#### JVM-Container-Kern (Implementierungsstand)\n\n- `NfcContainer.write` schreibt Header, Datenblöcke, verschlüsseltes Manifest und Footer sequenziell in einen vom Aufrufer bereitgestellten `OutputStream`.\n- Quelldateien werden mit bekannter Länge in höchstens 1-MiB-Blöcken gelesen; zu kurze und zu lange Eingabeströme werden abgewiesen.\n- `NfcContainer.open` benötigt einen `SeekableByteChannel`, validiert Header/Footer/Manifest und stellt einen Reader bereit.\n- `Reader.extract` entschlüsselt und schreibt eine Datei blockweise in einen `OutputStream`; der gesamte Container wird nicht in den Speicher geladen.\n- Der Kern übernimmt weder das Schließen des OutputStreams noch des Channels. Der Reader löscht seinen abgeleiteten Schlüssel bei `close()`.\n- Der Aufrufer muss den Writer in eine temporäre Datei schreiben und erst nach erfolgreicher Validierung atomar übernehmen. Android-SAF-Adapter und Absturz-Recovery sind noch nicht implementiert.\n\n## Abschlussdatensatz
 
 Ein fester Footer am Dateiende enthält:
 - 8 Byte Kennung `NFCEND01`.
