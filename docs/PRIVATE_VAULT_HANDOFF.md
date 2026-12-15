@@ -61,13 +61,16 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - Blockgröße: maximal 1 MiB; Dateiinhalte werden unkomprimiert gespeichert.
 - Festgelegte Grenzen: maximal 10 GiB pro NFC-Container und 10.000 Einträge (Dateien und Ordner zusammen). Die Gesamtzahl der Container ist nicht künstlich begrenzt.
 - Schreibmodell: vollständige temporäre Neuschreibung und atomare Ersetzung, sofern der Provider dies unterstützt; kein unsicheres In-Place-Update.
-- Inhaltsverzeichnis-Codec und vollständiger Reader/Writer sind noch nicht implementiert.
+- `NfcManifest.kt` implementiert ein begrenztes Binärschema für Einträge und Blockreferenzen samt Pfad-, ID-, Elternordner-, Größen-, Index- und Überlappungsprüfung.
+- `NfcManifestRecord.kt` verschlüsselt das Inhaltsverzeichnis als eigenen AES-GCM-Datensatz, gebunden an die Container-ID.
+- Unit-Tests: `NfcManifestTest.kt` und `NfcManifestRecordTest.kt`.
+- Der vollständige Container-Reader/Writer und die Datenblock-Datensatzverarbeitung sind noch nicht implementiert.
 - Die Spezifikation bleibt ein Architekturentwurf, bis das vollständige Format festgelegt ist.
 
 ## Nächste Schritte
 
 1. Kryptografie-API nach lokalem Build/Test prüfen und härten.
-2. Inhaltsverzeichnis-Codec mit harten Größen- und Pfadgrenzen implementieren.
+2. Datenblock-Datensatzcodec mit AAD, Nonce und Längenvalidierung implementieren.
 3. Eigenständigen Kotlin/JVM-Kern für NFC-Reader/Writer entwickeln.
 4. Unit-Tests von Grund auf ergänzen: Roundtrip, falsches Passwort, manipulierte/trunkierte Daten, ungültige Längen/Pfade und unterbrochene Schreibvorgänge.
 5. Android-SAF/iAdb-Speicheradapter ergänzen.
