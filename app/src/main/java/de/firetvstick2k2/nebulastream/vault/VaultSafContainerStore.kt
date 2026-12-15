@@ -141,9 +141,9 @@ object VaultSafContainerStore {
                 val encodedName = android.util.Base64.encodeToString(
                     file.name.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP
                 )
-                "$encodedName\\t$category"
+                "$encodedName\t$category"
             }
-            manifest.writeText(encodedManifest.joinToString("\\n"), Charsets.UTF_8)
+            manifest.writeText(encodedManifest.joinToString("\n"), Charsets.UTF_8)
 
             require(candidate.delete()) { "Cannot prepare encrypted candidate" }
             NebulaVaultContainer.create(candidate, sourceFiles + manifest, password)
