@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream.vault
 
 import android.net.Uri
+import android.content.Intent
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.os.Bundle
@@ -52,7 +53,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var pendingImportUris: List<Uri> = emptyList()
     private var pendingMoveSources: List<Uri> = emptyList()
     private var requestedImportMode = VaultPasswordMode.IMPORT_COPY
-    private lateinit var importFiles: ActivityResultLauncher<Array<String>>
+    private lateinit var importFiles: ActivityResultLauncher<Intent>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,18 +74,25 @@ class VaultAccessActivity : FragmentActivity() {
         createVersionDocument = registerForActivityResult(
             ActivityResultContracts.CreateDocument("application/octet-stream")
         ) { uri -> publishPreparedVersion(uri) }
-        importFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        importFiles = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val data = result.data
+            val uris = if (result.resultCode == android.app.Activity.RESULT_OK && data != null) {
+                buildList {
+                    val clip = data.clipData
+                    if (clip != null) {
+                        for (index in 0 until clip.itemCount) clip.getItemAt(index).uri?.let(::add)
+                    } else {
+                        data.data?.let(::add)
+                    }
+                }.distinct()
+            } else emptyList()
             if (uris.isNotEmpty()) {
-                // Keep provider grants for the later verified write/delete step when the provider allows it.
+                // Retain read/write grants when the provider returns persistable permissions.
                 uris.forEach { uri ->
                     runCatching {
                         contentResolver.takePersistableUriPermission(
-                            uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
-                        )
-                    }
-                    runCatching {
-                        contentResolver.takePersistableUriPermission(
-                            uri, android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                            uri,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                         )
                     }
                 }
@@ -181,7 +189,18 @@ class VaultAccessActivity : FragmentActivity() {
     private fun launchImportPicker(mode: VaultPasswordMode) {
         if (openedVault == null || pendingContainer == null || busy) return
         requestedImportMode = mode
-        importFiles.launch(arrayOf("*/*"))
+        importFiles.launch(
+            Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                addFlags(
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                        Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                )
+            }
+        )
     }
 
     private fun beginVersionPasswordFlow() {
