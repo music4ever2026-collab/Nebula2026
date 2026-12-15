@@ -94,6 +94,24 @@ Das entschlüsselte Manifest ist ein begrenztes Binärschema: 4 Byte Schema-Vers
 - Ist eine atomare Ersetzung nicht verfügbar, wird ohne nicht-atomaren Fallback abgebrochen; das bisherige Ziel bleibt unangetastet. Temporäre Dateien werden bei Fehlern entfernt.
 - Die lokale JVM-Dateisystemschicht ist angelegt, aber noch nicht kompiliert oder getestet. Android-SAF-Adapter und provider-spezifische Absturz-Recovery sind noch nicht implementiert.
 
+
+
+### Android-SAF-Ersetzung mit Sicherung (Architekturentscheidung)
+
+Für SAF-Dokumentanbieter wird kein direktes Überschreiben des bestehenden Dokuments vorausgesetzt. Der geplante Ablauf ist:
+
+1. Den vollständigen neuen NFC-Container zunächst lokal im privaten temporären Arbeitsbereich schreiben und vollständig authentifizieren.
+2. Als neues temporäres Dokument im selben SAF-Elternverzeichnis anlegen und den geprüften Container hineinkopieren.
+3. Das temporäre SAF-Dokument soweit technisch möglich zurücklesen und erneut vollständig validieren, bevor das Original verändert wird.
+4. Falls ein Zieldokument existiert, zunächst eine Sicherungskopie im selben Elternverzeichnis anlegen und deren vollständige Kopie prüfen.
+5. Erst nach bestätigter Sicherung das Original entfernen und das neue temporäre Dokument auf den endgültigen Namen umbenennen. Unterstützt der Provider das Umbenennen nicht, wird der finale Eintrag kontrolliert neu angelegt und aus dem geprüften temporären Dokument kopiert.
+6. Den endgültigen Eintrag erneut prüfen. Bei Fehlern den neuen Eintrag entfernen und das Original aus der Sicherung wiederherstellen, soweit der Provider die nötigen Operationen unterstützt.
+7. Die Sicherung erst löschen, wenn der neue finale Eintrag erfolgreich geprüft wurde.
+
+Ein SAF-Provider kann einzelne Operationen ablehnen oder während einer Operation ausfallen. Deshalb darf die Oberfläche „sicher ersetzt“ nur melden, wenn der finale Inhalt geprüft wurde. Kann die Sicherung nicht angelegt und geprüft werden, bleibt das Original erhalten und der Vorgang wird abgebrochen. Ist nach dem Löschen des Originals auch die Wiederherstellung nicht möglich, muss NEBULA die verbliebene Sicherung sichtbar erhalten und darf sie nicht automatisch entfernen. Provider ohne ausreichende Dokumentoperationen erhalten keinen unsicheren Ersetzungs-Fallback.
+
+Die Android-SAF-Implementierung ist noch nicht vorhanden. Dieser Ablauf ist die verbindliche Implementierungsanforderung und muss mit Fake-Provider-Tests für Abbruch an jeder Stufe sowie später mit ausgewählten echten Providern geprüft werden.
+
 ## Abschlussdatensatz
 
 Ein fester Footer am Dateiende enthält:
