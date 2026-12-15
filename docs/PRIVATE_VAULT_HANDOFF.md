@@ -144,3 +144,11 @@ Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passw
 - Im Videobetrachter wurde die lokale ExoPlayer-Variable in `exoPlayer` umbenannt und die Zuweisung an `PlayerView.player` explizit über `this.player` vorgenommen. Damit wird die Kotlin-Mehrdeutigkeit „val cannot be reassigned“ beseitigt.
 - Run #1041 schlug bei `compilePersonalDebugKotlin` mit genau diesen drei Compilerfehlern fehl; die Fehlerursachen wurden anhand des Job-Logs korrigiert.
 - Die Korrektur ist noch nicht durch einen nachfolgenden Workflow bestätigt. Kein manueller Build oder Actions-Start wurde ausgelöst.
+
+
+## 13. Explorer-Kopfzeile und Tresor-Einstieg – Korrektur
+
+- Der unsichtbare 48-dp-Tapbereich am rechten Rand der globalen Kopfzeile wurde entfernt. Die Sechs-Tap-Geste liegt jetzt direkt auf dem sichtbaren Abschnittstitel „Explorer“; sie wird nur in der Personal-Edition und nur bei geöffnetem Explorer gezählt. Der vorhandene 2,2-Sekunden-Zeitablauf bleibt bestehen.
+- Die Explorer-Kopfzeile wird im Hochformat zweizeilig aufgebaut: Titel/Sortiermenü oben, Speicher-/iAdb-/Kachelaktionen darunter. Die Dateiverwaltungs-Überschrift muss dadurch nicht mehr mit den Schaltflächen um dieselbe Zeilenbreite konkurrieren.
+- Im Querformat bleibt die bisherige einzeilige Anordnung erhalten.
+- Geräteprüfung steht noch aus. Zu prüfen sind Layout bei normaler und großer Android-Schrift, Kacheln/Liste, Sortiermenü, Speicher/iAdb und der neue Sechs-Tap-Einstieg.

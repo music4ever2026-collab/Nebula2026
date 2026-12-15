@@ -283,6 +283,7 @@ fun NebulaExplorerScreen() {
     }
 
     Column(Modifier.fillMaxSize().background(ExplorerBlack).padding(horizontal = 10.dp, vertical = 8.dp)) {
+        if (isLandscape) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.explorer_title), color = ExplorerBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
@@ -349,6 +350,86 @@ fun NebulaExplorerScreen() {
                         onClick = { foldersFirst = !foldersFirst })
 
                 }
+            }
+        }
+
+        } else {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.explorer_title), color = ExplorerBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                    Text(stringResource(R.string.explorer_file_management), color = Color.White, fontSize = 21.sp,
+                        fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Box {
+                    IconButton(onClick = { showSortMenu = true }) {
+                        Icon(Icons.Default.MoreVert, stringResource(R.string.explorer_action_sort_options), tint = ExplorerMuted)
+                    }
+                    DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false },
+                        modifier = Modifier.background(ExplorerPanel)) {
+                        Text(stringResource(R.string.explorer_sort_order), color = Color.White, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+                        listOf("Name" to stringResource(R.string.explorer_name), "Date" to stringResource(R.string.explorer_date),
+                            "Size" to stringResource(R.string.explorer_size), "Type" to stringResource(R.string.explorer_type_label)).forEach { (key, label) ->
+                            DropdownMenuItem(text = { Text(label, color = if (sortMode == key) ExplorerBlue else Color.White) },
+                                onClick = { sortMode = key; descending = false; selectedIds = emptySet(); showSortMenu = false })
+                        }
+                        HorizontalDivider(color = ExplorerBlue.copy(alpha = .25f))
+                        DropdownMenuItem(text = { Text(stringResource(R.string.explorer_descending), color = Color.White) },
+                            trailingIcon = { Checkbox(checked = descending, onCheckedChange = { descending = it },
+                                colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue)) },
+                            onClick = { descending = !descending })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.explorer_folders_first), color = Color.White) },
+                            trailingIcon = { Checkbox(checked = foldersFirst, onCheckedChange = { foldersFirst = it },
+                                colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue)) },
+                            onClick = { foldersFirst = !foldersFirst })
+                    }
+                }
+                }
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Surface(color = ExplorerPanel, shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, ExplorerBlue.copy(alpha = .45f))) {
+                        Row(Modifier.clickable { requestAllFilesAccessOrSaf() }.padding(horizontal = 10.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Storage, null, tint = ExplorerBlue, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text(stringResource(R.string.explorer_storage), color = Color.White, fontSize = 11.sp)
+                        }
+                    }
+                    Surface(color = ExplorerPanel, shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, ExplorerBlue.copy(alpha = .45f))) {
+                        Row(Modifier.clickable {
+                            if (NebulaIadbBridge.isConnected()) {
+                                showAdbRoots = true
+                                scope.launch {
+                                    val roots = withContext(Dispatchers.IO) {
+                                        runCatching {
+                                            val array = JSONArray(NebulaIadbBridge.listAccessibleRootsJson())
+                                            (0 until array.length()).mapNotNull { index ->
+                                                val item = array.optJSONObject(index) ?: return@mapNotNull null
+                                                item.optString("name") to item.optString("path")
+                                            }
+                                        }
+                                    }
+                                    adbRoots = roots.getOrDefault(emptyList())
+                                    roots.exceptionOrNull()?.let { status = context.getString(R.string.explorer_status_adb_failed) }
+                                }
+                            } else NebulaIadbBridge.connect(context)
+                        }.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Folder, null, tint = ExplorerBlue, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text("iAdb", color = Color.White, fontSize = 11.sp)
+                        }
+                    }
+                    TextButton(onClick = { gridView = !gridView }) {
+                        Text(if (gridView) stringResource(R.string.explorer_list) else stringResource(R.string.explorer_tiles),
+                            color = ExplorerBlue, fontSize = 11.sp)
+                    }
+                }
+                Text(iadbStatus, color = ExplorerMuted, fontSize = 8.sp, maxLines = 1,
+                    modifier = Modifier.align(Alignment.End))
             }
         }
         Spacer(Modifier.height(8.dp))
