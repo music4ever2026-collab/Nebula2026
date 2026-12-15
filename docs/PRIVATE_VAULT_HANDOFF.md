@@ -3,7 +3,7 @@
 Stand: 15.12.2026
 Repository: music4ever2026-collab/Nebula2026
 Arbeitsbranch: development
-Branch-HEAD vor dieser Übergabe: f3b726fd631675c83d6547a152dbdc237dd4a01a
+Branch-HEAD vor dieser Übergabe: ae808e1d9a2bb905ed681a362c3d101962cb7e23
 
 ## 1. Verbindliche Produktentscheidung
 
@@ -51,7 +51,7 @@ Der Tresor ist **eine einzelne, eigenständige und portable verschlüsselte Date
 - Der Import fragt nach Rückkehr aus dem Android-Dateidialog das Tresor-Passwort erneut ab. Die entschlüsselte Sitzung wird weiterhin in `onStop()` geschlossen.
 - Die neue Version wird als separates SAF-Dokument angelegt. Der Benutzer muss diese neue Datei anschließend selbst erneut einbinden.
 - Die tatsächliche Löschfreigabe hängt vom SAF-Provider ab. Nicht löschbare Quellen bleiben erhalten.
-- Export und Löschen vorhandener Dateien innerhalb des Tresors fehlen weiterhin.
+- Export vorhandener Dateien fehlt weiterhin. Mehrfachauswahl und Löschen innerhalb der geöffneten Sitzung sind ergänzt.
 - Die Explorer-Speicherplätze sind noch nicht als reine Container-Verknüpfungen integriert.
 - Die gesamte Strecke Erstellen → Öffnen → Dismount → Verschieben → erneutes Einbinden ist noch nicht als zusammenhängende Funktion nachgewiesen.
 - Run #1030 wurde vom Benutzer als grün bestätigt. Die nachfolgenden Änderungen zur Original-Authentifizierung und Versionsintegration wurden noch nicht gebaut oder auf Gerät/SAF-Providern getestet.
@@ -202,3 +202,12 @@ Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passw
 - Abbruch der Zielauswahl oder ein Fehler vor erfolgreicher Veröffentlichung löscht keine Quelldateien. Es wird nur der temporäre Kandidat bereinigt, soweit möglich.
 - Noch nicht auf Gerät/SAF-Providern getestet. Insbesondere müssen Kopier-Test mit Dismount/App-Neustart/Remount und danach ein separater MOVE-Test mit Prüfung des Quellordners durchgeführt werden.
 - Es wurde kein Build, Testlauf und keine GitHub Action manuell gestartet. Kompilierung und Geräteverhalten sind daher ausdrücklich unbestätigt.
+
+## 19. Dateien im geöffneten Tresor löschen
+
+- In der geöffneten Tresoransicht gibt es „Auswählen“. Dateien lassen sich einzeln über Kontrollkästchen oder durch Antippen ihrer Zeile markieren; mehrere Dateien können gemeinsam ausgewählt werden.
+- „Ausgewählte löschen“ zeigt vor dem Entfernen eine Sicherheitsabfrage mit der Anzahl der markierten Dateien.
+- Bestätigtes Löschen entfernt die Dateien aus dem entschlüsselten Sitzungsspeicher und aktualisiert die angezeigte Dateiliste. Fehler beim lokalen Löschen werden gemeldet.
+- Wichtig: Die Änderung ist zunächst nur in der geöffneten Sitzung. Zum dauerhaften Übernehmen muss anschließend „Neue Tresor-Version speichern“ verwendet und die neue separate Tresordatei gespeichert werden. Die bisherige Tresordatei bleibt unverändert und enthält bis zu einer späteren bewussten Bereinigung weiterhin ihre ursprünglichen Dateien.
+- Nach Dismount ohne Speichern ist die Sitzung verworfen; beim erneuten Einbinden der bisherigen Containerdatei erscheinen die zuvor gelöschten Dateien wieder. Das ist beabsichtigter Schutz vor versehentlichem Verlust.
+- Noch nicht kompiliert oder auf Gerät getestet. Zu prüfen: Einzeldaten löschen, Mehrfachauswahl, Abbruch der Sicherheitsabfrage, Speichern der neuen Version, Dismount/App-Neustart/Remount und Kontrolle, dass die gelöschten Dateien in der neuen Version fehlen.
