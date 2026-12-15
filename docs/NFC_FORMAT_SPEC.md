@@ -83,7 +83,18 @@ Das Inhaltsverzeichnis wird mit eigener zufälliger GCM-Nonce verschlüsselt. De
 
 Das entschlüsselte Manifest ist ein begrenztes Binärschema: 4 Byte Schema-Version, 4 Byte Eintragsanzahl, danach je Eintrag Typ (1 Byte), Objekt-ID (16 Byte), UTF-8-Pfadlänge (2 Byte), Pfad, Dateigröße (8 Byte), Blockanzahl (4 Byte) und je Block Offset (8 Byte), Datensatzlänge (4 Byte), Blockindex (4 Byte) sowie Klartextlänge (4 Byte). Der Decoder prüft doppelte IDs/Pfade, übergeordnete Verzeichnisse, Blockanzahl, lückenlose Blockindizes, Größen, Überschneidungen und Dateigrenzen.
 
-#### JVM-Container-Kern (Implementierungsstand)\n\n- `NfcContainer.write` schreibt Header, Datenblöcke, verschlüsseltes Manifest und Footer sequenziell in einen vom Aufrufer bereitgestellten `OutputStream`.\n- Quelldateien werden mit bekannter Länge in höchstens 1-MiB-Blöcken gelesen; zu kurze und zu lange Eingabeströme werden abgewiesen.\n- `NfcContainer.open` benötigt einen `SeekableByteChannel`, validiert Header/Footer/Manifest und stellt einen Reader bereit.\n- `Reader.extract` entschlüsselt und schreibt eine Datei blockweise in einen `OutputStream`; der gesamte Container wird nicht in den Speicher geladen.\n- Der Kern übernimmt weder das Schließen des OutputStreams noch des Channels. Der Reader löscht seinen abgeleiteten Schlüssel bei `close()`.\n- `NfcContainerFileStore.createOrReplace` schreibt in eine temporäre Datei neben dem Ziel, erzwingt einen Flush über `FileChannel.force(true)`, öffnet den Container erneut und authentifiziert durch vollständiges blockweises Lesen sämtliche Dateiinhalte, bevor eine atomare Ersetzung versucht wird.\n- Ist eine atomare Ersetzung nicht verfügbar, wird ohne nicht-atomaren Fallback abgebrochen; das bisherige Ziel bleibt unangetastet. Temporäre Dateien werden bei Fehlern entfernt.\n- Die lokale JVM-Dateisystemschicht ist angelegt, aber noch nicht kompiliert oder getestet. Android-SAF-Adapter und provider-spezifische Absturz-Recovery sind noch nicht implementiert.\n\n## Abschlussdatensatz
+#### JVM-Container-Kern (Implementierungsstand)
+
+- `NfcContainer.write` schreibt Header, Datenblöcke, verschlüsseltes Manifest und Footer sequenziell in einen vom Aufrufer bereitgestellten `OutputStream`.
+- Quelldateien werden mit bekannter Länge in höchstens 1-MiB-Blöcken gelesen; zu kurze und zu lange Eingabeströme werden abgewiesen.
+- `NfcContainer.open` benötigt einen `SeekableByteChannel`, validiert Header/Footer/Manifest und stellt einen Reader bereit.
+- `Reader.extract` entschlüsselt und schreibt eine Datei blockweise in einen `OutputStream`; der gesamte Container wird nicht in den Speicher geladen.
+- Der Kern übernimmt weder das Schließen des OutputStreams noch des Channels. Der Reader löscht seinen abgeleiteten Schlüssel bei `close()`.
+- `NfcContainerFileStore.createOrReplace` schreibt in eine temporäre Datei neben dem Ziel, erzwingt einen Flush über `FileChannel.force(true)`, öffnet den Container erneut und authentifiziert durch vollständiges blockweises Lesen sämtliche Dateiinhalte, bevor eine atomare Ersetzung versucht wird.
+- Ist eine atomare Ersetzung nicht verfügbar, wird ohne nicht-atomaren Fallback abgebrochen; das bisherige Ziel bleibt unangetastet. Temporäre Dateien werden bei Fehlern entfernt.
+- Die lokale JVM-Dateisystemschicht ist angelegt, aber noch nicht kompiliert oder getestet. Android-SAF-Adapter und provider-spezifische Absturz-Recovery sind noch nicht implementiert.
+
+## Abschlussdatensatz
 
 Ein fester Footer am Dateiende enthält:
 - 8 Byte Kennung `NFCEND01`.
@@ -120,7 +131,8 @@ Der Header soll keine ZIP-/RAR-/7z-Signaturen imitieren oder enthalten.
 1. Kryptografie-Grundbausteine Argon2id/AES-GCM ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).
 2. Version-1-Header/Footer-Codecs, Formatlimits und Pfadvalidierung ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).
 3. Binärcodec und authentifizierten Verschlüsselungsdatensatz für das Inhaltsverzeichnis ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).
-4. Datenblock-Codec und Tests ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).\n5. Container-Reader/Writer entwickeln.
+4. Datenblock-Codec und Tests ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).
+5. Container-Reader/Writer entwickeln.
 6. Kotlin/JVM-Reader/Writer mit verschlüsseltem Inhaltsverzeichnis und Blockstreaming entwickeln.
 7. Unit-Tests: Roundtrip, falsches Passwort, manipulierte Blöcke, abgeschnittene Datei, ungültige Längen/Pfade, doppelte IDs, alte/neue Versionen, Absturz vor/nach Commit.
 9. Android-Speicheradapter für SAF/iAdb ergänzen, ohne Explorer-Archivcode zu verändern.
