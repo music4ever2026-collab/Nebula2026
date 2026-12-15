@@ -20,6 +20,67 @@ object VaultSafContainerStore {
     private const val CATEGORY_MANIFEST = ".nebula-vault-categories-v1"
     private val VALID_CATEGORIES = setOf("images", "videos", "files")
 
+    /**
+     * Writes an updated vault as a separate SAF document.
+     *
+     * The original document is opened read-only and is never passed to an output API.
+     * The caller must obtain [destination] from a fresh ACTION_CREATE_DOCUMENT flow.
+     * The new document is read back, byte-compared and authenticated before success.
+     * On failure only the newly-created destination is eligible for cleanup.
+     *
+     * This deliberately does not attempt in-place updates: SAF providers do not offer
+     * consistent guarantees for truncation, seeking, atomic replacement or rollback.
+     */
+    @Throws(IOException::class)
+    fun createNewVersionAndVerify(
+        resolver: ContentResolver,
+        original: Uri,
+        destination: Uri,
+        privateCacheDirectory: File,
+        password: CharArray,
+        sourceFiles: List<File>,
+        categories: Map<String, String> = emptyMap()
+    ) {
+        require(original.scheme == ContentResolver.SCHEME_CONTENT) { "A SAF source URI is required" }
+        require(destination.scheme == ContentResolver.SCHEME_CONTENT) { "A SAF destination URI is required" }
+        requireDifferentDocuments(original, destination)
+
+        // Confirm that the original remains readable, without ever opening it for writing.
+        resolver.openInputStream(original)?.use { input ->
+            if (input.read() < 0) throw IOException("The original Vault is empty or unreadable")
+        } ?: throw IOException("The original Vault cannot be read")
+
+        createFromFilesAndVerify(
+            resolver = resolver,
+            destination = destination,
+            privateCacheDirectory = privateCacheDirectory,
+            password = password,
+            sourceFiles = sourceFiles,
+            categories = categories,
+            authenticateAfterWrite = true
+        )
+    }
+
+    /**
+     * Fail closed when source and destination resolve to the same SAF document.
+     * For the same provider, document IDs are compared as well as URI strings.
+     */
+    private fun requireDifferentDocuments(original: Uri, destination: Uri) {
+        require(original != destination && original.toString() != destination.toString()) {
+            "The new Vault version must be a separate document"
+        }
+        if (original.authority == destination.authority) {
+            val originalId = runCatching { DocumentsContract.getDocumentId(original) }.getOrNull()
+            val destinationId = runCatching { DocumentsContract.getDocumentId(destination) }.getOrNull()
+            require(originalId != null && destinationId != null) {
+                "Cannot safely distinguish the original Vault from the new version"
+            }
+            require(originalId != destinationId) {
+                "The new Vault version must not overwrite the original document"
+            }
+        }
+    }
+
     @Throws(IOException::class)
     fun createEmptyAndVerify(
         resolver: ContentResolver,
