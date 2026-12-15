@@ -80,9 +80,9 @@ class VaultAccessActivity : FragmentActivity() {
                 buildList {
                     val clip = data.clipData
                     if (clip != null) {
-                        for (index in 0 until clip.itemCount) clip.getItemAt(index).uri?.let(::add)
+                        for (index in 0 until clip.itemCount) clip.getItemAt(index).uri?.let { add(it) }
                     } else {
-                        data.data?.let(::add)
+                        data.data?.let { add(it) }
                     }
                 }.distinct()
             } else emptyList()
