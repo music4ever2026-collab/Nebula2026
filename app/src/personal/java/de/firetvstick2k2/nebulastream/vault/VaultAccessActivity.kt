@@ -34,7 +34,7 @@ private enum class VaultPasswordMode { CREATE, OPEN, UPDATE }
 
 class VaultAccessActivity : FragmentActivity() {
     private var screen by mutableStateOf(VaultScreen.HOME)
-    private var deviceOrientation by mutableIntStateOf(resources.configuration.orientation)
+    private var deviceOrientation by mutableIntStateOf(Configuration.ORIENTATION_UNDEFINED)
     private var passwordMode by mutableStateOf(VaultPasswordMode.OPEN)
     private var pendingContainer: Uri? = null
     private var openedVault: VaultSafContainerStore.OpenedVault? = null
@@ -49,6 +49,7 @@ class VaultAccessActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        deviceOrientation = resources.configuration.orientation
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         if (!de.firetvstick2k2.nebulastream.BuildConfig.PERSONAL_EDITION) {
             finish()

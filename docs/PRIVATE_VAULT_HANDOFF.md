@@ -168,3 +168,11 @@ Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passw
 - Der leere Touchbereich ist 56 dp groß und öffnet ausschließlich nach sechs Taps innerhalb des bestehenden 2,2-Sekunden-Fensters den Private Vault.
 - Kein Navigations-/Minimieren-Befehl ist an diesen Bereich gebunden.
 - Geräteprüfung steht aus.
+
+
+## 16. Vault-Startabsturz – Ursache und Korrektur
+
+- Diagnose aus Nutzerprotokoll vom 15.12.2026: Die Sechs-Tap-Geste wurde korrekt erkannt und `VaultAccessActivity` gestartet. Der Prozess stürzte beim Instanziieren ab.
+- Ursache: `deviceOrientation` las `resources.configuration.orientation` bereits im Activity-Property-Initializer (VaultAccessActivity.kt, zuvor Zeile 37), bevor Android den Activity-Context angehängt hatte. Das führte zu einer NullPointerException in `ContextWrapper.getResources()`.
+- Korrektur: Property startet mit `Configuration.ORIENTATION_UNDEFINED`; der tatsächliche Orientierungswert wird unmittelbar nach `super.onCreate(savedInstanceState)` ausgelesen.
+- Damit sollte der Tresor-Start nicht mehr an dieser Initialisierungs-NPE scheitern. Ein erfolgreicher Workflow und Gerätetest stehen noch aus.
