@@ -3,7 +3,7 @@
 Stand: 15.12.2026
 Repository: music4ever2026-collab/Nebula2026
 Arbeitsbranch: development
-Branch-HEAD vor dieser Übergabe: f504eaeba51ceddeee7296b973bde9763ddcf9dc
+Branch-HEAD vor dieser Übergabe: e6bbbd50d8bbcb610bfeed5535b2a5ab4a23c84d
 
 ## 1. Verbindliche Produktentscheidung
 
@@ -29,9 +29,11 @@ Der Tresor ist **eine einzelne, eigenständige und portable verschlüsselte Date
 
 ## 3. Import und Export
 
-- Import ist ausdrücklich **MOVE**, nicht COPY.
-- Die Quelldatei darf erst gelöscht werden, wenn der Inhalt vollständig in den Container übernommen, zurückgelesen und kryptografisch verifiziert wurde und der aktualisierte Container sicher bestätigt ist.
-- Scheitert ein Schritt oder verweigert Android/SAF das Löschen, bleibt die Quelle erhalten. NEBULA muss den tatsächlichen Status anzeigen.
+- Import bietet ausdrücklich zwei getrennte Aktionen: **Kopieren** und **Verschieben**.
+- Bei beiden Aktionen wird zunächst eine vollständige neue Container-Version aus dem bisherigen Tresorinhalt und den ausgewählten Dateien erstellt, lokal authentifiziert und in ein separates SAF-Dokument geschrieben. Das Ziel wird bytegenau zurückgelesen und mit dem authentifizierten Kandidaten verglichen.
+- Bei **Kopieren** bleiben alle Quelldateien unverändert.
+- Bei **Verschieben** darf die Quelldatei erst nach erfolgreicher Veröffentlichung und Read-back-Prüfung gelöscht werden. Wenn Android/SAF das Löschen nicht unterstützt oder verweigert, bleibt die Quelle erhalten und NEBULA meldet die tatsächlich gelöschte Anzahl.
+- Die vorhandene Containerdatei wird nicht in-place überschrieben. Nach dem Import muss die neu erzeugte Datei erneut eingebunden werden.
 - Export stellt ausgewählte Dateien in einen vom Benutzer gewählten normalen Ordner wieder her.
 - Ein fehlgeschlagenes Container-Update darf den bisherigen gültigen Tresor nicht zerstören. Wenn ein SAF-Provider keine sichere Aktualisierung unterstützt, muss NEBULA eine neue Containerdatei anlegen und verifizieren, bevor der Benutzer die alte Datei ersetzt.
 - Providerfähigkeiten wie Seek, Truncate, Rewrite oder atomare Ersetzung niemals ungeprüft voraussetzen.
@@ -41,13 +43,16 @@ Der Tresor ist **eine einzelne, eigenständige und portable verschlüsselte Date
 ### Vorhandene Bausteine
 - `NebulaVaultContainer.kt` im Main-Source-Set: Prototyp eines einzelnen NFAULT01-Containers. Der komplette ZIP-Inhalt einschließlich Dateinamen wird als AES-256-GCM-Payload verschlüsselt. Passwort-KDF ist aktuell PBKDF2-HMAC-SHA256 mit 310.000 Iterationen. Der Prototyp verwendet lokale `File`-Pfade und ist noch keine vollständige SAF-/Personal-Edition-Integration.
 - `VaultSafContainerStore.kt` im Main-Source-Set: SAF-Brücke zum Erstellen, Zurücklesen/Prüfen und Öffnen eines Containers. Sie nutzt private temporäre Arbeitsverzeichnisse und extrahiert nach erfolgreicher Authentifizierung in eine Sitzung. Providerverhalten und Fehlerpfade müssen für die gewünschte portable Nutzung überprüft werden.
-- `VaultAccessActivity.kt` im Personal-Source-Set: portabler SAF-Einstieg zum Erstellen/Öffnen, Passwort-Setup/-Unlock, Dateiliste, Dismount-/Lifecycle-Bereinigung und jetzt auch einen Ablauf zum Erstellen einer geprüften neuen Tresor-Version. Normale Inhaltsbearbeitung, Import/MOVE und Export fehlen weiterhin.
+- `VaultAccessActivity.kt` im Personal-Source-Set: portabler SAF-Einstieg zum Erstellen/Öffnen, Passwort-Setup/-Unlock, Dateiliste, Dismount-/Lifecycle-Bereinigung, geprüfte Versionsspeicherung sowie getrennte Importaktionen Kopieren/Verschieben. Export und Löschen vorhandener Tresor-Dateien fehlen weiterhin.
 - `VaultFileRegistry.kt` und `VaultCryptoStore.kt`: neuere app-interne Registry-/Einzeldatei-Verschlüsselungsgrundlage. Diese Architektur ist **nicht** der gewünschte dauerhafte Speicher des portablen Tresors. Nicht ungeprüft weiterverwenden oder ausbauen. Vor Änderungen Referenzen und Datenfluss prüfen.
 
-### Noch nicht umgesetzt
-- Die Activity kann Container erstellen, auswählen, einbinden, dismounten und eine neue Version über einen separaten SAF-Zieldialog vorbereiten/speichern. Die vollständige Geräte-/Providerstrecke einschließlich Verschieben und erneutem Einbinden ist noch nicht nachgewiesen.
+### Noch nicht umgesetzt bzw. nicht verifiziert
+- Kopieren und Verschieben sind in der Personal-Vault-Activity integriert, aber noch nicht kompiliert oder auf Gerät/SAF-Providern getestet.
+- Der Import fragt nach Rückkehr aus dem Android-Dateidialog das Tresor-Passwort erneut ab. Die entschlüsselte Sitzung wird weiterhin in `onStop()` geschlossen.
+- Die neue Version wird als separates SAF-Dokument angelegt. Der Benutzer muss diese neue Datei anschließend selbst erneut einbinden.
+- Die tatsächliche Löschfreigabe hängt vom SAF-Provider ab. Nicht löschbare Quellen bleiben erhalten.
+- Export und Löschen vorhandener Dateien innerhalb des Tresors fehlen weiterhin.
 - Die Explorer-Speicherplätze sind noch nicht als reine Container-Verknüpfungen integriert.
-- Der Import-/MOVE- und Export-Ablauf ist noch nicht an die neue portable Architektur angeschlossen.
 - Die gesamte Strecke Erstellen → Öffnen → Dismount → Verschieben → erneutes Einbinden ist noch nicht als zusammenhängende Funktion nachgewiesen.
 - Run #1030 wurde vom Benutzer als grün bestätigt. Die nachfolgenden Änderungen zur Original-Authentifizierung und Versionsintegration wurden noch nicht gebaut oder auf Gerät/SAF-Providern getestet.
 
@@ -57,7 +62,7 @@ Der Tresor ist **eine einzelne, eigenständige und portable verschlüsselte Date
 2. Referenzen und Datenfluss von `NebulaVaultContainer`, `VaultSafContainerStore`, `VaultAccessActivity`, `VaultFileRegistry` und `VaultCryptoStore` prüfen.
 3. Portable Container-API in der Personal-Vault-Activity integrieren: Erstellen, vorhandene Datei auswählen, Passwortprüfung, Öffnen, Dismount und sichere Erstellung einer neuen Version.
 4. Sicherstellen, dass ein Container nach Dismount außerhalb der App verschoben und an einem anderen Ort erneut eingebunden werden kann.
-5. Erst danach transaktionalen Import/MOVE und Export integrieren. Alte Quelldateien niemals vor vollständiger Verifikation löschen.
+5. Kopier-/MOVE-Import auf Gerät testen; danach Export integrieren. Alte Quelldateien niemals vor vollständiger Verifikation löschen.
 6. Fehlerfälle, Abbruch, falsches Passwort, beschädigten Container, Größenlimit, Providerwechsel und Dismount-Lifecycle prüfen.
 7. Erst wenn die portable Basis funktioniert, alte nicht mehr benötigte Tresorbausteine nach vollständiger Referenzprüfung bereinigen. Keine Explorer-/Dateimanager-Funktion beschädigen.
 
