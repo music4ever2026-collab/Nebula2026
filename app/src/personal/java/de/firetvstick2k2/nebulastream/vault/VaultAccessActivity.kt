@@ -345,6 +345,9 @@ private fun VaultAccessScreen(
                     }
                 }
                 Spacer(Modifier.weight(1f, fill = false))
+                error?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error)
+                }
                 Text(stringResource(R.string.vault_dismount_hint), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedButton(onClick = onCreateVersion, modifier = Modifier.fillMaxWidth()) {
