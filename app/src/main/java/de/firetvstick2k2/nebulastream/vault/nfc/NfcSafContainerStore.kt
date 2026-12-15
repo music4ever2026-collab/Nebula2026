@@ -68,8 +68,25 @@ internal object NfcSafContainerStore {
                 throw ReplacementException("Die Sicherung des Originals konnte nicht verifiziert werden.", backupDocument)
             }
 
-            if (!DocumentsContract.deleteDocument(resolver, existingDocumentUri)) {
-                throw ReplacementException("Das Original konnte nicht sicher entfernt werden.", backupDocument)
+            val removed = try {
+                DocumentsContract.deleteDocument(resolver, existingDocumentUri)
+            } catch (failure: Throwable) {
+                // The provider may have completed the delete before reporting an error.
+                originalRemoved = true
+                throw failure
+            }
+            if (!removed) {
+                val originalStillMatches = try {
+                    MessageDigest.isEqual(originalHash, sha256(resolver, existingDocumentUri))
+                } catch (_: Throwable) {
+                    false
+                }
+                originalRemoved = !originalStillMatches
+                throw ReplacementException(
+                    if (originalStillMatches) "Das Original konnte nicht entfernt werden; es ist weiterhin unverändert."
+                    else "Der Speicheranbieter meldet einen unklaren Löschstatus. Die Sicherung bleibt erhalten.",
+                    if (originalRemoved) backupDocument else null
+                )
             }
             originalRemoved = true
 
@@ -170,7 +187,7 @@ internal object NfcSafContainerStore {
         val staged = Files.createTempFile(cacheDirectory, "nfc-saf-check-", ".nfc")
         try {
             resolver.openInputStream(uri)?.use { input ->
-                Files.newOutputStream(staged, StandardOpenOption.TRUNCATE_EXISTING).use { output ->
+                Files.newOutputStream(staged, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING).use { output ->
                     input.copyTo(output, BUFFER_SIZE)
                 }
             } ?: throw IOException("SAF-Dokument ist nicht lesbar.")
