@@ -653,4 +653,15 @@
     <string name="live_filter_radio">Radio</string>
     <string name="tv_live_empty_tv">No TV channels in this selection.</string>
     <string name="tv_live_empty_radio">No radio stations in this selection.</string>
+    <string name="vault_portable_description">Create an encrypted vault as a single file. After closing it, you can move it with your file manager.</string>
+    <string name="vault_create_container">Create new vault</string>
+    <string name="vault_mount_container">Mount existing vault</string>
+    <string name="vault_error_invalid_location">Choose a valid vault file in shared storage.</string>
+    <string name="vault_error_open_failed">The vault could not be opened. Check the file and password.</string>
+    <string name="vault_mounted_count">Vault mounted · %1$d files</string>
+    <string name="vault_empty_container">The vault is empty.</string>
+    <string name="vault_dismount_hint">Closing ends the session. You can then move the vault file.</string>
+    <string name="vault_dismount">Safely dismount vault</string>
+    <string name="vault_set_container_password">Set a password for this vault file.</string>
+    <string name="vault_cancel">Cancel</string>
 </resources>
