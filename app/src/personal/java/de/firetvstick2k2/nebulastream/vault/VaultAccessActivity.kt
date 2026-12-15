@@ -373,7 +373,8 @@ class VaultAccessActivity : FragmentActivity() {
             candidate?.delete()
             pendingVersionStage = null
             pendingVersionOriginal = null
-            if (destination == null) errorMessage = "Speichern abgebrochen. Der ursprüngliche Tresor blieb unverändert."
+            pendingMoveSources = emptyList()
+            if (destination == null) errorMessage = "Speichern abgebrochen. Der ursprüngliche Tresor blieb unverändert; Quelldateien wurden nicht gelöscht."
             screen = VaultScreen.HOME
             return
         }
@@ -381,6 +382,7 @@ class VaultAccessActivity : FragmentActivity() {
             candidate.delete()
             pendingVersionStage = null
             pendingVersionOriginal = null
+            pendingMoveSources = emptyList()
             errorMessage = getString(R.string.vault_error_invalid_location)
             screen = VaultScreen.HOME
             return
