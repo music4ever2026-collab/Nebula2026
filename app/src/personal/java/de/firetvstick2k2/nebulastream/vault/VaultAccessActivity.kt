@@ -42,6 +42,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var passwordMode by mutableStateOf(VaultPasswordMode.OPEN)
     private var pendingContainer: Uri? = null
     private var openedVault: VaultSafContainerStore.OpenedVault? = null
+    private var vaultFiles by mutableStateOf<List<VaultSafContainerStore.ExtractedFile>>(emptyList())
     private var imageIndex by mutableIntStateOf(0)
     private var videoFile by mutableStateOf<VaultSafContainerStore.ExtractedFile?>(null)
     private var errorMessage by mutableStateOf<String?>(null)
@@ -116,7 +117,7 @@ class VaultAccessActivity : FragmentActivity() {
                 VaultAccessScreen(
                     screen = screen,
                     mode = passwordMode,
-                    files = openedVault?.files.orEmpty(),
+                    files = vaultFiles,
                     imageIndex = imageIndex,
                     videoFile = videoFile,
                     error = errorMessage,
@@ -126,6 +127,7 @@ class VaultAccessActivity : FragmentActivity() {
                     onCreateVersion = { beginVersionPasswordFlow() },
                     onImportCopy = { launchImportPicker(VaultPasswordMode.IMPORT_COPY) },
                     onImportMove = { launchImportPicker(VaultPasswordMode.IMPORT_MOVE) },
+                    onDeleteFiles = { names -> deleteSessionFiles(names) },
                     onPasswordSubmit = { password, confirmation -> unlockOrCreate(password, confirmation) },
                     onCancelPassword = {
                         errorMessage = null
@@ -142,7 +144,7 @@ class VaultAccessActivity : FragmentActivity() {
                     onOpenFile = { file ->
                         when {
                             file.category == "images" || file.mimeType.startsWith("image/") -> {
-                                val images = openedVault?.files.orEmpty().filter {
+                                val images = vaultFiles.filter {
                                     it.category == "images" || it.mimeType.startsWith("image/")
                                 }
                                 imageIndex = images.indexOfFirst { it.file == file.file }.coerceAtLeast(0)
@@ -273,6 +275,7 @@ class VaultAccessActivity : FragmentActivity() {
                 } else {
                     clearMountedVault()
                     openedVault = mounted
+                    vaultFiles = mounted.files
                     transientMount = null
                     pendingContainer = uri
                     screen = VaultScreen.OPEN
@@ -383,8 +386,8 @@ class VaultAccessActivity : FragmentActivity() {
                         original = original,
                         privateCacheDirectory = File(cacheDir, "vault_sessions"),
                         password = password,
-                        sourceFiles = current.files.map { it.file },
-                        categories = current.files.associate { it.name to it.category }
+                        sourceFiles = vaultFiles.map { it.file },
+                        categories = vaultFiles.associate { it.name to it.category }
                     )
                 }
                 candidate = prepared
@@ -510,9 +513,30 @@ class VaultAccessActivity : FragmentActivity() {
         screen = VaultScreen.HOME
     }
 
+    private fun deleteSessionFiles(names: Set<String>) {
+        val current = openedVault ?: return
+        if (names.isEmpty() || busy) return
+        val targets = vaultFiles.filter { it.name in names }
+        if (targets.size != names.size) {
+            errorMessage = "Mindestens eine ausgewählte Datei ist nicht mehr vorhanden."
+            return
+        }
+        val failed = targets.filterNot { it.file.isFile && it.file.delete() }
+        val removed = targets.filterNot { it in failed }
+        vaultFiles = vaultFiles.filterNot { it in removed }
+        errorMessage = when {
+            failed.isEmpty() -> "${removed.size} Datei(en) aus der geöffneten Sitzung entfernt. Zum dauerhaften Übernehmen anschließend eine neue Tresor-Version speichern."
+            removed.isEmpty() -> "Die ausgewählten Dateien konnten nicht aus der Sitzung gelöscht werden."
+            else -> "${removed.size} Datei(en) entfernt. ${failed.size} Datei(en) konnten nicht gelöscht werden."
+        }
+        videoFile = null
+        screen = VaultScreen.OPEN
+    }
+
     private fun clearMountedVault() {
         openedVault?.sessionDirectory?.deleteRecursively()
         openedVault = null
+        vaultFiles = emptyList()
     }
 
     override fun onStop() {
@@ -546,12 +570,16 @@ private fun VaultAccessScreen(
     onCreateVersion: () -> Unit,
     onImportCopy: () -> Unit,
     onImportMove: () -> Unit,
+    onDeleteFiles: (Set<String>) -> Unit,
     onPasswordSubmit: (CharArray, CharArray) -> Unit,
     onCancelPassword: () -> Unit,
     onDismount: () -> Unit,
     onOpenFile: (VaultSafContainerStore.ExtractedFile) -> Unit,
     onCloseViewer: () -> Unit
-) {
+ ) {
+    var selectionMode by remember { mutableStateOf(false) }
+    var selectedNames by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var showDeleteConfirmation by remember { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color(0xFF05080D)) {
         when (screen) {
             VaultScreen.IMAGE -> {
@@ -612,7 +640,13 @@ private fun VaultAccessScreen(
             ) {
                 Text(stringResource(R.string.vault_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.vault_mounted_count, files.size))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        selectionMode = !selectionMode
+                        selectedNames = emptySet()
+                    }, modifier = Modifier.weight(0.85f)) {
+                        Text(if (selectionMode) "Abbrechen" else "Auswählen")
+                    }
                     OutlinedButton(onClick = onImportCopy, enabled = !busy, modifier = Modifier.weight(1f)) {
                         Text("Kopieren")
                     }
@@ -620,16 +654,44 @@ private fun VaultAccessScreen(
                         Text("Verschieben")
                     }
                 }
+                if (selectionMode && selectedNames.isNotEmpty()) {
+                    Button(
+                        onClick = { showDeleteConfirmation = true },
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    ) {
+                        Text("Ausgewählte löschen (${selectedNames.size})")
+                    }
+                }
                 if (files.isEmpty()) {
                     Text(stringResource(R.string.vault_empty_container), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(files, key = { it.name }) { file ->
-                            Column(
-                                Modifier.fillMaxWidth()
-                                    .clickable { onOpenFile(file) }
-                                    .padding(vertical = 10.dp)
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
+                                if (selectionMode) {
+                                    Checkbox(
+                                        checked = file.name in selectedNames,
+                                        onCheckedChange = { checked ->
+                                            selectedNames = if (checked) selectedNames + file.name
+                                            else selectedNames - file.name
+                                        }
+                                    )
+                                }
+                                Column(
+                                    Modifier.weight(1f)
+                                        .clickable {
+                                            if (selectionMode) {
+                                                selectedNames = if (file.name in selectedNames) selectedNames - file.name
+                                                else selectedNames + file.name
+                                            } else onOpenFile(file)
+                                        }
+                                        .padding(vertical = 4.dp)
+                                ) {
                                 Text(file.name, style = MaterialTheme.typography.titleMedium)
                                 Text("${file.category} · ${file.size} Byte", style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -642,6 +704,26 @@ private fun VaultAccessScreen(
                             HorizontalDivider()
                         }
                     }
+                }
+                if (showDeleteConfirmation) {
+                    AlertDialog(
+                        onDismissRequest = { showDeleteConfirmation = false },
+                        title = { Text("Dateien löschen?") },
+                        text = {
+                            Text("${selectedNames.size} ausgewählte Datei(en) werden aus der geöffneten Tresor-Sitzung entfernt. Dauerhaft übernommen wird die Löschung erst nach dem Speichern einer neuen Tresor-Version. Die bisherige Tresordatei bleibt unverändert.")
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                onDeleteFiles(selectedNames)
+                                selectedNames = emptySet()
+                                selectionMode = false
+                                showDeleteConfirmation = false
+                            }) { Text("Löschen", color = MaterialTheme.colorScheme.error) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showDeleteConfirmation = false }) { Text("Abbrechen") }
+                        }
+                    )
                 }
                 Spacer(Modifier.weight(1f, fill = false))
                 error?.let {
