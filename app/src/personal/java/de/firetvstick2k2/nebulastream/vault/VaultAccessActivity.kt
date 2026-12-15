@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import android.util.Base64
 import javax.crypto.Cipher
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -35,7 +35,7 @@ private const val WRAPPED_KEY = "wrapped_data_key"
 private const val BIOMETRIC = "biometric_enabled"
 private const val BIOMETRIC_WRAPPED_KEY = "biometric_wrapped_data_key"
 
-class VaultAccessActivity : ComponentActivity() {
+class VaultAccessActivity : FragmentActivity() {
     private var prompt: BiometricPrompt? = null
     private var biometricSuccess: ((BiometricPrompt.AuthenticationResult) -> Unit)? = null
     private var biometricFailure: (() -> Unit)? = null

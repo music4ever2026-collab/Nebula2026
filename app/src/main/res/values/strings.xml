@@ -688,6 +688,7 @@
     <string name="vault_biometric_title">NEBULA Tresor</string>
     <string name="vault_biometric_setup_subtitle">Biometrie für den Tresor bestätigen</string>
     <string name="vault_biometric_unlock_subtitle">Tresor entsperren</string>
+    <string name="vault_use_password">Passwort verwenden</string>
     <string name="vault_biometric_not_now">Nicht jetzt</string>
     <string name="vault_unlock_fingerprint">Mit Biometrie entsperren</string>
     <string name="vault_settings">Tresor-Einstellungen</string>
