@@ -82,3 +82,24 @@ Der Tresor ist **eine einzelne, eigenständige und portable verschlüsselte Date
 ## Start im nächsten Chat
 
 Zuerst den aktuellen Stand von `development` samt HEAD-SHA prüfen und diese Übergabe sowie `docs/PRIVATE_VAULT_RESTART_SPEC.md` lesen. Danach die portable Containerintegration in der Personal-Vault-Activity umsetzen. Vorhandene gültige Container und Quelldateien unangetastet lassen, bis die neue Funktion vollständig verifiziert ist.
+
+
+## 8. Implementierungsstand – erster Integrationsschritt
+
+- Die Personal-Activity wurde von der alten app-internen Passwort-/Biometrie- und Registry-Startseite auf den portablen Containerablauf umgestellt.
+- Die versteckte Explorer-Einstiegs-Geste (sechs Taps) in MainActivity bleibt erhalten und öffnet weiterhin VaultAccessActivity.
+- Die Activity bietet jetzt "Neuen Tresor erstellen" über SAF CreateDocument sowie "Vorhandenen Tresor einbinden" über SAF OpenDocument.
+- Beim Erstellen wird ein leerer NFAULT01-Container mit dem gewählten Passwort über VaultSafContainerStore erstellt, zurückgelesen und geprüft; danach wird er für die Sitzung geöffnet.
+- Beim Einbinden wird die ausgewählte Dokumentdatei in eine temporäre private Sitzung kopiert, authentifiziert und extrahiert.
+- Dismount und onStop/onDestroy entfernen die Sitzung und ihre temporären entschlüsselten Inhalte bestmöglich. Ein zusätzlicher Lifecycle-Guard verwirft ein Mount-Ergebnis, falls die Activity während des Öffnens bereits gestoppt wurde.
+- Neue UI-Texte für diesen Einstieg sind nur in Deutsch in values/strings.xml ergänzt. Die zusätzlichen Übersetzungen für diese neuen Strings wurden auf Wunsch des Benutzers wieder entfernt. Bestehende App-Übersetzungen bleiben unberührt.
+- Die bestehende Explorer-Einstiegsgeste in MainActivity wurde geprüft und nicht verändert.
+
+### Noch ausdrücklich nicht fertig
+- Im geöffneten Tresor werden aktuell nur Dateinamen/Kategorien/Größen angezeigt. Import, MOVE, Export, Datei löschen, Bild-/Videobetrachter und echte Inhaltsbearbeitung sind noch nicht integriert.
+- Das Schreiben/Aktualisieren eines bereits bestehenden SAF-Containers ist noch nicht umgesetzt. Das ist kritisch, bevor Import/MOVE freigegeben wird.
+- SAF-Provider-Kompatibilität, Erstellen im gewünschten Startordner, Geräteverhalten und tatsächliches Verschieben/erneutes Einbinden wurden noch nicht auf Gerät geprüft.
+- Kein Build/Test wurde manuell gestartet; es gibt daher keine neue Build- oder Testaussage.
+
+### Nächster konkreter Schritt
+Vor dem Import/MOVE zuerst eine sichere Container-Update-Strategie entwickeln, die den bisherigen gültigen Container bei Abbruch/Providerfehler niemals zerstört. Danach leere und gefüllte Container, falsches Passwort, Dismount, Verschieben und erneutes Einbinden prüfen.
