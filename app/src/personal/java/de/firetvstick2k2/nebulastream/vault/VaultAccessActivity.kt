@@ -114,7 +114,7 @@ class VaultAccessActivity : FragmentActivity() {
     private fun unlockOrCreate(password: CharArray, confirmation: CharArray) {
         if (passwordMode == VaultPasswordMode.UPDATE) {
             prepareVersionAndChooseDestination(password)
-            confirmation.fill('\\u0000')
+            confirmation.fill('\u0000')
             return
         }
         val uri = pendingContainer
@@ -169,7 +169,7 @@ class VaultAccessActivity : FragmentActivity() {
         val original = pendingContainer
         val current = openedVault
         if (original == null || current == null || busy) {
-            password.fill('\\u0000')
+            password.fill('\u0000')
             return
         }
         busy = true
@@ -202,7 +202,7 @@ class VaultAccessActivity : FragmentActivity() {
                 screen = if (openedVault != null) VaultScreen.OPEN else VaultScreen.HOME
                 candidate?.delete()
             } finally {
-                password.fill('\\u0000')
+                password.fill('\u0000')
                 busy = false
             }
         }
