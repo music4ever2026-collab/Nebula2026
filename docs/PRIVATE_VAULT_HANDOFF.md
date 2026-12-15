@@ -3,7 +3,7 @@
 Stand: 15.12.2026
 Repository: music4ever2026-collab/Nebula2026
 Arbeitsbranch: development
-Branch-HEAD vor dieser Übergabe: a708728666f19056686f9e81ed83f82caeb254ec
+Branch-HEAD vor dieser Übergabe: 384b92e2a9d25692298fc23772e0f624609edf65
 
 ## 1. Verbindliche Produktentscheidung
 
@@ -121,3 +121,11 @@ Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passw
 - FLAG_SECURE bleibt aktiv; zusätzlich werden Systemleisten in den Medienansichten ausgeblendet.
 - Noch nicht auf Gerät/SAF-Providern getestet. Zu prüfen sind Bildformate, sehr große Bilder, Videoformate/Codecs, Vollbildverhalten, Audio-Bestätigungsdialoge und sofortiges Stoppen bei App-Minimierung.
 - Import/MOVE, Löschen, Export und dauerhafte Aktualisierung des Containers sind weiterhin nicht umgesetzt. Die Dateiliste ist derzeit noch keine vollständige Dateiverwaltung.
+
+
+## 10. Medienansichten – Orientierung und Vollbildverhalten
+
+- In Hochformat bleiben Bild- und Videobetrachter in der normalen App-Ansicht mit sichtbaren Android-Systemleisten.
+- Beim Drehen ins Querformat wechseln beide Ansichten automatisch in den immersiven Vollbildmodus; beim Zurückdrehen ins Hochformat erscheinen Systemleisten und normale Ansicht wieder.
+- Die Vault-Activity verarbeitet Orientierungs-/Größenänderungen ohne Activity-Neustart, damit eine geöffnete entschlüsselte Sitzung beim Drehen nicht durch einen Lifecycle-Neustart verloren geht.
+- Noch nicht auf dem Gerät geprüft; insbesondere Rotation während laufender Videowiedergabe und die sofortige Rückkehr aus Quer- in Hochformat testen.

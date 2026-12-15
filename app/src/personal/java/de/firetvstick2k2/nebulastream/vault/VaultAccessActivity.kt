@@ -2,6 +2,7 @@ package de.firetvstick2k2.nebulastream.vault
 
 import android.net.Uri
 import android.os.Bundle
+import android.content.res.Configuration
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.compose.setContent
@@ -33,6 +34,7 @@ private enum class VaultPasswordMode { CREATE, OPEN, UPDATE }
 
 class VaultAccessActivity : FragmentActivity() {
     private var screen by mutableStateOf(VaultScreen.HOME)
+    private var deviceOrientation by mutableIntStateOf(resources.configuration.orientation)
     private var passwordMode by mutableStateOf(VaultPasswordMode.OPEN)
     private var pendingContainer: Uri? = null
     private var openedVault: VaultSafContainerStore.OpenedVault? = null
@@ -64,7 +66,10 @@ class VaultAccessActivity : FragmentActivity() {
         ) { uri -> publishPreparedVersion(uri) }
 
         setContent {
-            SideEffect { setImmersiveMediaMode(screen == VaultScreen.IMAGE || screen == VaultScreen.VIDEO) }
+            SideEffect {
+                val mediaViewer = screen == VaultScreen.IMAGE || screen == VaultScreen.VIDEO
+                setImmersiveMediaMode(mediaViewer && deviceOrientation == Configuration.ORIENTATION_LANDSCAPE)
+            }
             MaterialTheme {
                 VaultAccessScreen(
                     screen = screen,
@@ -108,6 +113,11 @@ class VaultAccessActivity : FragmentActivity() {
                 )
             }
         }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        deviceOrientation = newConfig.orientation
     }
 
     override fun onStart() {
