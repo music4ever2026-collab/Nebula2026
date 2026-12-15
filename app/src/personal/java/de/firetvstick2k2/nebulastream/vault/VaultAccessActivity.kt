@@ -300,7 +300,7 @@ class VaultAccessActivity : FragmentActivity() {
                     screen = VaultScreen.OPEN
                 }
             } catch (failure: Exception) {
-                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Password/open/import operation failed; type=" + failure.javaClass.simpleName, "ERROR", failure)
+                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Password/open/import operation failed; type=" + failure.javaClass.simpleName, "ERROR")
                 transientMount?.sessionDirectory?.deleteRecursively()
                 errorMessage = failure.message ?: getString(R.string.vault_error_open_failed)
             } finally {
