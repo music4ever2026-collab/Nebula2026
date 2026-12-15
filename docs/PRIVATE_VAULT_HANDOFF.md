@@ -1037,3 +1037,15 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 - Das Ausschalten der Biometrie entfernt jetzt konsequent den Android-Keystore-Alias und die gespeicherte biometrische Schlüsselkopie.
 - Das Passwort-Wrapping des Tresorschlüssels bleibt dabei unangetastet.
 - Der Schalter zeigt weiterhin den gespeicherten Zustand; ein Abbruch/Lockout beim biometrischen Entsperren löscht nicht automatisch die Passwortalternative.
+
+
+## 54. AndroidX-Biometric-Abhängigkeit korrigiert – 15.12.2026
+
+- Ursache von Run #991 (ID 49424663288, Commit `63cae40de55d0ab596fa1d474700acf58c8aecec`) dokumentiert: Gradle konnte `androidx.biometric:biometric:1.2.0` nicht auflösen. Der Workflow scheiterte bereits bei `:app:compileShareDebugAidl`; Unit-Tests und nachfolgende API-/APK-Schritte wurden übersprungen.
+- Prüfung der offiziellen AndroidX-Biometric-Releaseübersicht ergab: `1.2.0` wurde nicht als stabile Version veröffentlicht; unter 1.2.0 existiert nur `1.2.0-alpha05`. Die stabile Version `1.4.0` wurde am 02.12.2026 veröffentlicht.
+- `app/build.gradle.kts` verwendet jetzt `implementation("androidx.biometric:biometric:1.4.0")`.
+- Die verwendeten klassischen APIs `BiometricPrompt` und `CryptoObject` bleiben der vorgesehene Integrationspfad; die Versionskorrektur ändert keine Tresorlogik.
+- Commit: `9d8cdc2c5f8cce3c43f30d0108aad577b28ac87e` auf `development`.
+- Der Handoff wird separat aktualisiert. Durch den Push kann GitHub Actions automatisch einen neuen Lauf starten; keine manuelle Action und kein manueller Build wurden ausgelöst.
+- Ergebnis des neuen CI-Laufs und tatsächliche Geräte-/Keystore-Prüfung stehen noch aus. Kein grüner Build und keine bestandenen Tests behauptet.
+- `main`, Package/Application ID und geschützte Lizenz-/Aktivierungsmodule bleiben unverändert.
