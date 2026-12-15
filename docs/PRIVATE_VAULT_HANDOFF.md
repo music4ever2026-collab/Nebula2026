@@ -159,3 +159,12 @@ Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passw
 - Run #1043 schlug beim Kotlin-Compile beider Varianten fehl, weil `NebulaExplorerScreen.kt` die neuen Modifier-/Scroll-State-Aufrufe `horizontalScroll` und `rememberScrollState` verwendete, die Imports jedoch fehlten.
 - Beide Imports wurden ergänzt. Der Run war zuvor bis zur Kotlin-Kompilierung gekommen; APK-Erstellung und Release-Schritte wurden übersprungen.
 - Korrektur committed; neuer Workflow muss die Kompilierung bestätigen.
+
+
+## 15. Private-Vault-Geste – Position nach Nutzerkorrektur
+
+- Die Sechs-Tap-Geste sitzt ausdrücklich im leeren Bereich oben rechts in der globalen NEBULA-Kopfzeile, und zwar nur wenn der Explorer geöffnet ist (Personal Edition).
+- Der sichtbare Titel „Explorer“ ist wieder ohne Sonderfunktion.
+- Der leere Touchbereich ist 56 dp groß und öffnet ausschließlich nach sechs Taps innerhalb des bestehenden 2,2-Sekunden-Fensters den Private Vault.
+- Kein Navigations-/Minimieren-Befehl ist an diesen Bereich gebunden.
+- Geräteprüfung steht aus.

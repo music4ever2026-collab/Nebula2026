@@ -679,24 +679,26 @@ private fun NebulaHome(
                 Column(Modifier.weight(1f)) {
                     Text("NEBULA", color = NeonBlue, fontSize = 15.sp,
                         fontWeight = FontWeight.Black, letterSpacing = 5.sp)
-                    Text(selectedSection, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable {
-                            if (BuildConfig.PERSONAL_EDITION && selectedSection == "Explorer") {
-                                vaultHeaderTapCount += 1
-                                if (vaultHeaderTapCount >= 6) {
-                                    vaultHeaderTapCount = 0
-                                    NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Hidden Explorer title entry activated")
-                                    runCatching {
-                                        context.startActivity(Intent().setClassName(
-                                            context,
-                                            "de.firetvstick2k2.nebulastream.vault.VaultAccessActivity"
-                                        ))
-                                    }.onFailure {
-                                        NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Could not open private area", "ERROR")
-                                    }
+                    Text(selectedSection, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
+                if (BuildConfig.PERSONAL_EDITION && selectedSection == "Explorer") {
+                    Box(
+                        Modifier.size(56.dp).clickable {
+                            vaultHeaderTapCount += 1
+                            if (vaultHeaderTapCount >= 6) {
+                                vaultHeaderTapCount = 0
+                                NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Hidden top-right Explorer entry activated")
+                                runCatching {
+                                    context.startActivity(Intent().setClassName(
+                                        context,
+                                        "de.firetvstick2k2.nebulastream.vault.VaultAccessActivity"
+                                    ))
+                                }.onFailure {
+                                    NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Could not open private area", "ERROR")
                                 }
                             }
-                        })
+                        }
+                    )
                 }
 
             }
