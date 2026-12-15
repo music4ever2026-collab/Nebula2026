@@ -35,6 +35,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var openedVault: VaultSafContainerStore.OpenedVault? = null
     private var errorMessage by mutableStateOf<String?>(null)
     private var busy by mutableStateOf(false)
+    private var activityStopped = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,6 +72,11 @@ class VaultAccessActivity : FragmentActivity() {
                 )
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        activityStopped = false
     }
 
     private fun beginPasswordFlow(uri: Uri?, mode: VaultPasswordMode) {
@@ -117,10 +123,14 @@ class VaultAccessActivity : FragmentActivity() {
                         contentResolver, uri, File(cacheDir, "vault_sessions"), password
                     )
                 }
-                clearMountedVault()
-                openedVault = mounted
-                pendingContainer = uri
-                screen = VaultScreen.OPEN
+                if (activityStopped || isFinishing || isDestroyed) {
+                    mounted.sessionDirectory.deleteRecursively()
+                } else {
+                    clearMountedVault()
+                    openedVault = mounted
+                    pendingContainer = uri
+                    screen = VaultScreen.OPEN
+                }
             } catch (failure: Exception) {
                 errorMessage = failure.message ?: getString(R.string.vault_error_open_failed)
             } finally {
@@ -144,6 +154,7 @@ class VaultAccessActivity : FragmentActivity() {
     }
 
     override fun onStop() {
+        activityStopped = true
         clearMountedVault()
         if (screen == VaultScreen.OPEN) screen = VaultScreen.HOME
         super.onStop()
