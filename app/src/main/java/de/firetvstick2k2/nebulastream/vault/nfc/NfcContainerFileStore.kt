@@ -17,7 +17,11 @@ import java.nio.file.StandardOpenOption
  * and every data block is authenticated before an atomic replacement is attempted.
  * No non-atomic fallback is permitted.
  */
-internal object NfcContainerFileStore {\n    private val DISCARD_OUTPUT = object : OutputStream() {\n        override fun write(value: Int) = Unit\n        override fun write(buffer: ByteArray, offset: Int, length: Int) = Unit\n    }
+internal object NfcContainerFileStore {
+    private val DISCARD_OUTPUT = object : OutputStream() {
+        override fun write(value: Int) = Unit
+        override fun write(buffer: ByteArray, offset: Int, length: Int) = Unit
+    }
     internal fun interface AtomicReplacer {
         @Throws(IOException::class)
         fun replace(source: Path, target: Path)
