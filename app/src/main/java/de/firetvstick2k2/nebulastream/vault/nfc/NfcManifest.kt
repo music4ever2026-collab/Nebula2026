@@ -132,6 +132,9 @@ internal object NfcManifest {
                     require(block.recordLength == 41 + block.plainLength + 16) {
                         "NFC-Datensatzlänge passt nicht zur Blockgröße."
                     }
+                    require(block.offset <= NfcFormat.MAX_CONTAINER_BYTES - block.recordLength) {
+                        "NFC-Datenblock überschreitet die maximale Containergröße."
+                    }
                     if (index < entry.blocks.lastIndex) {
                         require(block.plainLength == NfcFormat.BLOCK_BYTES) {
                             "Nur der letzte NFC-Dateiblock darf kleiner als 1 MiB sein."
