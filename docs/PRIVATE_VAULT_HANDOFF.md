@@ -152,3 +152,10 @@ Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passw
 - Die Explorer-Kopfzeile wird im Hochformat zweizeilig aufgebaut: Titel/Sortiermenü oben, Speicher-/iAdb-/Kachelaktionen darunter. Die Dateiverwaltungs-Überschrift muss dadurch nicht mehr mit den Schaltflächen um dieselbe Zeilenbreite konkurrieren.
 - Im Querformat bleibt die bisherige einzeilige Anordnung erhalten.
 - Geräteprüfung steht noch aus. Zu prüfen sind Layout bei normaler und großer Android-Schrift, Kacheln/Liste, Sortiermenü, Speicher/iAdb und der neue Sechs-Tap-Einstieg.
+
+
+## 14. Run #1043 – fehlende Compose-Imports korrigiert
+
+- Run #1043 schlug beim Kotlin-Compile beider Varianten fehl, weil `NebulaExplorerScreen.kt` die neuen Modifier-/Scroll-State-Aufrufe `horizontalScroll` und `rememberScrollState` verwendete, die Imports jedoch fehlten.
+- Beide Imports wurden ergänzt. Der Run war zuvor bis zur Kotlin-Kompilierung gekommen; APK-Erstellung und Release-Schritte wurden übersprungen.
+- Korrektur committed; neuer Workflow muss die Kompilierung bestätigen.
