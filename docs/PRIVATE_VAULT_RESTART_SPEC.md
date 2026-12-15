@@ -57,7 +57,7 @@ Ausgangsstand: ce487f289b55bafb9e44b6a6bd343d537a38d4fe
 6. Export und kontrolliertes Entfernen ergänzen.
 7. Explorer-Dateiansichten und Medienwiedergabe integrieren; Videos starten stumm.
 8. Fehler-/Abbruchpfade, große Dateien, 10-GiB-Grenze, falsches Passwort, beschädigte Container, Providerwechsel, Dismount, Verschieben und erneutes Einbinden prüfen.
-9. Alle neuen UI-Texte in sämtlichen unterstützten Sprachen ergänzen.
+9. Neue UI-Texte der Private-Vault-Oberfläche ausschließlich auf Deutsch ergänzen. Bestehende Übersetzungen der übrigen NEBULA-App bleiben unverändert.
 
 ## Abnahmekriterien
 
