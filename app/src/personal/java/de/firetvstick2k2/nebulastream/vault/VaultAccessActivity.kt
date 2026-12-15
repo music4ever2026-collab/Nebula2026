@@ -699,6 +699,7 @@ private fun VaultAccessScreen(
                                     Text("Antippen zum Öffnen", style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary)
                                 }
+                                }
                                 HorizontalDivider()
                             }
                         }
