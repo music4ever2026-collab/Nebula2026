@@ -92,7 +92,7 @@ Das entschlüsselte Manifest ist ein begrenztes Binärschema: 4 Byte Schema-Vers
 - Der Kern übernimmt weder das Schließen des OutputStreams noch des Channels. Der Reader löscht seinen abgeleiteten Schlüssel bei `close()`.
 - `NfcContainerFileStore.createOrReplace` schreibt in eine temporäre Datei neben dem Ziel, erzwingt einen Flush über `FileChannel.force(true)`, öffnet den Container erneut und authentifiziert durch vollständiges blockweises Lesen sämtliche Dateiinhalte, bevor eine atomare Ersetzung versucht wird.
 - Ist eine atomare Ersetzung nicht verfügbar, wird ohne nicht-atomaren Fallback abgebrochen; das bisherige Ziel bleibt unangetastet. Temporäre Dateien werden bei Fehlern entfernt.
-- Die lokale JVM-Dateisystemschicht ist angelegt, aber noch nicht kompiliert oder getestet. Android-SAF-Adapter und provider-spezifische Absturz-Recovery sind noch nicht implementiert.
+- Die lokale JVM-Dateisystemschicht ist angelegt, aber noch nicht kompiliert oder getestet. Ein erster Android-SAF-Adapter mit Staging, Rückleseprüfung, Sicherungskopie und Wiederherstellung ist angelegt; noch nicht kompiliert oder getestet.
 
 
 
@@ -104,13 +104,13 @@ Für SAF-Dokumentanbieter wird kein direktes Überschreiben des bestehenden Doku
 2. Als neues temporäres Dokument im selben SAF-Elternverzeichnis anlegen und den geprüften Container hineinkopieren.
 3. Das temporäre SAF-Dokument soweit technisch möglich zurücklesen und erneut vollständig validieren, bevor das Original verändert wird.
 4. Falls ein Zieldokument existiert, zunächst eine Sicherungskopie im selben Elternverzeichnis anlegen und deren vollständige Kopie prüfen.
-5. Erst nach bestätigter Sicherung das Original entfernen und das neue temporäre Dokument auf den endgültigen Namen umbenennen. Unterstützt der Provider das Umbenennen nicht, wird der finale Eintrag kontrolliert neu angelegt und aus dem geprüften temporären Dokument kopiert.
+5. Erst nach bestätigter Sicherung das Original entfernen und den finalen Eintrag separat neu anlegen und aus dem geprüften temporären Dokument kopieren. Das Staging-Dokument bleibt bis zum Ende separat, damit seine Bereinigung keine providerabhängigen URI-Änderungen auslösen kann.
 6. Den endgültigen Eintrag erneut prüfen. Bei Fehlern den neuen Eintrag entfernen und das Original aus der Sicherung wiederherstellen, soweit der Provider die nötigen Operationen unterstützt.
 7. Die Sicherung erst löschen, wenn der neue finale Eintrag erfolgreich geprüft wurde.
 
 Ein SAF-Provider kann einzelne Operationen ablehnen oder während einer Operation ausfallen. Deshalb darf die Oberfläche „sicher ersetzt“ nur melden, wenn der finale Inhalt geprüft wurde. Kann die Sicherung nicht angelegt und geprüft werden, bleibt das Original erhalten und der Vorgang wird abgebrochen. Ist nach dem Löschen des Originals auch die Wiederherstellung nicht möglich, muss NEBULA die verbliebene Sicherung sichtbar erhalten und darf sie nicht automatisch entfernen. Provider ohne ausreichende Dokumentoperationen erhalten keinen unsicheren Ersetzungs-Fallback.
 
-Die Android-SAF-Implementierung ist noch nicht vorhanden. Dieser Ablauf ist die verbindliche Implementierungsanforderung und muss mit Fake-Provider-Tests für Abbruch an jeder Stufe sowie später mit ausgewählten echten Providern geprüft werden.
+`NfcSafContainerStore.kt` implementiert den ersten SAF-Ablauf mit lokalem Container-Preflight, temporärem SAF-Dokument, Rücklese-/Hash-/NFC-Authentifizierungsprüfung, geprüfter Sicherungskopie, kontrollierter Neuanlage des finalen Dokuments und Wiederherstellungsversuch. Scheitert die Wiederherstellung, wird die Backup-URI über `ReplacementException.recoveryDocument` zur manuellen Rettung erhalten. Der Code ist noch nicht kompiliert oder getestet; Fake-Provider-Tests für Abbruch an jeder Stufe und Tests mit ausgewählten echten Providern sind erforderlich.
 
 ## Abschlussdatensatz
 
