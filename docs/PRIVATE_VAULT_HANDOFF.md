@@ -1090,3 +1090,98 @@ Zuerst den aktuellen Branch-HEAD und betroffene Datei-SHAs erneut abrufen. Aussc
 2. Registry mit einem transaktionalen verschlüsselten Dateiobjekt-Store verbinden.
 3. Import mit Größen-/Namensprüfung, Staging, vollständiger Verifikation und sicherem MOVE-Verhalten implementieren.
 4. Danach Lifecycle-/Fehlerpfade und Geräteprüfung durchführen.
+
+
+## 57. Neue Tresor-Registry: CI vollständig grün und nächste Implementierungsschritte – 15.12.2026
+
+### Verifizierter Branch- und Prüfstand
+- Ausschließlich Branch `development`; vor diesem Dokumentationsupdate wurde geprüft, dass `development` exakt auf Commit `99ffef391c778708e45808eb5dccbfe896439418` stand.
+- `main` bleibt unangetastet.
+- Commit `99ffef391c778708e45808eb5dccbfe896439418`: `feat(vault): add encrypted metadata registry foundation`.
+- GitHub Actions Run **#998**, ID `49460295149`, für genau diesen Commit: **completed / success**.
+- Run-Link: https://github.com/music4ever2026-collab/Nebula2026/actions/runs/49460295149
+- Job „Build and test“ vollständig erfolgreich. Erfolgreiche Schritte umfassen Unit-Tests, Android-API-26-Krypto-Kompatibilitätstest, Android-API-36-Krypto-Kompatibilitätstest, signierten Release-APK-Build, Vorbereitung der Edition-APKs und Veröffentlichung des NEBULA-Releases.
+- Es wurde keine manuelle Action und kein manueller Build gestartet. Der Lauf wurde regulär durch den Code-Push ausgelöst.
+- Ein grüner CI-Lauf ist kein Ersatz für die noch ausstehende Prüfung auf realer Hardware.
+
+### In diesem Stand implementiert
+1. **Verschlüsselter Metadatenindex**
+   - Datei: `app/src/personal/java/de/firetvstick2k2/nebulastream/vault/VaultFileRegistry.kt`.
+   - Blob-SHA: `987d9c0ce9b46fc1b6819ae89b32baa7d44463ad`.
+   - Dateiname, MIME-Typ, Größe und Zeitstempel werden im AES-GCM-verschlüsselten Index gespeichert, nicht als Klartext-Metadaten.
+   - Einträge erhalten zufällige UUIDs sowie zufällige, undurchsichtige Speichernamen mit Endung `.nvf`.
+   - Indexänderungen werden als neue verschlüsselte Generation angelegt, anschließend entschlüsselt und validiert. Erst danach wird der Pointer `index.current` atomar ersetzt.
+   - Der Pointer enthält nur die zufällige Generations-UUID. Wenn atomare Veröffentlichung nicht unterstützt wird, schlägt der Vorgang fail-closed fehl.
+   - Alte verschlüsselte Indexgenerationen bleiben vorerst erhalten; automatische Bereinigung ist noch nicht implementiert.
+   - Die Registry verwaltet ausschließlich Metadaten. Sie importiert, verschlüsselt oder löscht noch keine Nutzdateien.
+
+2. **Registry-Tests**
+   - Datei: `app/src/testPersonal/java/de/firetvstick2k2/nebulastream/vault/VaultFileRegistryTest.kt`.
+   - Blob-SHA: `7eb216a7013a2f3ea05aec55414c713d3af336ec`.
+   - Tests für verschlüsselten Metadaten-Rundlauf und Wiederöffnung, undurchsichtige Speichernamen, keine Klartextnamen/MIME-Typen in den verschlüsselten Indexdateien, Register-/Remove-Generationen und Eingabevalidierung.
+   - Diese Tests liefen im erfolgreichen Run #998 mit.
+
+3. **Vorhandene Kryptografie-Grundlage**
+   - `VaultCryptoStore.kt`: zufälliger 256-Bit-Datenschlüssel, Passwort-Wrapping mit PBKDF2-HMAC-SHA256 (310.000 Iterationen), AES-256-GCM für einzelne Dateien, zufällige 96-Bit-Nonce, 128-Bit-Tag, 64-KiB-Streamingpuffer und Dateiname als AAD.
+   - Entschlüsselte Dateien werden zunächst in eine temporäre Datei geschrieben und erst nach erfolgreicher GCM-Authentifizierung veröffentlicht.
+   - Sitzungsschlüssel kann explizit geschlossen und im Speicher überschrieben werden.
+   - Datei-SHA zum Zeitpunkt der letzten Prüfung: `b581097fbadbe6b4aafcda66544dfc4d86c9c64f`.
+
+4. **Anmeldung und Biometrie**
+   - `VaultAccessActivity` verwendet `FragmentActivity`, AndroidX BiometricPrompt und `BIOMETRIC_STRONG`.
+   - Passwort bleibt immer der Fallback. Biometrie kann optional eingerichtet und später deaktiviert/aktiviert werden.
+   - Biometrischer Schlüssel liegt nicht exportierbar im Android Keystore; Freigabe über BiometricPrompt/CryptoObject.
+   - `FLAG_SECURE` ist gesetzt. Sitzungsschlüssel wird beim Verlassen/Lifecycle-Ende geschlossen.
+   - Die Tresordatenablage ist unter `noBackupFilesDir/private_vault` vorgesehen.
+   - Die neue Activity zeigt aktuell noch eine einfache Tresor-Start-/Einstellungsoberfläche und zählt Dateien im Verzeichnis; sie ist noch nicht mit Registry und Dateiobjektspeicher verbunden.
+   - Hardware-/Geräteverhalten, insbesondere BiometricPrompt-Lifecycle und Keystore-Verhalten, muss weiterhin auf dem Gerät geprüft werden.
+
+### Nächster Umsetzungsschritt – verbindliche Reihenfolge
+1. **Verschlüsselten Dateiobjekt-Speicher implementieren**
+   - Eine Nutzdatei wird unter ihrem zufälligen Registry-Speichernamen im app-internen Tresor abgelegt.
+   - Keine Klartextdateien dauerhaft im Tresorverzeichnis.
+   - Staging-Dateien und Fehlerbereinigung so gestalten, dass abgebrochene Importe keine Registry-Einträge oder scheinbar gültigen Dateien hinterlassen.
+
+2. **Transaktionalen Import bauen**
+   - Picker-Auswahl in einen privaten Staging-Bereich übernehmen.
+   - Größe, Dateiname und MIME-Typ validieren; Größen-/Speichergrenzen und Fehlerfälle behandeln.
+   - Nutzdatei verschlüsseln, vollständig verifizieren und erst danach den Registry-Eintrag atomar veröffentlichen.
+   - Bei Fehlern Staging-/Teilobjekte bereinigen; niemals einen unvollständigen Eintrag als gültigen Tresorinhalt anzeigen.
+
+3. **MOVE-Verhalten sicher umsetzen**
+   - Benutzerwunsch bleibt ausdrücklich MOVE statt COPY.
+   - Das Original darf erst gelöscht werden, nachdem die verschlüsselte Übernahme vollständig abgeschlossen, die Datei verifiziert und der Registry-Eintrag erfolgreich gespeichert wurde.
+   - Löschen nur über die konkret ausgewählte Quelle/URI und nur mit tatsächlich gewährter Android-/SAF-Berechtigung.
+   - Wenn der Provider die Löschung verweigert oder nicht unterstützt, Original behalten und klar melden, dass die Datei sicher übernommen wurde, die Quelle aber nicht entfernt werden konnte.
+   - Niemals bei unvollständiger oder fehlgeschlagener Übernahme die Quelle löschen.
+
+4. **Tresor-Oberfläche anschließen**
+   - Registry-Einträge statt bloßer Verzeichniszählung anzeigen.
+   - Import aus dem vorhandenen read-only Picker starten.
+   - Danach kontrollierte Export-/Entfernen-Funktionen ergänzen.
+   - Bild-/Videobetrachter erst nach stabiler Speicherung und Import implementieren; Videos standardmäßig stumm.
+
+5. **Sicherheits- und Fehlerprüfungen ergänzen**
+   - Rundlauf, falsches Passwort, manipulierte/abgeschnittene Chiffretexte, große Dateien, Speicherknappheit, Abbruch während jeder Transaktionsphase und beschädigter Index.
+   - Prüfen, dass ein fehlgeschlagener Import weder Quelle löscht noch einen gültigen Registry-Eintrag vortäuscht.
+   - Danach reale Geräteprüfung auf dem Android-16-Gerät: kleine Datei, mehrere Bilder, größere Videodatei, Abbruch, erneutes Öffnen, Minimieren/Sperren und MOVE-Löschberechtigung.
+
+### Altarchitektur / Aufräumen
+- Alte NFAULT01-/SAF-Containerklassen wurden noch nicht entfernt.
+- Vor einer Entfernung vollständige Repository-Referenzprüfung durchführen. Nur nachweislich ungenutzte Tresor-Altkomponenten kontrolliert entfernen.
+- Explorer-/Dateimanager-SAF-Funktionen dürfen nicht beeinträchtigt werden.
+- Bestehende alte Container müssen nicht migriert werden: Benutzerentscheidung war, die alte externe Containerarchitektur für den neuen Tresor nicht fortzuführen; die bisherigen Inhalte waren Kopien und ein Datenumzug ist nicht erforderlich.
+
+### Verbindliche Projektregeln
+- Nur `development`; niemals `main` ändern, außer der Benutzer sagt ausdrücklich „Please overwrite Main“.
+- Vor jeder Codeänderung aktuellen Branch-HEAD und SHA jeder betroffenen Datei erneut abrufen.
+- Package/Application ID `de.firetvstick2k2.nebulastream` unverändert lassen.
+- Lizenzsystem, TSL1, Licence Studio, Product Claim und Topf-Secret-Admin-Activation nicht ändern.
+- Ephemeriden-Engine nicht anfassen.
+- Keine manuellen GitHub Actions oder Builds starten; Pushes lösen den regulären Workflow aus.
+- Niemals grüne Builds, bestandene Tests oder Geräteprüfungen behaupten, ohne sie tatsächlich verifiziert zu haben.
+- Vault bleibt bewusst deutschsprachig; die übrige App-Lokalisierung bleibt unberührt.
+- `docs/PRIVATE_VAULT_HANDOFF.md` nach jedem wesentlichen Umsetzungsschritt aktuell halten.
+
+### Startanweisung für den nächsten Chat
+Bitte zuerst diese Übergabe vollständig lesen und den aktuellen Stand von `development` samt HEAD-SHA prüfen. Danach die nächste Implementierung – den transaktionalen verschlüsselten Dateiobjekt-Speicher – vorbereiten. Noch keine Quelle löschen und keine Altarchitektur entfernen, bevor der neue Importpfad vollständig verifiziert ist.
