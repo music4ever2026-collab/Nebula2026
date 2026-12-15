@@ -152,7 +152,7 @@ internal fun VaultVideoViewer(
     onClose: () -> Unit
 ) {
     val context = LocalContext.current
-    val player = remember(file.file.absolutePath) {
+    val exoPlayer = remember(file.file.absolutePath) {
         ExoPlayer.Builder(context).build().apply {
             volume = 0f
             setMediaItem(MediaItem.fromUri(android.net.Uri.fromFile(file.file)))
@@ -161,12 +161,12 @@ internal fun VaultVideoViewer(
         }
     }
 
-    DisposableEffect(player) {
-        player.volume = 0f
+    DisposableEffect(exoPlayer) {
+        exoPlayer.volume = 0f
         onDispose {
-            player.playWhenReady = false
-            player.stop()
-            player.release()
+            exoPlayer.playWhenReady = false
+            exoPlayer.stop()
+            exoPlayer.release()
         }
     }
 
@@ -199,13 +199,13 @@ internal fun VaultVideoViewer(
                 },
             factory = { viewContext ->
                 PlayerView(viewContext).apply {
-                    player = player
+                    this.player = exoPlayer
                     useController = true
                     resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                     setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                 }
             },
-            update = { it.player = player }
+            update = { it.player = exoPlayer }
         )
 
         IconButton(
@@ -239,7 +239,7 @@ internal fun VaultVideoViewer(
             confirmButton = {
                 TextButton(onClick = {
                     if (soundConfirmation == 3) {
-                        player.volume = 1f
+                        exoPlayer.volume = 1f
                         soundEnabled = true
                         soundConfirmation = 0
                     } else {

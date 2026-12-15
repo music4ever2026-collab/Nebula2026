@@ -3,7 +3,7 @@
 Stand: 15.12.2026
 Repository: music4ever2026-collab/Nebula2026
 Arbeitsbranch: development
-Branch-HEAD vor dieser Übergabe: 8d253f9bc7b4b81fbc5d7d8a971c1fc393da58e4
+Branch-HEAD vor dieser Übergabe: f504eaeba51ceddeee7296b973bde9763ddcf9dc
 
 ## 1. Verbindliche Produktentscheidung
 
@@ -136,3 +136,11 @@ Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passw
 - Bildbetrachter: Pinch-to-Zoom bis 5x sowie Verschieben des vergrößerten Bildes mit zwei Fingern; Doppeltippen setzt Zoom und Position zurück. Wischen zwischen Bildern bleibt als Pager-Geste vorgesehen.
 - Videobetrachter: Pinch-to-Zoom bis 4x sowie Verschieben des vergrößerten Bildes; Doppeltippen setzt Zoom und Position zurück. Die Skalierung liegt auf der PlayerView, der Player selbst bleibt unverändert.
 - Noch nicht auf Gerät getestet. Zu prüfen sind Gestenkonflikte zwischen Bild-Pager und Zoom, Touch-Steuerung des Videoplayers, Zoomgrenzen und Rücksetzen beim Wechsel der Datei.
+
+
+## 12. Run #1041 – Compile-Fehler behoben
+
+- Die UI-Funktion `VaultAccessScreen` erhielt `imageIndex` und `videoFile` nicht als Parameter, obwohl sie diese Werte für die Medienansichten verwendet. Beide Zustände werden nun explizit von der Activity übergeben.
+- Im Videobetrachter wurde die lokale ExoPlayer-Variable in `exoPlayer` umbenannt und die Zuweisung an `PlayerView.player` explizit über `this.player` vorgenommen. Damit wird die Kotlin-Mehrdeutigkeit „val cannot be reassigned“ beseitigt.
+- Run #1041 schlug bei `compilePersonalDebugKotlin` mit genau diesen drei Compilerfehlern fehl; die Fehlerursachen wurden anhand des Job-Logs korrigiert.
+- Die Korrektur ist noch nicht durch einen nachfolgenden Workflow bestätigt. Kein manueller Build oder Actions-Start wurde ausgelöst.
