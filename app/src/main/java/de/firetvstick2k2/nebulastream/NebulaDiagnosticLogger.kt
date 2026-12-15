@@ -146,9 +146,9 @@ internal object NebulaDiagnosticLogger {
         }
     }
 
-    fun writeAsync(context: Context, area: String, message: String, severity: String = "INFO", error: Throwable? = null) {
+    fun writeAsync(context: Context, area: String, message: String, severity: String = "INFO") {
         val app = context.applicationContext
-        runCatching { queue.execute { write(app, area, message, severity, error) } }
+        runCatching { queue.execute { write(app, area, message, severity) } }
             .onFailure { Log.e(TAG, "Could not queue diagnostic entry", it) }
     }
 
