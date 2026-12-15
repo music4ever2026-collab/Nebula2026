@@ -17,7 +17,7 @@ import java.nio.file.StandardOpenOption
  * and every data block is authenticated before an atomic replacement is attempted.
  * No non-atomic fallback is permitted.
  */
-internal object NfcContainerFileStore {
+internal object NfcContainerFileStore {\n    private val DISCARD_OUTPUT = object : OutputStream() {\n        override fun write(value: Int) = Unit\n        override fun write(buffer: ByteArray, offset: Int, length: Int) = Unit\n    }
     internal fun interface AtomicReplacer {
         @Throws(IOException::class)
         fun replace(source: Path, target: Path)
@@ -91,7 +91,7 @@ internal object NfcContainerFileStore {
                 reader.entries.forEach { entry ->
                     if (!entry.directory) {
                         // Reading every file authenticates every AES-GCM block before commit.
-                        reader.extract(entry.path, OutputStream.nullOutputStream())
+                        reader.extract(entry.path, DISCARD_OUTPUT)
                     }
                 }
             }
