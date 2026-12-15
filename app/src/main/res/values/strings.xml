@@ -697,4 +697,15 @@
     <string name="vault_private_storage_ready">Privater Speicher bereit · %1$d Elemente</string>
     <string name="vault_phase_notice">Grundlage eingerichtet. Dateiimport und Medienansichten folgen im nächsten Ausbauschritt.</string>
     <string name="vault_close">Tresor schließen</string>
+    <string name="vault_portable_description">Erstelle einen verschlüsselten Tresor als einzelne Datei. Du kannst sie nach dem Schließen mit deinem Datei-Explorer verschieben.</string>
+    <string name="vault_create_container">Neuen Tresor erstellen</string>
+    <string name="vault_mount_container">Vorhandenen Tresor einbinden</string>
+    <string name="vault_error_invalid_location">Bitte wähle eine gültige Tresordatei im gemeinsamen Speicher.</string>
+    <string name="vault_error_open_failed">Der Tresor konnte nicht geöffnet werden. Prüfe Datei und Passwort.</string>
+    <string name="vault_mounted_count">Tresor eingebunden · %1$d Dateien</string>
+    <string name="vault_empty_container">Der Tresor ist noch leer.</string>
+    <string name="vault_dismount_hint">Beim Schließen wird die Sitzung beendet. Danach kannst du die Tresordatei verschieben.</string>
+    <string name="vault_dismount">Tresor sicher schließen</string>
+    <string name="vault_set_container_password">Lege ein Passwort für diese Tresordatei fest.</string>
+    <string name="vault_cancel">Abbrechen</string>
 </resources>
