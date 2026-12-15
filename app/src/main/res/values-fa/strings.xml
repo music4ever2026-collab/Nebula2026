@@ -663,4 +663,15 @@
     <string name="live_filter_radio">رادیو</string>
     <string name="tv_live_empty_tv">در این انتخاب کانال تلویزیونی وجود ندارد.</string>
     <string name="tv_live_empty_radio">در این انتخاب ایستگاه رادیویی وجود ندارد.</string>
+    <string name="vault_portable_description">یک خزانهٔ رمزگذاری‌شده به‌صورت یک فایل ایجاد کنید. پس از بستن، می‌توانید آن را با مدیر فایل جابه‌جا کنید.</string>
+    <string name="vault_create_container">ایجاد خزانهٔ جدید</string>
+    <string name="vault_mount_container">باز کردن خزانهٔ موجود</string>
+    <string name="vault_error_invalid_location">یک فایل خزانهٔ معتبر از حافظهٔ مشترک انتخاب کنید.</string>
+    <string name="vault_error_open_failed">باز کردن خزانه ممکن نشد. فایل و گذرواژه را بررسی کنید.</string>
+    <string name="vault_mounted_count">خزانه باز شد · %1$d فایل</string>
+    <string name="vault_empty_container">خزانه خالی است.</string>
+    <string name="vault_dismount_hint">با بستن، نشست پایان می‌یابد. سپس می‌توانید فایل خزانه را جابه‌جا کنید.</string>
+    <string name="vault_dismount">بستن امن خزانه</string>
+    <string name="vault_set_container_password">برای این فایل خزانه گذرواژه تعیین کنید.</string>
+    <string name="vault_cancel">لغو</string>
 </resources>
