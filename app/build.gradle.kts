@@ -112,6 +112,8 @@ android {
 dependencies {
     implementation(files(iadbAarFiles))
     implementation("androidx.annotation:annotation:1.9.1")
+    // Argon2id for the independent NFC container format; not used by Explorer archives.
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     // Legal archive support: Apache Commons Compress (7z) and XZ for Java (LZMA2).
     implementation("org.apache.commons:commons-compress:1.28.0")
     implementation("org.tukaani:xz:1.11")
