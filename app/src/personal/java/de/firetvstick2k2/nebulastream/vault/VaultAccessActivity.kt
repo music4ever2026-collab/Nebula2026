@@ -659,7 +659,7 @@ private fun VaultAccessScreen(
             ) {
                 Text(stringResource(R.string.vault_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.vault_mounted_count, files.size))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(onClick = {
                         selectionMode = !selectionMode
                         selectedNames = emptySet()
