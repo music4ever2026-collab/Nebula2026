@@ -93,3 +93,15 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - Es wird ausschließlich atomar ersetzt; ein nicht-atomarer Fallback ist ausgeschlossen. Fehler führen zur Bereinigung der temporären Datei.
 - `NfcContainerFileStoreTest.kt` deckt erfolgreiche Ersetzung, unverändertes Original bei fehlerhaftem Quellstrom sowie nicht unterstützte atomare Ersetzung inklusive Temp-Bereinigung ab.
 - Die Tests sind noch nicht ausgeführt. Android-SAF/iAdb und provider-spezifische Wiederherstellung bleiben offen.
+
+
+## Android-SAF-Ersetzung und Wiederherstellung – verbindliche Entscheidung
+
+- Vorhandene SAF-Dokumente werden niemals direkt und blind überschrieben.
+- Der neue NFC-Container wird zuerst vollständig lokal erstellt und authentifiziert, dann als temporäres SAF-Dokument geschrieben und zurückgelesen/geprüft.
+- Vor dem Entfernen eines vorhandenen Zieldokuments wird im selben Elternverzeichnis eine Sicherungskopie angelegt und geprüft.
+- Erst nach bestätigter Sicherung darf das Original entfernt und das neue Dokument finalisiert werden.
+- Die Sicherung bleibt bestehen, bis der finale Eintrag erneut geprüft wurde.
+- Scheitert Sicherung oder Prüfung, wird abgebrochen und das Original nicht angetastet. Scheitert die Finalisierung nach dem Entfernen, wird aus der Sicherung wiederhergestellt; falls der Provider dies verhindert, bleibt die Sicherung erhalten und der Fehler wird deutlich gemeldet.
+- Provider ohne ausreichende sichere Dokumentoperationen erhalten keinen unsicheren Ersetzungs-Fallback.
+- Dieser SAF-Ablauf ist beschlossen, aber noch nicht implementiert oder getestet.
