@@ -79,7 +79,9 @@ Das Inhaltsverzeichnis folgt nach den Datenblöcken als einzelner authentifizier
 - Für jeden Eintrag: zufällige Objekt-ID, relativer Pfad, Typ (Datei/Verzeichnis), Dateigröße und geordnete Blockreferenzen (Offset, Datensatzlänge, Blockindex).
 - Keine absoluten Pfade, keine Pfadsegmente `.` oder `..`, keine doppelten normalisierten Pfade und keine doppelten Objekt-IDs.
 
-Das Inhaltsverzeichnis wird mit eigener zufälliger GCM-Nonce verschlüsselt. Seine AAD bindet Formatversion, Container-ID und den Datensatztyp „Manifest“.
+Das Inhaltsverzeichnis wird mit eigener zufälliger GCM-Nonce verschlüsselt. Der Manifest-Datensatz besteht aus 1 Byte Datensatztyp, 12 Byte Nonce, 4 Byte Ciphertext-Länge und Ciphertext einschließlich 16-Byte-GCM-Tag. Seine AAD bindet Formatversion, Container-ID und den Datensatztyp „Manifest“.
+
+Das entschlüsselte Manifest ist ein begrenztes Binärschema: 4 Byte Schema-Version, 4 Byte Eintragsanzahl, danach je Eintrag Typ (1 Byte), Objekt-ID (16 Byte), UTF-8-Pfadlänge (2 Byte), Pfad, Dateigröße (8 Byte), Blockanzahl (4 Byte) und je Block Offset (8 Byte), Datensatzlänge (4 Byte), Blockindex (4 Byte) sowie Klartextlänge (4 Byte). Der Decoder prüft doppelte IDs/Pfade, übergeordnete Verzeichnisse, Blockanzahl, lückenlose Blockindizes, Größen, Überschneidungen und Dateigrenzen.
 
 ### Abschlussdatensatz
 
@@ -117,12 +119,13 @@ Der Header soll keine ZIP-/RAR-/7z-Signaturen imitieren oder enthalten.
 
 1. Kryptografie-Grundbausteine Argon2id/AES-GCM ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).
 2. Version-1-Header/Footer-Codecs, Formatlimits und Pfadvalidierung ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).
-3. Inhaltsverzeichnis-Codec und Container-Reader/Writer entwickeln.
-4. Kotlin/JVM-Reader/Writer mit verschlüsseltem Inhaltsverzeichnis und Blockstreaming entwickeln.
-5. Unit-Tests: Roundtrip, falsches Passwort, manipulierte Blöcke, abgeschnittene Datei, ungültige Längen/Pfade, doppelte IDs, alte/neue Versionen, Absturz vor/nach Commit.
-6. Android-Speicheradapter für SAF/iAdb ergänzen, ohne Explorer-Archivcode zu verändern.
-7. Erstellen/Öffnen-Oberfläche und später unauffällige Darstellung integrieren.
-8. Builds/Tests nur nach Abstimmung; keine unnötigen GitHub Actions.
+3. Binärcodec und authentifizierten Verschlüsselungsdatensatz für das Inhaltsverzeichnis ergänzen (Code vorhanden, noch nicht ausgeführt oder getestet).
+4. Container-Reader/Writer entwickeln.
+5. Kotlin/JVM-Reader/Writer mit verschlüsseltem Inhaltsverzeichnis und Blockstreaming entwickeln.
+6. Unit-Tests: Roundtrip, falsches Passwort, manipulierte Blöcke, abgeschnittene Datei, ungültige Längen/Pfade, doppelte IDs, alte/neue Versionen, Absturz vor/nach Commit.
+7. Android-Speicheradapter für SAF/iAdb ergänzen, ohne Explorer-Archivcode zu verändern.
+8. Erstellen/Öffnen-Oberfläche und später unauffällige Darstellung integrieren.
+9. Builds/Tests nur nach Abstimmung; keine unnötigen GitHub Actions.
 
 ## Noch nicht entschieden
 
