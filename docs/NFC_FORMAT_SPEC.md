@@ -38,15 +38,61 @@ Vorgesehener Ansatz für die erste produktive Version:
 
 Die Argon2id-Parameter und die kryptografischen Grundbausteine sind im ersten Code-Schritt festgelegt. Die Blockgröße, Nonce-Erzeugung pro Datensatz, Schlüsselableitung für mehrere Schlüsselrollen und Bibliotheksversion müssen vor dem vollständigen Dateiformat noch überprüft und auf Zielgeräten gemessen werden. Keine selbst entworfenen Kryptoprimitiven. Wenn eine kryptografische Bibliothek eingesetzt wird, wird ihre Lizenz und Android-Kompatibilität vor Einbindung geprüft.
 
-## Vorgesehene logische Struktur
+## Binäres Layout – Entwurf Version 1
 
-1. Kleiner fester Format-Präfix mit Versions-/Featurekennung und zufälliger Container-ID.
-2. Versionierte, begrenzte Header-Metadaten mit Salt und KDF-Parametern.
-3. Verschlüsselte Inhaltsverzeichnis-Datensätze mit Pfad, Typ, Größe und Objektkennung.
-4. Verschlüsselte Datei-Datenblöcke mit Authentifizierungstag.
-5. Versionierter Commit-/Abschlussdatensatz, der einen vollständigen Schreibstand bestätigt.
+Alle Mehrbyte-Zahlen sind unsigned Big Endian. Parser müssen vor jeder Speicherreservierung Längen und Grenzen prüfen. Unbekannte Versionen/Flags werden abgewiesen.
 
-Die endgültige binäre Bytebelegung ist noch offen. Der Header soll keine ZIP-/RAR-/7z-Signaturen imitieren oder enthalten.
+### Fester Header
+
+- 4 Byte Kennung: ASCII `NFCF` (eigene Formatkennung, keine Archivsignatur).
+- 2 Byte Formatversion: `1`.
+- 2 Byte Flags: in Version 1 müssen alle Bits 0 sein.
+- 4 Byte Headerlänge: exakt die definierte Länge für Version 1.
+- 16 Byte zufällige Container-ID.
+- 16 Byte zufälliger Argon2id-Salt.
+- 4 Byte Argon2id-Speicher in KiB.
+- 4 Byte Argon2id-Iterationen.
+- 4 Byte Argon2id-Parallelität.
+
+Version 1 akzeptiert ausschließlich die festgelegten Parameter 65536 KiB, 3 Iterationen und Parallelität 1. Abweichungen werden nicht stillschweigend übernommen.
+
+### Datenblöcke
+
+Dateiinhalte werden unkomprimiert in Blöcke von höchstens 1 MiB geteilt. Jeder Blockdatensatz enthält:
+- 1 Byte Datensatztyp (Dateiblock).
+- 16 Byte Objekt-ID.
+- 4 Byte Blockindex.
+- 4 Byte Klartextlänge.
+- 12 Byte zufällige GCM-Nonce.
+- 4 Byte Länge der verschlüsselten Nutzlast.
+- Ciphertext einschließlich 16-Byte-GCM-Tag.
+
+Die AAD umfasst Formatversion, Container-ID, Objekt-ID, Blockindex, Klartextlänge und Datensatztyp. Blockindex und Objekt-ID müssen innerhalb eines Objekts eindeutig sein. Ein Datensatz darf niemals mit derselben Kombination aus Schlüssel und Nonce erneut verschlüsselt werden.
+
+### Verschlüsseltes Inhaltsverzeichnis
+
+Das Inhaltsverzeichnis folgt nach den Datenblöcken als einzelner authentifizierter Datensatz. Es enthält mindestens:
+- Schema-Version.
+- Für jeden Eintrag: zufällige Objekt-ID, relativer Pfad, Typ (Datei/Verzeichnis), Dateigröße und geordnete Blockreferenzen (Offset, Datensatzlänge, Blockindex).
+- Keine absoluten Pfade, keine Pfadsegmente `.` oder `..`, keine doppelten normalisierten Pfade und keine doppelten Objekt-IDs.
+
+Das Inhaltsverzeichnis wird mit eigener zufälliger GCM-Nonce verschlüsselt. Seine AAD bindet Formatversion, Container-ID und den Datensatztyp „Manifest“.
+
+### Abschlussdatensatz
+
+Ein fester Footer am Dateiende enthält:
+- 8 Byte Kennung `NFCEND01`.
+- 8 Byte Offset des verschlüsselten Inhaltsverzeichnisses.
+- 8 Byte Länge des Manifest-Datensatzes.
+- 8 Byte erwartete Gesamtdateilänge einschließlich Footer.
+
+Der Footer wird nur akzeptiert, wenn alle Offsets und Längen innerhalb der tatsächlichen Datei liegen, der Manifest-Datensatz vollständig gelesen und authentifiziert wurde und sämtliche referenzierten Blöcke innerhalb des Datenbereichs liegen. Das authentifizierte Manifest ist die Quelle der Wahrheit; Footer-Werte allein sind nicht vertrauenswürdig.
+
+### Erstellungs- und Aktualisierungsmodell
+
+Version 1 schreibt einen vollständigen neuen Container in eine temporäre Zieldatei. Erst nach erfolgreichem Schreiben, Flush und erneuter struktureller Prüfung wird die temporäre Datei atomar an die Stelle der Zieldatei verschoben, soweit der Speicheranbieter dies unterstützt. Der bestehende Container wird vorher nicht verändert. SAF-Anbieter ohne atomare Ersetzung benötigen einen separaten, getesteten Sicherungs-/Wiederherstellungsablauf; bis dahin darf dort kein In-Place-Update angeboten werden.
+
+Der Header soll keine ZIP-/RAR-/7z-Signaturen imitieren oder enthalten.
 
 ## Schreib- und Absturzsicherheit
 
@@ -77,8 +123,8 @@ Die endgültige binäre Bytebelegung ist noch offen. Der Header soll keine ZIP-/
 ## Noch nicht entschieden
 
 - Finale KDF-Parameter und Bibliotheksversion.
-- Exakte Blockgröße und Header-Layout.
-- Maximale Containergröße und Limits für Einträge/Metadaten.
-- Strategie für zufälligen Direktzugriff und Updates großer Dateien.
+- Finale maximale Containergröße und Limits für Einträge/Metadaten.
+- Finale Grenzwerte für Pfadlängen und Blockanzahl.
+- Konkrete Bibliotheks- und Android-Laufzeitkompatibilität muss im Build bestätigt werden.
 - Ob spätere Versionen optionale Komprimierung pro Datei unterstützen sollen (Version 1 bleibt STORE/uncompressed).
 - Passwortänderung und Wiederherstellung sind nicht Teil des ersten Minimalumfangs.
