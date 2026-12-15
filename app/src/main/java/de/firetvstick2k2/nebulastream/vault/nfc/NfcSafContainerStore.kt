@@ -48,33 +48,35 @@ internal object NfcSafContainerStore {
         var originalRemoved = false
 
         try {
-            pending = createDocument(resolver, parentDocumentUri, pendingName)
-            copyFileToDocument(source, pending, resolver)
-            verifyDocument(resolver, pending, cacheDirectory, password, sourceHash)
+            val pendingDocument = createDocument(resolver, parentDocumentUri, pendingName)
+            pending = pendingDocument
+            copyFileToDocument(source, pendingDocument, resolver)
+            verifyDocument(resolver, pendingDocument, cacheDirectory, password, sourceHash)
 
             if (existingDocumentUri == null) {
-                val result = finalizePending(resolver, parentDocumentUri, pending, displayName)
+                val result = finalizePending(resolver, parentDocumentUri, pendingDocument, displayName)
                 verifyDocument(resolver, result, cacheDirectory, password, sourceHash)
                 committed = true
                 return result
             }
 
             val originalHash = sha256(resolver, existingDocumentUri)
-            backup = createDocument(resolver, parentDocumentUri, backupName)
-            copyDocument(resolver, existingDocumentUri, backup)
-            if (!MessageDigest.isEqual(originalHash, sha256(resolver, backup))) {
-                throw ReplacementException("Die Sicherung des Originals konnte nicht verifiziert werden.", backup)
+            val backupDocument = createDocument(resolver, parentDocumentUri, backupName)
+            backup = backupDocument
+            copyDocument(resolver, existingDocumentUri, backupDocument)
+            if (!MessageDigest.isEqual(originalHash, sha256(resolver, backupDocument))) {
+                throw ReplacementException("Die Sicherung des Originals konnte nicht verifiziert werden.", backupDocument)
             }
 
             if (!DocumentsContract.deleteDocument(resolver, existingDocumentUri)) {
-                throw ReplacementException("Das Original konnte nicht sicher entfernt werden.", backup)
+                throw ReplacementException("Das Original konnte nicht sicher entfernt werden.", backupDocument)
             }
             originalRemoved = true
 
             val result = try {
-                finalizePending(resolver, parentDocumentUri, pending, displayName)
+                finalizePending(resolver, parentDocumentUri, pendingDocument, displayName)
             } catch (failure: Throwable) {
-                restore(resolver, parentDocumentUri, backup, displayName, originalHash)
+                restore(resolver, parentDocumentUri, backupDocument, displayName, originalHash)
                 originalRemoved = false
                 throw ReplacementException("Finalisierung fehlgeschlagen; das Original wurde wiederhergestellt.", cause = failure)
             }
@@ -83,39 +85,40 @@ internal object NfcSafContainerStore {
                 verifyDocument(resolver, result, cacheDirectory, password, sourceHash)
             } catch (failure: Throwable) {
                 deleteQuietly(resolver, result)
-                restore(resolver, parentDocumentUri, backup, displayName, originalHash)
+                restore(resolver, parentDocumentUri, backupDocument, displayName, originalHash)
                 originalRemoved = false
                 throw ReplacementException("Abschlussprüfung fehlgeschlagen; das Original wurde wiederhergestellt.", cause = failure)
             }
 
             committed = true
-            deleteQuietly(resolver, backup)
+            deleteQuietly(resolver, backupDocument)
             backup = null
             return result
         } catch (failure: ReplacementException) {
             throw failure
         } catch (failure: Throwable) {
-            if (originalRemoved && backup != null) {
+            val recovery = backup
+            if (originalRemoved && recovery != null) {
                 try {
-                    val oldHash = sha256(resolver, backup)
-                    restore(resolver, parentDocumentUri, backup, displayName, oldHash)
+                    val oldHash = sha256(resolver, recovery)
+                    restore(resolver, parentDocumentUri, recovery, displayName, oldHash)
                     originalRemoved = false
                 } catch (restoreFailure: Throwable) {
                     throw ReplacementException(
                         "Wiederherstellung fehlgeschlagen. Die Sicherung muss erhalten bleiben.",
-                        backup,
+                        recovery,
                         restoreFailure
                     )
                 }
             }
             throw ReplacementException(
                 "Die NFC-Ersetzung wurde abgebrochen.",
-                if (originalRemoved) backup else null,
+                if (originalRemoved) recovery else null,
                 failure
             )
         } finally {
             pending?.let { deleteQuietly(resolver, it) }
-            if (committed) backup?.let { deleteQuietly(resolver, it) }
+            if (committed || !originalRemoved) backup?.let { deleteQuietly(resolver, it) }
         }
     }
 
