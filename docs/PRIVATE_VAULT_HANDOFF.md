@@ -105,3 +105,15 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - Scheitert Sicherung oder Prüfung, wird abgebrochen und das Original nicht angetastet. Scheitert die Finalisierung nach dem Entfernen, wird aus der Sicherung wiederhergestellt; falls der Provider dies verhindert, bleibt die Sicherung erhalten und der Fehler wird deutlich gemeldet.
 - Provider ohne ausreichende sichere Dokumentoperationen erhalten keinen unsicheren Ersetzungs-Fallback.
 - Dieser SAF-Ablauf ist beschlossen, aber noch nicht implementiert oder getestet.
+
+
+## Android-SAF-Transaktionsschicht – erster Code-Stand
+
+- `NfcSafContainerStore.kt` wurde neu angelegt.
+- Der lokale NFC-Container wird vor dem SAF-Schreibvorgang vollständig geöffnet und alle Datenblöcke werden authentifiziert.
+- SAF-Staging-Dokument wird im gewählten Elternverzeichnis erstellt, beschrieben, zurückgelesen, per SHA-256 mit der Quelle verglichen und erneut als NFC-Container vollständig geprüft.
+- Bei einer Ersetzung wird das bestehende Dokument zunächst in eine separate Sicherung kopiert; die Sicherung wird per SHA-256 geprüft, bevor das Original gelöscht werden darf.
+- Der finale Eintrag wird separat neu angelegt und aus dem Staging-Dokument kopiert; danach folgen erneutes Rücklesen, Hashvergleich und vollständige NFC-Authentifizierung.
+- Bei Fehlern nach dem Entfernen des Originals wird aus der Sicherung wiederhergestellt. Wenn das fehlschlägt, bleibt die Sicherung bestehen und wird über `ReplacementException.recoveryDocument` gemeldet.
+- Staging wird separat gehalten und bei Abschluss bereinigt. Sicherungen werden nur nach erfolgreichem Commit oder sicherem Abbruch mit vorhandenem Original entfernt.
+- Der Code ist noch nicht kompiliert oder getestet. Fake-Provider-Tests und echte SAF-Provider-Prüfungen fehlen. Der Adapter ist noch nicht mit der UI verbunden.
