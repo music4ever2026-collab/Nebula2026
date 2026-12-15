@@ -71,7 +71,8 @@ internal object NebulaDiagnosticLogger {
         "BLUETOOTH" to "Bluetooth",
         "PLAYLIST" to "Playlist-Manager",
         "NETWORK" to "Netzwerk",
-        "BACKUP" to "Backup"
+        "BACKUP" to "Backup",
+        "VAULT" to "Private Vault"
     )
 
     fun localizedModuleLabel(context: Context, key: String): String = when (key) {
@@ -89,6 +90,7 @@ internal object NebulaDiagnosticLogger {
         "PLAYLIST" -> context.getString(R.string.diagnostic_module_playlist)
         "NETWORK" -> context.getString(R.string.diagnostic_module_network)
         "BACKUP" -> context.getString(R.string.diagnostic_module_backup)
+        "VAULT" -> context.getString(R.string.diagnostic_module_vault)
         else -> modules.firstOrNull { it.first == key }?.second ?: key
     }
 
@@ -134,6 +136,7 @@ internal object NebulaDiagnosticLogger {
             value.contains("RADIO") -> "INTERNET_RADIO"
             value.contains("BROWSER") -> "BROWSER"
             value.contains("BLUETOOTH") -> "BLUETOOTH"
+            value.contains("VAULT") -> "VAULT"
             value.contains("BACKUP") -> "BACKUP"
             value.contains("PLAYLIST") -> "PLAYLIST"
             value.contains("NETWORK") -> "NETWORK"
@@ -385,8 +388,8 @@ fun NebulaDiagnosticsScreen(modifier: Modifier = Modifier) {
         }
         HorizontalDivider()
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { logText = NebulaDiagnosticLogger.readLog(context); showLog = true }) { Text(stringResource(R.string.diagnostic_show)) }
-            Button(onClick = { status = if (NebulaDiagnosticLogger.exportLogs(context)) context.getString(R.string.diagnostic_export_done) else context.getString(R.string.diagnostic_export_empty) }) { Text(stringResource(R.string.diagnostic_export)) }
+            Button(onClick = { logText = NebulaDiagnosticLogger.readLog(context); showLog = true }, colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF00A8FF), contentColor = androidx.compose.ui.graphics.Color(0xFF001018))) { Text(stringResource(R.string.diagnostic_show)) }
+            Button(onClick = { status = if (NebulaDiagnosticLogger.exportLogs(context)) context.getString(R.string.diagnostic_export_done) else context.getString(R.string.diagnostic_export_empty) }, colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF00A8FF), contentColor = androidx.compose.ui.graphics.Color(0xFF001018))) { Text(stringResource(R.string.diagnostic_export)) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { NebulaDiagnosticLogger.shareLogs(context) }) { Text(stringResource(R.string.diagnostic_share)) }
