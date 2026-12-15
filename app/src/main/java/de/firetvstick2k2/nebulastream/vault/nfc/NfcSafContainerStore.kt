@@ -123,8 +123,8 @@ internal object NfcSafContainerStore {
     }
 
     private fun finalizePending(resolver: ContentResolver, parent: Uri, pending: Uri, name: String): Uri {
-        val renamed = try { DocumentsContract.renameDocument(resolver, pending, name) } catch (_: Exception) { null }
-        if (renamed != null) return renamed
+        // Always copy into a distinct final document. This keeps the pending URI
+        // valid for deterministic cleanup even on providers that rewrite document IDs.
         val finalDocument = createDocument(resolver, parent, name)
         try {
             copyDocument(resolver, pending, finalDocument)
