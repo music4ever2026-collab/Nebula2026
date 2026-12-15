@@ -441,6 +441,7 @@
     <string name="diagnostic_module_playlist">Playlist-Manager</string>
     <string name="diagnostic_module_network">Netzwerk</string>
     <string name="diagnostic_module_backup">Backup</string>
+    <string name="diagnostic_module_vault">Private Vault</string>
 
     <!-- Private browser localization -->
     <string name="private_pin_prompt">PIN (4–12 Ziffern)</string>
