@@ -639,13 +639,4 @@
     <string name="live_filter_radio">ሬዲዮ</string>
     <string name="tv_live_empty_tv">በዚህ ምርጫ ውስጥ የቲቪ ቻናሎች የሉም።</string>
     <string name="tv_live_empty_radio">በዚህ ምርጫ ውስጥ የሬዲዮ ጣቢያዎች የሉም።</string>
-    <string name="vault_images">ምስሎች</string>
-    <string name="vault_videos">ቪዲዮዎች</string>
-    <string name="vault_files">ፋይሎች</string>
-    <string name="vault_add_files">ፋይሎች ጨምር</string>
-    <string name="vault_add_files_pending">ዋና ፋይሎችን የሚያንቀሳቅስ ደህንነቱ የተጠበቀ ማስገባት በሚቀጥለው ደረጃ ይጨመራል።</string>
-    <string name="vault_empty_images">በተዘጋው ማከማቻ ውስጥ ገና ምስሎች የሉም</string>
-    <string name="vault_empty_videos">በተዘጋው ማከማቻ ውስጥ ገና ቪዲዮዎች የሉም</string>
-    <string name="vault_empty_files">በተዘጋው ማከማቻ ውስጥ ሌሎች ፋይሎች የሉም</string>
-    <string name="vault_session_notice">ይዘቱ የሚፈታው ክፍት ክፍለ ጊዜ ሲኖር ብቻ ነው።</string>
 </resources>

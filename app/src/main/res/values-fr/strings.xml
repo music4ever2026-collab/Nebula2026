@@ -653,13 +653,4 @@
     <string name="live_filter_radio">Radio</string>
     <string name="tv_live_empty_tv">Aucune chaîne TV dans cette sélection.</string>
     <string name="tv_live_empty_radio">Aucune station radio dans cette sélection.</string>
-    <string name="vault_images">Images</string>
-    <string name="vault_videos">Vidéos</string>
-    <string name="vault_files">Fichiers</string>
-    <string name="vault_add_files">Ajouter des fichiers</string>
-    <string name="vault_add_files_pending">L’importation sécurisée avec déplacement des originaux sera ajoutée à l’étape suivante.</string>
-    <string name="vault_empty_images">Aucune image dans ce coffre</string>
-    <string name="vault_empty_videos">Aucune vidéo dans ce coffre</string>
-    <string name="vault_empty_files">Aucun autre fichier dans ce coffre</string>
-    <string name="vault_session_notice">Le contenu est déchiffré uniquement pendant la session ouverte.</string>
 </resources>

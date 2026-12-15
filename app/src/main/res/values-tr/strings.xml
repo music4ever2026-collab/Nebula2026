@@ -653,13 +653,4 @@
     <string name="live_filter_radio">Radyo</string>
     <string name="tv_live_empty_tv">Bu seçimde TV kanalı yok.</string>
     <string name="tv_live_empty_radio">Bu seçimde radyo istasyonu yok.</string>
-    <string name="vault_images">Resimler</string>
-    <string name="vault_videos">Videolar</string>
-    <string name="vault_files">Dosyalar</string>
-    <string name="vault_add_files">Dosya ekle</string>
-    <string name="vault_add_files_pending">Orijinal dosyaları taşıyan güvenli içe aktarma bir sonraki adımda eklenecek.</string>
-    <string name="vault_empty_images">Kasada henüz resim yok</string>
-    <string name="vault_empty_videos">Kasada henüz video yok</string>
-    <string name="vault_empty_files">Kasada henüz başka dosya yok</string>
-    <string name="vault_session_notice">İçerik yalnızca açık oturum sırasında şifre çözülmüş durumdadır.</string>
 </resources>
