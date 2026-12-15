@@ -52,17 +52,21 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 
 - Neue Spezifikation: `docs/NFC_FORMAT_SPEC.md`.
 - Festgehalten sind Zielbild, Abgrenzung zum Explorer, unkomprimierte Speicherung in Version 1, verschlüsselte Metadaten, blockweise authentifizierte Datenverschlüsselung, Absturzsicherheit und Implementierungsphasen.
-- Vorgesehener Kryptografieansatz: Argon2id zur Passwortableitung und AES-256-GCM für Datenblöcke. Parameter, Bibliothek und genaue Bytebelegung sind ausdrücklich noch zu finalisieren.
-- Die Spezifikation ist ein Architekturentwurf, noch keine produktive Implementierung.
+- Kryptografie-Grundbausteine wurden neu angelegt: Argon2id v1.3 (64 MiB, 3 Iterationen, Parallelität 1) und AES-256-GCM (96-Bit-Nonce, 128-Bit-Tag).
+- Implementierung: `vault/nfc/NfcCrypto.kt`; Unit-Testdatei: `vault/nfc/NfcCryptoTest.kt`.
+- Bouncy Castle 1.87 ist als Laufzeitabhängigkeit für Argon2id eingebunden; die Explorer-Archivabhängigkeiten bleiben unverändert.
+- Die Kryptografie-Bausteine sind noch nicht durch einen Build oder Tests verifiziert. Das eigentliche NFC-Dateilayout, Inhaltsverzeichnis und Reader/Writer existieren noch nicht.
+- Die Spezifikation bleibt ein Architekturentwurf, bis das vollständige Format festgelegt ist.
 
 ## Nächste Schritte
 
-1. KDF-Parameter, Bibliotheksversion, Blockformat, Größenlimits und Commit-Verfahren final festlegen.
-2. Eigenständigen Kotlin/JVM-Kern für NFC-Reader/Writer entwickeln.
-3. Unit-Tests von Grund auf ergänzen: Roundtrip, falsches Passwort, manipulierte/trunkierte Daten, ungültige Längen/Pfade und unterbrochene Schreibvorgänge.
-4. Android-SAF/iAdb-Speicheradapter ergänzen.
-5. Erstellungs-/Öffnungsoberfläche integrieren.
-6. Später neutrale äußere Darstellung und Dateisymbol gestalten.
+1. Kryptografie-API nach lokalem Build/Test prüfen und härten.
+2. Binäres NFC-Dateilayout, verschlüsseltes Inhaltsverzeichnis, Block-/Nonce-Regeln, Größenlimits und Commit-Verfahren festlegen.
+3. Eigenständigen Kotlin/JVM-Kern für NFC-Reader/Writer entwickeln.
+4. Unit-Tests von Grund auf ergänzen: Roundtrip, falsches Passwort, manipulierte/trunkierte Daten, ungültige Längen/Pfade und unterbrochene Schreibvorgänge.
+5. Android-SAF/iAdb-Speicheradapter ergänzen.
+6. Erstellungs-/Öffnungsoberfläche integrieren.
+7. Später neutrale äußere Darstellung und Dateisymbol gestalten.
 
 ## Verifizierungsstatus
 
