@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import de.firetvstick2k2.nebulastream.R
+import de.firetvstick2k2.nebulastream.NebulaDiagnosticLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -58,6 +59,7 @@ class VaultAccessActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        NebulaDiagnosticLogger.writeAsync(this, "VAULT", "Vault activity created")
         deviceOrientation = resources.configuration.orientation
         // TEMPORÄR: Screenshots im Private Vault für die visuelle Fehlerdiagnose erlauben.
         // FLAG_SECURE nach Abschluss der gemeinsamen UI-Prüfung wieder aktivieren.
@@ -113,7 +115,21 @@ class VaultAccessActivity : FragmentActivity() {
                 val mediaViewer = screen == VaultScreen.IMAGE || screen == VaultScreen.VIDEO
                 setImmersiveMediaMode(mediaViewer && deviceOrientation == Configuration.ORIENTATION_LANDSCAPE)
             }
-            MaterialTheme {
+            MaterialTheme(colorScheme = darkColorScheme(
+                primary = androidx.compose.ui.graphics.Color(0xFF00A8FF),
+                onPrimary = androidx.compose.ui.graphics.Color(0xFF001018),
+                secondary = androidx.compose.ui.graphics.Color(0xFF69C9FF),
+                onSecondary = androidx.compose.ui.graphics.Color(0xFF001018),
+                background = androidx.compose.ui.graphics.Color(0xFF000000),
+                onBackground = androidx.compose.ui.graphics.Color(0xFFF5F8FC),
+                surface = androidx.compose.ui.graphics.Color(0xFF080B12),
+                onSurface = androidx.compose.ui.graphics.Color(0xFFF5F8FC),
+                surfaceVariant = androidx.compose.ui.graphics.Color(0xFF182433),
+                onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFFB8C7D6),
+                outline = androidx.compose.ui.graphics.Color(0xFF66839A),
+                error = androidx.compose.ui.graphics.Color(0xFFFF6B6B),
+                onError = androidx.compose.ui.graphics.Color(0xFF1A0000)
+            )) {
                 VaultAccessScreen(
                     screen = screen,
                     mode = passwordMode,
@@ -191,6 +207,7 @@ class VaultAccessActivity : FragmentActivity() {
     private fun launchImportPicker(mode: VaultPasswordMode) {
         if (openedVault == null || pendingContainer == null || busy) return
         requestedImportMode = mode
+        NebulaDiagnosticLogger.writeAsync(this, "VAULT", "Import picker requested; mode=" + if (mode == VaultPasswordMode.IMPORT_COPY) "COPY" else "MOVE")
         importFiles.launch(
             Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
@@ -236,6 +253,7 @@ class VaultAccessActivity : FragmentActivity() {
 
         busy = true
         errorMessage = null
+        NebulaDiagnosticLogger.writeAsync(this, "VAULT", "Password flow started; mode=" + passwordMode.name)
         lifecycleScope.launch {
             var transientMount: VaultSafContainerStore.OpenedVault? = null
             try {
@@ -250,6 +268,7 @@ class VaultAccessActivity : FragmentActivity() {
                     )
                 }
                 transientMount = mounted
+                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Container authenticated and opened; fileCount=" + mounted.files.size)
                 if (passwordMode == VaultPasswordMode.IMPORT_COPY || passwordMode == VaultPasswordMode.IMPORT_MOVE) {
                     val candidate = withContext(Dispatchers.IO) {
                         prepareImportCandidate(uri, mounted, password, pendingImportUris)
@@ -281,6 +300,7 @@ class VaultAccessActivity : FragmentActivity() {
                     screen = VaultScreen.OPEN
                 }
             } catch (failure: Exception) {
+                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT", "Password/open/import operation failed; type=" + failure.javaClass.simpleName, "ERROR", failure)
                 transientMount?.sessionDirectory?.deleteRecursively()
                 errorMessage = failure.message ?: getString(R.string.vault_error_open_failed)
             } finally {
@@ -643,14 +663,17 @@ private fun VaultAccessScreen(
                     OutlinedButton(onClick = {
                         selectionMode = !selectionMode
                         selectedNames = emptySet()
-                    }, modifier = Modifier.weight(0.85f)) {
+                    }, modifier = Modifier.fillMaxWidth()) {
                         Text(if (selectionMode) "Abbrechen" else "Auswählen")
                     }
-                    OutlinedButton(onClick = onImportCopy, enabled = !busy, modifier = Modifier.weight(1f)) {
-                        Text("Kopieren")
-                    }
-                    Button(onClick = onImportMove, enabled = !busy, modifier = Modifier.weight(1f)) {
-                        Text("Verschieben")
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(onClick = onImportCopy, enabled = !busy, modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) {
+                            Text("Kopieren")
+                        }
+                        Button(onClick = onImportMove, enabled = !busy, modifier = Modifier.weight(1f)) {
+                            Text("Verschieben")
+                        }
                     }
                 }
                 if (selectionMode && selectedNames.isNotEmpty()) {
