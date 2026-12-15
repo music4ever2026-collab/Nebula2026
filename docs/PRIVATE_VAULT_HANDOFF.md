@@ -39,10 +39,10 @@ Der Tresor ist **eine einzelne, eigenständige und portable verschlüsselte Date
 ## 4. Technischer Ist-Stand
 
 ### Vorhandene Bausteine
-- \`NebulaVaultContainer.kt\` im Main-Source-Set: Prototyp eines einzelnen NFAULT01-Containers. Der komplette ZIP-Inhalt einschließlich Dateinamen wird als AES-256-GCM-Payload verschlüsselt. Passwort-KDF ist aktuell PBKDF2-HMAC-SHA256 mit 310.000 Iterationen. Der Prototyp verwendet lokale \`File\`-Pfade und ist noch keine vollständige SAF-/Personal-Edition-Integration.
-- \`VaultSafContainerStore.kt\` im Main-Source-Set: SAF-Brücke zum Erstellen, Zurücklesen/Prüfen und Öffnen eines Containers. Sie nutzt private temporäre Arbeitsverzeichnisse und extrahiert nach erfolgreicher Authentifizierung in eine Sitzung. Providerverhalten und Fehlerpfade müssen für die gewünschte portable Nutzung überprüft werden.
-- \`VaultAccessActivity.kt\` im Personal-Source-Set: Passwort-Setup/-Unlock, optionale starke Biometrie über Android Keystore/BiometricPrompt, FLAG_SECURE und Schließen des Sitzungsschlüssels beim Verlassen. Die aktuelle Startoberfläche ist noch ein Platzhalter und zählt Dateien in \`noBackupFilesDir/private_vault\`; sie ist nicht mit der portablen Container-API verbunden.
-- \`VaultFileRegistry.kt\` und \`VaultCryptoStore.kt\`: neuere app-interne Registry-/Einzeldatei-Verschlüsselungsgrundlage. Diese Architektur ist **nicht** der gewünschte dauerhafte Speicher des portablen Tresors. Nicht ungeprüft weiterverwenden oder ausbauen. Vor Änderungen Referenzen und Datenfluss prüfen.
+- `NebulaVaultContainer.kt` im Main-Source-Set: Prototyp eines einzelnen NFAULT01-Containers. Der komplette ZIP-Inhalt einschließlich Dateinamen wird als AES-256-GCM-Payload verschlüsselt. Passwort-KDF ist aktuell PBKDF2-HMAC-SHA256 mit 310.000 Iterationen. Der Prototyp verwendet lokale `File`-Pfade und ist noch keine vollständige SAF-/Personal-Edition-Integration.
+- `VaultSafContainerStore.kt` im Main-Source-Set: SAF-Brücke zum Erstellen, Zurücklesen/Prüfen und Öffnen eines Containers. Sie nutzt private temporäre Arbeitsverzeichnisse und extrahiert nach erfolgreicher Authentifizierung in eine Sitzung. Providerverhalten und Fehlerpfade müssen für die gewünschte portable Nutzung überprüft werden.
+- `VaultAccessActivity.kt` im Personal-Source-Set: Passwort-Setup/-Unlock, optionale starke Biometrie über Android Keystore/BiometricPrompt, FLAG_SECURE und Schließen des Sitzungsschlüssels beim Verlassen. Die aktuelle Startoberfläche ist noch ein Platzhalter und zählt Dateien in `noBackupFilesDir/private_vault`; sie ist nicht mit der portablen Container-API verbunden.
+- `VaultFileRegistry.kt` und `VaultCryptoStore.kt`: neuere app-interne Registry-/Einzeldatei-Verschlüsselungsgrundlage. Diese Architektur ist **nicht** der gewünschte dauerhafte Speicher des portablen Tresors. Nicht ungeprüft weiterverwenden oder ausbauen. Vor Änderungen Referenzen und Datenfluss prüfen.
 
 ### Noch nicht umgesetzt
 - Die Personal-Vault-Activity kann noch keinen portablen Container erstellen, auswählen, einbinden oder dismounten.
@@ -54,7 +54,7 @@ Der Tresor ist **eine einzelne, eigenständige und portable verschlüsselte Date
 ## 5. Nächste Arbeitsschritte
 
 1. Aktuellen Branch-HEAD und alle betroffenen Datei-SHAs frisch abrufen.
-2. Referenzen und Datenfluss von \`NebulaVaultContainer\`, \`VaultSafContainerStore\`, \`VaultAccessActivity\`, \`VaultFileRegistry\` und \`VaultCryptoStore\` prüfen.
+2. Referenzen und Datenfluss von `NebulaVaultContainer`, `VaultSafContainerStore`, `VaultAccessActivity`, `VaultFileRegistry` und `VaultCryptoStore` prüfen.
 3. Portable Container-API in der Personal-Vault-Activity integrieren: Erstellen, vorhandene Datei auswählen, Passwortprüfung, Öffnen und Dismount.
 4. Sicherstellen, dass ein Container nach Dismount außerhalb der App verschoben und an einem anderen Ort erneut eingebunden werden kann.
 5. Erst danach transaktionalen Import/MOVE und Export integrieren. Alte Quelldateien niemals vor vollständiger Verifikation löschen.
@@ -63,22 +63,22 @@ Der Tresor ist **eine einzelne, eigenständige und portable verschlüsselte Date
 
 ## 6. Projektregeln
 
-- Ausschließlich auf \`development\` arbeiten.
-- \`main\` niemals ändern, außer der Benutzer sagt ausdrücklich: „Please overwrite Main“.
+- Ausschließlich auf `development` arbeiten.
+- `main` niemals ändern, außer der Benutzer sagt ausdrücklich: „Please overwrite Main“.
 - Vor jeder Dateiänderung aktuellen Branch-HEAD und SHA jeder betroffenen Datei abrufen.
-- Package/Application ID bleibt \`de.firetvstick2k2.nebulastream\`.
+- Package/Application ID bleibt `de.firetvstick2k2.nebulastream`.
 - Lizenzsystem, TSL1, Licence Studio, Product Claim und Topf-Secret-Admin-Activation nicht ändern.
 - Ephemeriden-Engine nicht anfassen.
 - Keine manuellen GitHub Actions oder Builds starten. Reguläre Workflows dürfen durch Pushes ausgelöst werden.
 - Niemals Builds, Tests oder Geräteprüfungen als erfolgreich bezeichnen, ohne das konkrete Ergebnis geprüft zu haben.
 - Bestehende Testdateien und Benutzerdateien nicht automatisch löschen oder überschreiben.
-- \`docs/PRIVATE_VAULT_HANDOFF.md\` nach wesentlichen abgeschlossenen Änderungen knapp und aktuell halten.
+- `docs/PRIVATE_VAULT_HANDOFF.md` nach wesentlichen abgeschlossenen Änderungen knapp und aktuell halten.
 
 ## 7. Maßgebliche aktuelle Dokumentation
 
-- Neustart-Spezifikation: \`docs/PRIVATE_VAULT_RESTART_SPEC.md\`
+- Neustart-Spezifikation: `docs/PRIVATE_VAULT_RESTART_SPEC.md`
 - Diese Übergabe ist die kurze operative Übersicht. Ältere historische Übergabeabschnitte wurden bewusst nicht übernommen, damit widersprüchliche, überholte Architekturentscheidungen nicht weiter als Arbeitsanweisung dienen.
 
 ## Start im nächsten Chat
 
-Zuerst den aktuellen Stand von \`development\` samt HEAD-SHA prüfen und diese Übergabe sowie \`docs/PRIVATE_VAULT_RESTART_SPEC.md\` lesen. Danach die portable Containerintegration in der Personal-Vault-Activity umsetzen. Vorhandene gültige Container und Quelldateien unangetastet lassen, bis die neue Funktion vollständig verifiziert ist.
+Zuerst den aktuellen Stand von `development` samt HEAD-SHA prüfen und diese Übergabe sowie `docs/PRIVATE_VAULT_RESTART_SPEC.md` lesen. Danach die portable Containerintegration in der Personal-Vault-Activity umsetzen. Vorhandene gültige Container und Quelldateien unangetastet lassen, bis die neue Funktion vollständig verifiziert ist.
