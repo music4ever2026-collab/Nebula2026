@@ -650,4 +650,15 @@
     <string name="vault_dismount">Хьажамаш тӀехь дӀакъаста</string>
     <string name="vault_set_container_password">ХӀокху хьажамашан файлан пароль билгалде.</string>
     <string name="vault_cancel">Йухавала</string>
+    <string name="vault_portable_description">Къайла дешарца дешаран файл санна шифрйина хьажамаш хьалха. ДӀакъастош, файлан менеджерца аьтто бина йиш ю.</string>
+    <string name="vault_create_container">Керла хьажамаш кхолла</string>
+    <string name="vault_mount_container">Хьалха йолу хьажамаш дӀайаьккха</string>
+    <string name="vault_error_invalid_location">Юкъарачу хьажамашкахь дикачу хьажамашан файлайа хьажа.</string>
+    <string name="vault_error_open_failed">Хьажамаш дӀайаьккха ца йиш ю. Файл а, пароль а талла.</string>
+    <string name="vault_mounted_count">Хьажамаш дӀайаьккха · %1$d файл</string>
+    <string name="vault_empty_container">Хьажамаш чохь хӀумма а дац.</string>
+    <string name="vault_dismount_hint">ДӀакъастош сессин йоьхна. ТӀаккха хьажамашан файл йоьхна йиш ю.</string>
+    <string name="vault_dismount">Хьажамаш тӀехь дӀакъаста</string>
+    <string name="vault_set_container_password">ХӀокху хьажамашан файлан пароль билгалде.</string>
+    <string name="vault_cancel">Йухавала</string>
 </resources>
