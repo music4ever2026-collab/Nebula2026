@@ -142,6 +142,12 @@ class VaultAccessActivity : FragmentActivity() {
         screen = VaultScreen.PASSWORD
     }
 
+    private fun launchImportPicker(mode: VaultPasswordMode) {
+        if (openedVault == null || pendingContainer == null || busy) return
+        requestedImportMode = mode
+        importFiles.launch(arrayOf("*/*"))
+    }
+
     private fun beginVersionPasswordFlow() {
         if (openedVault == null || pendingContainer == null || busy) return
         passwordMode = VaultPasswordMode.UPDATE
@@ -185,7 +191,23 @@ class VaultAccessActivity : FragmentActivity() {
                         contentResolver, uri, File(cacheDir, "vault_sessions"), password
                     )
                 }
-                if (activityStopped || isFinishing || isDestroyed) {
+                if (passwordMode == VaultPasswordMode.IMPORT_COPY || passwordMode == VaultPasswordMode.IMPORT_MOVE) {
+                    val candidate = withContext(Dispatchers.IO) {
+                        prepareImportCandidate(uri, mounted, password, pendingImportUris)
+                    }
+                    if (activityStopped || isFinishing || isDestroyed) {
+                        candidate.delete()
+                        mounted.sessionDirectory.deleteRecursively()
+                    } else {
+                        pendingVersionStage = candidate
+                        pendingVersionOriginal = uri
+                        pendingMoveSources = if (passwordMode == VaultPasswordMode.IMPORT_MOVE) pendingImportUris else emptyList()
+                        clearMountedVault()
+                        pendingImportUris = emptyList()
+                        screen = VaultScreen.HOME
+                        createVersionDocument.launch("NEBULA-Privat-neu.nfault")
+                    }
+                } else if (activityStopped || isFinishing || isDestroyed) {
                     mounted.sessionDirectory.deleteRecursively()
                 } else {
                     clearMountedVault()
@@ -200,6 +222,80 @@ class VaultAccessActivity : FragmentActivity() {
                 confirmation.fill('\u0000')
                 busy = false
             }
+        }
+    }
+
+    private fun prepareImportCandidate(
+        original: Uri,
+        mounted: VaultSafContainerStore.OpenedVault,
+        password: CharArray,
+        sourceUris: List<Uri>
+    ): File {
+        require(sourceUris.isNotEmpty()) { "Bitte wähle mindestens eine Datei aus." }
+        val importDirectory = File(cacheDir, "vault_import_stage")
+        require(importDirectory.isDirectory || importDirectory.mkdirs()) { "Import-Zwischenspeicher nicht verfügbar." }
+        importDirectory.listFiles()?.forEach { it.delete() }
+        val imported = mutableListOf<File>()
+        val categories = mounted.files.associate { it.name to it.category }.toMutableMap()
+        val knownNames = mounted.files.map { it.name }.toMutableSet()
+        var totalBytes = mounted.files.sumOf { it.size }
+
+        try {
+            sourceUris.forEachIndexed { index, uri ->
+                require(uri.scheme == "content") { "Ungültige Quelldatei." }
+                val displayName = contentResolver.query(
+                    uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                } ?: uri.lastPathSegment?.substringAfterLast('/') ?: "Import-$index"
+                require(displayName.isNotBlank() && displayName == File(displayName).name &&
+                    !displayName.contains('/') && !displayName.contains('\\') &&
+                    !displayName.contains('\u0000') && displayName != "." && displayName != "..") {
+                    "Ungültiger Dateiname: $displayName"
+                }
+                require(displayName != ".nebula-vault-categories-v1") { "Reservierter Dateiname." }
+                require(knownNames.add(displayName)) {
+                    "Die Datei '$displayName' existiert bereits im Tresor. Bitte benenne eine der Dateien vorher um."
+                }
+                val target = File(importDirectory, displayName)
+                val mime = contentResolver.getType(uri) ?: "application/octet-stream"
+                contentResolver.openInputStream(uri)?.use { input ->
+                    FileOutputStream(target, false).use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        try {
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                require(count.toLong() <= NebulaVaultContainer.MAX_CONTAINER_BYTES - totalBytes) {
+                                    "Der Inhalt überschreitet die 10-GiB-Grenze des Tresors."
+                                }
+                                output.write(buffer, 0, count)
+                                totalBytes += count
+                            }
+                            output.fd.sync()
+                        } finally {
+                            buffer.fill(0)
+                        }
+                    }
+                } ?: throw IllegalStateException("Quelldatei kann nicht gelesen werden: $displayName")
+                imported += target
+                categories[displayName] = when {
+                    mime.startsWith("image/") -> "images"
+                    mime.startsWith("video/") -> "videos"
+                    else -> "files"
+                }
+            }
+
+            return VaultSafContainerStore.prepareNewVersionStage(
+                resolver = contentResolver,
+                original = original,
+                privateCacheDirectory = File(cacheDir, "vault_sessions"),
+                password = password,
+                sourceFiles = mounted.files.map { it.file } + imported,
+                categories = categories
+            )
+        } finally {
+            importDirectory.deleteRecursively()
         }
     }
 
@@ -275,17 +371,53 @@ class VaultAccessActivity : FragmentActivity() {
                         contentResolver, original, destination, candidate
                     )
                 }
-                errorMessage = "Die neue Tresor-Version wurde gespeichert und bytegenau geprüft. Der ursprüngliche Tresor wurde nicht verändert. Beide Dateien bleiben erhalten; bitte entscheide selbst, welche du künftig verwendest."
+                val moveSources = pendingMoveSources
+                val deletedCount = if (moveSources.isNotEmpty()) {
+                    withContext(Dispatchers.IO) { deleteImportedSources(moveSources) }
+                } else 0
+                errorMessage = if (moveSources.isEmpty()) {
+                    "Kopie erfolgreich: Die neue Tresor-Datei wurde gespeichert und bytegenau geprüft. Die Originaldateien bleiben unverändert. Bitte binde anschließend 'NEBULA-Privat-neu.nfault' ein, um den Inhalt zu kontrollieren."
+                } else {
+                    val remaining = moveSources.size - deletedCount
+                    "Tresor-Version gespeichert und geprüft. $deletedCount von ${moveSources.size} Quelldateien wurden anschließend verschoben. " +
+                        if (remaining > 0) "$remaining Quelldatei(en) blieben erhalten, weil Android das Löschen nicht freigegeben hat. " +
+                        "Binde nun 'NEBULA-Privat-neu.nfault' ein."
+                        else "Alle ausgewählten Originaldateien wurden gelöscht. Binde nun 'NEBULA-Privat-neu.nfault' ein."
+                }
             } catch (failure: Exception) {
                 errorMessage = failure.message ?: "Die neue Tresor-Version konnte nicht sicher gespeichert werden. Der ursprüngliche Tresor blieb erhalten."
             } finally {
                 candidate.delete()
                 pendingVersionStage = null
                 pendingVersionOriginal = null
+                pendingMoveSources = emptyList()
                 busy = false
                 screen = VaultScreen.HOME
             }
         }
+    }
+
+    private fun deleteImportedSources(sources: List<Uri>): Int {
+        var deleted = 0
+        sources.forEach { uri ->
+            val canDelete = runCatching {
+                if (!DocumentsContract.isDocumentUri(this, uri)) return@runCatching false
+                contentResolver.query(
+                    uri, arrayOf(DocumentsContract.Document.COLUMN_FLAGS), null, null, null
+                )?.use { cursor ->
+                    if (!cursor.moveToFirst()) false
+                    else {
+                        val index = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_FLAGS)
+                        index >= 0 &&
+                            (cursor.getLong(index) and DocumentsContract.Document.FLAG_SUPPORTS_DELETE.toLong()) != 0L
+                    }
+                } ?: false
+            }.getOrDefault(false)
+            if (canDelete && runCatching {
+                DocumentsContract.deleteDocument(contentResolver, uri)
+            }.getOrDefault(false)) deleted++
+        }
+        return deleted
     }
 
     private fun setImmersiveMediaMode(enabled: Boolean) {
