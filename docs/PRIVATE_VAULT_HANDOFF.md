@@ -176,3 +176,11 @@ Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passw
 - Ursache: `deviceOrientation` las `resources.configuration.orientation` bereits im Activity-Property-Initializer (VaultAccessActivity.kt, zuvor Zeile 37), bevor Android den Activity-Context angehängt hatte. Das führte zu einer NullPointerException in `ContextWrapper.getResources()`.
 - Korrektur: Property startet mit `Configuration.ORIENTATION_UNDEFINED`; der tatsächliche Orientierungswert wird unmittelbar nach `super.onCreate(savedInstanceState)` ausgelesen.
 - Damit sollte der Tresor-Start nicht mehr an dieser Initialisierungs-NPE scheitern. Ein erfolgreicher Workflow und Gerätetest stehen noch aus.
+
+
+## 17. Temporärer Screenshotmodus für die UI-Diagnose
+
+- Der Activity-weite `FLAG_SECURE`-Schutz wurde vorübergehend aus `VaultAccessActivity` entfernt, damit der Nutzer Screenshots der Vault-Oberfläche, Dialoge und Darstellungsfehler zur Diagnose teilen kann.
+- Die Änderung betrifft ausschließlich die Private-Vault-Activity; der globale NEBULA-Screenshotschutz wird nicht verändert.
+- Diese Freigabe ist ausdrücklich temporär. Nach Abschluss der visuellen Prüfung `FLAG_SECURE` in `VaultAccessActivity.onCreate()` wieder aktivieren und den Geräteschutz erneut prüfen.
+- Bis zur Wiederherstellung des Schutzes können Inhalte des geöffneten Tresors über Android-Screenshot-/Aufnahmefunktionen erfasst werden. Daher nur für die vereinbarte Diagnosephase verwenden.
