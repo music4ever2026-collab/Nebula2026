@@ -50,7 +50,8 @@ class VaultAccessActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         deviceOrientation = resources.configuration.orientation
-        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        // TEMPORÄR: Screenshots im Private Vault für die visuelle Fehlerdiagnose erlauben.
+        // FLAG_SECURE nach Abschluss der gemeinsamen UI-Prüfung wieder aktivieren.
         if (!de.firetvstick2k2.nebulastream.BuildConfig.PERSONAL_EDITION) {
             finish()
             return
