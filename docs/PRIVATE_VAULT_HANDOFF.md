@@ -97,9 +97,10 @@ Zuerst den aktuellen Stand von `development` samt HEAD-SHA prüfen und diese Üb
 
 ### Noch ausdrücklich nicht fertig
 - Im geöffneten Tresor werden aktuell nur Dateinamen/Kategorien/Größen angezeigt. Import, MOVE, Export, Datei löschen, Bild-/Videobetrachter und echte Inhaltsbearbeitung sind noch nicht integriert.
-- Das Schreiben/Aktualisieren eines bereits bestehenden SAF-Containers ist noch nicht umgesetzt. Das ist kritisch, bevor Import/MOVE freigegeben wird.
+- Ein erster nicht-destruktiver Schreibbaustein wurde ergänzt: `createNewVersionAndVerify(...)` schreibt eine aktualisierte Version ausschließlich in ein separates SAF-Dokument. Die Original-URI wird nur lesend geöffnet und niemals an `openOutputStream` übergeben. Quell- und Ziel-URI sowie bei gleichem Provider die Document-IDs werden auf Verschiedenheit geprüft. Die neue Datei wird zurückgelesen, byteweise per SHA-256 verglichen und AES-GCM-authentifiziert. Bei Fehlern darf nur das neu angelegte Zieldokument bereinigt werden.
+- Dieser Baustein ist noch nicht in die Activity eingebunden und wurde noch nicht auf realen SAF-Providern/Geräten geprüft. Die Erzeugung einer neuen Version über einen frischen `ACTION_CREATE_DOCUMENT`-Vorgang und die spätere Benutzerentscheidung zum Ersetzen der alten Datei fehlen noch. Import/MOVE bleibt deshalb weiterhin gesperrt.
 - SAF-Provider-Kompatibilität, Erstellen im gewünschten Startordner, Geräteverhalten und tatsächliches Verschieben/erneutes Einbinden wurden noch nicht auf Gerät geprüft.
 - Kein Build/Test wurde manuell gestartet; es gibt daher keine neue Build- oder Testaussage.
 
 ### Nächster konkreter Schritt
-Vor dem Import/MOVE zuerst eine sichere Container-Update-Strategie entwickeln, die den bisherigen gültigen Container bei Abbruch/Providerfehler niemals zerstört. Danach leere und gefüllte Container, falsches Passwort, Dismount, Verschieben und erneutes Einbinden prüfen.
+Den neuen `createNewVersionAndVerify`-Baustein in die Activity integrieren: aktualisierte Version unter neuem Namen via frischem SAF-CreateDocument anlegen, read-back/SHA-256/AES-GCM prüfen und erst danach beide Versionen dem Benutzer anzeigen. Original niemals automatisch überschreiben oder löschen. Anschließend Provider-/Gerätetests durchführen. Erst danach transaktionalen Import/MOVE freigeben.
