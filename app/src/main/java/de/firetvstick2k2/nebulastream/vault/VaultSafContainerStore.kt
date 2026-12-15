@@ -94,6 +94,144 @@ object VaultSafContainerStore {
     }
 
     /**
+     * Builds and authenticates a complete encrypted candidate before the Android
+     * document picker is opened. The returned file contains ciphertext only, so the
+     * mounted plaintext session can be destroyed while the user chooses a destination.
+     * Caller owns and must delete the returned temporary file.
+     */
+    @Throws(IOException::class)
+    fun prepareNewVersionStage(
+        resolver: ContentResolver,
+        original: Uri,
+        privateCacheDirectory: File,
+        password: CharArray,
+        sourceFiles: List<File>,
+        categories: Map<String, String> = emptyMap()
+    ): File {
+        require(original.scheme == ContentResolver.SCHEME_CONTENT) { "A SAF source URI is required" }
+        require(password.isNotEmpty()) { "Password must not be empty" }
+        require(privateCacheDirectory.isDirectory || privateCacheDirectory.mkdirs()) {
+            "Private staging directory is unavailable"
+        }
+
+        val snapshot = File.createTempFile("vault-original-", ".snapshot", privateCacheDirectory)
+        val manifestDirectory = File.createTempFile("vault-category-", ".work", privateCacheDirectory)
+        val candidate = File.createTempFile("vault-version-", ".nfault", privateCacheDirectory)
+        try {
+            require(manifestDirectory.delete() && manifestDirectory.mkdirs()) {
+                "Cannot prepare Vault category metadata"
+            }
+            val input = resolver.openInputStream(original)
+                ?: throw IOException("The original Vault cannot be read")
+            input.use { source ->
+                FileOutputStream(snapshot, false).use { target ->
+                    copyLimitedStream(source, target, NebulaVaultContainer.MAX_CONTAINER_BYTES)
+                    target.fd.sync()
+                }
+            }
+            NebulaVaultContainer.verify(snapshot, password)
+
+            require(sourceFiles.none { it.name == CATEGORY_MANIFEST }) {
+                "Reserved Vault metadata filename is not allowed"
+            }
+            require(categories.values.all { it in VALID_CATEGORIES }) { "Unknown Vault category" }
+            val manifest = File(manifestDirectory, CATEGORY_MANIFEST)
+            val encodedManifest = sourceFiles.mapNotNull { file ->
+                val category = categories[file.name] ?: return@mapNotNull null
+                val encodedName = android.util.Base64.encodeToString(
+                    file.name.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP
+                )
+                "$encodedName\\t$category"
+            }
+            manifest.writeText(encodedManifest.joinToString("\\n"), Charsets.UTF_8)
+
+            require(candidate.delete()) { "Cannot prepare encrypted candidate" }
+            NebulaVaultContainer.create(candidate, sourceFiles + manifest, password)
+            NebulaVaultContainer.verify(candidate, password)
+            return candidate
+        } catch (failure: Throwable) {
+            candidate.delete()
+            throw failure
+        } finally {
+            snapshot.delete()
+            manifestDirectory.deleteRecursively()
+        }
+    }
+
+    /**
+     * Publishes an already-authenticated ciphertext candidate to a new SAF document.
+     * Destination read-back must be byte-identical to the candidate. The original is
+     * only opened for reading and is never passed to an output API.
+     */
+    @Throws(IOException::class)
+    fun writePreparedVersionAndVerify(
+        resolver: ContentResolver,
+        original: Uri,
+        destination: Uri,
+        candidate: File
+    ) {
+        require(original.scheme == ContentResolver.SCHEME_CONTENT) { "A SAF source URI is required" }
+        require(destination.scheme == ContentResolver.SCHEME_CONTENT) { "A SAF destination URI is required" }
+        requireDifferentDocuments(original, destination)
+        require(candidate.isFile && candidate.length() in 58L..NebulaVaultContainer.MAX_CONTAINER_BYTES) {
+            "Prepared Vault version is missing or invalid"
+        }
+
+        // Reconfirm the original is still readable immediately before publishing.
+        resolver.openInputStream(original)?.use { input ->
+            if (input.read() < 0) throw IOException("The original Vault is empty or unreadable")
+        } ?: throw IOException("The original Vault cannot be read")
+
+        val readBack = File.createTempFile("vault-readback-", ".stage", candidate.parentFile)
+        var destinationWriteStarted = false
+        try {
+            val output = resolver.openOutputStream(destination, "wt")
+                ?: throw IOException("The selected storage provider cannot write this document")
+            destinationWriteStarted = true
+            output.use { target ->
+                FileInputStream(candidate).use { input -> input.copyTo(target, BUFFER_SIZE) }
+                target.flush()
+            }
+
+            val input = resolver.openInputStream(destination)
+                ?: throw IOException("The selected storage provider cannot read the created document")
+            input.use { source ->
+                FileOutputStream(readBack, false).use { target ->
+                    copyLimitedStream(source, target, NebulaVaultContainer.MAX_CONTAINER_BYTES)
+                    target.fd.sync()
+                }
+            }
+            require(candidate.length() == readBack.length() &&
+                sha256(candidate).contentEquals(sha256(readBack))) {
+                "Storage read-back verification failed"
+            }
+        } catch (failure: Throwable) {
+            if (destinationWriteStarted) {
+                try { DocumentsContract.deleteDocument(resolver, destination) } catch (_: Exception) { }
+            }
+            throw failure
+        } finally {
+            readBack.delete()
+        }
+    }
+
+    private fun copyLimitedStream(input: java.io.InputStream, output: java.io.OutputStream, limit: Long) {
+        val buffer = ByteArray(BUFFER_SIZE)
+        var total = 0L
+        try {
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                require(count.toLong() <= limit - total) { "Vault exceeds the 10 GiB limit" }
+                output.write(buffer, 0, count)
+                total += count
+            }
+        } finally {
+            buffer.fill(0)
+        }
+    }
+
+    /**
      * Fail closed when source and destination resolve to the same SAF document.
      * For the same provider, document IDs are compared as well as URI strings.
      */
