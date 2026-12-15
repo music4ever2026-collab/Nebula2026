@@ -55,13 +55,17 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - Kryptografie-Grundbausteine wurden neu angelegt: Argon2id v1.3 (64 MiB, 3 Iterationen, Parallelität 1) und AES-256-GCM (96-Bit-Nonce, 128-Bit-Tag).
 - Implementierung: `vault/nfc/NfcCrypto.kt`; Unit-Testdatei: `vault/nfc/NfcCryptoTest.kt`.
 - Bouncy Castle 1.87 ist als Laufzeitabhängigkeit für Argon2id eingebunden; die Explorer-Archivabhängigkeiten bleiben unverändert.
-- Die Kryptografie-Bausteine sind noch nicht durch einen Build oder Tests verifiziert. Das eigentliche NFC-Dateilayout, Inhaltsverzeichnis und Reader/Writer existieren noch nicht.
+- Die Kryptografie-Bausteine sind noch nicht durch einen Build oder Tests verifiziert.
+- Das Version-1-Binärlayout wurde nun spezifiziert: fester Header, blockweise verschlüsselte Nutzdaten, authentifiziert verschlüsseltes Inhaltsverzeichnis und Footer mit Manifest-Offset/Länge.
+- Blockgröße: maximal 1 MiB; Dateiinhalte werden unkomprimiert gespeichert.
+- Schreibmodell: vollständige temporäre Neuschreibung und atomare Ersetzung, sofern der Provider dies unterstützt; kein unsicheres In-Place-Update.
+- Der Reader/Writer ist noch nicht implementiert.
 - Die Spezifikation bleibt ein Architekturentwurf, bis das vollständige Format festgelegt ist.
 
 ## Nächste Schritte
 
 1. Kryptografie-API nach lokalem Build/Test prüfen und härten.
-2. Binäres NFC-Dateilayout, verschlüsseltes Inhaltsverzeichnis, Block-/Nonce-Regeln, Größenlimits und Commit-Verfahren festlegen.
+2. Maximale Containergröße, Eintrags-/Pfadlimits und finale Bibliotheks-/Runtime-Kompatibilität festlegen.
 3. Eigenständigen Kotlin/JVM-Kern für NFC-Reader/Writer entwickeln.
 4. Unit-Tests von Grund auf ergänzen: Roundtrip, falsches Passwort, manipulierte/trunkierte Daten, ungültige Längen/Pfade und unterbrochene Schreibvorgänge.
 5. Android-SAF/iAdb-Speicheradapter ergänzen.
