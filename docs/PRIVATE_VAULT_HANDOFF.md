@@ -184,3 +184,16 @@ Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passw
 - Die Änderung betrifft ausschließlich die Private-Vault-Activity; der globale NEBULA-Screenshotschutz wird nicht verändert.
 - Diese Freigabe ist ausdrücklich temporär. Nach Abschluss der visuellen Prüfung `FLAG_SECURE` in `VaultAccessActivity.onCreate()` wieder aktivieren und den Geräteschutz erneut prüfen.
 - Bis zur Wiederherstellung des Schutzes können Inhalte des geöffneten Tresors über Android-Screenshot-/Aufnahmefunktionen erfasst werden. Daher nur für die vereinbarte Diagnosephase verwenden.
+
+## 18. Importaktionen – Kopieren und Verschieben
+
+- In der geöffneten Tresoransicht gibt es jetzt zwei getrennte Aktionen: „Kopieren“ und „Verschieben“. Beide öffnen die Android-Dateiauswahl für mehrere Dateien.
+- Nach Rückkehr aus der externen Dateiauswahl wird das aktuelle Tresor-Passwort erneut abgefragt. Hintergrund: Die Activity dismountet den entschlüsselten Sitzungsspeicher weiterhin konsequent in `onStop()`; während des Systemdialogs bleibt keine Klartext-Sitzung geöffnet.
+- Die ausgewählten Quellen werden zunächst in einen privaten temporären Importordner gestreamt. Dateinamen werden geprüft; doppelte Namen gegenüber dem vorhandenen Tresor oder innerhalb der Auswahl werden abgelehnt, statt Dateien zu überschreiben. Kategorien werden anhand des MIME-Typs als Bilder, Videos oder Dateien zugeordnet.
+- Anschließend wird eine vollständige neue Container-Version aus dem bisherigen Tresorinhalt und den ausgewählten Importdateien erstellt und lokal authentifiziert. Die entschlüsselte Sitzung und der temporäre Importordner werden vor dem Ziel-Dateidialog entfernt.
+- Die neue Version wird ausschließlich in ein separates SAF-Dokument geschrieben und anschließend bytegenau zurückgelesen und mit dem authentifizierten Kandidaten verglichen. Der bisherige Tresor bleibt unverändert. Nach dem Speichern muss der Benutzer die neu angelegte Datei „NEBULA-Privat-neu.nfault“ zum Prüfen erneut einbinden.
+- Bei „Kopieren“ bleiben die Quelldateien unverändert.
+- Bei „Verschieben“ wird die Quelle erst nach erfolgreichem Schreiben und Read-back-Vergleich gelöscht. Vor dem Löschversuch wird geprüft, ob der SAF-Dokumentanbieter `FLAG_SUPPORTS_DELETE` meldet. Nicht löschbare oder fehlgeschlagene Quellen bleiben erhalten; die Erfolgsmeldung nennt die Zahl der tatsächlich gelöschten Quelldateien.
+- Abbruch der Zielauswahl oder ein Fehler vor erfolgreicher Veröffentlichung löscht keine Quelldateien. Es wird nur der temporäre Kandidat bereinigt, soweit möglich.
+- Noch nicht auf Gerät/SAF-Providern getestet. Insbesondere müssen Kopier-Test mit Dismount/App-Neustart/Remount und danach ein separater MOVE-Test mit Prüfung des Quellordners durchgeführt werden.
+- Es wurde kein Build, Testlauf und keine GitHub Action manuell gestartet. Kompilierung und Geräteverhalten sind daher ausdrücklich unbestätigt.
