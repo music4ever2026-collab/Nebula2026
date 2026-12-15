@@ -3,7 +3,7 @@
 Stand: 15.12.2026
 Repository: music4ever2026-collab/Nebula2026
 Arbeitsbranch: development
-Branch-HEAD vor dieser Übergabe: 994c3da70f86fb167011e434c069bd248a27c8ca
+Branch-HEAD vor dieser Übergabe: 79cba8eb636f0192ebfee162146131fe6f1b6a7b
 
 ## 1. Verbindliche Produktentscheidung
 
@@ -41,21 +41,21 @@ Der Tresor ist **eine einzelne, eigenständige und portable verschlüsselte Date
 ### Vorhandene Bausteine
 - `NebulaVaultContainer.kt` im Main-Source-Set: Prototyp eines einzelnen NFAULT01-Containers. Der komplette ZIP-Inhalt einschließlich Dateinamen wird als AES-256-GCM-Payload verschlüsselt. Passwort-KDF ist aktuell PBKDF2-HMAC-SHA256 mit 310.000 Iterationen. Der Prototyp verwendet lokale `File`-Pfade und ist noch keine vollständige SAF-/Personal-Edition-Integration.
 - `VaultSafContainerStore.kt` im Main-Source-Set: SAF-Brücke zum Erstellen, Zurücklesen/Prüfen und Öffnen eines Containers. Sie nutzt private temporäre Arbeitsverzeichnisse und extrahiert nach erfolgreicher Authentifizierung in eine Sitzung. Providerverhalten und Fehlerpfade müssen für die gewünschte portable Nutzung überprüft werden.
-- `VaultAccessActivity.kt` im Personal-Source-Set: portabler SAF-Einstieg zum Erstellen und Öffnen einer Containerdatei, Passwort-Setup/-Unlock, Anzeige der extrahierten Dateiliste, FLAG_SECURE und Dismount-/Lifecycle-Bereinigung. Die Activity bietet noch keine Inhaltsbearbeitung.
+- `VaultAccessActivity.kt` im Personal-Source-Set: portabler SAF-Einstieg zum Erstellen/Öffnen, Passwort-Setup/-Unlock, Dateiliste, Dismount-/Lifecycle-Bereinigung und jetzt auch einen Ablauf zum Erstellen einer geprüften neuen Tresor-Version. Normale Inhaltsbearbeitung, Import/MOVE und Export fehlen weiterhin.
 - `VaultFileRegistry.kt` und `VaultCryptoStore.kt`: neuere app-interne Registry-/Einzeldatei-Verschlüsselungsgrundlage. Diese Architektur ist **nicht** der gewünschte dauerhafte Speicher des portablen Tresors. Nicht ungeprüft weiterverwenden oder ausbauen. Vor Änderungen Referenzen und Datenfluss prüfen.
 
 ### Noch nicht umgesetzt
-- Die Activity kann Container erstellen, auswählen, einbinden und dismounten; die vollständige Geräte-/Providerstrecke einschließlich Verschieben und erneutem Einbinden ist aber noch nicht nachgewiesen.
+- Die Activity kann Container erstellen, auswählen, einbinden, dismounten und eine neue Version über einen separaten SAF-Zieldialog vorbereiten/speichern. Die vollständige Geräte-/Providerstrecke einschließlich Verschieben und erneutem Einbinden ist noch nicht nachgewiesen.
 - Die Explorer-Speicherplätze sind noch nicht als reine Container-Verknüpfungen integriert.
 - Der Import-/MOVE- und Export-Ablauf ist noch nicht an die neue portable Architektur angeschlossen.
 - Die gesamte Strecke Erstellen → Öffnen → Dismount → Verschieben → erneutes Einbinden ist noch nicht als zusammenhängende Funktion nachgewiesen.
-- Run #1030 wurde vom Benutzer als grün bestätigt. Für die heute ergänzte Authentifizierungs-Härtung liegt noch kein neuer Build-/Testnachweis vor.
+- Run #1030 wurde vom Benutzer als grün bestätigt. Die nachfolgenden Änderungen zur Original-Authentifizierung und Versionsintegration wurden noch nicht gebaut oder auf Gerät/SAF-Providern getestet.
 
 ## 5. Nächste Arbeitsschritte
 
 1. Aktuellen Branch-HEAD und alle betroffenen Datei-SHAs frisch abrufen.
 2. Referenzen und Datenfluss von `NebulaVaultContainer`, `VaultSafContainerStore`, `VaultAccessActivity`, `VaultFileRegistry` und `VaultCryptoStore` prüfen.
-3. Portable Container-API in der Personal-Vault-Activity integrieren: Erstellen, vorhandene Datei auswählen, Passwortprüfung, Öffnen und Dismount.
+3. Portable Container-API in der Personal-Vault-Activity integrieren: Erstellen, vorhandene Datei auswählen, Passwortprüfung, Öffnen, Dismount und sichere Erstellung einer neuen Version.
 4. Sicherstellen, dass ein Container nach Dismount außerhalb der App verschoben und an einem anderen Ort erneut eingebunden werden kann.
 5. Erst danach transaktionalen Import/MOVE und Export integrieren. Alte Quelldateien niemals vor vollständiger Verifikation löschen.
 6. Fehlerfälle, Abbruch, falsches Passwort, beschädigten Container, Größenlimit, Providerwechsel und Dismount-Lifecycle prüfen.
@@ -97,10 +97,15 @@ Zuerst den aktuellen Stand von `development` samt HEAD-SHA prüfen und diese Üb
 
 ### Noch ausdrücklich nicht fertig
 - Im geöffneten Tresor werden aktuell nur Dateinamen/Kategorien/Größen angezeigt. Import, MOVE, Export, Datei löschen, Bild-/Videobetrachter und echte Inhaltsbearbeitung sind noch nicht integriert.
-- Ein erster nicht-destruktiver Schreibbaustein wurde ergänzt: `createNewVersionAndVerify(...)` schreibt eine aktualisierte Version ausschließlich in ein separates SAF-Dokument. Die Original-URI wird nur lesend geöffnet und niemals an `openOutputStream` übergeben. Quell- und Ziel-URI sowie bei gleichem Provider die Document-IDs werden auf Verschiedenheit geprüft. Die neue Datei wird zurückgelesen, byteweise per SHA-256 verglichen und AES-GCM-authentifiziert. Bei Fehlern darf nur das neu angelegte Zieldokument bereinigt werden.
-- Dieser Baustein ist noch nicht in die Activity eingebunden und wurde noch nicht auf realen SAF-Providern/Geräten geprüft. Die zusätzliche Original-Authentifizierung wurde am 15.12.2026 ergänzt. Die Erzeugung einer neuen Version über einen frischen `ACTION_CREATE_DOCUMENT`-Vorgang und die spätere Benutzerentscheidung zum Ersetzen der alten Datei fehlen noch. Import/MOVE bleibt deshalb weiterhin gesperrt.
+- Ein nicht-destruktiver Versionsablauf ist jetzt in die Activity eingebunden. Der Benutzer öffnet den Tresor, wählt „Neue Tresor-Version speichern“ und bestätigt erneut das aktuelle Passwort.
+- prepareNewVersionStage(...) erstellt zunächst eine vollständige private Momentaufnahme des Originals und authentifiziert sie mit AES-GCM. Anschließend wird aus sämtlichen aktuellen Sitzungsdateien samt Kategorie-Metadaten eine neue verschlüsselte Kandidatendatei erstellt und ebenfalls authentifiziert.
+- Erst nach erfolgreicher Vorbereitung wird die entschlüsselte Sitzung geschlossen und der Android-CreateDocument-Dialog geöffnet. Während der Dateiauswahl bleibt nur die verschlüsselte Kandidatendatei im privaten Cache; das Passwort wird gelöscht. Damit führt das Verlassen/Minimieren während des Dateidialogs nicht zu einer offen gehaltenen entschlüsselten Sitzung.
+- writePreparedVersionAndVerify(...) schreibt den Kandidaten ausschließlich in ein separates SAF-Dokument. Die Originaldatei wird nur lesend geprüft. Das Ziel wird vollständig zurückgelesen und per Länge/SHA-256 bytegenau mit dem zuvor authentifizierten Kandidaten verglichen. Da der Kandidat vor dem Picker bereits AES-GCM-authentifiziert wurde und das Read-back byteidentisch sein muss, wird dieselbe authentifizierte Datei veröffentlicht.
+- Original und neue Version werden niemals automatisch gelöscht oder ersetzt. Nach Erfolg informiert NEBULA, dass beide Dateien erhalten bleiben und der Benutzer selbst entscheidet. Abbruch oder Fehler bereinigt nur den temporären Kandidaten bzw. das neue Zieldokument, soweit der Provider dessen Löschung unterstützt.
+- Der ältere Helfer createNewVersionAndVerify(...) bleibt vorhanden, wird vom neuen Activity-Ablauf aber nicht verwendet.
+- Der Ablauf ist noch nicht auf realen SAF-Providern/Geräten getestet. Import/MOVE bleibt gesperrt.
 - SAF-Provider-Kompatibilität, Erstellen im gewünschten Startordner, Geräteverhalten und tatsächliches Verschieben/erneutes Einbinden wurden noch nicht auf Gerät geprüft.
 - Kein Build/Test wurde manuell gestartet; es gibt daher keine neue Build- oder Testaussage.
 
 ### Nächster konkreter Schritt
-`createNewVersionAndVerify` kontrolliert in die Activity integrieren: Passwort für den Update-Vorgang erneut abfragen, aktualisierte Version unter eindeutig neuem Namen via frischem SAF-CreateDocument anlegen, Original-Snapshot authentifizieren, Read-back/SHA-256/AES-GCM prüfen und erst danach beide Versionen dem Benutzer anzeigen. Original niemals automatisch überschreiben oder löschen. Anschließend Provider-/Gerätetests durchführen. Erst danach transaktionalen Import/MOVE freigeben.
+Die integrierte Versionsfunktion auf dem Gerät testen: richtiger/falscher Passwortfall, leeres und gefülltes Vault, Dateinamen/Kategorien, Abbruch des Dateidialogs, Fehler/Verweigerung durch SAF-Provider, Ziel mit gleichem Namen, Rücklesen und erneutes Einbinden der neuen Datei. Prüfen, dass beim Öffnen des Systemdialogs keine entschlüsselten Sitzungsdateien mehr vorhanden sind. Erst nach erfolgreicher Geräte-/Providerprüfung transaktionalen Import/MOVE entwickeln und freigeben.
