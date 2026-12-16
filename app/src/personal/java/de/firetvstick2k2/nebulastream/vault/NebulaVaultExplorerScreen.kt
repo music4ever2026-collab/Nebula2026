@@ -1,4 +1,8 @@
-package de.firetvstick2k2.nebulastream
+package de.firetvstick2k2.nebulastream.vault
+
+import de.firetvstick2k2.nebulastream.NebulaIadbBridge
+import de.firetvstick2k2.nebulastream.NebulaExplorerArchive
+import de.firetvstick2k2.nebulastream.R
 
 import android.app.Activity
 import android.content.Context
@@ -310,13 +314,15 @@ fun NebulaVaultExplorerScreen() {
         if (chosen.isEmpty()) return
         busy = true
         scope.launch {
-            val result = withContext(Dispatchers.IO) {
+            val result = runCatching { withContext(Dispatchers.IO) {
                 val created = mutableListOf<File>()
                 try {
                     check(target.isDirectory || target.mkdirs()) { "Vault-Zielordner ist nicht verfügbar." }
                     chosen.forEach { entry ->
-                        val clean = entry.name.substringAfterLast('/').substringAfterLast('\\\\')
-                            .replace(Regex("[\\\\u0000-\\\\u001F\\\\\\\\/:*?\\\"<>|]"), "_").trim().trim('.')
+                        val clean = entry.name.substringAfterLast('/').substringAfterLast('\\')
+                            .map { character ->
+                                if (character.code < 32 || character in charArrayOf('/', '\\', ':', '*', '?', '"', '<', '>', '|')) '_' else character
+                            }.joinToString("").trim().trim('.')
                             .ifBlank { "Datei_${System.currentTimeMillis()}" }
                         val base = clean.substringBeforeLast('.', clean)
                         val ext = clean.substringAfterLast('.', "").let { if (it.isBlank() || it == clean) "" else ".$it" }
@@ -363,7 +369,7 @@ fun NebulaVaultExplorerScreen() {
                     }
                 }
                 Triple(created.size, deletionFailures, created)
-            }
+            } }
             busy = false
             result.onSuccess { (count, deletionFailures, _) ->
                 status = when {
