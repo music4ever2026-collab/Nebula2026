@@ -201,7 +201,7 @@ class VaultAccessActivity : FragmentActivity() {
                                 items(categoryEntries, key = { it.path }) { entry ->
                                     Surface(color = NfcPanel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) { prepareMedia(entry) }) {
                                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Text(if (isImage(entry.path)) "▧" else if (isVideo(entry.path)) "▶" else "▤", color = NfcBlue, fontSize = 25.sp)
+                                            if (isImage(entry.path)) VaultImageThumbnail(entry) else Text(if (isVideo(entry.path)) "▶" else "▤", color = NfcBlue, fontSize = 25.sp)
                                             Spacer(Modifier.width(12.dp))
                                             Column(Modifier.weight(1f)) { Text(entry.path.substringAfterLast('/'), color = Color.White, fontWeight = FontWeight.SemiBold); Text(entry.size.toString() + " Byte", color = Color(0xFF9EADBC), fontSize = 11.sp) }
                                             Text("›", color = NfcBlue, fontSize = 24.sp)
