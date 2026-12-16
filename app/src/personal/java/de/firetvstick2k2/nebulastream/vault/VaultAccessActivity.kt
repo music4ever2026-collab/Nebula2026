@@ -121,9 +121,13 @@ class VaultAccessActivity : FragmentActivity() {
                             items(entries, key = { it.absolutePath }) { file ->
                                 Surface(color = PrivatePanel, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                                     Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Text(if (category == "Bilder") "▧" else if (category == "Videos") "▶" else "▤", color = PrivateBlue, fontSize = 22.sp)
+                                        if (category == "Bilder") {
+                                            AsyncImage(model = file, contentDescription = file.name, modifier = Modifier.size(58.dp).clickable { previewFile = file }, contentScale = ContentScale.Crop)
+                                        } else {
+                                            Text(if (category == "Videos") "▶" else "▤", color = PrivateBlue, fontSize = 22.sp, modifier = Modifier.width(58.dp).clickable { if (category == "Videos") previewFile = file })
+                                        }
                                         Spacer(Modifier.width(12.dp))
-                                        Column(Modifier.weight(1f)) {
+                                        Column(Modifier.weight(1f).clickable { if (category != "Dateien") previewFile = file }) {
                                             Text(file.name, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2)
                                             Text(formatSize(file.length()), color = Color(0xFF9EADBC), fontSize = 11.sp)
                                         }
@@ -137,6 +141,31 @@ class VaultAccessActivity : FragmentActivity() {
                 Text(status, color = Color(0xFF9EADBC), fontSize = 11.sp)
                 if (selectedCategory == null) {
                     OutlinedButton(onClick = { finish() }, modifier = Modifier.fillMaxWidth()) { Text("Privaten Bereich schließen") }
+                }
+            }
+        }
+
+        previewFile?.let { file ->
+            Dialog(onDismissRequest = { previewFile = null; videoPlayer?.release(); videoPlayer = null }) {
+                Surface(color = PrivatePanel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(file.name, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2)
+                        if (selectedCategory == "Bilder") {
+                            AsyncImage(model = file, contentDescription = file.name, modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp), contentScale = ContentScale.Fit)
+                        } else if (selectedCategory == "Videos") {
+                            AndroidView(modifier = Modifier.fillMaxWidth().height(240.dp), factory = { context ->
+                                PlayerView(context).also { view ->
+                                    val player = ExoPlayer.Builder(context).build()
+                                    videoPlayer = player
+                                    player.setMediaItem(MediaItem.fromUri(file.toUri()))
+                                    player.prepare()
+                                    player.playWhenReady = true
+                                    view.player = player
+                                }
+                            }, update = { it.player = videoPlayer })
+                        }
+                        TextButton(onClick = { previewFile = null; videoPlayer?.release(); videoPlayer = null }, modifier = Modifier.align(Alignment.End)) { Text("Schließen", color = PrivateBlue) }
+                    }
                 }
             }
         }
