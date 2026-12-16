@@ -74,6 +74,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var videoVolume by mutableFloatStateOf(0f)
     private var videoPlaying by mutableStateOf(false)
     private var videoFullscreen by mutableStateOf(false)
+    private var imageFullscreen by mutableStateOf(false)
     private var imageScale by mutableFloatStateOf(1f)
     private var imageOffset by mutableStateOf(Offset.Zero)
     private var previousSystemMusicVolume: Int? = null
@@ -271,8 +272,7 @@ class VaultAccessActivity : FragmentActivity() {
 
         previewFile?.let { file ->
             val isVideoPreview = selectedCategory == "Videos"
-            val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-            val isMediaFullscreen = isLandscape || videoFullscreen
+            val isMediaFullscreen = if (isVideoPreview) videoFullscreen else imageFullscreen
             LaunchedEffect(file.absolutePath) { imageScale = 1f; imageOffset = Offset.Zero }
             Dialog(
                 onDismissRequest = {
@@ -282,6 +282,7 @@ class VaultAccessActivity : FragmentActivity() {
                     restoreSystemMusicVolume()
                     videoVolume = 0f
                     videoFullscreen = false
+                    imageFullscreen = false
                     muteConfirmStep = 0
                 },
                 properties = DialogProperties(usePlatformDefaultWidth = !isMediaFullscreen)
@@ -292,7 +293,14 @@ class VaultAccessActivity : FragmentActivity() {
                     modifier = if (isMediaFullscreen) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
                 ) {
                     Column(Modifier.fillMaxSize().padding(if (isMediaFullscreen) 0.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (!isMediaFullscreen) Text(file.name, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2)
+                        if (!isMediaFullscreen) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(file.name, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { imageFullscreen = true }) { Text("⛶ Vollbild", color = PrivateBlue) }
+                            }
+                        } else if (!isVideoPreview) {
+                            TextButton(onClick = { imageFullscreen = false }, modifier = Modifier.align(Alignment.End)) { Text("Fenster", color = PrivateBlue) }
+                        }
                         if (selectedCategory == "Bilder") {
                             val imageFiles = entries.filter { it.isFile && it.extension.lowercase(Locale.ROOT) in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif") }
                             val imageIndex = imageFiles.indexOfFirst { it.absolutePath == file.absolutePath }
@@ -300,7 +308,7 @@ class VaultAccessActivity : FragmentActivity() {
                                 model = file,
                                 contentDescription = file.name,
                                 contentScale = ContentScale.Fit,
-                                modifier = (if (isLandscape) Modifier.weight(1f).fillMaxWidth() else Modifier.fillMaxWidth().heightIn(max = 520.dp))
+                                modifier = Modifier.weight(1f).fillMaxWidth()
                                     .graphicsLayer {
                                         scaleX = imageScale
                                         scaleY = imageScale
@@ -330,7 +338,7 @@ class VaultAccessActivity : FragmentActivity() {
                             )
                         } else if (isVideoPreview) {
                             AndroidView(
-                                modifier = Modifier.weight(1f).fillMaxWidth().heightIn(min = 180.dp, max = 1000.dp),
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
                                 factory = { context ->
                                     PlayerView(context).apply {
                                         useController = false
@@ -355,7 +363,7 @@ class VaultAccessActivity : FragmentActivity() {
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Text(file.name, color = PrivateBlue, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f))
-                                    if (!isMediaFullscreen) TextButton(onClick = { videoFullscreen = !videoFullscreen }) {
+                                    TextButton(onClick = { videoFullscreen = !videoFullscreen }) {
                                         Text(if (videoFullscreen) "Fenster" else "⛶ Vollbild", color = PrivateBlue)
                                     }
                                     TextButton(onClick = {
@@ -396,7 +404,7 @@ class VaultAccessActivity : FragmentActivity() {
                                 Text("AUTO-MUTE AKTIV · LAUTSTÄRKE NUR NACH BESTÄTIGUNG", color = Color(0xFF79CFFF), style = MaterialTheme.typography.labelSmall)
                             }
                         }
-                        if (!isVideoPreview) {
+                        if (!isVideoPreview && !isMediaFullscreen) {
                             TextButton(onClick = { previewFile = null }, modifier = Modifier.align(Alignment.End)) { Text("Schließen", color = PrivateBlue) }
                         }
                     }
