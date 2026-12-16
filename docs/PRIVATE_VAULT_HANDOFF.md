@@ -127,3 +127,40 @@ Der bisherige Private Vault wurde aus der aktiven App-Implementierung entfernt. 
 - Fake-Provider-Tests decken Erstellung/Prüfung, Wiederherstellung nach fehlgeschlagener Finalisierung, abgelehnte Löschung und Erhalt einer Sicherung bei fehlgeschlagener Wiederherstellung ab.
 - Zusätzlich wird jetzt ein mehrdeutiger Löschfehler simuliert: Der Provider entfernt das Original und wirft danach einen Fehler. Der Koordinator muss in diesem Fall aus der zuvor verifizierten Sicherung wiederherstellen. Dieser zusätzliche Test ist committed; sein Ergebnis wird im nächsten Actions-Run geprüft.
 - Echte Android-SAF-Provider, unterschiedliche Cloud-/Dokumentanbieter, Strom-/Prozessabbrüche und das Verhalten auf einem realen Gerät sind weiterhin offen. Die UI ist noch nicht angebunden.
+
+## Aktueller Stand nach Run #1121 – 16.12.2026
+
+Dieser Abschnitt ist maßgeblich und aktualisiert ältere, oben dokumentierte Zwischenstände, in denen Implementierung oder Tests noch als offen bezeichnet wurden.
+
+### Implementierung
+
+- Der neue NFC-Kern ist implementiert: Format/Header/Footer, Argon2id/AES-256-GCM, verschlüsseltes Manifest, authentifizierte Datenblöcke sowie Streaming-Writer und Seekable-Reader.
+- Die lokale Dateispeicherung verwendet eine temporäre Datei, Flush/Force, vollständiges erneutes Öffnen und Authentifizieren aller Datenblöcke sowie ausschließlich atomare Ersetzung.
+- Die SAF-Transaktion ist in einen plattformunabhängigen Koordinator und einen Android-ContentResolver/DocumentsContract-Adapter getrennt.
+- SAF-Staging, Backup und finale Datei werden zurückgelesen und geprüft. Fehler nach dem Entfernen des Originals lösen einen Wiederherstellungsversuch aus; bei nicht möglicher Wiederherstellung bleibt die Sicherung als Recovery-Dokument erhalten.
+- Die SAF-Schicht ist noch nicht mit der Vault-Oberfläche verbunden. Die Oberfläche „Container erstellen“ bleibt daher weiterhin ohne aktive Erstellung.
+- Reale SAF-Provider (lokaler Speicher und Cloud-/Dokumentanbieter), Geräteverhalten und die Android-Krypto-Kompatibilität sind noch nicht praktisch verifiziert.
+
+### JVM-Tests und GitHub Actions
+
+- Die JVM-Unit-Tests für den NFC-Kern, die lokale Transaktionsschicht und die SAF-Transaktionslogik wurden in GitHub Actions erfolgreich ausgeführt.
+- Die Fake-SAF-Provider-Tests decken unter anderem erfolgreiche Erstellung, Backup-Prüfung, verweigerte oder mehrdeutige Löschung, fehlgeschlagene Kopien, nicht lesbare oder beschädigte Staging-/Backup-/Finaldokumente, Wiederherstellung und Erhalt einer Recovery-Sicherung ab.
+- Preflight-Prüfungen stellen sicher, dass falsche Passwörter und ungültige Dokumentnamen abgewiesen werden, bevor SAF-Dokumente angelegt werden.
+- Im Run #1120 war die Erwartung eines Tests für ein falsches Passwort falsch: Der NFC-Reader weist den falschen Schlüssel korrekt direkt mit `AEADBadTagException` zurück. Die Test-Erwartung wurde angepasst; Produktionscode wurde dafür nicht geändert.
+- Run #1121 auf Commit `782dfdd4b1c188ba82891a4f0b2e18a54ffc8fb5` wurde mit `success` abgeschlossen. Der Schritt `Run unit tests` war erfolgreich.
+- Run #1121: https://github.com/music4ever2026-collab/Nebula2026/actions/runs/49679942503
+- Korrektur-Commit: https://github.com/music4ever2026-collab/Nebula2026/commit/782dfdd4b1c188ba82891a4f0b2e18a54ffc8fb5
+- Android-API-26-/API-36-Kompatibilitätstests sowie Release-Signing, APK-Build und Veröffentlichung wurden in diesem Run übersprungen. Es wurde keine APK gebaut oder veröffentlicht.
+
+### Nächste Phase
+
+1. Android-SAF-Adapter und Transaktionsablauf auf realen Geräten und mit konkreten Dokumentprovidern prüfen.
+2. Dabei insbesondere URI-Persistenz, Schreib-/Leseverhalten, Umbenennen/Löschen, Fehlerantworten und Wiederherstellung je Provider testen.
+3. Erst danach die Erstellung und das Öffnen in die Vault-Oberfläche integrieren.
+4. Vor echten Android-/Gerätetests die dafür vorgesehenen Workflow-Optionen gezielt manuell aktivieren; Release-Veröffentlichung bleibt bis zur ausdrücklichen Freigabe deaktiviert.
+
+### Verbindliche Grenzen
+
+- Weiterhin ausschließlich `development`; `main` bleibt unangetastet.
+- Keine Release-APK und keine Veröffentlichung in der aktuellen JVM-Testphase.
+- Keine Behauptung, dass reale Android-/SAF-Provider bereits getestet seien.
