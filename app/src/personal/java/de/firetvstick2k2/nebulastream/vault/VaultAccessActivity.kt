@@ -8,6 +8,13 @@ import android.database.Cursor
 import android.graphics.BitmapFactory
 import android.view.WindowManager
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.ui.graphics.asImageBitmap
@@ -76,17 +83,26 @@ class VaultAccessActivity : FragmentActivity() {
     private var openedContainerName by mutableStateOf("Tresor")
     private var selectedCategory by mutableStateOf<String?>(null)
     private var selectedMedia by mutableStateOf<EntryRow?>(null)
+    private var openedContainerUri by mutableStateOf<Uri?>(null)
+    private var selectedForDeletion by mutableStateOf<Set<String>>(emptySet())
+    private var showDeleteConfirm by mutableStateOf(false)
+    private var pendingDeletePaths by mutableStateOf<Set<String>>(emptySet())
+    private var imageSwipeDelta by mutableFloatStateOf(0f)
     private var mediaTemp by mutableStateOf<File?>(null)
     private var player by mutableStateOf<ExoPlayer?>(null)
     private var muteConfirmStep by mutableStateOf(0)
     private var pendingRemoveContainer by mutableStateOf<Uri?>(null)
+    private var storageCheckInProgress by mutableStateOf(false)
 
     private data class EntryRow(val path: String, val directory: Boolean, val size: Long)
     private data class ContainerRow(val uri: Uri, val name: String, val size: Long)
 
     private val sourcePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) {
-        selectedSources = it
-        if (it.isNotEmpty()) status = "${it.size} Quelldatei(en) ausgewählt."
+        if (it.isNotEmpty() && openedContainer != null && selectedCategory != null) onSourcesPickedForContainerAdd(it)
+        else {
+            selectedSources = it
+            if (it.isNotEmpty()) status = "${it.size} Quelldatei(en) ausgewählt."
+        }
     }
     private val folderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
@@ -119,6 +135,13 @@ class VaultAccessActivity : FragmentActivity() {
     @Composable
     private fun Screen() {
         val configuration = LocalConfiguration.current
+        BackHandler(enabled = openedContainer != null) {
+            when {
+                selectedMedia != null -> closeMediaViewer()
+                selectedCategory != null -> { selectedCategory = null; selectedForDeletion = emptySet() }
+                else -> closeOpenedContainer()
+            }
+        }
         SideEffect {
             val fullscreen = selectedMedia != null && isImage(selectedMedia!!.path) && configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
             if (fullscreen) window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN) else window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
@@ -147,6 +170,7 @@ class VaultAccessActivity : FragmentActivity() {
                     val media = selectedMedia!!
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) { Text("‹", color = NfcBlue, fontSize = 30.sp, modifier = Modifier.clickable { closeMediaViewer() }); Text(media.path.substringAfterLast('/'), color = Color.White, fontWeight = FontWeight.Bold) }
+
                         if (isVideo(media.path)) {
                             AndroidView(modifier = Modifier.weight(1f).fillMaxWidth(), factory = { context -> PlayerView(context).apply { useController = true; player = this@VaultAccessActivity.player } }, update = { it.player = player })
                             Text("AUTO-MUTE AKTIV · TON STANDARDMÄSSIG AUS", color = Color(0xFF79CFFF), fontSize = 11.sp)
@@ -158,32 +182,60 @@ class VaultAccessActivity : FragmentActivity() {
                                 var panX by remember(media.path) { mutableFloatStateOf(0f) }
                                 var panY by remember(media.path) { mutableFloatStateOf(0f) }
                                 val transform = rememberTransformableState { zoom, pan, _ -> scale = (scale * zoom).coerceIn(1f, 6f); panX += pan.x; panY += pan.y }
-                                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { Image(bitmap.asImageBitmap(), contentDescription = media.path, modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = scale, scaleY = scale, translationX = panX, translationY = panY).transformable(transform)) }
+                                Box(Modifier.weight(1f).fillMaxWidth().pointerInput(media.path, openedEntries) {
+                                    detectHorizontalDragGestures(
+                                        onDragEnd = { if (kotlin.math.abs(imageSwipeDelta) > 65f) showAdjacentImage(if (imageSwipeDelta < 0f) 1 else -1); imageSwipeDelta = 0f },
+                                        onHorizontalDrag = { _, amount -> imageSwipeDelta += amount }
+                                    )
+                                }, contentAlignment = Alignment.Center) { Image(bitmap.asImageBitmap(), contentDescription = media.path, modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = scale, scaleY = scale, translationX = panX, translationY = panY).transformable(transform)) }
                                 Text("PINCH-TO-ZOOM · QUERFORMAT FÜLLT DEN BILDSCHIRM", color = Color(0xFF79CFFF), fontSize = 10.sp)
                             }
                         }
                     }
                 } else {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) { Text("‹", color = NfcBlue, fontSize = 30.sp, modifier = Modifier.clickable { closeOpenedContainer() }); Column(Modifier.weight(1f)) { Text("NEBULA VAULT", color = Color(0xFF79CFFF), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp); Text(openedContainerName, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold) }; Text(openedEntries.size.toString(), color = Color(0xFF79CFFF), fontSize = 25.sp, fontWeight = FontWeight.Bold) }
+                        Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("NEBULA VAULT", color = Color(0xFF79CFFF), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp); Text(openedContainerName, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold) }; Text(openedEntries.count { !it.directory }.toString(), color = Color(0xFF79CFFF), fontSize = 25.sp, fontWeight = FontWeight.Bold) }
                         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                             VaultCategoryTile("▧", "Bilder", openedEntries.count { !it.directory && isImage(it.path) }, Modifier.weight(1f)) { selectedCategory = "Bilder" }
                             VaultCategoryTile("▣", "Videos", openedEntries.count { !it.directory && isVideo(it.path) }, Modifier.weight(1f)) { selectedCategory = "Videos" }
                             VaultCategoryTile("▤", "Dateien", openedEntries.count { !it.directory && !isImage(it.path) && !isVideo(it.path) }, Modifier.weight(1f)) { selectedCategory = "Dateien" }
                         }
                         if (selectedCategory == null) {
-                            Button({ sourcePicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("＋  Dateien hinzufügen") }
+                            Text("Wähle eine Rubrik, um deren Inhalte zu verwalten.", color = Color(0xFF9EADBC), style = MaterialTheme.typography.bodySmall)
                         } else {
                             val categoryEntries = openedEntries.filter { !it.directory && when (selectedCategory) { "Bilder" -> isImage(it.path); "Videos" -> isVideo(it.path); else -> !isImage(it.path) && !isVideo(it.path) } }
-                            Row(verticalAlignment = Alignment.CenterVertically) { Text("‹", color = NfcBlue, fontSize = 26.sp, modifier = Modifier.clickable { selectedCategory = null }); Text(selectedCategory!!, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold) }
-                            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(categoryEntries, key = { it.path }) { entry ->
-                                    Surface(color = NfcPanel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) { prepareMedia(entry) }) {
-                                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            if (isImage(entry.path)) VaultImageThumbnail(entry) else Text(if (isVideo(entry.path)) "▶" else "▤", color = NfcBlue, fontSize = 25.sp)
-                                            Spacer(Modifier.width(12.dp))
-                                            Column(Modifier.weight(1f)) { Text(entry.path.substringAfterLast('/'), color = Color.White, fontWeight = FontWeight.SemiBold); Text(entry.size.toString() + " Byte", color = Color(0xFF9EADBC), fontSize = 11.sp) }
-                                            Text("›", color = NfcBlue, fontSize = 24.sp)
+                            val imageCategory = selectedCategory == "Bilder"
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("‹", color = NfcBlue, fontSize = 26.sp, modifier = Modifier.clickable { selectedCategory = null; selectedForDeletion = emptySet() })
+                                Text(selectedCategory!!, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { selectedForDeletion = if (selectedForDeletion.size == categoryEntries.size) emptySet() else categoryEntries.map { it.path }.toSet() }) { Text(if (selectedForDeletion.size == categoryEntries.size && categoryEntries.isNotEmpty()) "Auswahl aufheben" else "Alle markieren") }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Button(onClick = { sourcePicker.launch(arrayOf("*/*")) }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("＋ Hinzufügen") }
+                                OutlinedButton(onClick = { if (selectedForDeletion.isNotEmpty()) { pendingDeletePaths = selectedForDeletion; showDeleteConfirm = true } }, enabled = selectedForDeletion.isNotEmpty() && !busy) { Text("Löschen (${selectedForDeletion.size})") }
+                            }
+                            if (imageCategory) {
+                                LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    gridItems(categoryEntries, key = { it.path }) { entry ->
+                                        Surface(color = NfcPanel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) { if (selectedForDeletion.isNotEmpty()) selectedForDeletion = if (entry.path in selectedForDeletion) selectedForDeletion - entry.path else selectedForDeletion + entry.path else prepareMedia(entry) }) {
+                                            Column(Modifier.padding(10.dp)) {
+                                                Box { VaultImageThumbnail(entry); if (entry.path in selectedForDeletion) Text("✓", color = Color.White, modifier = Modifier.align(Alignment.TopEnd)) }
+                                                Text(entry.path.substringAfterLast('/'), color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                                                Text(entry.size.toString() + " Byte", color = Color(0xFF9EADBC), fontSize = 11.sp)
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(categoryEntries, key = { it.path }) { entry ->
+                                        Surface(color = NfcPanel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) { if (selectedForDeletion.isNotEmpty()) selectedForDeletion = if (entry.path in selectedForDeletion) selectedForDeletion - entry.path else selectedForDeletion + entry.path else prepareMedia(entry) }) {
+                                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                if (isVideo(entry.path)) Text("▶", color = NfcBlue, fontSize = 25.sp) else Text("▤", color = NfcBlue, fontSize = 25.sp)
+                                                Spacer(Modifier.width(12.dp))
+                                                Column(Modifier.weight(1f)) { Text(entry.path.substringAfterLast('/'), color = Color.White, fontWeight = FontWeight.SemiBold); Text(entry.size.toString() + " Byte", color = Color(0xFF9EADBC), fontSize = 11.sp) }
+                                                if (entry.path in selectedForDeletion) Text("✓", color = NfcBlue, fontSize = 22.sp) else Text("›", color = NfcBlue, fontSize = 24.sp)
+                                            }
                                         }
                                     }
                                 }
@@ -193,6 +245,16 @@ class VaultAccessActivity : FragmentActivity() {
                         if (selectedCategory == null) { Button({ extractContainer() }, enabled = !busy && destinationTree != null, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("Alle Dateien wiederherstellen") } }
                         OutlinedButton({ closeOpenedContainer() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Tresor schließen") }
                     }
+                }
+                if (showDeleteConfirm) {
+                    AlertDialog(
+                        onDismissRequest = { showDeleteConfirm = false; pendingDeletePaths = emptySet() },
+                        title = { Text("Dateien endgültig aus dem Tresor löschen?") },
+                        text = { Text("${pendingDeletePaths.size} Datei(en) werden aus dem verschlüsselten Container entfernt. Die Änderung wird erst übernommen, wenn der neue Container vollständig geprüft wurde.") },
+                        confirmButton = { TextButton(enabled = !busy, onClick = { showDeleteConfirm = false; deleteContainerEntries(pendingDeletePaths) }) { Text("Endgültig löschen") } },
+                        dismissButton = { TextButton(onClick = { showDeleteConfirm = false; pendingDeletePaths = emptySet() }) { Text("Abbrechen") } },
+                        containerColor = NfcPanel, titleContentColor = Color.White, textContentColor = Color.White
+                    )
                 }
                 if (showUnlockDialog) {
                     AlertDialog(
@@ -348,6 +410,12 @@ class VaultAccessActivity : FragmentActivity() {
         )
     }
 
+    private fun onSourcesPickedForContainerAdd(sources: List<Uri>) {
+        if (sources.isEmpty()) return
+        selectedSources = emptyList()
+        addFilesToContainer(sources)
+    }
+
     private fun checkStorageAccess() {
         val tree = destinationTree
         if (tree == null) {
@@ -422,6 +490,98 @@ class VaultAccessActivity : FragmentActivity() {
         }
     }
 
+    private fun addFilesToContainer(newUris: List<Uri>) {
+        val source = openedContainer ?: return
+        val documentUri = openedContainerUri ?: return
+        val category = selectedCategory ?: return
+        val secret = password.toCharArray()
+        busy = true
+        lifecycleScope.launch {
+            val staged = mutableListOf<File>()
+            try {
+                val newTemp = withContext(Dispatchers.IO) {
+                    val existing = FileChannel.open(source.toPath(), StandardOpenOption.READ).use { channel ->
+                        NfcContainer.open(channel, secret).use { reader ->
+                            reader.entries.map { entry ->
+                                val temp = File(cacheDir, "vault-rebuild-${System.nanoTime()}-${entry.path.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "_")}")
+                                if (!entry.directory) FileChannel.open(source.toPath(), StandardOpenOption.READ).use { ch ->
+                                    NfcContainer.open(ch, secret).use { it.extract(entry.path, temp.outputStream()) }
+                                }
+                                staged.add(temp)
+                                NfcContainer.SourceEntry(entry.path, entry.directory, entry.size, if (entry.directory) null else ({ temp.inputStream() }))
+                            }
+                        }
+                    }
+                    val additions = newUris.map { uri ->
+                        val name = displayName(uri).replace('/', '_').replace('\\', '_')
+                        val path = when (category) { "Bilder", "Videos", "Dateien" -> name }
+                        require(existing.none { it.path.equals(path, true) } && additionsNameAvailable(existing, path)) { "Eine Datei mit diesem Namen existiert bereits: $path" }
+                        val size = querySize(uri)
+                        NfcContainer.SourceEntry(path, false, size) { contentResolver.openInputStream(uri) ?: error("Quelldatei kann nicht gelesen werden.") }
+                    }
+                    val combined = existing + additions
+                    require(combined.map { it.path.lowercase() }.distinct().size == combined.size) { "Doppelte Dateinamen im Tresor." }
+                    val rebuilt = File(cacheDir, "vault-rebuilt-${System.nanoTime()}.nfc")
+                    NfcContainerFileStore.createOrReplace(rebuilt.toPath(), secret, combined)
+                    rebuilt
+                }
+                val result = withContext(Dispatchers.IO) {
+                    NfcSafContainerStore.createOrReplace(contentResolver, treeDocumentUri(requireNotNull(destinationTree)), documentUri, displayName(documentUri), newTemp.toPath(), secret, cacheDir.toPath())
+                }
+                val refreshed = File(cacheDir, "nfc-open-${System.nanoTime()}.tmp")
+                contentResolver.openInputStream(result)?.use { input -> refreshed.outputStream().use { input.copyTo(it) } } ?: error("Aktualisierter Tresor kann nicht erneut gelesen werden.")
+                openedContainer?.delete()
+                openedContainer = refreshed
+                openedContainerUri = result
+                openedEntries = withContext(Dispatchers.IO) { FileChannel.open(refreshed.toPath(), StandardOpenOption.READ).use { NfcContainer.open(it, secret).use { r -> r.entries.map { EntryRow(it.path, it.directory, it.size) } } } }
+                status = "${newUris.size} Datei(en) wurden sicher in den Bereich ${category} übernommen."
+            } catch (failure: Throwable) {
+                status = "Hinzufügen fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}"
+            } finally { staged.forEach { it.delete() }; secret.fill(0.toChar()); busy = false }
+        }
+    }
+
+    private fun additionsNameAvailable(existing: List<NfcContainer.SourceEntry>, path: String): Boolean = existing.none { it.path.equals(path, true) }
+
+    private fun deleteContainerEntries(paths: Set<String>) {
+        val source = openedContainer ?: return
+        val documentUri = openedContainerUri ?: return
+        if (paths.isEmpty()) return
+        val secret = password.toCharArray()
+        busy = true
+        lifecycleScope.launch {
+            val staged = mutableListOf<File>()
+            try {
+                val rebuilt = withContext(Dispatchers.IO) {
+                    val remaining = FileChannel.open(source.toPath(), StandardOpenOption.READ).use { channel ->
+                        NfcContainer.open(channel, secret).use { reader ->
+                            reader.entries.filterNot { it.path in paths }.map { entry ->
+                                val temp = File(cacheDir, "vault-retain-${System.nanoTime()}-${entry.path.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "_")}")
+                                if (!entry.directory) FileChannel.open(source.toPath(), StandardOpenOption.READ).use { ch -> NfcContainer.open(ch, secret).use { it.extract(entry.path, temp.outputStream()) } }
+                                staged.add(temp)
+                                NfcContainer.SourceEntry(entry.path, entry.directory, entry.size, if (entry.directory) null else ({ temp.inputStream() }))
+                            }
+                        }
+                    }
+                    val output = File(cacheDir, "vault-delete-${System.nanoTime()}.nfc")
+                    NfcContainerFileStore.createOrReplace(output.toPath(), secret, remaining)
+                    output
+                }
+                val replaced = withContext(Dispatchers.IO) { NfcSafContainerStore.createOrReplace(contentResolver, treeDocumentUri(requireNotNull(destinationTree)), documentUri, displayName(documentUri), rebuilt.toPath(), secret, cacheDir.toPath()) }
+                val refreshed = File(cacheDir, "nfc-open-${System.nanoTime()}.tmp")
+                contentResolver.openInputStream(replaced)?.use { input -> refreshed.outputStream().use { input.copyTo(it) } } ?: error("Aktualisierter Tresor kann nicht gelesen werden.")
+                openedContainer?.delete()
+                openedContainer = refreshed
+                openedContainerUri = replaced
+                openedEntries = withContext(Dispatchers.IO) { FileChannel.open(refreshed.toPath(), StandardOpenOption.READ).use { NfcContainer.open(it, secret).use { r -> r.entries.map { EntryRow(it.path, it.directory, it.size) } } } }
+                selectedForDeletion = emptySet()
+                status = "${paths.size} Datei(en) wurden sicher aus dem Tresor gelöscht."
+            } catch (failure: Throwable) {
+                status = "Löschen fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}"
+            } finally { staged.forEach { it.delete() }; secret.fill(0.toChar()); busy = false }
+        }
+    }
+
     private fun prepareMedia(entry: EntryRow) {
         val source = openedContainer ?: return
         val secret = password.toCharArray()
@@ -453,6 +613,14 @@ class VaultAccessActivity : FragmentActivity() {
         }
     }
 
+    private fun showAdjacentImage(direction: Int) {
+        val images = openedEntries.filter { !it.directory && isImage(it.path) }
+        val current = selectedMedia ?: return
+        val index = images.indexOfFirst { it.path == current.path }
+        val next = images.getOrNull(index + direction) ?: return
+        prepareMedia(next)
+    }
+
     private fun closeMediaViewer() {
         player?.release()
         player = null
@@ -467,7 +635,9 @@ class VaultAccessActivity : FragmentActivity() {
         selectedCategory = null
         openedContainer?.delete()
         openedContainer = null
+        openedContainerUri = null
         openedEntries = emptyList()
+        selectedForDeletion = emptySet()
         password = ""
         status = "Tresor geschlossen. Der entschlüsselte Schlüssel und die temporäre Datei wurden freigegeben."
     }
@@ -495,6 +665,15 @@ class VaultAccessActivity : FragmentActivity() {
         } else {
             prefs.edit().remove("storage_tree_uri").apply()
             status = "Die Android-Ordnerfreigabe ist nicht mehr gültig. Bitte Speicherordner einmal neu auswählen."
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!storageCheckInProgress) {
+            storageCheckInProgress = true
+            checkStorageAccess()
+            storageCheckInProgress = false
         }
     }
 
@@ -551,6 +730,7 @@ class VaultAccessActivity : FragmentActivity() {
                 }
                 openedContainer?.delete()
                 openedContainer = result
+                openedContainerUri = uri
                 openedContainerName = displayName(uri)
                 openedEntries = withContext(Dispatchers.IO) {
                     FileChannel.open(result.toPath(), StandardOpenOption.READ).use { channel ->
