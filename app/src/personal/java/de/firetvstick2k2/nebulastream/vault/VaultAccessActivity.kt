@@ -7,8 +7,8 @@ import android.provider.DocumentsContract
 import android.database.Cursor
 import android.graphics.BitmapFactory
 import android.view.WindowManager
+import android.view.View
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -144,7 +144,13 @@ class VaultAccessActivity : FragmentActivity() {
         }
         SideEffect {
             val fullscreen = selectedMedia != null && isImage(selectedMedia!!.path) && configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-            if (fullscreen) window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN) else window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+            if (fullscreen) {
+                window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            } else {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+            }
         }
         Surface(Modifier.fillMaxSize(), color = NfcBlack) {
             Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
@@ -221,7 +227,10 @@ class VaultAccessActivity : FragmentActivity() {
                                     gridItems(categoryEntries, key = { it.path }) { entry ->
                                         Surface(color = NfcPanel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) { if (selectedForDeletion.isNotEmpty()) selectedForDeletion = if (entry.path in selectedForDeletion) selectedForDeletion - entry.path else selectedForDeletion + entry.path else prepareMedia(entry) }) {
                                             Column(Modifier.padding(10.dp)) {
-                                                Box { VaultImageThumbnail(entry); if (entry.path in selectedForDeletion) Text("✓", color = Color.White, modifier = Modifier.align(Alignment.TopEnd)) }
+                                                Box {
+                                                    VaultImageThumbnail(entry)
+                                                    Checkbox(checked = entry.path in selectedForDeletion, onCheckedChange = { checked -> selectedForDeletion = if (checked) selectedForDeletion + entry.path else selectedForDeletion - entry.path }, modifier = Modifier.align(Alignment.TopEnd))
+                                                }
                                                 Text(entry.path.substringAfterLast('/'), color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2)
                                                 Text(entry.size.toString() + " Byte", color = Color(0xFF9EADBC), fontSize = 11.sp)
                                             }
@@ -236,7 +245,7 @@ class VaultAccessActivity : FragmentActivity() {
                                                 if (isVideo(entry.path)) Text("▶", color = NfcBlue, fontSize = 25.sp) else Text("▤", color = NfcBlue, fontSize = 25.sp)
                                                 Spacer(Modifier.width(12.dp))
                                                 Column(Modifier.weight(1f)) { Text(entry.path.substringAfterLast('/'), color = Color.White, fontWeight = FontWeight.SemiBold); Text(entry.size.toString() + " Byte", color = Color(0xFF9EADBC), fontSize = 11.sp) }
-                                                if (entry.path in selectedForDeletion) Text("✓", color = NfcBlue, fontSize = 22.sp) else Text("›", color = NfcBlue, fontSize = 24.sp)
+                                                Checkbox(checked = entry.path in selectedForDeletion, onCheckedChange = { checked -> selectedForDeletion = if (checked) selectedForDeletion + entry.path else selectedForDeletion - entry.path })
                                             }
                                         }
                                     }
@@ -516,8 +525,14 @@ class VaultAccessActivity : FragmentActivity() {
                     }
                     val additions = newUris.map { uri ->
                         val name = displayName(uri).replace('/', '_').replace('\\', '_')
-                        val path = when (category) { "Bilder", "Videos", "Dateien" -> name }
-                        require(existing.none { it.path.equals(path, true) } && additionsNameAvailable(existing, path)) { "Eine Datei mit diesem Namen existiert bereits: $path" }
+                        val path = name
+                        val matchesCategory = when (category) {
+                            "Bilder" -> isImage(path)
+                            "Videos" -> isVideo(path)
+                            else -> !isImage(path) && !isVideo(path)
+                        }
+                        require(matchesCategory) { "Die Datei passt nicht in die Rubrik $category: $name" }
+                        require(existing.none { it.path.equals(path, true) }) { "Eine Datei mit diesem Namen existiert bereits: $path" }
                         val size = querySize(uri)
                         NfcContainer.SourceEntry(path, false, size) { contentResolver.openInputStream(uri) ?: error("Quelldatei kann nicht gelesen werden.") }
                     }
@@ -533,6 +548,7 @@ class VaultAccessActivity : FragmentActivity() {
                 val refreshed = File(cacheDir, "nfc-open-${System.nanoTime()}.tmp")
                 contentResolver.openInputStream(result)?.use { input -> refreshed.outputStream().use { input.copyTo(it) } } ?: error("Aktualisierter Tresor kann nicht erneut gelesen werden.")
                 openedContainer?.delete()
+                migrateContainerBiometric(documentUri, result)
                 openedContainer = refreshed
                 openedContainerUri = result
                 openedEntries = withContext(Dispatchers.IO) { FileChannel.open(refreshed.toPath(), StandardOpenOption.READ).use { NfcContainer.open(it, secret).use { r -> r.entries.map { EntryRow(it.path, it.directory, it.size) } } } }
@@ -542,8 +558,6 @@ class VaultAccessActivity : FragmentActivity() {
             } finally { staged.forEach { it.delete() }; secret.fill(0.toChar()); busy = false }
         }
     }
-
-    private fun additionsNameAvailable(existing: List<NfcContainer.SourceEntry>, path: String): Boolean = existing.none { it.path.equals(path, true) }
 
     private fun deleteContainerEntries(paths: Set<String>) {
         val source = openedContainer ?: return
@@ -573,6 +587,7 @@ class VaultAccessActivity : FragmentActivity() {
                 val refreshed = File(cacheDir, "nfc-open-${System.nanoTime()}.tmp")
                 contentResolver.openInputStream(replaced)?.use { input -> refreshed.outputStream().use { input.copyTo(it) } } ?: error("Aktualisierter Tresor kann nicht gelesen werden.")
                 openedContainer?.delete()
+                migrateContainerBiometric(documentUri, replaced)
                 openedContainer = refreshed
                 openedContainerUri = replaced
                 openedEntries = withContext(Dispatchers.IO) { FileChannel.open(refreshed.toPath(), StandardOpenOption.READ).use { NfcContainer.open(it, secret).use { r -> r.entries.map { EntryRow(it.path, it.directory, it.size) } } } }
@@ -612,6 +627,14 @@ class VaultAccessActivity : FragmentActivity() {
                 }
             } catch (failure: Throwable) { status = "Medien-Datei kann nicht geöffnet werden: ${failure.message}" }
             finally { secret.fill('\u0000'); busy = false }
+        }
+    }
+
+    private fun migrateContainerBiometric(oldUri: Uri, newUri: Uri) {
+        val ids = containerBiometricIds()
+        if (ids.remove(oldUri.toString())) {
+            ids.add(newUri.toString())
+            getSharedPreferences("nebula_nfc_biometrics", MODE_PRIVATE).edit().putStringSet("enabled_containers", ids).apply()
         }
     }
 
