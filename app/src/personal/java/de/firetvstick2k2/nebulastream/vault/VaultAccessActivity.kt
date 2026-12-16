@@ -142,6 +142,7 @@ class VaultAccessActivity : FragmentActivity() {
                     }
                 }
                 if (openedContainer == null) {
+                    OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(), label = { Text("Tresor-Passwort zum Öffnen") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), shape = RoundedCornerShape(14.dp))
                     Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Surface(color = Color(0xFF0B1522), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(20.dp)) {
@@ -330,6 +331,9 @@ NaN
                     } finally { temp.delete() }
                 }
                 status = "Container erfolgreich erstellt: ${displayName(result)}"
+                val remembered = getSharedPreferences("nebula_nfc", MODE_PRIVATE).getStringSet("remembered_containers", emptySet())?.toMutableSet() ?: mutableSetOf()
+                remembered.add(result.toString())
+                getSharedPreferences("nebula_nfc", MODE_PRIVATE).edit().putStringSet("remembered_containers", remembered).apply()
                 selectedSources = emptyList()
                 pendingBiometricContainer = result
                 showBiometricOffer = BiometricManager.from(this@VaultAccessActivity).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
@@ -471,6 +475,7 @@ NaN
                 }
                 openedContainer?.delete()
                 openedContainer = result
+                openedContainerName = displayName(uri)
                 openedEntries = withContext(Dispatchers.IO) {
                     FileChannel.open(result.toPath(), StandardOpenOption.READ).use { channel ->
                         NfcContainer.open(channel, secret).use { reader -> reader.entries.map { EntryRow(it.path, it.directory, it.size) } }
