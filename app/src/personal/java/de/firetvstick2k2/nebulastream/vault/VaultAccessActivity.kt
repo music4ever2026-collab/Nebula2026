@@ -314,8 +314,23 @@ class VaultAccessActivity : FragmentActivity() {
                 onDismissRequest = { showBiometricOffer = false; pendingBiometricContainer = null },
                 title = { Text("Fingerabdruck für diesen Container?") },
                 text = { Text("Möchtest du diesen Container künftig zusätzlich mit deinem Fingerabdruck schützen? Das Container-Passwort bleibt weiterhin erforderlich.") },
-                confirmButton = { TextButton(onClick = { val target = pendingBiometricContainer; showBiometricOffer = false; if (target != null) enrollContainerBiometric(target) }) { Text("Ja, aktivieren") } },
-                dismissButton = { TextButton(onClick = { showBiometricOffer = false; pendingBiometricContainer = null }) { Text("Vorerst nicht") } },
+                confirmButton = { TextButton(onClick = {
+                    val target = pendingBiometricContainer
+                    showBiometricOffer = false
+                    if (target != null) {
+                        if (BiometricManager.from(this@VaultAccessActivity).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS) enrollContainerBiometric(target)
+                        else status = "Auf diesem Gerät ist kein verwendbarer Fingerabdruck eingerichtet. Bitte zuerst die Android-Fingerabdrucksperre einrichten."
+                    }
+                }) { Text("Ja, aktivieren") } },
+                dismissButton = { TextButton(onClick = {
+                    pendingBiometricContainer?.let { uri ->
+                        val dismissed = dismissedBiometricOffers().toMutableSet()
+                        dismissed.add(uri.toString())
+                        getSharedPreferences("nebula_nfc_biometrics", MODE_PRIVATE).edit().putStringSet("dismissed_offers", dismissed).apply()
+                    }
+                    showBiometricOffer = false
+                    pendingBiometricContainer = null
+                }) { Text("Vorerst nicht") } },
                 containerColor = NfcPanel, titleContentColor = Color.White, textContentColor = Color.White
             )
         }
@@ -401,6 +416,10 @@ class VaultAccessActivity : FragmentActivity() {
     private fun containerBiometricIds(): MutableSet<String> =
         getSharedPreferences("nebula_nfc_biometrics", MODE_PRIVATE)
             .getStringSet("enabled_containers", emptySet())?.toMutableSet() ?: mutableSetOf()
+
+    private fun dismissedBiometricOffers(): Set<String> =
+        getSharedPreferences("nebula_nfc_biometrics", MODE_PRIVATE)
+            .getStringSet("dismissed_offers", emptySet()).orEmpty()
 
     private fun enrollContainerBiometric(uri: Uri) {
         biometricPrompt(
@@ -493,7 +512,7 @@ class VaultAccessActivity : FragmentActivity() {
                 getSharedPreferences("nebula_nfc", MODE_PRIVATE).edit().putStringSet("hidden_containers", hidden).apply()
                 selectedSources = emptyList()
                 pendingBiometricContainer = result
-                showBiometricOffer = BiometricManager.from(this@VaultAccessActivity).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
+                showBiometricOffer = true
                 withContext(Dispatchers.Main) { refreshContainerList() }
             } catch (failure: Throwable) {
                 status = "Erstellung fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}"
@@ -766,6 +785,10 @@ class VaultAccessActivity : FragmentActivity() {
                 openedContainerName = displayName(uri)
                 selectedCategory = null
                 status = "Container geöffnet und Inhaltsverzeichnis authentifiziert."
+                if (uri.toString() !in containerBiometricIds() && uri.toString() !in dismissedBiometricOffers()) {
+                    pendingBiometricContainer = uri
+                    showBiometricOffer = true
+                }
             } catch (failure: Throwable) {
                 status = "Öffnen fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}"
             } finally { secret.fill('\u0000'); busy = false }
