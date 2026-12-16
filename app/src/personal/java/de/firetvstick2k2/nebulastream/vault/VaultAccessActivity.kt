@@ -76,7 +76,15 @@ class VaultAccessActivity : FragmentActivity() {
         }
     }
     private val containerPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) requestContainerBiometric(uri)
+        if (uri != null) {
+            runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            val prefs = getSharedPreferences("nebula_nfc", MODE_PRIVATE)
+            val saved = prefs.getStringSet("remembered_containers", emptySet())?.toMutableSet() ?: mutableSetOf()
+            saved.add(uri.toString())
+            prefs.edit().putStringSet("remembered_containers", saved).apply()
+            requestContainerBiometric(uri)
+            restoreRememberedContainers()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,6 +93,7 @@ class VaultAccessActivity : FragmentActivity() {
         window.statusBarColor = android.graphics.Color.rgb(5, 8, 13)
         window.navigationBarColor = android.graphics.Color.rgb(5, 8, 13)
         restoreStorageFolder()
+        restoreRememberedContainers()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = NfcBlue, background = NfcBlack, surface = NfcPanel, onBackground = Color.White, onSurface = Color.White)) {
                 Screen()
