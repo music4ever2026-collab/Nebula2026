@@ -75,6 +75,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var mediaTemp by mutableStateOf<File?>(null)
     private var player by mutableStateOf<ExoPlayer?>(null)
     private var muteConfirmStep by mutableStateOf(0)
+    private var pendingRemoveContainer by mutableStateOf<Uri?>(null)
 
     private data class EntryRow(val path: String, val directory: Boolean, val size: Long)
     private data class ContainerRow(val uri: Uri, val name: String, val size: Long)
@@ -182,8 +183,24 @@ class VaultAccessActivity : FragmentActivity() {
                             VaultCategoryTile("▣", "Videos", openedEntries.count { !it.directory && isVideo(it.path) }, Modifier.weight(1f)) { selectedCategory = "Videos" }
                             VaultCategoryTile("▤", "Dateien", openedEntries.count { !it.directory && !isImage(it.path) && !isVideo(it.path) }, Modifier.weight(1f)) { selectedCategory = "Dateien" }
                         }
-                        if (selectedCategory == null) { Button({ sourcePicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("＋  Dateien hinzufügen") } }
-NaN
+                        if (selectedCategory == null) {
+                            Button({ sourcePicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("＋  Dateien hinzufügen") }
+                        } else {
+                            val categoryEntries = openedEntries.filter { !it.directory && when (selectedCategory) { "Bilder" -> isImage(it.path); "Videos" -> isVideo(it.path); else -> !isImage(it.path) && !isVideo(it.path) } }
+                            Row(verticalAlignment = Alignment.CenterVertically) { Text("‹", color = NfcBlue, fontSize = 26.sp, modifier = Modifier.clickable { selectedCategory = null }); Text(selectedCategory!!, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold) }
+                            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(categoryEntries, key = { it.path }) { entry ->
+                                    Surface(color = NfcPanel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) { prepareMedia(entry) }) {
+                                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Text(if (isImage(entry.path)) "▧" else if (isVideo(entry.path)) "▶" else "▤", color = NfcBlue, fontSize = 25.sp)
+                                            Spacer(Modifier.width(12.dp))
+                                            Column(Modifier.weight(1f)) { Text(entry.path.substringAfterLast('/'), color = Color.White, fontWeight = FontWeight.SemiBold); Text(entry.size.toString() + " Byte", color = Color(0xFF9EADBC), fontSize = 11.sp) }
+                                            Text("›", color = NfcBlue, fontSize = 24.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         Spacer(Modifier.weight(1f))
                         if (selectedCategory == null) { Button({ extractContainer() }, enabled = !busy && destinationTree != null, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("Alle Dateien wiederherstellen") } }
                         OutlinedButton({ closeOpenedContainer() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Tresor schließen") }
