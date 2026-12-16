@@ -120,7 +120,7 @@ class VaultAccessActivity : FragmentActivity() {
                     require(secret.size >= 8) { "Das Passwort muss mindestens 8 Zeichen haben." }
                     require(name.matches(Regex("[A-Za-z0-9._ -]{1,96}\\.NFC", RegexOption.IGNORE_CASE))) { "Bitte einen einfachen Dateinamen ohne Sonderzeichen verwenden." }
                     val entries = sources.map { uri ->
-                        val display = displayName(uri).replace('/', '_').replace('\\\\', '_')
+                        val display = displayName(uri).replace('/', '_').replace('\\', '_')
                         require(display.isNotBlank()) { "Eine ausgewählte Datei hat keinen gültigen Namen." }
                         NfcContainer.SourceEntry(display, false, querySize(uri)) { contentResolver.openInputStream(uri) ?: error("Quelldatei kann nicht gelesen werden.") }
                     }
