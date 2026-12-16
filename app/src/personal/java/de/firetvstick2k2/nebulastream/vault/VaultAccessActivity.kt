@@ -206,18 +206,44 @@ class VaultAccessActivity : FragmentActivity() {
                 }
                 if (openedContainer == null) {
                     Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton({ checkStorageAccess() }, modifier = Modifier.fillMaxWidth().height(44.dp)) { Text(if (destinationTree == null) "Vault-Speicher verbinden" else "Vault-Speicher prüfen") }
-                        OutlinedButton({ restoreHiddenContainers() }, modifier = Modifier.fillMaxWidth().height(40.dp), enabled = destinationTree != null) { Text("Ausgeblendete Tresore wieder anzeigen") }
+                        // Kompakte Schnellnavigation in der gewünschten Reihenfolge.
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            VaultQuickAction("▣", "Ordner", Modifier.weight(1f)) { folderPicker.launch(destinationTree) }
+                            VaultQuickAction("↻", "Prüfen", Modifier.weight(1f)) { checkStorageAccess() }
+                            VaultQuickAction("＋", "Datei", Modifier.weight(1f)) { containerFilePicker.launch(arrayOf("*/*")) }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            VaultQuickAction("＋", "Neuer Tresor", Modifier.weight(1f)) { showCreateDialog = true }
+                            VaultQuickAction("▤", "Ausgeblendete", Modifier.weight(1f), enabled = destinationTree != null) { restoreHiddenContainers() }
+                            Spacer(Modifier.weight(1f))
+                        }
                         Surface(color = Color(0xFF0B1522), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(20.dp)) {
+                            Column(Modifier.padding(horizontal = 20.dp, vertical = 17.dp)) {
                                 Text("PRIVATER BEREICH", color = Color(0xFF79CFFF), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                Row(verticalAlignment = Alignment.CenterVertically) { Text("Deine Tresore", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); Text(savedContainers.size.toString(), color = Color(0xFF79CFFF), fontSize = 28.sp, fontWeight = FontWeight.Bold) }
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Deine Tresore", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                    Text(savedContainers.size.toString(), color = Color(0xFF79CFFF), fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                                }
                             }
                         }
-                        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) { items(savedContainers, key = { it.uri.toString() }) { item -> Surface(color = NfcPanel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) { pendingOpenContainer = item.uri; password = ""; showUnlockDialog = true }) { Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) { Text("▣", color = Color(0xFF79CFFF), fontSize = 30.sp); Spacer(Modifier.width(14.dp)); Column(Modifier.weight(1f)) { Text(item.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold); Text("Antippen zum Öffnen · verschlüsselt", color = Color(0xFF9EADBC), fontSize = 12.sp) }; Column(horizontalAlignment = Alignment.End) { Text("›", color = NfcBlue, fontSize = 28.sp); TextButton(onClick = { pendingRemoveContainer = item.uri }, contentPadding = PaddingValues(0.dp)) { Text("Entfernen", color = Color(0xFFFF9A9A), fontSize = 10.sp) } } } } } }
-                        Button({ containerFilePicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("＋  Tresor-Datei auswählen") }
-                        OutlinedButton({ folderPicker.launch(destinationTree) }, modifier = Modifier.fillMaxWidth().height(46.dp)) { Text("Speicherordner für Wiederherstellung verbinden") }
-                        OutlinedButton({ showCreateDialog = true }, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("＋  Weiteren Tresor erstellen") }
+                        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(savedContainers, key = { it.uri.toString() }) { item ->
+                                Surface(color = NfcPanel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) { pendingOpenContainer = item.uri; password = ""; showUnlockDialog = true }) {
+                                    Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Text("▣", color = Color(0xFF79CFFF), fontSize = 30.sp)
+                                        Spacer(Modifier.width(14.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(item.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                                            Text("Antippen zum Öffnen · verschlüsselt", color = Color(0xFF9EADBC), fontSize = 12.sp)
+                                        }
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text("›", color = NfcBlue, fontSize = 28.sp)
+                                            TextButton(onClick = { pendingRemoveContainer = item.uri }, contentPadding = PaddingValues(0.dp)) { Text("Entfernen", color = Color(0xFFFF9A9A), fontSize = 10.sp) }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 } else if (selectedMedia != null) {
                     val media = selectedMedia!!
@@ -459,6 +485,31 @@ class VaultAccessActivity : FragmentActivity() {
                 Text(icon, color = Color(0xFF79CFFF), fontSize = 42.sp)
                 Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 Text(count.toString(), color = Color(0xFF9EADBC), fontSize = 13.sp)
+            }
+        }
+    }
+
+    @Composable
+    private fun VaultQuickAction(
+        icon: String,
+        label: String,
+        modifier: Modifier = Modifier,
+        enabled: Boolean = true,
+        onClick: () -> Unit
+    ) {
+        Surface(
+            modifier = modifier.height(62.dp).clickable(enabled = enabled, onClick = onClick),
+            color = Color(0xFF0B1522),
+            shape = RoundedCornerShape(14.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF1A4B70))
+        ) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(icon, color = if (enabled) NfcBlue else Color.Gray, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(label, color = if (enabled) Color(0xFFDCE8F3) else Color.Gray, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
         }
     }
