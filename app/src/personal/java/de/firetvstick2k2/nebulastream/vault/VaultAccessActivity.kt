@@ -3,6 +3,8 @@ package de.firetvstick2k2.nebulastream.vault
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
+import android.os.Environment
 import android.provider.DocumentsContract
 import android.database.Cursor
 import android.graphics.BitmapFactory
@@ -84,6 +86,15 @@ class VaultAccessActivity : FragmentActivity() {
     private data class EntryRow(val path: String, val directory: Boolean, val size: Long)
     private data class ContainerRow(val uri: Uri, val name: String, val size: Long)
 
+    private val storagePermissionLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()) {
+            status = "Voller Speicherzugriff ist freigegeben. Die SAF-Freigabe für einzelne Tresor-Dateien bleibt zusätzlich bestehen."
+        } else {
+            status = "Voller Speicherzugriff nicht erteilt. Bitte den Speicherordner separat freigeben."
+            folderPicker.launch(null)
+        }
+    }
+
     private val sourcePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) {
         selectedSources = it
         if (it.isNotEmpty()) status = "${it.size} Quelldatei(en) ausgewählt."
@@ -136,22 +147,9 @@ class VaultAccessActivity : FragmentActivity() {
                     Text("VAULT", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
                     Text("DEIN PRIVATER SPEICHER", color = Color(0xFF79CFFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 }
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF0D1B2A)), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF16466A))) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("✦", color = NfcBlue, fontSize = 24.sp)
-                            Spacer(Modifier.width(10.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(if (openedContainer == null) "Tresor-Zentrale" else "Tresor geöffnet", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                Text("Verschlüsselt · lokal · privat", color = Color(0xFF9DB9D0), fontSize = 12.sp)
-                            }
-                            Text("● GESCHÜTZT", color = Color(0xFF79D7FF), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Text(if (openedContainer == null) "Lege einen verschlüsselten Container an oder öffne einen vorhandenen Tresor." else "Der Inhalt ist entschlüsselt und bereit zur Wiederherstellung.", color = Color(0xFFB8C7D6), style = MaterialTheme.typography.bodySmall)
-                    }
-                }
                 if (openedContainer == null) {
-                    Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton({ checkStorageAccess() }, modifier = Modifier.fillMaxWidth().height(44.dp)) { Text("Speicherzugriff prüfen") }
                         Surface(color = Color(0xFF0B1522), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(20.dp)) {
                                 Text("PRIVATER BEREICH", color = Color(0xFF79CFFF), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
@@ -227,7 +225,7 @@ class VaultAccessActivity : FragmentActivity() {
                             TextButton(enabled = password.isNotEmpty() && !busy, onClick = {
                                 val target = pendingOpenContainer
                                 showUnlockDialog = false
-                                if (target != null) requestContainerBiometric(target)
+                                if (target != null) requestContainerBiometric(target, password.toCharArray())
                             }) { Text("Entsperren") }
                         },
                         dismissButton = { TextButton(onClick = { showUnlockDialog = false; pendingOpenContainer = null; password = "" }) { Text("Abbrechen") } },
@@ -367,16 +365,28 @@ class VaultAccessActivity : FragmentActivity() {
         )
     }
 
-    private fun requestContainerBiometric(uri: Uri) {
+    private fun checkStorageAccess() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            val intent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))
+            runCatching { storagePermissionLauncher.launch(intent) }
+                .onFailure { status = "Speichereinstellungen nicht verfügbar: ${it.message}" }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()) {
+            status = "Voller Speicherzugriff ist bereits freigegeben. Die SAF-Freigabe für einzelne Tresor-Dateien bleibt zusätzlich bestehen."
+        } else {
+            folderPicker.launch(null)
+        }
+    }
+
+    private fun requestContainerBiometric(uri: Uri, secret: CharArray) {
         if (uri.toString() !in containerBiometricIds()) {
-            openContainer(uri)
+            openContainer(uri, secret)
             return
         }
         biometricPrompt(
             "NEBULA – Container entsperren",
             "Zweite Sicherheitsstufe: Fingerabdruck bestätigen",
-            onSuccess = { openContainer(uri) },
-            onFailure = { message -> status = "Container bleibt gesperrt: $message" }
+            onSuccess = { openContainer(uri, secret) },
+            onFailure = { message -> secret.fill('\u0000'); status = "Container bleibt gesperrt: $message" }
         )
     }
 
@@ -538,8 +548,7 @@ class VaultAccessActivity : FragmentActivity() {
         }
     }
 
-    private fun openContainer(uri: Uri) {
-        val secret = password.toCharArray()
+    private fun openContainer(uri: Uri, secret: CharArray) {
         busy = true
         lifecycleScope.launch {
             try {
