@@ -92,7 +92,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var player by mutableStateOf<ExoPlayer?>(null)
     private var muteConfirmStep by mutableStateOf(0)
     private var pendingRemoveContainer by mutableStateOf<Uri?>(null)
-    private var storageCheckInProgress by mutableStateOf(false)
+    private var initialStorageCheckDone = false
 
     private data class EntryRow(val path: String, val directory: Boolean, val size: Long)
     private data class ContainerRow(val uri: Uri, val name: String, val size: Long)
@@ -139,7 +139,7 @@ class VaultAccessActivity : FragmentActivity() {
             when {
                 selectedMedia != null -> closeMediaViewer()
                 selectedCategory != null -> { selectedCategory = null; selectedForDeletion = emptySet() }
-                else -> closeOpenedContainer()
+                else -> status = "Der Tresor bleibt geöffnet. Zum Schließen bitte „Tresor schließen“ verwenden."
             }
         }
         SideEffect {
@@ -195,10 +195,12 @@ class VaultAccessActivity : FragmentActivity() {
                 } else {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("NEBULA VAULT", color = Color(0xFF79CFFF), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp); Text(openedContainerName, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold) }; Text(openedEntries.count { !it.directory }.toString(), color = Color(0xFF79CFFF), fontSize = 25.sp, fontWeight = FontWeight.Bold) }
-                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            VaultCategoryTile("▧", "Bilder", openedEntries.count { !it.directory && isImage(it.path) }, Modifier.weight(1f)) { selectedCategory = "Bilder" }
-                            VaultCategoryTile("▣", "Videos", openedEntries.count { !it.directory && isVideo(it.path) }, Modifier.weight(1f)) { selectedCategory = "Videos" }
-                            VaultCategoryTile("▤", "Dateien", openedEntries.count { !it.directory && !isImage(it.path) && !isVideo(it.path) }, Modifier.weight(1f)) { selectedCategory = "Dateien" }
+                        if (selectedCategory == null) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                VaultCategoryTile("▧", "Bilder", openedEntries.count { !it.directory && isImage(it.path) }, Modifier.weight(1f)) { selectedCategory = "Bilder" }
+                                VaultCategoryTile("▣", "Videos", openedEntries.count { !it.directory && isVideo(it.path) }, Modifier.weight(1f)) { selectedCategory = "Videos" }
+                                VaultCategoryTile("▤", "Dateien", openedEntries.count { !it.directory && !isImage(it.path) && !isVideo(it.path) }, Modifier.weight(1f)) { selectedCategory = "Dateien" }
+                            }
                         }
                         if (selectedCategory == null) {
                             Text("Wähle eine Rubrik, um deren Inhalte zu verwalten.", color = Color(0xFF9EADBC), style = MaterialTheme.typography.bodySmall)
@@ -241,7 +243,7 @@ class VaultAccessActivity : FragmentActivity() {
                                 }
                             }
                         }
-                        Spacer(Modifier.weight(1f))
+                        if (selectedCategory == null) Spacer(Modifier.weight(1f))
                         if (selectedCategory == null) { Button({ extractContainer() }, enabled = !busy && destinationTree != null, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("Alle Dateien wiederherstellen") } }
                         OutlinedButton({ closeOpenedContainer() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Tresor schließen") }
                     }
@@ -505,7 +507,7 @@ class VaultAccessActivity : FragmentActivity() {
                             reader.entries.map { entry ->
                                 val temp = File(cacheDir, "vault-rebuild-${System.nanoTime()}-${entry.path.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "_")}")
                                 if (!entry.directory) FileChannel.open(source.toPath(), StandardOpenOption.READ).use { ch ->
-                                    NfcContainer.open(ch, secret).use { it.extract(entry.path, temp.outputStream()) }
+                                    NfcContainer.open(ch, secret).use { reader -> temp.outputStream().use { output -> reader.extract(entry.path, output) } }
                                 }
                                 staged.add(temp)
                                 NfcContainer.SourceEntry(entry.path, entry.directory, entry.size, if (entry.directory) null else ({ temp.inputStream() }))
@@ -557,7 +559,7 @@ class VaultAccessActivity : FragmentActivity() {
                         NfcContainer.open(channel, secret).use { reader ->
                             reader.entries.filterNot { it.path in paths }.map { entry ->
                                 val temp = File(cacheDir, "vault-retain-${System.nanoTime()}-${entry.path.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "_")}")
-                                if (!entry.directory) FileChannel.open(source.toPath(), StandardOpenOption.READ).use { ch -> NfcContainer.open(ch, secret).use { it.extract(entry.path, temp.outputStream()) } }
+                                if (!entry.directory) FileChannel.open(source.toPath(), StandardOpenOption.READ).use { ch -> NfcContainer.open(ch, secret).use { reader -> temp.outputStream().use { output -> reader.extract(entry.path, output) } } }
                                 staged.add(temp)
                                 NfcContainer.SourceEntry(entry.path, entry.directory, entry.size, if (entry.directory) null else ({ temp.inputStream() }))
                             }
@@ -670,10 +672,11 @@ class VaultAccessActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (!storageCheckInProgress) {
-            storageCheckInProgress = true
+        if (!initialStorageCheckDone) {
+            initialStorageCheckDone = true
             checkStorageAccess()
-            storageCheckInProgress = false
+        } else if (destinationTree != null) {
+            checkStorageAccess()
         }
     }
 
