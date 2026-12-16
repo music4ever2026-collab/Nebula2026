@@ -132,6 +132,90 @@ class VaultAccessActivity : FragmentActivity() {
                 TextButton(onClick = { finish() }, modifier = Modifier.align(Alignment.End)) { Text("Schließen") }
             }
         }
+        if (showBiometricOffer) {
+            AlertDialog(
+                onDismissRequest = { showBiometricOffer = false; pendingBiometricContainer = null },
+                title = { Text("Fingerabdruck für diesen Container?") },
+                text = { Text("Möchtest du diesen Container künftig zusätzlich mit deinem Fingerabdruck schützen? Das Container-Passwort bleibt weiterhin erforderlich.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val target = pendingBiometricContainer
+                        showBiometricOffer = false
+                        if (target != null) enrollContainerBiometric(target)
+                    }) { Text("Ja, aktivieren") }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        showBiometricOffer = false
+                        pendingBiometricContainer = null
+                    }) { Text("Vorerst nicht") }
+                },
+                containerColor = NfcPanel,
+                titleContentColor = Color.White,
+                textContentColor = Color.White
+            )
+        }
+    }
+
+    private fun biometricPrompt(
+        title: String,
+        subtitle: String,
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        if (BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) != BiometricManager.BIOMETRIC_SUCCESS) {
+            onFailure("Auf diesem Gerät ist kein starker Fingerabdruck verfügbar.")
+            return
+        }
+        val prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) { onSuccess() }
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) { onFailure(errString.toString()) }
+                override fun onAuthenticationFailed() { status = "Fingerabdruck nicht erkannt. Bitte erneut versuchen." }
+            })
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(title)
+            .setSubtitle(subtitle)
+            .setNegativeButtonText("Abbrechen")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+            .build()
+        prompt.authenticate(info)
+    }
+
+    private fun containerBiometricIds(): MutableSet<String> =
+        getSharedPreferences("nebula_nfc_biometrics", MODE_PRIVATE)
+            .getStringSet("enabled_containers", emptySet())?.toMutableSet() ?: mutableSetOf()
+
+    private fun enrollContainerBiometric(uri: Uri) {
+        biometricPrompt(
+            "NEBULA – Container schützen",
+            "Fingerabdruck bestätigen, um den Schutz für diesen Container zu aktivieren",
+            onSuccess = {
+                val ids = containerBiometricIds()
+                ids.add(uri.toString())
+                getSharedPreferences("nebula_nfc_biometrics", MODE_PRIVATE).edit()
+                    .putStringSet("enabled_containers", ids).apply()
+                pendingBiometricContainer = null
+                status = "Fingerabdruckschutz für diesen Container aktiviert."
+            },
+            onFailure = { message ->
+                pendingBiometricContainer = null
+                status = "Fingerabdruckschutz nicht aktiviert: $message"
+            }
+        )
+    }
+
+    private fun requestContainerBiometric(uri: Uri) {
+        if (uri.toString() !in containerBiometricIds()) {
+            openContainer(uri)
+            return
+        }
+        biometricPrompt(
+            "NEBULA – Container entsperren",
+            "Zweite Sicherheitsstufe: Fingerabdruck bestätigen",
+            onSuccess = { openContainer(uri) },
+            onFailure = { message -> status = "Container bleibt gesperrt: $message" }
+        )
     }
 
     private fun createContainer() {
