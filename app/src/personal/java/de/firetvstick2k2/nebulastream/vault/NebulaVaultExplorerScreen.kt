@@ -1,5 +1,6 @@
 package de.firetvstick2k2.nebulastream
 
+import android.app.Activity
 import android.content.Context
 import androidx.compose.ui.res.stringResource
 import android.os.Environment
@@ -65,6 +66,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.security.MessageDigest
 
 private val ExplorerBlack = Color(0xFF000000)
 private val ExplorerPanel = Color(0xFF080B12)
@@ -98,6 +100,10 @@ private data class ExplorerPaneState(
 @Composable
 fun NebulaVaultExplorerScreen() {
     val context = LocalContext.current
+    val hostActivity = context as? Activity
+    val selectionMode = remember(context) { (hostActivity?.intent?.getBooleanExtra("vault_selection_mode", false) == true) }
+    val vaultCategory = remember(context) { hostActivity?.intent?.getStringExtra("vault_category") ?: "Dateien" }
+    val vaultTargetPath = remember(context) { hostActivity?.intent?.getStringExtra("vault_target_path").orEmpty() }
     val prefs = remember(context) { context.getSharedPreferences("nebula_vault_explorer", Context.MODE_PRIVATE) }
     val directStorageUsable = remember(context) { canUseDirectInternalStorage(context) }
     val defaultInternalPane = remember(context) {
@@ -147,6 +153,19 @@ fun NebulaVaultExplorerScreen() {
     val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
     val active = if (activePane == 0) left else right
     val activeItems = if (activePane == 0) leftItems else rightItems
+    fun categoryMatches(entry: ExplorerEntry): Boolean {
+        if (entry.isDirectory) return true
+        val ext = entry.name.substringAfterLast('.', "").lowercase()
+        val image = entry.mimeType.startsWith("image/") || ext in setOf("jpg","jpeg","png","gif","webp","bmp","heic","heif","tif","tiff")
+        val video = entry.mimeType.startsWith("video/") || ext in setOf("mp4","mkv","mov","avi","webm","3gp","m4v")
+        return when (vaultCategory) {
+            "Bilder" -> image
+            "Videos" -> video
+            else -> !image && !video
+        }
+    }
+    val shownLeftItems = if (selectionMode) leftItems.filter(::categoryMatches) else leftItems
+    val shownRightItems = if (selectionMode) rightItems.filter(::categoryMatches) else rightItems
     val destination = if (activePane == 0) right else left
     val activeLoading = if (activePane == 0) leftLoading else rightLoading
 
@@ -281,6 +300,68 @@ fun NebulaVaultExplorerScreen() {
                 }.onFailure { status = context.getString(R.string.explorer_status_file_open_failed) }
             }
             else -> status = context.getString(R.string.explorer_status_preview_unavailable, entry.name)
+        }
+    }
+
+    fun transferVaultSelection(moveAfterCopy: Boolean) {
+        if (busy || !selectionMode) return
+        val target = File(vaultTargetPath)
+        val chosen = activeItems.filter { it.id in selectedIds && !it.isDirectory && categoryMatches(it) }
+        if (chosen.isEmpty()) return
+        busy = true
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                val created = mutableListOf<File>()
+                try {
+                    check(target.isDirectory || target.mkdirs()) { "Vault-Zielordner ist nicht verfügbar." }
+                    chosen.forEach { entry ->
+                        val clean = entry.name.substringAfterLast('/').substringAfterLast('\\\\')
+                            .replace(Regex("[\\\\u0000-\\\\u001F\\\\\\\\/:*?\\\"<>|]"), "_").trim().trim('.')
+                            .ifBlank { "Datei_${System.currentTimeMillis()}" }
+                        val base = clean.substringBeforeLast('.', clean)
+                        val ext = clean.substringAfterLast('.', "").let { if (it.isBlank() || it == clean) "" else ".$it" }
+                        var dest = File(target, clean)
+                        var suffix = 1
+                        while (dest.exists()) { dest = File(target, "$base (Kopie $suffix)$ext"); suffix++ }
+                        val digestSource = MessageDigest.getInstance("SHA-256")
+                        var sourceBytes = 0L
+                        openExplorerSourceInput(context, active, entry).use { input ->
+                            dest.outputStream().buffered().use { output ->
+                                val buffer = ByteArray(1024 * 1024)
+                                while (true) {
+                                    val count = input.read(buffer)
+                                    if (count < 0) break
+                                    output.write(buffer, 0, count)
+                                    digestSource.update(buffer, 0, count)
+                                    sourceBytes += count
+                                }
+                            }
+                        }
+                        check(dest.length() == sourceBytes) { "Größenprüfung fehlgeschlagen: ${entry.name}" }
+                        val digestTarget = MessageDigest.getInstance("SHA-256")
+                        dest.inputStream().buffered().use { input ->
+                            val buffer = ByteArray(1024 * 1024)
+                            while (true) { val count = input.read(buffer); if (count < 0) break; digestTarget.update(buffer, 0, count) }
+                        }
+                        check(digestSource.digest().contentEquals(digestTarget.digest())) { "Prüfsummen stimmen nicht: ${entry.name}" }
+                        created += dest
+                    }
+                    if (moveAfterCopy) chosen.forEach { deleteExplorerEntryFromPane(context, active, it) }
+                    created.size
+                } catch (failure: Throwable) {
+                    created.forEach { it.delete() }
+                    throw failure
+                }
+            }
+            busy = false
+            result.onSuccess { count ->
+                status = if (moveAfterCopy) "$count Datei(en) sicher übertragen; Originale anschließend gelöscht." else "$count Datei(en) geprüft in den Tresor kopiert."
+                hostActivity?.setResult(Activity.RESULT_OK)
+                hostActivity?.finish()
+            }.onFailure { failure ->
+                status = "Übertragung abgebrochen: ${failure.message ?: failure.javaClass.simpleName}. Originale wurden nicht absichtlich gelöscht."
+                selectedIds = emptySet()
+            }
         }
     }
 
@@ -439,7 +520,7 @@ fun NebulaVaultExplorerScreen() {
             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ExplorerPane(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
-                    title = stringResource(R.string.explorer_window_one), pane = left, items = leftItems, loading = leftLoading,
+                    title = stringResource(R.string.explorer_window_one), pane = left, items = shownLeftItems, loading = leftLoading,
                     active = activePane == 0, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                     onActivate = { activePane = 0; selectedIds = emptySet() },
                     onOpen = { entry -> if (entry.isDirectory) {
@@ -456,7 +537,7 @@ fun NebulaVaultExplorerScreen() {
                 )
                 ExplorerPane(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
-                    title = stringResource(R.string.explorer_window_two), pane = right, items = rightItems, loading = rightLoading,
+                    title = stringResource(R.string.explorer_window_two), pane = right, items = shownRightItems, loading = rightLoading,
                     active = activePane == 1, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                     onActivate = { activePane = 1; selectedIds = emptySet() },
                     onOpen = { entry -> if (entry.isDirectory) {
@@ -476,7 +557,7 @@ fun NebulaVaultExplorerScreen() {
             ExplorerPane(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 title = if (activePane == 0) stringResource(R.string.explorer_window_one) else stringResource(R.string.explorer_window_two),
-                pane = active, items = activeItems, loading = activeLoading, active = true,
+                pane = active, items = if (selectionMode) activeItems.filter(::categoryMatches) else activeItems, loading = activeLoading, active = true,
                 selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                 onActivate = {}, onOpen = { entry -> if (entry.isDirectory) {
                     val next = openExplorerFolder(active, entry)
@@ -496,7 +577,32 @@ fun NebulaVaultExplorerScreen() {
             }
         }
         Spacer(Modifier.height(7.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (selectionMode) {
+            val selectableFiles = activeItems.filter { !it.isDirectory && categoryMatches(it) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = {
+                    selectedIds = if (selectedIds.containsAll(selectableFiles.map { it.id }) && selectableFiles.isNotEmpty()) emptySet()
+                    else selectableFiles.map { it.id }.toSet()
+                }, enabled = selectableFiles.isNotEmpty() && !busy) {
+                    Text(if (selectableFiles.isNotEmpty() && selectedIds.containsAll(selectableFiles.map { it.id })) "Auswahl aufheben" else "Alle markieren", color = ExplorerBlue)
+                }
+                Spacer(Modifier.weight(1f))
+                Text("${selectedIds.intersect(selectableFiles.map { it.id }.toSet()).size} ausgewählt", color = ExplorerMuted, fontSize = 11.sp)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { transferVaultSelection(moveAfterCopy = false) },
+                    enabled = selectedIds.any { id -> selectableFiles.any { it.id == id } } && !busy && vaultTargetPath.isNotBlank(),
+                    modifier = Modifier.weight(1f)
+                ) { Text("Kopieren") }
+                Button(
+                    onClick = { transferVaultSelection(moveAfterCopy = true) },
+                    enabled = selectedIds.any { id -> selectableFiles.any { it.id == id } } && !busy && vaultTargetPath.isNotBlank(),
+                    modifier = Modifier.weight(1f)
+                ) { Text("Verschieben") }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
             ExplorerAction(stringResource(R.string.explorer_action_new), Icons.Default.CreateNewFolder, enabled = active.ready && !busy) { nameValue = ""; dialog = "new" }
             ExplorerAction(stringResource(R.string.explorer_rename), Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
                 nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
@@ -507,9 +613,7 @@ fun NebulaVaultExplorerScreen() {
             }
             ExplorerAction(stringResource(R.string.explorer_action_paste), Icons.Default.ContentCopy, enabled = clipboardEntries.isNotEmpty() && active.ready && !busy) {
                 runOperation(context.getString(R.string.explorer_action_paste)) {
-                    clipboardEntries.forEach { (sourcePane, entry) ->
-                        copyExplorerEntryBetween(context, sourcePane, entry, active)
-                    }
+                    clipboardEntries.forEach { (sourcePane, entry) -> copyExplorerEntryBetween(context, sourcePane, entry, active) }
                 }
             }
             ExplorerAction(stringResource(R.string.explorer_action_move), Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
@@ -521,14 +625,13 @@ fun NebulaVaultExplorerScreen() {
                 }
             }
             ExplorerAction(stringResource(R.string.explorer_action_info), Icons.Default.InsertDriveFile, enabled = selectedIds.size == 1) {
-                infoPane = active
-                infoDirectorySize = null
-                infoEntry = activeItems.firstOrNull { it.id in selectedIds }
+                infoPane = active; infoDirectorySize = null; infoEntry = activeItems.firstOrNull { it.id in selectedIds }
             }
             ExplorerAction(stringResource(R.string.menu_delete), Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
             ExplorerAction(stringResource(R.string.explorer_action_archive), Icons.Default.Folder, enabled = selectedIds.isNotEmpty() && !busy) {
                 archiveName = activeItems.firstOrNull { it.id in selectedIds }?.name?.substringBeforeLast('.')?.ifBlank { "NEBULA_Archiv" } ?: "NEBULA_Archiv"
                 dialog = "archive"
+            }
             }
         }
         if (busy) {
