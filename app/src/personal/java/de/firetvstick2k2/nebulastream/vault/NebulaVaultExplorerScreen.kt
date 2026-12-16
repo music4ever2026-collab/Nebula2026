@@ -341,25 +341,40 @@ fun NebulaVaultExplorerScreen() {
                         val digestTarget = MessageDigest.getInstance("SHA-256")
                         dest.inputStream().buffered().use { input ->
                             val buffer = ByteArray(1024 * 1024)
-                            while (true) { val count = input.read(buffer); if (count < 0) break; digestTarget.update(buffer, 0, count) }
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                digestTarget.update(buffer, 0, count)
+                            }
                         }
                         check(digestSource.digest().contentEquals(digestTarget.digest())) { "Prüfsummen stimmen nicht: ${entry.name}" }
                         created += dest
                     }
-                    if (moveAfterCopy) chosen.forEach { deleteExplorerEntryFromPane(context, active, it) }
-                    created.size
-                } catch (failure: Throwable) {
-                    created.forEach { it.delete() }
-                    throw failure
+                } catch (copyFailure: Throwable) {
+                    created.forEach { runCatching { it.delete() } }
+                    throw copyFailure
                 }
+                var deletionFailures = 0
+                if (moveAfterCopy) {
+                    chosen.forEach { entry ->
+                        if (!runCatching { deleteExplorerEntryFromPane(context, active, entry) }.isSuccess) {
+                            deletionFailures++
+                        }
+                    }
+                }
+                Triple(created.size, deletionFailures, created)
             }
             busy = false
-            result.onSuccess { count ->
-                status = if (moveAfterCopy) "$count Datei(en) sicher übertragen; Originale anschließend gelöscht." else "$count Datei(en) geprüft in den Tresor kopiert."
+            result.onSuccess { (count, deletionFailures, _) ->
+                status = when {
+                    !moveAfterCopy -> "$count Datei(en) mit SHA-256 geprüft in den Tresor kopiert."
+                    deletionFailures == 0 -> "$count Datei(en) geprüft übertragen; alle Originale gelöscht."
+                    else -> "$count Datei(en) geprüft kopiert. $deletionFailures Original(e) konnten nicht gelöscht werden; die Tresorkopien bleiben erhalten."
+                }
                 hostActivity?.setResult(Activity.RESULT_OK)
                 hostActivity?.finish()
             }.onFailure { failure ->
-                status = "Übertragung abgebrochen: ${failure.message ?: failure.javaClass.simpleName}. Originale wurden nicht absichtlich gelöscht."
+                status = "Kopieren fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}. Alle Originale blieben unangetastet."
                 selectedIds = emptySet()
             }
         }
