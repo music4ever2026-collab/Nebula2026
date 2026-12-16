@@ -243,7 +243,7 @@ class VaultAccessActivity : FragmentActivity() {
                                         translationX = imageOffset.x
                                         translationY = imageOffset.y
                                     }
-                                    .pointerInput(file.absolutePath, imageScale) {
+                                    .pointerInput(file.absolutePath) {
                                         var swipeDistance = 0f
                                         detectTransformGestures { _, pan, zoom, _ ->
                                             if (zoom != 1f || imageScale > 1f) {
@@ -266,7 +266,7 @@ class VaultAccessActivity : FragmentActivity() {
                             )
                         } else if (isVideoPreview) {
                             AndroidView(
-                                modifier = Modifier.weight(1f).fillMaxWidth().then(if (isLandscape) Modifier.fillMaxSize() else Modifier.heightIn(min = 220.dp, max = 360.dp)),
+                                modifier = Modifier.weight(1f).fillMaxWidth().heightIn(min = 180.dp, max = 1000.dp),
                                 factory = { context ->
                                     PlayerView(context).apply {
                                         useController = false
