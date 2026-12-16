@@ -378,6 +378,63 @@ class VaultAccessActivity : FragmentActivity() {
             }
         }
 
+
+        if (showBackupPasswordDialog) {
+            AlertDialog(
+                onDismissRequest = { showBackupPasswordDialog = false; backupPassword = ""; backupPasswordConfirm = "" },
+                title = { Text("NEBULA-Backup erstellen") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Eigenes Passwort festlegen (mindestens 12 Zeichen). NEBULA speichert es nicht.")
+                        OutlinedTextField(value = backupPassword, onValueChange = { backupPassword = it }, label = { Text("Passwort") }, singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                        OutlinedTextField(value = backupPasswordConfirm, onValueChange = { backupPasswordConfirm = it }, label = { Text("Passwort wiederholen") }, singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        if (backupPassword.length < 12) status = "Das Backup-Passwort muss mindestens 12 Zeichen lang sein."
+                        else if (backupPassword != backupPasswordConfirm) status = "Die Passwörter stimmen nicht überein."
+                        else {
+                            pendingBackupPassword = backupPassword.toCharArray()
+                            showBackupPasswordDialog = false
+                            backupPassword = ""; backupPasswordConfirm = ""
+                            backupCreatePicker.launch("NEBULA_Backup_" + System.currentTimeMillis() + ".NFC")
+                        }
+                    }) { Text("Speicherort wählen") }
+                },
+                dismissButton = { TextButton(onClick = { showBackupPasswordDialog = false; backupPassword = ""; backupPasswordConfirm = "" }) { Text("Abbrechen") } },
+                containerColor = PrivatePanel,
+                titleContentColor = Color.White,
+                textContentColor = Color.White
+            )
+        }
+
+        if (showRestorePasswordDialog) {
+            AlertDialog(
+                onDismissRequest = { showRestorePasswordDialog = false; restorePassword = ""; pendingRestoreUri = null },
+                title = { Text("NEBULA-Backup öffnen") },
+                text = {
+                    OutlinedTextField(value = restorePassword, onValueChange = { restorePassword = it }, label = { Text("Backup-Passwort") }, singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val uri = pendingRestoreUri
+                        if (uri != null && restorePassword.isNotEmpty()) {
+                            val password = restorePassword.toCharArray()
+                            pendingRestoreUri = null
+                            showRestorePasswordDialog = false
+                            restorePassword = ""
+                            restoreEncryptedBackup(uri, password)
+                        }
+                    }) { Text("Wiederherstellen") }
+                },
+                dismissButton = { TextButton(onClick = { showRestorePasswordDialog = false; restorePassword = ""; pendingRestoreUri = null }) { Text("Abbrechen") } },
+                containerColor = PrivatePanel,
+                titleContentColor = Color.White,
+                textContentColor = Color.White
+            )
+        }
+
         if (muteConfirmStep > 0 && previewFile != null && selectedCategory == "Videos") {
             val prompts = listOf("", "Möchtest du den Ton wirklich einschalten?", "Bist du dir sicher? Der Tresor startet Videos absichtlich immer lautlos.", "Letzte Sicherheitsabfrage: Ton jetzt ausdrücklich aktivieren?")
             AlertDialog(
@@ -424,6 +481,171 @@ class VaultAccessActivity : FragmentActivity() {
                 textContentColor = Color.White
             )
         }
+    }
+
+
+    private fun createEncryptedBackup(destination: Uri, password: CharArray) {
+        busy = true
+        status = "Verschlüsseltes Backup wird erstellt …"
+        lifecycleScope.launch {
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    ensurePrivateFolders()
+                    val temp = File(cacheDir, "nebula_backup_" + System.currentTimeMillis() + ".zip")
+                    try {
+                        val zip = ZipFile(temp, password)
+                        Categories.forEach { category ->
+                            val folder = File(privateRoot, category)
+                            val params = ZipParameters().apply {
+                                compressionMethod = CompressionMethod.DEFLATE
+                                isEncryptFiles = true
+                                encryptionMethod = EncryptionMethod.AES
+                                aesKeyStrength = AesKeyStrength.KEY_STRENGTH_256
+                            }
+                            zip.addFolder(folder, params)
+                        }
+                        check(zip.fileHeaders.isNotEmpty()) { "Der Tresor enthält keine sicherbaren Inhalte." }
+                        contentResolver.openOutputStream(destination, "w")?.use { output ->
+                            temp.inputStream().buffered().use { input -> input.copyTo(output, 1024 * 1024) }
+                        } ?: throw IOException("Zieldatei kann nicht geschrieben werden.")
+                        val written = contentResolver.openInputStream(destination)?.use { input ->
+                            var total = 0L
+                            val buffer = ByteArray(64 * 1024)
+                            while (true) {
+                                val n = input.read(buffer)
+                                if (n < 0) break
+                                total += n
+                            }
+                            total
+                        } ?: throw IOException("Backup konnte nach dem Schreiben nicht geprüft werden.")
+                        check(written == temp.length()) { "Die Backup-Datei wurde nicht vollständig geschrieben." }
+                        written
+                    } finally {
+                        temp.delete()
+                    }
+                }
+            }
+            password.fill(0.toChar())
+            busy = false
+            status = result.fold(
+                { "Verschlüsseltes NEBULA-Backup (.NFC) erstellt und geprüft: " + formatSize(it) + "." },
+                { "Backup fehlgeschlagen: " + (it.message ?: it.javaClass.simpleName) }
+            )
+        }
+    }
+
+    private fun restoreEncryptedBackup(source: Uri, password: CharArray) {
+        busy = true
+        status = "Backup wird geprüft und vorbereitet …"
+        lifecycleScope.launch {
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    val archive = File(cacheDir, "nebula_restore_" + System.currentTimeMillis() + ".NFC")
+                    val staging = File(cacheDir, "nebula_restore_stage_" + System.currentTimeMillis())
+                    val copied = mutableListOf<File>()
+                    try {
+                        contentResolver.openInputStream(source)?.use { input ->
+                            archive.outputStream().buffered().use { output -> input.copyTo(output, 1024 * 1024) }
+                        } ?: throw IOException("Backup-Datei kann nicht gelesen werden.")
+                        val zip = ZipFile(archive, password)
+                        check(zip.isValidZipFile) { "Die ausgewählte Datei ist kein gültiges ZIP-Backup." }
+                        val headers = zip.fileHeaders
+                        check(headers.isNotEmpty()) { "Das Backup ist leer." }
+                        headers.forEach { header ->
+                            val name = header.fileName.replace('\\\\', '/')
+                            val parts = name.split('/')
+                            check(!name.startsWith("/") && !name.startsWith("\\\\") && parts.none { it == ".." || it.isBlank() }) {
+                                "Ungültiger oder unsicherer Archivpfad."
+                            }
+                            check(parts.firstOrNull() in Categories) { "Das Archiv ist kein NEBULA-Vault-Backup." }
+                        }
+                        staging.mkdirs()
+                        zip.extractAll(staging.absolutePath)
+                        val stagedFiles = Categories.flatMap { category ->
+                            File(staging, category).walkTopDown().filter { it.isFile && it.name != ".nomedia" }.toList()
+                        }
+                        check(stagedFiles.isNotEmpty()) { "Das Backup enthält keine Dateien." }
+                        val sourceRoot = staging.canonicalFile
+                        stagedFiles.forEach { staged ->
+                            check(staged.canonicalFile.toPath().startsWith(sourceRoot.toPath())) { "Unsicherer Dateipfad im Backup." }
+                            val relative = staged.relativeTo(sourceRoot).invariantSeparatorsPath
+                            val category = relative.substringBefore('/')
+                            check(category in Categories) { "Unbekannte Tresor-Kategorie." }
+                            val targetFolder = File(privateRoot, category)
+                            targetFolder.mkdirs()
+                            val target = uniqueDestination(targetFolder, staged.name)
+                            staged.inputStream().buffered().use { input ->
+                                target.outputStream().buffered().use { output -> input.copyTo(output, 1024 * 1024) }
+                            }
+                            copied += target
+                            check(target.length() == staged.length() && sha256(target).contentEquals(sha256(staged))) {
+                                "Dateiprüfung fehlgeschlagen: " + staged.name
+                            }
+                        }
+                        copied.size
+                    } catch (failure: Throwable) {
+                        copied.forEach { it.delete() }
+                        throw failure
+                    } finally {
+                        archive.delete()
+                        staging.deleteRecursively()
+                    }
+                }
+            }
+            password.fill(0.toChar())
+            busy = false
+            status = result.fold(
+                { "Backup erfolgreich geprüft: " + it + " Datei(en) wurden wiederhergestellt." },
+                { "Wiederherstellung abgebrochen: " + (it.message ?: it.javaClass.simpleName) + ". Vorhandene Tresordaten bleiben erhalten." }
+            )
+            refreshStorage()
+            selectedCategory?.let(::refreshEntries)
+        }
+    }
+
+    private fun exportVaultFile(destination: Uri, source: File) {
+        busy = true
+        status = "Datei wird exportiert …"
+        lifecycleScope.launch {
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    val sourceHash = sha256(source)
+                    contentResolver.openOutputStream(destination, "w")?.use { output ->
+                        source.inputStream().buffered().use { input -> input.copyTo(output, 1024 * 1024) }
+                    } ?: throw IOException("Zieldatei kann nicht geschrieben werden.")
+                    val outputHash = contentResolver.openInputStream(destination)?.use { input ->
+                        val digest = MessageDigest.getInstance("SHA-256")
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = input.read(buffer)
+                            if (n < 0) break
+                            digest.update(buffer, 0, n)
+                        }
+                        digest.digest()
+                    } ?: throw IOException("Export konnte nicht geprüft werden.")
+                    check(sourceHash.contentEquals(outputHash)) { "Die Prüfsumme der exportierten Datei stimmt nicht." }
+                    source.length()
+                }
+            }
+            busy = false
+            status = result.fold(
+                { "Datei exportiert und geprüft: " + source.name + " (" + formatSize(it) + ")." },
+                { "Export fehlgeschlagen: " + (it.message ?: it.javaClass.simpleName) }
+            )
+        }
+    }
+
+    private fun sha256(file: File): ByteArray {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                digest.update(buffer, 0, n)
+            }
+        }
+        return digest.digest()
     }
 
     private fun ensurePrivateFolders() {
