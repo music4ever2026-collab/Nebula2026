@@ -109,9 +109,12 @@ class VaultGateActivity : FragmentActivity() {
                 }
             }
         }
+        if (prefs.getBoolean("biometric_enabled", false)) {
+            window.decorView.post { authenticateBiometric() }
+        }
     }
 
-    private fun verifyOrCreatePassword() {
+    private fun verifyOrCreatePassword {
         val entered = password
         val savedHash = prefs.getString("password_hash", null)
         if (savedHash == null) {
