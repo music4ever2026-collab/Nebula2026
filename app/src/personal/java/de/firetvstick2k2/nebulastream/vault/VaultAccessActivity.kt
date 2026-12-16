@@ -2,6 +2,7 @@ package de.firetvstick2k2.nebulastream.vault
 
 import android.net.Uri
 import android.os.Bundle
+import android.view.KeyEvent
 import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,9 +53,24 @@ class VaultAccessActivity : FragmentActivity() {
     private var pendingDelete by mutableStateOf<File?>(null)
     private var previewFile by mutableStateOf<File?>(null)
     private var videoPlayer: ExoPlayer? = null
+    private var muteConfirmStep by mutableIntStateOf(0)
+    private var requestedVolume by mutableFloatStateOf(1f)
+    private var videoVolume by mutableFloatStateOf(0f)
+    private var videoPlaying by mutableStateOf(false)
+    private var videoFullscreen by mutableStateOf(false)
 
     private val importPicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) importFiles(uris)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN &&
+            (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) &&
+            previewFile != null && selectedCategory == "Videos") {
+            muteConfirmStep = 1
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -146,28 +163,121 @@ class VaultAccessActivity : FragmentActivity() {
         }
 
         previewFile?.let { file ->
-            Dialog(onDismissRequest = { previewFile = null; videoPlayer?.release(); videoPlayer = null }) {
-                Surface(color = PrivatePanel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(file.name, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2)
+            val isVideoPreview = selectedCategory == "Videos"
+            Dialog(
+                onDismissRequest = {
+                    previewFile = null
+                    videoPlayer?.release()
+                    videoPlayer = null
+                    videoVolume = 0f
+                    videoFullscreen = false
+                    muteConfirmStep = 0
+                },
+                properties = DialogProperties(usePlatformDefaultWidth = !videoFullscreen)
+            ) {
+                Surface(
+                    color = PrivatePanel,
+                    shape = if (videoFullscreen) RoundedCornerShape(0.dp) else RoundedCornerShape(18.dp),
+                    modifier = if (videoFullscreen) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
+                ) {
+                    Column(Modifier.padding(if (videoFullscreen) 0.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (!videoFullscreen) Text(file.name, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2)
                         if (selectedCategory == "Bilder") {
                             AsyncImage(model = file, contentDescription = file.name, modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp), contentScale = ContentScale.Fit)
-                        } else if (selectedCategory == "Videos") {
-                            AndroidView(modifier = Modifier.fillMaxWidth().height(240.dp), factory = { context ->
-                                PlayerView(context).also { view ->
-                                    val player = ExoPlayer.Builder(context).build()
-                                    videoPlayer = player
-                                    player.setMediaItem(MediaItem.fromUri(file.toUri()))
-                                    player.prepare()
-                                    player.playWhenReady = true
-                                    view.player = player
+                        } else if (isVideoPreview) {
+                            AndroidView(
+                                modifier = Modifier.weight(1f, fill = false).fillMaxWidth().heightIn(min = 220.dp, max = if (videoFullscreen) 900.dp else 360.dp),
+                                factory = { context ->
+                                    PlayerView(context).apply {
+                                        useController = false
+                                        setShutterBackgroundColor(android.graphics.Color.BLACK)
+                                        val player = ExoPlayer.Builder(context).build()
+                                        videoPlayer = player
+                                        player.volume = 0f
+                                        videoVolume = 0f
+                                        player.setMediaItem(MediaItem.fromUri(file.toUri()))
+                                        player.prepare()
+                                        player.playWhenReady = true
+                                        videoPlaying = true
+                                        this.player = player
+                                    }
+                                },
+                                update = { it.player = videoPlayer }
+                            )
+                            Column(
+                                Modifier.fillMaxWidth().background(Color(0xE6101722)).padding(horizontal = 10.dp, vertical = 7.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text(file.name, color = PrivateBlue, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f))
+                                    TextButton(onClick = { videoFullscreen = !videoFullscreen }) {
+                                        Text(if (videoFullscreen) "Fenster" else "⛶ Vollbild", color = PrivateBlue)
+                                    }
+                                    TextButton(onClick = {
+                                        previewFile = null
+                                        videoPlayer?.release()
+                                        videoPlayer = null
+                                        videoVolume = 0f
+                                        videoFullscreen = false
+                                    }) { Text("Stop", color = PrivateBlue) }
                                 }
-                            }, update = { it.player = videoPlayer })
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                                    Button(
+                                        onClick = {
+                                            val player = videoPlayer ?: return@Button
+                                            if (player.isPlaying) { player.pause(); videoPlaying = false }
+                                            else { player.play(); videoPlaying = true }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = PrivateBlue, contentColor = Color.Black),
+                                        shape = RoundedCornerShape(24.dp)
+                                    ) { Text(if (videoPlaying) "Ⅱ" else "▶", fontSize = 20.sp) }
+                                }
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    TextButton(onClick = { muteConfirmStep = 1; requestedVolume = 1f }) {
+                                        Text(if (videoVolume == 0f) "Stumm" else "Ton", color = PrivateBlue)
+                                    }
+                                    Slider(
+                                        value = videoVolume,
+                                        onValueChange = { value ->
+                                            if (value > 0f) { requestedVolume = value; muteConfirmStep = 1 }
+                                            else { videoVolume = 0f; videoPlayer?.volume = 0f }
+                                        },
+                                        valueRange = 0f..1f,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text("0–100%", color = PrivateBlue, style = MaterialTheme.typography.labelSmall)
+                                }
+                                Text("AUTO-MUTE AKTIV · LAUTSTÄRKE NUR NACH BESTÄTIGUNG", color = Color(0xFF79CFFF), style = MaterialTheme.typography.labelSmall)
+                            }
                         }
-                        TextButton(onClick = { previewFile = null; videoPlayer?.release(); videoPlayer = null }, modifier = Modifier.align(Alignment.End)) { Text("Schließen", color = PrivateBlue) }
+                        if (!isVideoPreview) {
+                            TextButton(onClick = { previewFile = null }, modifier = Modifier.align(Alignment.End)) { Text("Schließen", color = PrivateBlue) }
+                        }
                     }
                 }
             }
+        }
+
+        if (muteConfirmStep > 0 && previewFile != null && selectedCategory == "Videos") {
+            val prompts = listOf("", "Möchtest du den Ton wirklich einschalten?", "Bist du dir sicher? Der Tresor startet Videos absichtlich immer lautlos.", "Letzte Sicherheitsabfrage: Ton jetzt ausdrücklich aktivieren?")
+            AlertDialog(
+                onDismissRequest = { muteConfirmStep = 0; requestedVolume = 1f },
+                title = { Text("NEBULA · Auto-Mute") },
+                text = { Text(prompts[muteConfirmStep.coerceIn(1, 3)]) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        if (muteConfirmStep >= 3) {
+                            videoVolume = requestedVolume.coerceIn(0.05f, 1f)
+                            videoPlayer?.volume = videoVolume
+                            muteConfirmStep = 0
+                        } else muteConfirmStep++
+                    }) { Text(if (muteConfirmStep >= 3) "Ton freigeben" else "Ja, weiter") }
+                },
+                dismissButton = { TextButton(onClick = { muteConfirmStep = 0; requestedVolume = 1f; videoVolume = 0f; videoPlayer?.volume = 0f }) { Text("Stumm lassen") } },
+                containerColor = PrivatePanel,
+                titleContentColor = Color.White,
+                textContentColor = Color.White
+            )
         }
 
         pendingDelete?.let { file ->
