@@ -135,7 +135,7 @@ class VaultAccessActivity : FragmentActivity() {
                         NfcContainerFileStore.createOrReplace(temp.toPath(), secret, entries)
                         val sourceFingerprint = containerFingerprint(temp)
                         val saved = NfcSafContainerStore.createOrReplace(contentResolver, treeDocumentUri(target), null, name, temp.toPath(), secret, cacheDir.toPath())
-                        NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT_NFC_CREATE", "Container gespeichert: name=$name; $sourceFingerprint")
+                        NebulaDiagnosticLogger.write(this@VaultAccessActivity, "VAULT_NFC_CREATE", "Container gespeichert: name=$name; bytes=${temp.length()}; $sourceFingerprint")
                         saved
                     } finally { temp.delete() }
                 }
@@ -157,11 +157,11 @@ class VaultAccessActivity : FragmentActivity() {
                     val selectedName = displayName(uri)
                     contentResolver.openInputStream(uri)?.use { input -> temp.outputStream().use { output -> input.copyTo(output) } } ?: error("Container kann nicht gelesen werden.")
                     val fingerprint = containerFingerprint(temp)
-                    NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT_NFC_OPEN", "Öffnungsversuch: name=$selectedName; $fingerprint")
+                    NebulaDiagnosticLogger.write(this@VaultAccessActivity, "VAULT_NFC_OPEN", "Datei in Cache kopiert: name=$selectedName; bytes=${temp.length()}; $fingerprint")
                     try {
                         FileChannel.open(temp.toPath(), StandardOpenOption.READ).use { channel ->
                             NfcContainer.open(channel, secret).use { reader ->
-                                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT_NFC_OPEN", "Manifest authentifiziert: name=$selectedName; entries=${reader.entries.size}")
+                                NebulaDiagnosticLogger.write(this@VaultAccessActivity, "VAULT_NFC_OPEN", "Manifest authentifiziert: name=$selectedName; entries=${reader.entries.size}")
                                 reader.entries.map { EntryRow(it.path, it.directory, it.size) }
                             }
                         }
