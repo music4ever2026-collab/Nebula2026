@@ -295,6 +295,46 @@ NaN
         }
     }
 
+    private fun prepareMedia(entry: EntryRow) {
+        val source = openedContainer ?: return
+        val secret = password.toCharArray()
+        busy = true
+        lifecycleScope.launch {
+            try {
+                val temp = withContext(Dispatchers.IO) {
+                    val output = File(cacheDir, "vault-preview-${System.nanoTime()}-${entry.path.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "_")}")
+                    try {
+                        FileChannel.open(source.toPath(), StandardOpenOption.READ).use { channel ->
+                            NfcContainer.open(channel, secret).use { reader -> output.outputStream().use { stream -> reader.extract(entry.path, stream) } }
+                        }
+                        output
+                    } catch (failure: Throwable) { output.delete(); throw failure }
+                }
+                closeMediaViewer()
+                mediaTemp = temp
+                selectedMedia = entry
+                if (isVideo(entry.path)) {
+                    player = ExoPlayer.Builder(this@VaultAccessActivity).build().apply {
+                        volume = 0f
+                        setMediaItem(MediaItem.fromUri(Uri.fromFile(temp)))
+                        prepare()
+                        playWhenReady = false
+                    }
+                }
+            } catch (failure: Throwable) { status = "Medien-Datei kann nicht geöffnet werden: ${failure.message}" }
+            finally { secret.fill('\\u0000'); busy = false }
+        }
+    }
+
+    private fun closeMediaViewer() {
+        player?.release()
+        player = null
+        mediaTemp?.delete()
+        mediaTemp = null
+        selectedMedia = null
+        muteConfirmStep = 0
+    }
+
     private fun closeOpenedContainer() {
         selectedCategory = null
         openedContainer?.delete()
