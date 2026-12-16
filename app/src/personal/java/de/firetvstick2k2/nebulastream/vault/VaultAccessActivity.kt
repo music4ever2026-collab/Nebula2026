@@ -74,6 +74,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var requestedVolume by mutableFloatStateOf(1f)
     private var videoVolume by mutableFloatStateOf(0f)
     private var videoPlaying by mutableStateOf(false)
+    private var videoToolsVisible by mutableStateOf(true)
     private var videoFullscreen by mutableStateOf(false)
     private var videoResizeMode by mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT)
     private var imageFullscreen by mutableStateOf(false)
@@ -275,7 +276,17 @@ class VaultAccessActivity : FragmentActivity() {
         previewFile?.let { file ->
             val isVideoPreview = selectedCategory == "Videos"
             val isMediaFullscreen = if (isVideoPreview) videoFullscreen else imageFullscreen
-            LaunchedEffect(file.absolutePath) { imageScale = 1f; imageOffset = Offset.Zero }
+            LaunchedEffect(file.absolutePath) {
+                imageScale = 1f
+                imageOffset = Offset.Zero
+                videoToolsVisible = true
+            }
+            LaunchedEffect(videoToolsVisible, videoPlaying, isVideoPreview) {
+                if (isVideoPreview && videoToolsVisible && videoPlaying) {
+                    kotlinx.coroutines.delay(3_000)
+                    videoToolsVisible = false
+                }
+            }
             Dialog(
                 onDismissRequest = {
                     previewFile = null
@@ -285,6 +296,7 @@ class VaultAccessActivity : FragmentActivity() {
                     videoVolume = 0f
                     videoFullscreen = false
                     imageFullscreen = false
+                    videoToolsVisible = true
                     muteConfirmStep = 0
                 },
                 properties = DialogProperties(usePlatformDefaultWidth = !isMediaFullscreen)
@@ -343,9 +355,13 @@ class VaultAccessActivity : FragmentActivity() {
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 factory = { context ->
                                     PlayerView(context).apply {
-                                        useController = false
+                                        useController = true
                                         resizeMode = videoResizeMode
+                                        setControllerShowTimeoutMs(3_000)
+                                        setControllerHideOnTouch(true)
+                                        setControllerAutoShow(true)
                                         setShutterBackgroundColor(android.graphics.Color.BLACK)
+                                        setOnClickListener { videoToolsVisible = true }
                                         val player = ExoPlayer.Builder(context).build()
                                         videoPlayer = player
                                         player.volume = 0f
@@ -361,9 +377,13 @@ class VaultAccessActivity : FragmentActivity() {
                                 update = {
                                     it.player = videoPlayer
                                     it.resizeMode = videoResizeMode
+                                    it.setControllerShowTimeoutMs(3_000)
+                                    it.setControllerHideOnTouch(true)
+                                    it.setControllerAutoShow(true)
+                                    it.setOnClickListener { videoToolsVisible = true }
                                 }
                             )
-                            Column(
+                            if (videoToolsVisible || !videoPlaying) Column(
                                 Modifier.fillMaxWidth().background(Color(0xE6101722)).padding(horizontal = 10.dp, vertical = 7.dp),
                                 verticalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
@@ -379,6 +399,7 @@ class VaultAccessActivity : FragmentActivity() {
                                         restoreSystemMusicVolume()
                                         videoVolume = 0f
                                         videoFullscreen = false
+                                        videoToolsVisible = true
                                     }) { Text("Stop", color = PrivateBlue) }
                                 }
                                 Row(
