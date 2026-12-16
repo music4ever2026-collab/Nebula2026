@@ -590,14 +590,20 @@ class VaultAccessActivity : FragmentActivity() {
                         zip.extractAll(staging.absolutePath)
                         val sourceRoot = staging.canonicalFile
                         val stagedFiles = Categories.flatMap { category ->
-                            File(staging, category).walkTopDown().filter { it.isFile && it.name != ".nomedia" }.toList()
+                            val categoryRoot = File(staging, category).canonicalFile
+                            categoryRoot.walkTopDown()
+                                .filter { it.isFile && it.name != ".nomedia" }
+                                .map { category to (categoryRoot to it) }
+                                .toList()
                         }
                         check(stagedFiles.isNotEmpty()) { "Das Backup enthält keine Dateien." }
-                        val prepared = stagedFiles.map { staged ->
-                            check(staged.canonicalFile.toPath().startsWith(sourceRoot.toPath())) { "Unsicherer Dateipfad im Backup." }
-                            val relative = staged.relativeTo(sourceRoot).invariantSeparatorsPath
-                            val category = relative.substringBefore('/')
+                        val prepared = stagedFiles.map { (category, paths) ->
+                            val (categoryRoot, staged) = paths
                             check(category in Categories) { "Unbekannte Tresor-Kategorie." }
+                            check(categoryRoot.toPath().startsWith(sourceRoot.toPath()) &&
+                                staged.canonicalFile.toPath().startsWith(categoryRoot.toPath())) {
+                                "Unsicherer Dateipfad im Backup."
+                            }
                             val targetFolder = File(privateRoot, category).apply { mkdirs() }
                             staged to File(targetFolder, staged.name)
                         }
