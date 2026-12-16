@@ -12,6 +12,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.platform.LocalConfiguration
+import android.content.res.Configuration
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.Offset
 import androidx.core.net.toUri
 import coil.compose.AsyncImage
 import androidx.media3.common.MediaItem
@@ -60,6 +66,8 @@ class VaultAccessActivity : FragmentActivity() {
     private var videoVolume by mutableFloatStateOf(0f)
     private var videoPlaying by mutableStateOf(false)
     private var videoFullscreen by mutableStateOf(false)
+    private var imageScale by mutableFloatStateOf(1f)
+    private var imageOffset by mutableStateOf(Offset.Zero)
     private var previousSystemMusicVolume: Int? = null
 
     private val importPicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -119,7 +127,7 @@ class VaultAccessActivity : FragmentActivity() {
     private fun PrivateScreen() {
         BackHandler(enabled = selectedCategory != null) { selectedCategory = null; refreshStorage() }
         Surface(Modifier.fillMaxSize(), color = PrivateBlack) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("NEBULA", color = PrivateBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 7.sp)
                     Text("PRIVATER BEREICH", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
@@ -199,6 +207,9 @@ class VaultAccessActivity : FragmentActivity() {
 
         previewFile?.let { file ->
             val isVideoPreview = selectedCategory == "Videos"
+            val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+            val isMediaFullscreen = isLandscape || videoFullscreen
+            LaunchedEffect(file.absolutePath) { imageScale = 1f; imageOffset = Offset.Zero }
             Dialog(
                 onDismissRequest = {
                     previewFile = null
@@ -209,20 +220,53 @@ class VaultAccessActivity : FragmentActivity() {
                     videoFullscreen = false
                     muteConfirmStep = 0
                 },
-                properties = DialogProperties(usePlatformDefaultWidth = !videoFullscreen)
+                properties = DialogProperties(usePlatformDefaultWidth = !isMediaFullscreen)
             ) {
                 Surface(
                     color = PrivatePanel,
-                    shape = if (videoFullscreen) RoundedCornerShape(0.dp) else RoundedCornerShape(18.dp),
-                    modifier = if (videoFullscreen) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
+                    shape = if (isMediaFullscreen) RoundedCornerShape(0.dp) else RoundedCornerShape(18.dp),
+                    modifier = if (isMediaFullscreen) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
                 ) {
-                    Column(Modifier.padding(if (videoFullscreen) 0.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (!videoFullscreen) Text(file.name, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2)
+                    Column(Modifier.fillMaxSize().padding(if (isMediaFullscreen) 0.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (!isMediaFullscreen) Text(file.name, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2)
                         if (selectedCategory == "Bilder") {
-                            AsyncImage(model = file, contentDescription = file.name, modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp), contentScale = ContentScale.Fit)
+                            val imageFiles = entries.filter { it.isFile && it.extension.lowercase(Locale.ROOT) in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif") }
+                            val imageIndex = imageFiles.indexOfFirst { it.absolutePath == file.absolutePath }
+                            AsyncImage(
+                                model = file,
+                                contentDescription = file.name,
+                                contentScale = ContentScale.Fit,
+                                modifier = (if (isLandscape) Modifier.weight(1f).fillMaxWidth() else Modifier.fillMaxWidth().heightIn(max = 520.dp))
+                                    .graphicsLayer {
+                                        scaleX = imageScale
+                                        scaleY = imageScale
+                                        translationX = imageOffset.x
+                                        translationY = imageOffset.y
+                                    }
+                                    .pointerInput(file.absolutePath, imageScale) {
+                                        var swipeDistance = 0f
+                                        detectTransformGestures { _, pan, zoom, _ ->
+                                            if (zoom != 1f || imageScale > 1f) {
+                                                imageScale = (imageScale * zoom).coerceIn(1f, 5f)
+                                                imageOffset = if (imageScale > 1f) imageOffset + pan else Offset.Zero
+                                            } else {
+                                                swipeDistance += pan.x
+                                                if (swipeDistance < -100f && imageIndex >= 0 && imageIndex < imageFiles.lastIndex) {
+                                                    imageScale = 1f; imageOffset = Offset.Zero
+                                                    previewFile = imageFiles[imageIndex + 1]
+                                                    swipeDistance = 0f
+                                                } else if (swipeDistance > 100f && imageIndex > 0) {
+                                                    imageScale = 1f; imageOffset = Offset.Zero
+                                                    previewFile = imageFiles[imageIndex - 1]
+                                                    swipeDistance = 0f
+                                                }
+                                            }
+                                        }
+                                    }
+                            )
                         } else if (isVideoPreview) {
                             AndroidView(
-                                modifier = Modifier.weight(1f, fill = false).fillMaxWidth().heightIn(min = 220.dp, max = if (videoFullscreen) 900.dp else 360.dp),
+                                modifier = Modifier.weight(1f).fillMaxWidth().then(if (isLandscape) Modifier.fillMaxSize() else Modifier.heightIn(min = 220.dp, max = 360.dp)),
                                 factory = { context ->
                                     PlayerView(context).apply {
                                         useController = false
@@ -247,7 +291,7 @@ class VaultAccessActivity : FragmentActivity() {
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Text(file.name, color = PrivateBlue, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f))
-                                    TextButton(onClick = { videoFullscreen = !videoFullscreen }) {
+                                    if (!isMediaFullscreen) TextButton(onClick = { videoFullscreen = !videoFullscreen }) {
                                         Text(if (videoFullscreen) "Fenster" else "⛶ Vollbild", color = PrivateBlue)
                                     }
                                     TextButton(onClick = {
