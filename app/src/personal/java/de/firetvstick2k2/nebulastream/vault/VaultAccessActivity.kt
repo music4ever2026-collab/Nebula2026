@@ -3,6 +3,7 @@ package de.firetvstick2k2.nebulastream.vault
 import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
+import android.media.AudioManager
 import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -58,9 +59,30 @@ class VaultAccessActivity : FragmentActivity() {
     private var videoVolume by mutableFloatStateOf(0f)
     private var videoPlaying by mutableStateOf(false)
     private var videoFullscreen by mutableStateOf(false)
+    private var previousSystemMusicVolume: Int? = null
 
     private val importPicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) importFiles(uris)
+    }
+
+    private fun forceSystemMusicMute() {
+        val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+        if (previousSystemMusicVolume == null) previousSystemMusicVolume = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0)
+    }
+
+    private fun restoreSystemMusicVolume() {
+        val previous = previousSystemMusicVolume ?: return
+        val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, previous, 0)
+        previousSystemMusicVolume = null
+    }
+
+    override fun onDestroy() {
+        restoreSystemMusicVolume()
+        videoPlayer?.release()
+        videoPlayer = null
+        super.onDestroy()
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -169,6 +191,7 @@ class VaultAccessActivity : FragmentActivity() {
                     previewFile = null
                     videoPlayer?.release()
                     videoPlayer = null
+                    restoreSystemMusicVolume()
                     videoVolume = 0f
                     videoFullscreen = false
                     muteConfirmStep = 0
@@ -194,6 +217,7 @@ class VaultAccessActivity : FragmentActivity() {
                                         val player = ExoPlayer.Builder(context).build()
                                         videoPlayer = player
                                         player.volume = 0f
+                                        forceSystemMusicMute()
                                         videoVolume = 0f
                                         player.setMediaItem(MediaItem.fromUri(file.toUri()))
                                         player.prepare()
@@ -217,6 +241,7 @@ class VaultAccessActivity : FragmentActivity() {
                                         previewFile = null
                                         videoPlayer?.release()
                                         videoPlayer = null
+                                        restoreSystemMusicVolume()
                                         videoVolume = 0f
                                         videoFullscreen = false
                                     }) { Text("Stop", color = PrivateBlue) }
@@ -269,11 +294,15 @@ class VaultAccessActivity : FragmentActivity() {
                         if (muteConfirmStep >= 3) {
                             videoVolume = requestedVolume.coerceIn(0.05f, 1f)
                             videoPlayer?.volume = videoVolume
+                            val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+                            val previous = previousSystemMusicVolume ?: 0
+                            val target = if (previous > 0) previous else (audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) / 2).coerceAtLeast(1)
+                            audio.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
                             muteConfirmStep = 0
                         } else muteConfirmStep++
                     }) { Text(if (muteConfirmStep >= 3) "Ton freigeben" else "Ja, weiter") }
                 },
-                dismissButton = { TextButton(onClick = { muteConfirmStep = 0; requestedVolume = 1f; videoVolume = 0f; videoPlayer?.volume = 0f }) { Text("Stumm lassen") } },
+                dismissButton = { TextButton(onClick = { muteConfirmStep = 0; requestedVolume = 1f; videoVolume = 0f; videoPlayer?.volume = 0f; forceSystemMusicMute() }) { Text("Stumm lassen") } },
                 containerColor = PrivatePanel,
                 titleContentColor = Color.White,
                 textContentColor = Color.White
