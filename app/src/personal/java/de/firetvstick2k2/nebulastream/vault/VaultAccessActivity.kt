@@ -148,7 +148,13 @@ class VaultAccessActivity : FragmentActivity() {
                         Text("${entries.size} Elemente", color = Color(0xFF9EADBC), fontSize = 12.sp)
                     }
                     Text(category.uppercase(Locale.ROOT), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                    Button(onClick = { importPicker.launch(arrayOf(when (category) { "Bilder" -> "image/*"; "Videos" -> "video/*"; else -> "*/*" })) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = {
+                        startActivity(android.content.Intent(this@VaultAccessActivity, VaultExplorerActivity::class.java).apply {
+                            putExtra("vault_selection_mode", true)
+                            putExtra("vault_category", category)
+                            putExtra("vault_target_path", File(privateRoot, category).absolutePath)
+                        })
+                    }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                         Text(if (busy) "Bitte warten …" else "＋ Dateien hinzufügen")
                     }
                     if (entries.isEmpty()) {
