@@ -3,8 +3,6 @@ package de.firetvstick2k2.nebulastream.vault
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.os.Build
-import android.os.Environment
 import android.provider.DocumentsContract
 import android.database.Cursor
 import android.graphics.BitmapFactory
@@ -86,46 +84,31 @@ class VaultAccessActivity : FragmentActivity() {
     private data class EntryRow(val path: String, val directory: Boolean, val size: Long)
     private data class ContainerRow(val uri: Uri, val name: String, val size: Long)
 
-    private val storagePermissionLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()) {
-            status = "Voller Speicherzugriff ist freigegeben. Die SAF-Freigabe für einzelne Tresor-Dateien bleibt zusätzlich bestehen."
-        } else {
-            status = "Voller Speicherzugriff nicht erteilt. Bitte den Speicherordner separat freigeben."
-            folderPicker.launch(null)
-        }
-    }
-
     private val sourcePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) {
         selectedSources = it
         if (it.isNotEmpty()) status = "${it.size} Quelldatei(en) ausgewählt."
     }
     private val folderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
-            runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
-            destinationTree = uri
-            getSharedPreferences("nebula_nfc", MODE_PRIVATE).edit().putString("storage_tree_uri", uri.toString()).apply()
-            refreshContainerList()
-            status = "Speicherordner dauerhaft gemerkt."
+            try {
+                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                val granted = contentResolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission && it.isWritePermission }
+                check(granted) { "Android hat die dauerhafte Lese-/Schreibfreigabe nicht bestätigt." }
+                destinationTree = uri
+                getSharedPreferences("nebula_nfc", MODE_PRIVATE).edit().putString("storage_tree_uri", uri.toString()).apply()
+                refreshContainerList()
+                status = "Vault-Speicherordner dauerhaft verbunden."
+            } catch (failure: Throwable) {
+                status = "Speicherfreigabe fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}"
+            }
         }
     }
-    private val containerPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            val prefs = getSharedPreferences("nebula_nfc", MODE_PRIVATE)
-            val saved = prefs.getStringSet("remembered_containers", emptySet())?.toMutableSet() ?: mutableSetOf()
-            saved.add(uri.toString())
-            prefs.edit().putStringSet("remembered_containers", saved).apply()
-            restoreRememberedContainers()
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (!de.firetvstick2k2.nebulastream.BuildConfig.PERSONAL_EDITION) { finish(); return }
         window.statusBarColor = android.graphics.Color.rgb(5, 8, 13)
         window.navigationBarColor = android.graphics.Color.rgb(5, 8, 13)
         restoreStorageFolder()
-        restoreRememberedContainers()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = NfcBlue, background = NfcBlack, surface = NfcPanel, onBackground = Color.White, onSurface = Color.White)) {
                 Screen()
@@ -149,7 +132,7 @@ class VaultAccessActivity : FragmentActivity() {
                 }
                 if (openedContainer == null) {
                     Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton({ checkStorageAccess() }, modifier = Modifier.fillMaxWidth().height(44.dp)) { Text("Speicherzugriff prüfen") }
+                        OutlinedButton({ checkStorageAccess() }, modifier = Modifier.fillMaxWidth().height(44.dp)) { Text(if (destinationTree == null) "Vault-Speicher verbinden" else "Vault-Speicher prüfen") }
                         Surface(color = Color(0xFF0B1522), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(20.dp)) {
                                 Text("PRIVATER BEREICH", color = Color(0xFF79CFFF), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
@@ -157,7 +140,7 @@ class VaultAccessActivity : FragmentActivity() {
                             }
                         }
                         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) { items(savedContainers, key = { it.uri.toString() }) { item -> Surface(color = NfcPanel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) { pendingOpenContainer = item.uri; password = ""; showUnlockDialog = true }) { Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) { Text("▣", color = Color(0xFF79CFFF), fontSize = 30.sp); Spacer(Modifier.width(14.dp)); Column(Modifier.weight(1f)) { Text(item.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold); Text("Antippen zum Öffnen · verschlüsselt", color = Color(0xFF9EADBC), fontSize = 12.sp) }; Column(horizontalAlignment = Alignment.End) { Text("›", color = NfcBlue, fontSize = 28.sp); TextButton(onClick = { pendingRemoveContainer = item.uri }, contentPadding = PaddingValues(0.dp)) { Text("Entfernen", color = Color(0xFFFF9A9A), fontSize = 10.sp) } } } } } }
-                        Button({ containerPicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("＋  Vorhandenen Tresor hinzufügen") }
+                        Button({ folderPicker.launch(destinationTree) }, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("＋  Tresor-Speicherordner verbinden") }
                         OutlinedButton({ showCreateDialog = true }, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("＋  Weiteren Tresor erstellen") }
                     }
                 } else if (selectedMedia != null) {
@@ -366,15 +349,24 @@ class VaultAccessActivity : FragmentActivity() {
     }
 
     private fun checkStorageAccess() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
-            val intent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))
-            runCatching { storagePermissionLauncher.launch(intent) }
-                .onFailure { status = "Speichereinstellungen nicht verfügbar: ${it.message}" }
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()) {
-            status = "Voller Speicherzugriff ist bereits freigegeben. Die SAF-Freigabe für einzelne Tresor-Dateien bleibt zusätzlich bestehen."
-        } else {
+        val tree = destinationTree
+        if (tree == null) {
+            status = "Bitte zuerst den Vault-Speicherordner auswählen."
             folderPicker.launch(null)
+            return
         }
+        val permission = contentResolver.persistedUriPermissions.firstOrNull {
+            it.uri == tree && it.isReadPermission && it.isWritePermission
+        }
+        if (permission == null) {
+            destinationTree = null
+            getSharedPreferences("nebula_nfc", MODE_PRIVATE).edit().remove("storage_tree_uri").apply()
+            status = "Die dauerhafte Ordnerfreigabe fehlt. Bitte den Vault-Speicher erneut verbinden."
+            folderPicker.launch(null)
+            return
+        }
+        refreshContainerList()
+        status = "Vault-Speicher verbunden. Erstellen, Öffnen und Wiederherstellen verwenden diesen Ordner."
     }
 
     private fun requestContainerBiometric(uri: Uri, secret: CharArray) {
@@ -420,6 +412,9 @@ class VaultAccessActivity : FragmentActivity() {
                 val remembered = getSharedPreferences("nebula_nfc", MODE_PRIVATE).getStringSet("remembered_containers", emptySet())?.toMutableSet() ?: mutableSetOf()
                 remembered.add(result.toString())
                 getSharedPreferences("nebula_nfc", MODE_PRIVATE).edit().putStringSet("remembered_containers", remembered).apply()
+                val hidden = getSharedPreferences("nebula_nfc", MODE_PRIVATE).getStringSet("hidden_containers", emptySet())?.toMutableSet() ?: mutableSetOf()
+                hidden.remove(result.toString())
+                getSharedPreferences("nebula_nfc", MODE_PRIVATE).edit().putStringSet("hidden_containers", hidden).apply()
                 selectedSources = emptyList()
                 pendingBiometricContainer = result
                 showBiometricOffer = BiometricManager.from(this@VaultAccessActivity).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
@@ -482,32 +477,14 @@ class VaultAccessActivity : FragmentActivity() {
 
     private fun unmountContainer(uri: Uri) {
         val prefs = getSharedPreferences("nebula_nfc", MODE_PRIVATE)
-        val remembered = prefs.getStringSet("remembered_containers", emptySet())?.toMutableSet() ?: mutableSetOf()
-        remembered.remove(uri.toString())
-        prefs.edit().putStringSet("remembered_containers", remembered).apply()
+        val hidden = prefs.getStringSet("hidden_containers", emptySet())?.toMutableSet() ?: mutableSetOf()
+        hidden.add(uri.toString())
+        prefs.edit().putStringSet("hidden_containers", hidden).apply()
         val biometricIds = containerBiometricIds()
         biometricIds.remove(uri.toString())
         getSharedPreferences("nebula_nfc_biometrics", MODE_PRIVATE).edit().putStringSet("enabled_containers", biometricIds).apply()
-        runCatching { contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-        restoreRememberedContainers()
-        status = "Tresor aus der Liste ausgehängt. Die Originaldatei wurde nicht gelöscht."
-    }
-
-    private fun restoreRememberedContainers() {
-        val prefs = getSharedPreferences("nebula_nfc", MODE_PRIVATE)
-        val remembered = prefs.getStringSet("remembered_containers", emptySet()).orEmpty()
-        val permissions = contentResolver.persistedUriPermissions.filter { it.isReadPermission }
-        val rows = remembered.mapNotNull { raw ->
-            val uri = runCatching { Uri.parse(raw) }.getOrNull() ?: return@mapNotNull null
-            val hasPermission = permissions.any { permission -> permission.uri == uri || runCatching { permission.uri.authority == uri.authority && DocumentsContract.getTreeDocumentId(permission.uri) == DocumentsContract.getTreeDocumentId(uri) }.getOrDefault(false) }
-            if (!hasPermission) return@mapNotNull null
-            runCatching {
-                val name = displayName(uri)
-                val size = querySize(uri)
-                ContainerRow(uri, name, size)
-            }.getOrNull()
-        }.distinctBy { it.uri.toString() }.sortedBy { it.name.lowercase() }
-        savedContainers = rows
+        refreshContainerList()
+        status = "Tresor aus der Liste ausgeblendet. Die Originaldatei bleibt im verbundenen Speicherordner."
     }
 
     private fun restoreStorageFolder() {
@@ -529,6 +506,7 @@ class VaultAccessActivity : FragmentActivity() {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching {
                 val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+                val hidden = getSharedPreferences("nebula_nfc", MODE_PRIVATE).getStringSet("hidden_containers", emptySet()).orEmpty()
                 val rows = mutableListOf<ContainerRow>()
                 contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_SIZE), null, null, null)?.use { cursor ->
                     val idCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
@@ -539,7 +517,9 @@ class VaultAccessActivity : FragmentActivity() {
                         if (!name.endsWith(".NFC", true)) continue
                         val id = cursor.getString(idCol) ?: continue
                         val doc = DocumentsContract.buildDocumentUriUsingTree(tree, id)
-                        rows += ContainerRow(doc, name, if (sizeCol >= 0 && !cursor.isNull(sizeCol)) cursor.getLong(sizeCol) else 0L)
+                        if (doc.toString() !in hidden) {
+                            rows += ContainerRow(doc, name, if (sizeCol >= 0 && !cursor.isNull(sizeCol)) cursor.getLong(sizeCol) else 0L)
+                        }
                     }
                 }
                 rows.sortedBy { it.name.lowercase() }
