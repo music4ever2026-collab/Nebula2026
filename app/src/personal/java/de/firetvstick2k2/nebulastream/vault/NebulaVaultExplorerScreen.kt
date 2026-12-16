@@ -386,7 +386,7 @@ fun NebulaVaultExplorerScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(ExplorerBlack).padding(horizontal = 10.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().background(ExplorerBlack).statusBarsPadding().navigationBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp)) {
         if (isLandscape) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
