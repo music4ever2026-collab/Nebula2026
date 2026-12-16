@@ -325,6 +325,22 @@ class VaultAccessActivity : FragmentActivity() {
         status = "Tresor geschlossen. Der entschlüsselte Schlüssel und die temporäre Datei wurden freigegeben."
     }
 
+    private fun restoreRememberedContainers() {
+        val prefs = getSharedPreferences("nebula_nfc", MODE_PRIVATE)
+        val remembered = prefs.getStringSet("remembered_containers", emptySet()).orEmpty()
+        val permissions = contentResolver.persistedUriPermissions.filter { it.isReadPermission }.associateBy { it.uri.toString() }
+        val rows = remembered.mapNotNull { raw ->
+            val uri = runCatching { Uri.parse(raw) }.getOrNull() ?: return@mapNotNull null
+            if (permissions[raw] == null) return@mapNotNull null
+            runCatching {
+                val name = displayName(uri)
+                val size = querySize(uri)
+                ContainerRow(uri, name, size)
+            }.getOrNull()
+        }.distinctBy { it.uri.toString() }.sortedBy { it.name.lowercase() }
+        savedContainers = rows
+    }
+
     private fun restoreStorageFolder() {
         val prefs = getSharedPreferences("nebula_nfc", MODE_PRIVATE)
         val saved = prefs.getString("storage_tree_uri", null) ?: return
