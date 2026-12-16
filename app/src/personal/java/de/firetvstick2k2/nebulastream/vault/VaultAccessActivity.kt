@@ -121,6 +121,8 @@ class VaultAccessActivity : FragmentActivity() {
     }
 
     override fun onDestroy() {
+        pendingBackupPassword?.fill(0.toChar())
+        pendingBackupPassword = null
         restoreSystemMusicVolume()
         videoPlayer?.release()
         videoPlayer = null
@@ -508,18 +510,18 @@ class VaultAccessActivity : FragmentActivity() {
                         contentResolver.openOutputStream(destination, "w")?.use { output ->
                             temp.inputStream().buffered().use { input -> input.copyTo(output, 1024 * 1024) }
                         } ?: throw IOException("Zieldatei kann nicht geschrieben werden.")
-                        val written = contentResolver.openInputStream(destination)?.use { input ->
-                            var total = 0L
+                        val destinationDigest = contentResolver.openInputStream(destination)?.use { input ->
+                            val digest = MessageDigest.getInstance("SHA-256")
                             val buffer = ByteArray(64 * 1024)
                             while (true) {
                                 val n = input.read(buffer)
                                 if (n < 0) break
-                                total += n
+                                digest.update(buffer, 0, n)
                             }
-                            total
+                            digest.digest()
                         } ?: throw IOException("Backup konnte nach dem Schreiben nicht geprüft werden.")
-                        check(written == temp.length()) { "Die Backup-Datei wurde nicht vollständig geschrieben." }
-                        written
+                        check(sha256(temp).contentEquals(destinationDigest)) { "Die Backup-Datei ist beim Speichern beschädigt worden." }
+                        temp.length()
                     } finally {
                         temp.delete()
                     }
