@@ -136,7 +136,7 @@ class VaultAccessActivity : FragmentActivity() {
                 selectedSources = emptyList()
             } catch (failure: Throwable) {
                 status = "Erstellung fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}"
-            } finally { secret.fill('\\u0000'); busy = false }
+            } finally { secret.fill('\u0000'); busy = false }
         }
     }
 
@@ -167,7 +167,7 @@ class VaultAccessActivity : FragmentActivity() {
                 status = "Container geöffnet und Inhaltsverzeichnis authentifiziert."
             } catch (failure: Throwable) {
                 status = "Öffnen fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}"
-            } finally { secret.fill('\\u0000'); busy = false }
+            } finally { secret.fill('\u0000'); busy = false }
         }
     }
 
@@ -203,7 +203,7 @@ class VaultAccessActivity : FragmentActivity() {
                 status = "$count Datei(en) erfolgreich wiederhergestellt."
             } catch (failure: Throwable) {
                 status = "Wiederherstellung fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}"
-            } finally { secret.fill('\\u0000'); busy = false }
+            } finally { secret.fill('\u0000'); busy = false }
         }
     }
 
