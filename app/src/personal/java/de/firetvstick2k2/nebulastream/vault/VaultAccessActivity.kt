@@ -5,6 +5,16 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.DocumentsContract
 import android.database.Cursor
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 import android.provider.OpenableColumns
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -61,6 +71,10 @@ class VaultAccessActivity : FragmentActivity() {
     private var showCreateDialog by mutableStateOf(false)
     private var openedContainerName by mutableStateOf("Tresor")
     private var selectedCategory by mutableStateOf<String?>(null)
+    private var selectedMedia by mutableStateOf<EntryRow?>(null)
+    private var mediaTemp by mutableStateOf<File?>(null)
+    private var player by mutableStateOf<ExoPlayer?>(null)
+    private var muteConfirmStep by mutableStateOf(0)
 
     private data class EntryRow(val path: String, val directory: Boolean, val size: Long)
     private data class ContainerRow(val uri: Uri, val name: String, val size: Long)
@@ -138,6 +152,26 @@ class VaultAccessActivity : FragmentActivity() {
                         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) { items(savedContainers, key = { it.uri.toString() }) { item -> Surface(color = NfcPanel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy && password.length >= 8) { requestContainerBiometric(item.uri) }) { Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) { Text("▣", color = Color(0xFF79CFFF), fontSize = 30.sp); Spacer(Modifier.width(14.dp)); Column(Modifier.weight(1f)) { Text(item.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold); Text("Antippen zum Öffnen · verschlüsselt", color = Color(0xFF9EADBC), fontSize = 12.sp) }; Text("›", color = NfcBlue, fontSize = 28.sp) } } } }
                         Button({ containerPicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("＋  Vorhandenen Tresor hinzufügen") }
                         OutlinedButton({ showCreateDialog = true }, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("＋  Weiteren Tresor erstellen") }
+                    }
+                } else if (selectedMedia != null) {
+                    val media = selectedMedia!!
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) { Text("‹", color = NfcBlue, fontSize = 30.sp, modifier = Modifier.clickable { closeMediaViewer() }); Text(media.path.substringAfterLast('/'), color = Color.White, fontWeight = FontWeight.Bold) }
+                        if (isVideo(media.path)) {
+                            AndroidView(modifier = Modifier.weight(1f).fillMaxWidth(), factory = { context -> PlayerView(context).apply { useController = true; player = this@VaultAccessActivity.player } }, update = { it.player = player })
+                            Text("AUTO-MUTE AKTIV · TON STANDARDMÄSSIG AUS", color = Color(0xFF79CFFF), fontSize = 11.sp)
+                            OutlinedButton({ muteConfirmStep = 1 }, modifier = Modifier.fillMaxWidth()) { Text("Ton ausdrücklich einschalten …") }
+                        } else {
+                            val bitmap = remember(mediaTemp) { mediaTemp?.let { BitmapFactory.decodeFile(it.absolutePath) } }
+                            if (bitmap != null) {
+                                var scale by remember(media.path) { mutableFloatStateOf(1f) }
+                                var panX by remember(media.path) { mutableFloatStateOf(0f) }
+                                var panY by remember(media.path) { mutableFloatStateOf(0f) }
+                                val transform = rememberTransformableState { zoom, pan, _ -> scale = (scale * zoom).coerceIn(1f, 6f); panX += pan.x; panY += pan.y }
+                                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { Image(bitmap.asImageBitmap(), contentDescription = media.path, modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = scale, scaleY = scale, translationX = panX, translationY = panY).transformable(transform)) }
+                                Text("PINCH-TO-ZOOM · QUERFORMAT FÜLLT DEN BILDSCHIRM", color = Color(0xFF79CFFF), fontSize = 10.sp)
+                            }
+                        }
                     }
                 } else {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -336,6 +370,7 @@ NaN
     }
 
     private fun closeOpenedContainer() {
+        closeMediaViewer()
         selectedCategory = null
         openedContainer?.delete()
         openedContainer = null
@@ -525,6 +560,8 @@ NaN
     }
 
     override fun onDestroy() {
+        player?.release()
+        mediaTemp?.delete()
         openedContainer?.delete()
         super.onDestroy()
     }
