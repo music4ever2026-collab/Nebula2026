@@ -10,6 +10,7 @@ import android.view.WindowManager
 import android.view.View
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
@@ -259,14 +260,21 @@ class VaultAccessActivity : FragmentActivity() {
                         }
 
                         if (isVideo(media.path)) {
+                            var videoZoomed by remember(media.path) { mutableStateOf(false) }
+                            OutlinedButton(
+                                onClick = { videoZoomed = !videoZoomed },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 38.dp)
+                            ) {
+                                Text(if (videoZoomed) "Ansicht einpassen" else "Video vergrößern")
+                            }
                             AndroidView(
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 factory = { context -> PlayerView(context).apply {
                                     useController = true
-                                    resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
+                                    resizeMode = if (videoZoomed) androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM else androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
                                     player = this@VaultAccessActivity.player
                                 } },
-                                update = { it.player = player; it.resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT }
+                                update = { it.player = player; it.resizeMode = if (videoZoomed) androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM else androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT }
                             )
                             if (!mediaFullscreen) {
                                 Text("AUTO-MUTE AKTIV · TON STANDARDMÄSSIG AUS", color = Color(0xFF79CFFF), fontSize = 11.sp)
@@ -278,31 +286,27 @@ class VaultAccessActivity : FragmentActivity() {
                                 var scale by remember(media.path) { mutableFloatStateOf(1f) }
                                 var panX by remember(media.path) { mutableFloatStateOf(0f) }
                                 var panY by remember(media.path) { mutableFloatStateOf(0f) }
-                                val transform = rememberTransformableState { zoom, pan, _ ->
-                                    scale = (scale * zoom).coerceIn(1f, 6f)
-                                    if (scale > 1f) { panX += pan.x; panY += pan.y }
-                                    else { panX = 0f; panY = 0f }
-                                }
                                 Box(
                                     Modifier.weight(1f).fillMaxWidth()
-                                        .then(
-                                            if (scale > 1f) {
-                                                Modifier.transformable(transform)
-                                            } else {
-                                                Modifier.pointerInput(media.path, openedEntries) {
-                                                    detectHorizontalDragGestures(
-                                                        onDragEnd = {
-                                                            if (kotlin.math.abs(imageSwipeDelta) > 65f) {
-                                                                showAdjacentImage(if (imageSwipeDelta < 0f) 1 else -1)
-                                                            }
-                                                            imageSwipeDelta = 0f
-                                                        },
-                                                        onDragCancel = { imageSwipeDelta = 0f },
-                                                        onHorizontalDrag = { _, amount -> imageSwipeDelta += amount }
-                                                    )
+                                        .pointerInput(media.path, openedEntries) {
+                                            var swipeDistance = 0f
+                                            detectTransformGestures { _, pan, zoom, _ ->
+                                                val newScale = (scale * zoom).coerceIn(1f, 6f)
+                                                scale = newScale
+                                                if (newScale > 1.01f) {
+                                                    panX = (panX + pan.x).coerceIn(-size.width * (newScale - 1f), size.width * (newScale - 1f))
+                                                    panY = (panY + pan.y).coerceIn(-size.height * (newScale - 1f), size.height * (newScale - 1f))
+                                                    swipeDistance = 0f
+                                                } else {
+                                                    panX = 0f
+                                                    panY = 0f
+                                                    if (kotlin.math.abs(zoom - 1f) < 0.015f) swipeDistance += pan.x
                                                 }
                                             }
-                                        ),
+                                            if (scale <= 1.01f && kotlin.math.abs(swipeDistance) > 65f) {
+                                                showAdjacentImage(if (swipeDistance < 0f) 1 else -1)
+                                            }
+                                        },
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Image(
@@ -312,7 +316,7 @@ class VaultAccessActivity : FragmentActivity() {
                                         modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = scale, scaleY = scale, translationX = panX, translationY = panY)
                                     )
                                 }
-                                if (!mediaFullscreen) Text("PINCH-TO-ZOOM · QUERFORMAT FÜLLT DEN BILDSCHIRM", color = Color(0xFF79CFFF), fontSize = 10.sp)
+                                if (!mediaFullscreen) Text("ZOOM: zwei Finger · Verschieben: ziehen · Wischen: nächstes Bild", color = Color(0xFF79CFFF), fontSize = 10.sp)
                             }
                         }
                     }
