@@ -30,6 +30,7 @@ import coil.compose.AsyncImage
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -74,6 +75,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var videoVolume by mutableFloatStateOf(0f)
     private var videoPlaying by mutableStateOf(false)
     private var videoFullscreen by mutableStateOf(false)
+    private var videoResizeMode by mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT)
     private var imageFullscreen by mutableStateOf(false)
     private var imageScale by mutableFloatStateOf(1f)
     private var imageOffset by mutableStateOf(Offset.Zero)
@@ -342,6 +344,7 @@ class VaultAccessActivity : FragmentActivity() {
                                 factory = { context ->
                                     PlayerView(context).apply {
                                         useController = false
+                                        resizeMode = videoResizeMode
                                         setShutterBackgroundColor(android.graphics.Color.BLACK)
                                         val player = ExoPlayer.Builder(context).build()
                                         videoPlayer = player
@@ -355,7 +358,10 @@ class VaultAccessActivity : FragmentActivity() {
                                         this.player = player
                                     }
                                 },
-                                update = { it.player = videoPlayer }
+                                update = {
+                                    it.player = videoPlayer
+                                    it.resizeMode = videoResizeMode
+                                }
                             )
                             Column(
                                 Modifier.fillMaxWidth().background(Color(0xE6101722)).padding(horizontal = 10.dp, vertical = 7.dp),
@@ -374,6 +380,30 @@ class VaultAccessActivity : FragmentActivity() {
                                         videoVolume = 0f
                                         videoFullscreen = false
                                     }) { Text("Stop", color = PrivateBlue) }
+                                }
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text("Bildformat", color = Color(0xFF9EADBC), style = MaterialTheme.typography.labelSmall)
+                                    Spacer(Modifier.width(6.dp))
+                                    listOf(
+                                        "Fit" to AspectRatioFrameLayout.RESIZE_MODE_FIT,
+                                        "Zoom" to AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+                                        "Stretch" to AspectRatioFrameLayout.RESIZE_MODE_FILL
+                                    ).forEach { (label, mode) ->
+                                        TextButton(
+                                            onClick = { videoResizeMode = mode },
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                        ) {
+                                            Text(
+                                                label,
+                                                color = if (videoResizeMode == mode) PrivateBlue else Color(0xFF9EADBC),
+                                                fontWeight = if (videoResizeMode == mode) FontWeight.Bold else FontWeight.Normal
+                                            )
+                                        }
+                                    }
                                 }
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                                     Button(
