@@ -151,6 +151,7 @@ class VaultAccessActivity : FragmentActivity() {
     @Composable
     private fun Screen() {
         val configuration = LocalConfiguration.current
+        val mediaFullscreen = selectedMedia != null && configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
         BackHandler(enabled = openedContainer != null) {
             when {
                 selectedMedia != null -> closeMediaViewer()
@@ -159,8 +160,7 @@ class VaultAccessActivity : FragmentActivity() {
             }
         }
         SideEffect {
-            val fullscreen = selectedMedia != null && isImage(selectedMedia!!.path) && configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-            if (fullscreen) {
+            if (mediaFullscreen) {
                 window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
                 window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             } else {
@@ -169,11 +169,16 @@ class VaultAccessActivity : FragmentActivity() {
             }
         }
         Surface(Modifier.fillMaxSize(), color = NfcBlack) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("NEBULA", color = NfcBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 7.sp)
-                    Text("VAULT", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
-                    Text("DEIN PRIVATER SPEICHER", color = Color(0xFF79CFFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Column(
+                Modifier.fillMaxSize().then(if (mediaFullscreen) Modifier else Modifier.padding(horizontal = 18.dp, vertical = 16.dp)),
+                verticalArrangement = if (mediaFullscreen) Arrangement.Top else Arrangement.spacedBy(13.dp)
+            ) {
+                if (!mediaFullscreen) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("NEBULA", color = NfcBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 7.sp)
+                        Text("VAULT", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
+                        Text("DEIN PRIVATER SPEICHER", color = Color(0xFF79CFFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    }
                 }
                 if (openedContainer == null) {
                     Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -192,27 +197,64 @@ class VaultAccessActivity : FragmentActivity() {
                     }
                 } else if (selectedMedia != null) {
                     val media = selectedMedia!!
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) { Text("‹", color = NfcBlue, fontSize = 30.sp, modifier = Modifier.clickable { closeMediaViewer() }); Text(media.path.substringAfterLast('/'), color = Color.White, fontWeight = FontWeight.Bold) }
+                    Column(
+                        Modifier.fillMaxSize().weight(1f),
+                        verticalArrangement = if (mediaFullscreen) Arrangement.Center else Arrangement.spacedBy(10.dp)
+                    ) {
+                        if (!mediaFullscreen) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("‹", color = NfcBlue, fontSize = 30.sp, modifier = Modifier.clickable { closeMediaViewer() })
+                                Text(media.path.substringAfterLast('/'), color = Color.White, fontWeight = FontWeight.Bold)
+                            }
+                        }
 
                         if (isVideo(media.path)) {
-                            AndroidView(modifier = Modifier.weight(1f).fillMaxWidth(), factory = { context -> PlayerView(context).apply { useController = true; player = this@VaultAccessActivity.player } }, update = { it.player = player })
-                            Text("AUTO-MUTE AKTIV · TON STANDARDMÄSSIG AUS", color = Color(0xFF79CFFF), fontSize = 11.sp)
-                            OutlinedButton({ muteConfirmStep = 1 }, modifier = Modifier.fillMaxWidth()) { Text("Ton ausdrücklich einschalten …") }
+                            AndroidView(
+                                modifier = Modifier.fillMaxWidth().then(if (mediaFullscreen) Modifier.weight(1f) else Modifier.weight(1f)),
+                                factory = { context -> PlayerView(context).apply {
+                                    useController = true
+                                    resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                                    player = this@VaultAccessActivity.player
+                                } },
+                                update = { it.player = player; it.resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM }
+                            )
+                            if (!mediaFullscreen) {
+                                Text("AUTO-MUTE AKTIV · TON STANDARDMÄSSIG AUS", color = Color(0xFF79CFFF), fontSize = 11.sp)
+                                OutlinedButton({ muteConfirmStep = 1 }, modifier = Modifier.fillMaxWidth()) { Text("Ton ausdrücklich einschalten …") }
+                            }
                         } else {
                             val bitmap = remember(mediaTemp) { mediaTemp?.let { BitmapFactory.decodeFile(it.absolutePath) } }
                             if (bitmap != null) {
                                 var scale by remember(media.path) { mutableFloatStateOf(1f) }
                                 var panX by remember(media.path) { mutableFloatStateOf(0f) }
                                 var panY by remember(media.path) { mutableFloatStateOf(0f) }
-                                val transform = rememberTransformableState { zoom, pan, _ -> scale = (scale * zoom).coerceIn(1f, 6f); panX += pan.x; panY += pan.y }
-                                Box(Modifier.weight(1f).fillMaxWidth().pointerInput(media.path, openedEntries) {
-                                    detectHorizontalDragGestures(
-                                        onDragEnd = { if (kotlin.math.abs(imageSwipeDelta) > 65f) showAdjacentImage(if (imageSwipeDelta < 0f) 1 else -1); imageSwipeDelta = 0f },
-                                        onHorizontalDrag = { _, amount -> imageSwipeDelta += amount }
+                                val transform = rememberTransformableState { zoom, pan, _ ->
+                                    scale = (scale * zoom).coerceIn(1f, 6f)
+                                    if (scale > 1f) { panX += pan.x; panY += pan.y }
+                                    else { panX = 0f; panY = 0f }
+                                }
+                                Box(
+                                    Modifier.fillMaxSize().weight(1f)
+                                        .then(if (scale <= 1f) Modifier.pointerInput(media.path, openedEntries) {
+                                            detectHorizontalDragGestures(
+                                                onDragEnd = {
+                                                    if (kotlin.math.abs(imageSwipeDelta) > 65f) showAdjacentImage(if (imageSwipeDelta < 0f) 1 else -1)
+                                                    imageSwipeDelta = 0f
+                                                },
+                                                onHorizontalDrag = { _, amount -> imageSwipeDelta += amount }
+                                            )
+                                        } else Modifier)
+                                        .transformable(transform),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        bitmap.asImageBitmap(),
+                                        contentDescription = media.path,
+                                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                                        modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = scale, scaleY = scale, translationX = panX, translationY = panY)
                                     )
-                                }, contentAlignment = Alignment.Center) { Image(bitmap.asImageBitmap(), contentDescription = media.path, modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = scale, scaleY = scale, translationX = panX, translationY = panY).transformable(transform)) }
-                                Text("PINCH-TO-ZOOM · QUERFORMAT FÜLLT DEN BILDSCHIRM", color = Color(0xFF79CFFF), fontSize = 10.sp)
+                                }
+                                if (!mediaFullscreen) Text("PINCH-TO-ZOOM · QUERFORMAT FÜLLT DEN BILDSCHIRM", color = Color(0xFF79CFFF), fontSize = 10.sp)
                             }
                         }
                     }
@@ -308,8 +350,10 @@ class VaultAccessActivity : FragmentActivity() {
                 }
                 if (showCreateDialog) { AlertDialog(onDismissRequest = { showCreateDialog = false }, title = { Text("Neuen Tresor erstellen") }, text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { OutlinedTextField(containerName, { containerName = it.take(100) }, label = { Text("Name des Tresors") }, singleLine = true); OutlinedTextField(password, { password = it }, label = { Text("Container-Passwort") }, singleLine = true, visualTransformation = PasswordVisualTransformation()); Button({ sourcePicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) { Text("Dateien auswählen: " + selectedSources.size) }; OutlinedButton({ folderPicker.launch(null) }, modifier = Modifier.fillMaxWidth()) { Text(if (destinationTree == null) "Speicherort auswählen" else "Speicherort ändern") } } }, confirmButton = { TextButton(onClick = { showCreateDialog = false; createContainer() }, enabled = selectedSources.isNotEmpty() && destinationTree != null && password.length >= 8) { Text("Erstellen") } }, dismissButton = { TextButton(onClick = { showCreateDialog = false }) { Text("Abbrechen") } }, containerColor = NfcPanel, titleContentColor = Color.White, textContentColor = Color.White) }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = NfcBlue, trackColor = NfcPanel)
-                Text(status, color = Color(0xFF9FB2C4), style = MaterialTheme.typography.bodySmall)
-                TextButton({ finish() }, modifier = Modifier.align(Alignment.End)) { Text("Schließen") }
+                if (!mediaFullscreen) {
+                    Text(status, color = Color(0xFF9FB2C4), style = MaterialTheme.typography.bodySmall)
+                    TextButton({ finish() }, modifier = Modifier.align(Alignment.End)) { Text("Schließen") }
+                }
             }
         }
         if (pendingRemoveContainer != null) {
