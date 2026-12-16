@@ -579,9 +579,9 @@ class VaultAccessActivity : FragmentActivity() {
                         val headers = zip.fileHeaders
                         check(headers.isNotEmpty()) { "Das Backup ist leer." }
                         headers.forEach { header ->
-                            val name = header.fileName.replace('\\\\', '/').trimEnd('/')
+                            val name = header.fileName.replace('\\', '/').trimEnd('/')
                             val parts = name.split('/')
-                            check(name.isNotBlank() && !name.startsWith("/") && !name.startsWith("\\\\") && parts.none { it == ".." || it == "." || it.isBlank() }) {
+                            check(name.isNotBlank() && !name.startsWith("/") && !name.startsWith("\\") && parts.none { it == ".." || it == "." || it.isBlank() }) {
                                 "Ungültiger oder unsicherer Archivpfad."
                             }
                             check(parts.firstOrNull()?.let { it in Categories } == true) { "Das Archiv ist kein NEBULA-Vault-Backup." }
