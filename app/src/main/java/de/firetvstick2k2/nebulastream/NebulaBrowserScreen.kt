@@ -71,6 +71,9 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     val detectedMedia = remember { mutableStateMapOf<String, NebulaMediaInfo>() }
     var showMediaDialog by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
+    val browserPrefs = remember { context.getSharedPreferences("nebula_browser_settings", android.content.Context.MODE_PRIVATE) }
+    var ignoreSslErrors by remember { mutableStateOf(browserPrefs.getBoolean("ignore_ssl_errors", false)) }
+    var favoritesExpanded by remember { mutableStateOf(false) }
 
     fun recordMedia(url: String) {
         val type = NebulaMediaDetection.typeForUrl(url) ?: return
@@ -194,6 +197,25 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                             }
                         })
                         DropdownMenuItem(text = { Text("Erkannte Medien") }, enabled = detectedMedia.isNotEmpty(), onClick = { menuExpanded = false; showMediaDialog = true })
+                        HorizontalDivider()
+                        DropdownMenuItem(
+                            text = {
+                                Column {
+                                    Text("Zertifikatsprüfung ignorieren")
+                                    Text(if (ignoreSslErrors) "EIN · unsichere Verbindungen erlaubt" else "AUS · Zertifikate werden geprüft", style = MaterialTheme.typography.labelSmall, color = BrowserMuted)
+                                }
+                            },
+                            trailingIcon = {
+                                Switch(checked = ignoreSslErrors, onCheckedChange = {
+                                    ignoreSslErrors = it
+                                    browserPrefs.edit().putBoolean("ignore_ssl_errors", it).apply()
+                                })
+                            },
+                            onClick = {
+                                ignoreSslErrors = !ignoreSslErrors
+                                browserPrefs.edit().putBoolean("ignore_ssl_errors", ignoreSslErrors).apply()
+                            }
+                        )
                         DropdownMenuItem(text = { Text(stringResource(R.string.action_close)) }, onClick = { menuExpanded = false; onClose() })
                     }
                 }
@@ -206,41 +228,56 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             }
         }
         if (startPage && !fullScreen) {
-            Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.browser_home), color = BrowserBlue, style = MaterialTheme.typography.titleMedium)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedTextField(
-                        value = homeSearch,
-                        onValueChange = { homeSearch = it },
-                        modifier = Modifier.weight(1f).height(52.dp),
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                        placeholder = { Text(stringResource(R.string.action_search), color = BrowserMuted) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { navigate(homeSearch); homeSearch = "" })
-                    )
-                    Button(onClick = { navigate(homeSearch); homeSearch = "" },
-                        enabled = homeSearch.isNotBlank(),
-                        colors = ButtonDefaults.buttonColors(containerColor = BrowserBlue, contentColor = BrowserBlack)) {
-                        Text(stringResource(R.string.browser_search_button))
+            Column(
+                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Spacer(Modifier.height(24.dp))
+                Text("NEBULA", color = BrowserBlue, style = MaterialTheme.typography.headlineMedium)
+                Text("Was möchtest du finden?", color = BrowserMuted, style = MaterialTheme.typography.bodyMedium)
+                OutlinedTextField(
+                    value = homeSearch,
+                    onValueChange = { homeSearch = it },
+                    modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().height(54.dp),
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
+                    placeholder = { Text("Suchen", color = BrowserMuted) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { navigate(homeSearch); homeSearch = "" })
+                )
+                Button(
+                    onClick = { navigate(homeSearch); homeSearch = "" },
+                    enabled = homeSearch.isNotBlank(),
+                    modifier = Modifier.widthIn(max = 160.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = BrowserBlue, contentColor = BrowserBlack)
+                ) { Text("Google-Suche") }
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.widthIn(max = 420.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { favoritesExpanded = !favoritesExpanded }) {
+                        Text("${if (favoritesExpanded) "▾" else "▸"} ${stringResource(R.string.browser_favorites)} (${favorites.size})", color = BrowserBlue)
                     }
+                    Spacer(Modifier.weight(1f))
                 }
-                Text(stringResource(R.string.browser_favorites), color = BrowserBlue, style = MaterialTheme.typography.titleMedium)
-                if (favorites.isEmpty()) Text(stringResource(R.string.browser_favorites_empty), color = BrowserMuted)
-                favorites.forEach { favorite ->
-                    var askDelete by remember(favorite.url) { mutableStateOf(false) }
-                    Surface(color = Color(0xFF101722), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
-                        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f).clickable { navigate(favorite.url) }) {
-                                Text(favorite.title, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                                Text(favorite.url, color = BrowserMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                if (favoritesExpanded) {
+                    if (favorites.isEmpty()) Text(stringResource(R.string.browser_favorites_empty), color = BrowserMuted, style = MaterialTheme.typography.bodySmall)
+                    favorites.forEach { favorite ->
+                        var askDelete by remember(favorite.url) { mutableStateOf(false) }
+                        Surface(color = Color(0xFF101722), shape = MaterialTheme.shapes.small, modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f).clickable { navigate(favorite.url) }) {
+                                    Text(favorite.title, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                                    Text(favorite.url, color = BrowserMuted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                }
+                                TextButton(onClick = { askDelete = true }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) {
+                                    Text("Entfernen", color = Color(0xFFFF7B7B), style = MaterialTheme.typography.labelSmall)
+                                }
                             }
-                            TextButton(onClick = { askDelete = true }) { Text(stringResource(R.string.browser_remove), color = Color(0xFFFF7B7B)) }
                         }
+                        if (askDelete) AlertDialog(onDismissRequest = { askDelete = false }, title = { Text(stringResource(R.string.browser_delete_favorite)) }, text = { Text(favorite.title) }, confirmButton = { TextButton(onClick = { favorites.remove(favorite); saveFavorites(); askDelete = false }) { Text(stringResource(R.string.menu_delete)) } }, dismissButton = { TextButton(onClick = { askDelete = false }) { Text(stringResource(R.string.action_cancel)) } })
                     }
-                    if (askDelete) AlertDialog(onDismissRequest = { askDelete = false }, title = { Text(stringResource(R.string.browser_delete_favorite)) }, text = { Text(favorite.title) }, confirmButton = { TextButton(onClick = { favorites.remove(favorite); saveFavorites(); askDelete = false }) { Text(stringResource(R.string.menu_delete)) } }, dismissButton = { TextButton(onClick = { askDelete = false }) { Text(stringResource(R.string.action_cancel)) } })
                 }
+                Spacer(Modifier.weight(1f))
             }
         } else AndroidView(
             modifier = if (fullScreen) Modifier.fillMaxSize() else Modifier.weight(1f).fillMaxWidth(),
@@ -302,8 +339,13 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                                 if (request.isForMainFrame) browserError = "Serverantwort: HTTP ${errorResponse.statusCode} ${errorResponse.reasonPhrase}"
                             }
                             override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: android.net.http.SslError) {
-                                handler.cancel()
-                                browserError = "Sichere Verbindung abgelehnt: Das SSL-Zertifikat der Seite ist ungültig."
+                                if (ignoreSslErrors) {
+                                    handler.proceed()
+                                    browserError = null
+                                } else {
+                                    handler.cancel()
+                                    browserError = "Sichere Verbindung abgelehnt: Das SSL-Zertifikat der Seite ist ungültig. Du kannst die Prüfung im Browser-Menü deaktivieren."
+                                }
                             }
                         }
                         webChromeClient = object : WebChromeClient() {
