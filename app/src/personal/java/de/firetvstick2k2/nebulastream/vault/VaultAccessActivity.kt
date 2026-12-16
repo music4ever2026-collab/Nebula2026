@@ -46,6 +46,7 @@ import de.firetvstick2k2.nebulastream.vault.nfc.NfcSafContainerStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
@@ -250,6 +251,33 @@ class VaultAccessActivity : FragmentActivity() {
     private fun isImage(path: String): Boolean = path.substringAfterLast('.', "").lowercase() in setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "heic")
     private fun isVideo(path: String): Boolean = path.substringAfterLast('.', "").lowercase() in setOf("mp4", "m4v", "mkv", "webm", "mov", "3gp")
 
+    @Composable
+    private fun VaultImageThumbnail(entry: EntryRow) {
+        val bitmap by produceState<android.graphics.Bitmap?>(null, entry.path, openedContainer, password) {
+            value = withContext(Dispatchers.IO) {
+                val source = openedContainer
+                if (source == null) null else runCatching {
+                    val temp = File(cacheDir, "vault-thumb-${System.nanoTime()}.tmp")
+                    val secret = password.toCharArray()
+                    try {
+                        FileChannel.open(source.toPath(), StandardOpenOption.READ).use { channel ->
+                            NfcContainer.open(channel, secret).use { reader ->
+                                temp.outputStream().use { output -> reader.extract(entry.path, output) }
+                            }
+                        }
+                        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        BitmapFactory.decodeFile(temp.absolutePath, bounds)
+                        val sample = maxOf(1, maxOf(bounds.outWidth, bounds.outHeight) / 320)
+                        BitmapFactory.decodeFile(temp.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
+                    } finally { secret.fill(0.toChar()); temp.delete() }
+                }.getOrNull()
+            }
+        }
+        Surface(Modifier.size(58.dp), color = Color(0xFF0B1725), shape = RoundedCornerShape(10.dp)) {
+            if (bitmap != null) Image(bitmap!!.asImageBitmap(), contentDescription = entry.path, modifier = Modifier.fillMaxSize())
+            else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("▧", color = NfcBlue, fontSize = 25.sp) }
+        }
+    }
     @Composable
     private fun VaultCategoryTile(icon: String, title: String, count: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
         Surface(modifier.height(190.dp).clickable(onClick = onClick), color = Color(0xFF0B1725), shape = RoundedCornerShape(22.dp)) {
