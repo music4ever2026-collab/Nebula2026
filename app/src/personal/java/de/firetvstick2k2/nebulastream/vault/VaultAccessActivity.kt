@@ -128,7 +128,7 @@ class VaultAccessActivity : FragmentActivity() {
                     val temp = File(cacheDir, "nfc-create-${System.nanoTime()}.tmp")
                     try {
                         NfcContainerFileStore.createOrReplace(temp.toPath(), secret, entries)
-                        val saved = NfcSafContainerStore.createOrReplace(contentResolver, target, null, name, temp.toPath(), secret, cacheDir.toPath())
+                        val saved = NfcSafContainerStore.createOrReplace(contentResolver, treeDocumentUri(target), null, name, temp.toPath(), secret, cacheDir.toPath())
                         saved
                     } finally { temp.delete() }
                 }
@@ -185,7 +185,7 @@ class VaultAccessActivity : FragmentActivity() {
                             reader.entries.filterNot { it.directory }.forEach { entry ->
                                 val segments = entry.path.split('/')
                                 require(segments.size == 1) { "Unterordner werden im nächsten Ausbauschritt unterstützt. Bitte zunächst Dateien ohne Unterordner testen." }
-                                val document = DocumentsContract.createDocument(contentResolver, target, "application/octet-stream", segments.last())
+                                val document = DocumentsContract.createDocument(contentResolver, treeDocumentUri(target), "application/octet-stream", segments.last())
                                     ?: error("Zieldatei konnte nicht angelegt werden: ${entry.path}")
                                 try {
                                     contentResolver.openOutputStream(document, "w")?.use { output -> reader.extract(entry.path, output) }
@@ -207,7 +207,7 @@ class VaultAccessActivity : FragmentActivity() {
         }
     }
 
-    private fun displayName(uri: Uri): String {
+    private fun treeDocumentUri(treeUri: Uri): Uri = DocumentsContract.buildDocumentUriUsingTree(\n        treeUri, DocumentsContract.getTreeDocumentId(treeUri)\n    )\n\n    private fun displayName(uri: Uri): String {
         contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
             if (cursor.moveToFirst()) return cursor.getString(0) ?: "Datei"
         }
