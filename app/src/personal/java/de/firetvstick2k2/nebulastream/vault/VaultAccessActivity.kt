@@ -51,8 +51,10 @@ class VaultAccessActivity : FragmentActivity() {
     private var busy by mutableStateOf(false)
     private var password by mutableStateOf("")
     private var containerName by mutableStateOf("Privater-Container.NFC")
+    private var savedContainers by mutableStateOf<List<ContainerRow>>(emptyList())
 
     private data class EntryRow(val path: String, val directory: Boolean, val size: Long)
+    private data class ContainerRow(val uri: Uri, val name: String, val size: Long)
 
     private val sourcePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) {
         selectedSources = it
@@ -62,7 +64,9 @@ class VaultAccessActivity : FragmentActivity() {
         if (uri != null) {
             runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
             destinationTree = uri
-            status = "Lokaler Zielordner ausgewählt."
+            getSharedPreferences("nebula_nfc", MODE_PRIVATE).edit().putString("storage_tree_uri", uri.toString()).apply()
+            refreshContainerList()
+            status = "Speicherordner dauerhaft gemerkt."
         }
     }
     private val containerPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -74,6 +78,7 @@ class VaultAccessActivity : FragmentActivity() {
         if (!de.firetvstick2k2.nebulastream.BuildConfig.PERSONAL_EDITION) { finish(); return }
         window.statusBarColor = android.graphics.Color.rgb(5, 8, 13)
         window.navigationBarColor = android.graphics.Color.rgb(5, 8, 13)
+        restoreStorageFolder()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = NfcBlue, background = NfcBlack, surface = NfcPanel, onBackground = Color.White, onSurface = Color.White)) {
                 Screen()
@@ -91,9 +96,23 @@ class VaultAccessActivity : FragmentActivity() {
                 OutlinedTextField(value = password, onValueChange = { password = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Container-Passwort") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
                 OutlinedTextField(value = containerName, onValueChange = { containerName = it.take(100) }, modifier = Modifier.fillMaxWidth(), label = { Text("Name der NFC-Datei") }, singleLine = true)
                 Button(onClick = { sourcePicker.launch(arrayOf("*/*")) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Dateien auswählen (${selectedSources.size})") }
-                Button(onClick = { folderPicker.launch(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (destinationTree == null) "Lokalen Zielordner wählen" else "Zielordner ändern") }
+                Button(onClick = { folderPicker.launch(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (destinationTree == null) "Speicherordner einmalig auswählen" else "Speicherordner ändern") }
+                if (destinationTree != null) Text("Speicherort ist gespeichert · ${savedContainers.size} Container gefunden", color = Color(0xFF79CFFF), style = MaterialTheme.typography.bodySmall)
                 Button(onClick = { createContainer() }, enabled = !busy && selectedSources.isNotEmpty() && destinationTree != null && password.length >= 8, modifier = Modifier.fillMaxWidth()) { Text("NFC-Container erstellen") }
-                OutlinedButton(onClick = { containerPicker.launch(arrayOf("*/*")) }, enabled = !busy && password.length >= 8, modifier = Modifier.fillMaxWidth()) { Text("Vorhandenen NFC-Container öffnen") }
+                OutlinedButton(onClick = { refreshContainerList() }, enabled = !busy && destinationTree != null, modifier = Modifier.fillMaxWidth()) { Text("Containerliste aktualisieren") }
+                if (savedContainers.isNotEmpty()) {
+                    Text("Meine NFC-Container", color = NfcBlue, fontWeight = FontWeight.Bold)
+                    LazyColumn(Modifier.heightIn(max = 220.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(savedContainers, key = { it.uri.toString() }) { item ->
+                            Surface(color = NfcPanel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy && password.length >= 8) { openContainer(item.uri) }) {
+                                Column(Modifier.padding(14.dp)) {
+                                    Text(item.name, color = Color.White, fontWeight = FontWeight.SemiBold)
+                                    Text("${item.size} Byte · antippen zum Entsperren", color = Color(0xFF9EADBC), style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                        }
+                    }
+                } else if (destinationTree != null) Text("Noch keine .NFC-Dateien in diesem Ordner.", color = Color(0xFF9EADBC), style = MaterialTheme.typography.bodySmall)
                 if (openedEntries.isNotEmpty()) {
                     Divider(color = Color(0xFF26384A))
                     Text("Inhalt des geöffneten Containers", color = NfcBlue, fontWeight = FontWeight.Bold)
@@ -102,7 +121,8 @@ class VaultAccessActivity : FragmentActivity() {
                             Text((if (entry.directory) "📁 " else "📄 ") + entry.path + if (entry.directory) "" else "  ·  ${entry.size} Byte", color = Color.White, style = MaterialTheme.typography.bodySmall)
                         }
                     }
-                    Button(onClick = { extractContainer() }, enabled = !busy && destinationTree != null, modifier = Modifier.fillMaxWidth()) { Text("Alle Dateien in Zielordner entpacken") }
+                    Button(onClick = { extractContainer() }, enabled = !busy && destinationTree != null, modifier = Modifier.fillMaxWidth()) { Text("Alle Dateien wiederherstellen") }
+                    OutlinedButton(onClick = { closeOpenedContainer() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Tresor schließen / aushängen") }
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
@@ -141,9 +161,56 @@ class VaultAccessActivity : FragmentActivity() {
                 }
                 status = "Container erfolgreich erstellt: ${displayName(result)}"
                 selectedSources = emptyList()
+                withContext(Dispatchers.Main) { refreshContainerList() }
             } catch (failure: Throwable) {
                 status = "Erstellung fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}"
             } finally { secret.fill('\u0000'); busy = false }
+        }
+    }
+
+    private fun closeOpenedContainer() {
+        openedContainer?.delete()
+        openedContainer = null
+        openedEntries = emptyList()
+        password = ""
+        status = "Tresor geschlossen. Der entschlüsselte Schlüssel und die temporäre Datei wurden freigegeben."
+    }
+
+    private fun restoreStorageFolder() {
+        val prefs = getSharedPreferences("nebula_nfc", MODE_PRIVATE)
+        val saved = prefs.getString("storage_tree_uri", null) ?: return
+        val uri = runCatching { Uri.parse(saved) }.getOrNull() ?: return
+        val permission = contentResolver.persistedUriPermissions.firstOrNull { it.uri == uri && it.isReadPermission && it.isWritePermission }
+        if (permission != null) {
+            destinationTree = uri
+            refreshContainerList()
+        } else {
+            prefs.edit().remove("storage_tree_uri").apply()
+            status = "Die Android-Ordnerfreigabe ist nicht mehr gültig. Bitte Speicherordner einmal neu auswählen."
+        }
+    }
+
+    private fun refreshContainerList() {
+        val tree = destinationTree ?: run { savedContainers = emptyList(); return }
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching {
+                val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+                val rows = mutableListOf<ContainerRow>()
+                contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_SIZE), null, null, null)?.use { cursor ->
+                    val idCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+                    val nameCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                    val sizeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
+                    while (cursor.moveToNext()) {
+                        val name = cursor.getString(nameCol) ?: continue
+                        if (!name.endsWith(".NFC", true)) continue
+                        val id = cursor.getString(idCol) ?: continue
+                        val doc = DocumentsContract.buildDocumentUriUsingTree(tree, id)
+                        rows += ContainerRow(doc, name, if (sizeCol >= 0 && !cursor.isNull(sizeCol)) cursor.getLong(sizeCol) else 0L)
+                    }
+                }
+                rows.sortedBy { it.name.lowercase() }
+            } }
+            result.onSuccess { savedContainers = it }.onFailure { status = "Containerliste kann nicht gelesen werden: ${it.message}" }
         }
     }
 
