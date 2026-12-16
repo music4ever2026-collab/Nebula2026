@@ -371,7 +371,7 @@ NaN
                     }
                 }
             } catch (failure: Throwable) { status = "Medien-Datei kann nicht geöffnet werden: ${failure.message}" }
-            finally { secret.fill('\\u0000'); busy = false }
+            finally { secret.fill('\u0000'); busy = false }
         }
     }
 
