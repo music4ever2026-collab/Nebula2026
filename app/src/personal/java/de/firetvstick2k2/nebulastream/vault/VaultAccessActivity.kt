@@ -198,7 +198,7 @@ class VaultAccessActivity : FragmentActivity() {
                 } else if (selectedMedia != null) {
                     val media = selectedMedia!!
                     Column(
-                        Modifier.fillMaxSize().weight(1f),
+                        Modifier.weight(1f).fillMaxWidth(),
                         verticalArrangement = if (mediaFullscreen) Arrangement.Center else Arrangement.spacedBy(10.dp)
                     ) {
                         if (!mediaFullscreen) {
@@ -210,7 +210,7 @@ class VaultAccessActivity : FragmentActivity() {
 
                         if (isVideo(media.path)) {
                             AndroidView(
-                                modifier = Modifier.fillMaxWidth().then(if (mediaFullscreen) Modifier.weight(1f) else Modifier.weight(1f)),
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
                                 factory = { context -> PlayerView(context).apply {
                                     useController = true
                                     resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
@@ -234,7 +234,7 @@ class VaultAccessActivity : FragmentActivity() {
                                     else { panX = 0f; panY = 0f }
                                 }
                                 Box(
-                                    Modifier.fillMaxSize().weight(1f)
+                                    Modifier.weight(1f).fillMaxWidth()
                                         .then(if (scale <= 1f) Modifier.pointerInput(media.path, openedEntries) {
                                             detectHorizontalDragGestures(
                                                 onDragEnd = {
