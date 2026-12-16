@@ -97,7 +97,7 @@ jobs:
           script: gradle --no-daemon connectedShareDebugAndroidTest
 
       - name: Prepare release signing key
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[release]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
@@ -122,18 +122,20 @@ jobs:
               exit 1
             fi
           done
-          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [[ "$(jq -r '.head_commit.message // ""' "$GITHUB_EVENT_PATH")" == *"[release]"* ]]; then
+            gradle --no-daemon --stacktrace assembleShareRelease assemblePersonalRelease
+          elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
             gradle --no-daemon --stacktrace assemblePersonalRelease
           else
             gradle --no-daemon --stacktrace assembleShareRelease assemblePersonalRelease
           fi
 
       - name: Prepare signed Personal test APK
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[release]')
         run: cp app/build/outputs/apk/personal/release/app-personal-release.apk NEBULA-Personal-Test.apk
 
       - name: Upload signed Personal test APK
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[release]')
         uses: actions/upload-artifact@v4
         with:
           name: NEBULA-Personal-Test-APK
@@ -142,36 +144,30 @@ jobs:
           retention-days: 14
 
       - name: Prepare edition APKs for release
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[release]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
         run: |
           cp app/build/outputs/apk/share/release/app-share-release.apk NEBULA-Share.apk
           cp app/build/outputs/apk/personal/release/app-personal-release.apk NEBULA-Personal.apk
 
       - name: Set release metadata
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[release]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
         id: release_meta
         shell: bash
         run: |
           MESSAGE="$(jq -r '.head_commit.message // ""' "$GITHUB_EVENT_PATH")"
-          if [[ "$MESSAGE" == *"[release]"* ]]; then
-            echo "tag=v1.0" >> "$GITHUB_OUTPUT"
-            echo "release_name=NEBULA 1.0 – Erste offizielle Version" >> "$GITHUB_OUTPUT"
-            echo "prerelease=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=nebula-run-$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
-            echo "release_name=NEBULA – Build #$GITHUB_RUN_NUMBER (development)" >> "$GITHUB_OUTPUT"
-            echo "prerelease=true" >> "$GITHUB_OUTPUT"
-          fi
+          echo "tag=v1.1" >> "$GITHUB_OUTPUT"
+          echo "release_name=NEBULA 1.1 – Offizielles Release" >> "$GITHUB_OUTPUT"
+          echo "prerelease=false" >> "$GITHUB_OUTPUT"
 
       - name: Publish NEBULA release
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[release]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release_meta.outputs.tag }}
           name: ${{ steps.release_meta.outputs.release_name }}
           target_commitish: development
           body: |
-            # NEBULA 1.0 – Dein Android-Mediacenter
+            # NEBULA 1.1 – Dein Android-Mediacenter
 
             **NEBULA Stream** vereint Live-TV, Internetradio, Musik, Medienverwaltung und Webzugriff in einer Android-App. Die Oberfläche basiert auf Kotlin und Jetpack Compose und ist für Smartphones und Tablets ausgelegt.
 
@@ -228,9 +224,9 @@ jobs:
             Die App enthält Sprachressourcen für Deutsch, Englisch, Arabisch, Französisch, Türkisch, Amharisch, Russisch, Tschetschenisch, Persisch und Lettisch. Der tatsächliche Übersetzungsumfang kann je nach Bereich noch variieren.
 
             ## Editionen
-            - **NEBULA Share:** die Share-Ausgabe.
-            - **NEBULA Personal:** die persönliche Ausgabe mit editionsabhängigen Funktionen.
-            Beide APKs werden in diesem privaten Repository bereitgestellt.
+            - **NEBULA Share:** die Share-Ausgabe ohne privaten Vault-Bereich.
+            - **NEBULA Personal:** die persönliche Ausgabe einschließlich des privaten Vault-Bereichs.
+            Beide APKs werden in diesem privaten Repository als direkt installierbare APK-Dateien bereitgestellt.
 
             ## Installation und Updates
             1. Die passende APK herunterladen (Share oder Personal).
@@ -242,7 +238,7 @@ jobs:
             NEBULA kann – abhängig von den verwendeten Funktionen und der Android-Version – Internetzugriff, Medien-/Dateizugriff, Mikrofonzugriff für Audiofunktionen, Benachrichtigungen, genaue Wecker, Hintergrundwiedergabe und Start nach einem Neustart benötigen. Android zeigt Laufzeitberechtigungen bzw. Systemeinstellungen bei Bedarf an. Bitte erteile nur die Berechtigungen, die du für die gewünschten Funktionen freigeben möchtest.
 
             ## Technische Angaben
-            - Version: **1.0**
+            - Version: **1.1**
             - Android: **8.0 (API 26) oder neuer**
             - Application ID: `de.firetvstick2k2.nebulastream`
             - Ziel-SDK: Android 16 / API 36
