@@ -4,5 +4,8 @@
         <activity android:name=".vault.VaultAccessActivity" android:excludeFromRecents="true"
             android:exported="false" android:screenOrientation="unspecified"
             android:configChanges="orientation|screenSize|smallestScreenSize" />
+        <activity android:name=".vault.VaultGateActivity" android:excludeFromRecents="true"
+            android:exported="false" android:screenOrientation="unspecified"
+            android:configChanges="orientation|screenSize|smallestScreenSize" />
     </application>
 </manifest>
