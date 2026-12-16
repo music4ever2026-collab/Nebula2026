@@ -5,6 +5,12 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.media.AudioManager
 import android.provider.OpenableColumns
+import java.security.MessageDigest
+import net.lingala.zip4j.ZipFile
+import net.lingala.zip4j.model.ZipParameters
+import net.lingala.zip4j.model.enums.AesKeyStrength
+import net.lingala.zip4j.model.enums.CompressionMethod
+import net.lingala.zip4j.model.enums.EncryptionMethod
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -69,6 +75,33 @@ class VaultAccessActivity : FragmentActivity() {
     private var imageScale by mutableFloatStateOf(1f)
     private var imageOffset by mutableStateOf(Offset.Zero)
     private var previousSystemMusicVolume: Int? = null
+    private var showBackupPasswordDialog by mutableStateOf(false)
+    private var showRestorePasswordDialog by mutableStateOf(false)
+    private var backupPassword by mutableStateOf("")
+    private var backupPasswordConfirm by mutableStateOf("")
+    private var restorePassword by mutableStateOf("")
+    private var pendingBackupPassword: CharArray? = null
+    private var pendingRestoreUri: Uri? = null
+    private var pendingExportFile: File? = null
+
+    private val backupCreatePicker = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val password = pendingBackupPassword
+        pendingBackupPassword = null
+        if (uri != null && password != null) createEncryptedBackup(uri, password)
+        else password?.fill(0.toChar())
+    }
+    private val backupRestorePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            pendingRestoreUri = uri
+            restorePassword = ""
+            showRestorePasswordDialog = true
+        }
+    }
+    private val exportPicker = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val file = pendingExportFile
+        pendingExportFile = null
+        if (uri != null && file != null) exportVaultFile(uri, file)
+    }
 
     private val importPicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) importFiles(uris)
@@ -136,6 +169,10 @@ class VaultAccessActivity : FragmentActivity() {
 
                 if (selectedCategory == null) {
                     Text("ÜBERSICHT", color = Color(0xFF9EADBC), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { backupPassword = ""; backupPasswordConfirm = ""; showBackupPasswordDialog = true }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Backup erstellen") }
+                        OutlinedButton(onClick = { backupRestorePicker.launch(arrayOf("application/octet-stream", "application/zip", "*/*")) }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Backup einspielen") }
+                    }
                     Categories.forEach { category ->
                         val count = counts[category] ?: 0
                         val icon = when (category) { "Bilder" -> "▧"; "Videos" -> "▶"; else -> "▤" }
@@ -191,6 +228,7 @@ class VaultAccessActivity : FragmentActivity() {
                                             Text(file.name, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2)
                                             Text(formatSize(file.length()), color = Color(0xFF9EADBC), fontSize = 11.sp)
                                         }
+                                        TextButton(onClick = { pendingExportFile = file; exportPicker.launch(file.name) }, enabled = !busy) { Text("Export", color = PrivateBlue) }
                                         TextButton(onClick = { pendingDelete = file }) { Text("Löschen", color = Color(0xFFFF8A80)) }
                                     }
                                 }
