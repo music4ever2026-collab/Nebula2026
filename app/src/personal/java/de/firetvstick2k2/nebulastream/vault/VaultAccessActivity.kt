@@ -219,7 +219,6 @@ class VaultAccessActivity : FragmentActivity() {
                 TextButton({ finish() }, modifier = Modifier.align(Alignment.End)) { Text("Schließen") }
             }
         }
-        }
         if (pendingRemoveContainer != null) {
             val target = pendingRemoveContainer!!
             AlertDialog(onDismissRequest = { pendingRemoveContainer = null }, title = { Text("Tresor aushängen?") }, text = { Text("Der Tresor wird nur aus deiner NEBULA-Liste entfernt. Die verschlüsselte Datei am Speicherort bleibt unverändert.") }, confirmButton = { TextButton(onClick = { unmountContainer(target); pendingRemoveContainer = null }) { Text("Aushängen") } }, dismissButton = { TextButton(onClick = { pendingRemoveContainer = null }) { Text("Abbrechen") } }, containerColor = NfcPanel, titleContentColor = Color.White, textContentColor = Color.White)
