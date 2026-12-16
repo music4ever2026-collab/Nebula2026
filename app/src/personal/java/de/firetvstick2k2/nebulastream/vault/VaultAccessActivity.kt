@@ -26,6 +26,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
@@ -239,7 +240,7 @@ class VaultAccessActivity : FragmentActivity() {
                                         Spacer(Modifier.width(14.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(item.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                                            Text("Antippen zum Öffnen · verschlüsselt", color = Color(0xFF9EADBC), fontSize = 12.sp)
+                                            Text("Antippen zum Öffnen · passwortgeschützt", color = Color(0xFF9EADBC), fontSize = 12.sp)
                                         }
                                         Column(horizontalAlignment = Alignment.End) {
                                             Text("›", color = NfcBlue, fontSize = 28.sp)
@@ -346,6 +347,7 @@ class VaultAccessActivity : FragmentActivity() {
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Button(onClick = { sourcePicker.launch(arrayOf("*/*")) }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("＋ Hinzufügen") }
+                                OutlinedButton(onClick = { exportContainerEntries(selectedForDeletion) }, enabled = selectedForDeletion.isNotEmpty() && !busy && destinationTree != null) { Text("Kopieren (${selectedForDeletion.size})") }
                                 OutlinedButton(onClick = { if (selectedForDeletion.isNotEmpty()) { pendingDeletePaths = selectedForDeletion; showDeleteConfirm = true } }, enabled = selectedForDeletion.isNotEmpty() && !busy) { Text("Löschen (${selectedForDeletion.size})") }
                             }
                             if (imageCategory) {
@@ -379,7 +381,7 @@ class VaultAccessActivity : FragmentActivity() {
                             }
                         }
                         if (selectedCategory == null) Spacer(Modifier.weight(1f))
-                        if (selectedCategory == null) { Button({ extractContainer() }, enabled = !busy && destinationTree != null, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("Alle Dateien wiederherstellen") } }
+                        if (selectedCategory == null) { Button({ exportContainerEntries(openedEntries.filter { !it.directory }.map { it.path }.toSet()) }, enabled = !busy && destinationTree != null && openedEntries.any { !it.directory }, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("Alle Dateien herauskopieren") } }
                         OutlinedButton({ closeOpenedContainer() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Tresor schließen") }
                     }
                 }
@@ -387,7 +389,7 @@ class VaultAccessActivity : FragmentActivity() {
                     AlertDialog(
                         onDismissRequest = { showDeleteConfirm = false; pendingDeletePaths = emptySet() },
                         title = { Text("Dateien endgültig aus dem Tresor löschen?") },
-                        text = { Text("${pendingDeletePaths.size} Datei(en) werden aus dem verschlüsselten Container entfernt. Die Änderung wird erst übernommen, wenn der neue Container vollständig geprüft wurde.") },
+                        text = { Text("${pendingDeletePaths.size} Datei(en) werden aus dem passwortgeschützten Container entfernt. Die Änderung wird erst übernommen, wenn der neue Container vollständig geprüft wurde.") },
                         confirmButton = { TextButton(enabled = !busy, onClick = { showDeleteConfirm = false; deleteContainerEntries(pendingDeletePaths) }) { Text("Endgültig löschen") } },
                         dismissButton = { TextButton(onClick = { showDeleteConfirm = false; pendingDeletePaths = emptySet() }) { Text("Abbrechen") } },
                         containerColor = NfcPanel, titleContentColor = Color.White, textContentColor = Color.White
@@ -424,7 +426,7 @@ class VaultAccessActivity : FragmentActivity() {
         }
         if (pendingRemoveContainer != null) {
             val target = pendingRemoveContainer!!
-            AlertDialog(onDismissRequest = { pendingRemoveContainer = null }, title = { Text("Tresor aushängen?") }, text = { Text("Der Tresor wird nur aus deiner NEBULA-Liste entfernt. Die verschlüsselte Datei am Speicherort bleibt unverändert.") }, confirmButton = { TextButton(onClick = { unmountContainer(target); pendingRemoveContainer = null }) { Text("Aushängen") } }, dismissButton = { TextButton(onClick = { pendingRemoveContainer = null }) { Text("Abbrechen") } }, containerColor = NfcPanel, titleContentColor = Color.White, textContentColor = Color.White)
+            AlertDialog(onDismissRequest = { pendingRemoveContainer = null }, title = { Text("Tresor aushängen?") }, text = { Text("Der Tresor wird nur aus deiner NEBULA-Liste entfernt. Die Containerdatei am Speicherort bleibt unverändert.") }, confirmButton = { TextButton(onClick = { unmountContainer(target); pendingRemoveContainer = null }) { Text("Aushängen") } }, dismissButton = { TextButton(onClick = { pendingRemoveContainer = null }) { Text("Abbrechen") } }, containerColor = NfcPanel, titleContentColor = Color.White, textContentColor = Color.White)
         }
         if (muteConfirmStep > 0) {
             val prompts = listOf("", "Möchtest du den Ton wirklich einschalten?", "Bist du dir sicher? Auto-Mute ist bewusst voreingestellt.", "Letzte Bestätigung: Ton jetzt ausdrücklich aktivieren?")
@@ -978,6 +980,55 @@ class VaultAccessActivity : FragmentActivity() {
             } catch (failure: Throwable) {
                 status = "Öffnen fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}"
             } finally { secret.fill('\u0000'); busy = false }
+        }
+    }
+
+    /** Kopiert ausgewählte Dateien heraus; der ursprüngliche Container bleibt unverändert. */
+    private fun exportContainerEntries(paths: Set<String>) {
+        val source = openedContainer ?: return
+        val target = destinationTree ?: run { status = "Bitte zuerst den Zielordner über „Ordner“ auswählen."; return }
+        if (paths.isEmpty()) return
+        val secret = password.toCharArray()
+        busy = true
+        lifecycleScope.launch {
+            try {
+                val count = withContext(Dispatchers.IO) {
+                    var copied = 0
+                    FileChannel.open(source.toPath(), StandardOpenOption.READ).use { channel ->
+                        NfcContainer.open(channel, secret).use { reader ->
+                            val entries = reader.entries.filter { !it.directory && it.path in paths }
+                            require(entries.size == paths.size) { "Mindestens eine ausgewählte Datei wurde nicht gefunden." }
+                            val parent = treeDocumentUri(target)
+                            val names = mutableSetOf<String>()
+                            val children = DocumentsContract.buildChildDocumentsUriUsingTree(target, DocumentsContract.getTreeDocumentId(target))
+                            contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { cursor ->
+                                while (cursor.moveToNext()) cursor.getString(0)?.let(names::add)
+                            }
+                            entries.forEach { entry ->
+                                val name = entry.path.substringAfterLast("/")
+                                require(name.isNotBlank() && name != "." && name != ".." && !entry.path.contains("/")) { "Unterordnerpfade werden beim Export derzeit nicht unterstützt: ${entry.path}" }
+                                val dot = name.lastIndexOf(".")
+                                val base = if (dot > 0) name.substring(0, dot) else name
+                                val ext = if (dot > 0) name.substring(dot) else ""
+                                var outputName = name
+                                var suffix = 1
+                                while (outputName in names) { outputName = "$base (Kopie $suffix)$ext"; suffix++ }
+                                val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext.removePrefix(".").lowercase()) ?: "application/octet-stream"
+                                val doc = DocumentsContract.createDocument(contentResolver, parent, mime, outputName) ?: error("Zieldatei konnte nicht angelegt werden: $outputName")
+                                try {
+                                    contentResolver.openOutputStream(doc, "w")?.use { reader.extract(entry.path, it) } ?: error("Zieldatei kann nicht beschrieben werden: $outputName")
+                                } catch (failure: Throwable) { runCatching { DocumentsContract.deleteDocument(contentResolver, doc) }; throw failure }
+                                names.add(outputName)
+                                copied++
+                            }
+                        }
+                    }
+                    copied
+                }
+                status = "$count Datei(en) wurden kopiert. Der ursprüngliche Tresor ist unverändert."
+                selectedForDeletion = emptySet()
+            } catch (failure: Throwable) { status = "Export fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}" }
+            finally { secret.fill(0.toChar()); busy = false }
         }
     }
 
