@@ -46,7 +46,6 @@ import de.firetvstick2k2.nebulastream.vault.nfc.NfcSafContainerStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
@@ -78,7 +77,6 @@ class VaultAccessActivity : FragmentActivity() {
     private var mediaTemp by mutableStateOf<File?>(null)
     private var player by mutableStateOf<ExoPlayer?>(null)
     private var muteConfirmStep by mutableStateOf(0)
-    private var pendingRemoveContainer by mutableStateOf<Uri?>(null)
     private var pendingRemoveContainer by mutableStateOf<Uri?>(null)
 
     private data class EntryRow(val path: String, val directory: Boolean, val size: Long)
@@ -220,6 +218,7 @@ class VaultAccessActivity : FragmentActivity() {
                 Text(status, color = Color(0xFF9FB2C4), style = MaterialTheme.typography.bodySmall)
                 TextButton({ finish() }, modifier = Modifier.align(Alignment.End)) { Text("Schließen") }
             }
+        }
         }
         if (pendingRemoveContainer != null) {
             val target = pendingRemoveContainer!!
