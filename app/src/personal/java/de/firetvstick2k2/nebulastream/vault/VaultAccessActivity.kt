@@ -194,6 +194,17 @@ NaN
                 TextButton({ finish() }, modifier = Modifier.align(Alignment.End)) { Text("Schließen") }
             }
         }
+        if (muteConfirmStep > 0) {
+            val prompts = listOf("", "Möchtest du den Ton wirklich einschalten?", "Bist du dir sicher? Auto-Mute ist bewusst voreingestellt.", "Letzte Bestätigung: Ton jetzt ausdrücklich aktivieren?")
+            AlertDialog(
+                onDismissRequest = { muteConfirmStep = 0 },
+                title = { Text("NEBULA · Auto-Mute") },
+                text = { Text(prompts[muteConfirmStep]) },
+                confirmButton = { TextButton(onClick = { if (muteConfirmStep >= 3) { player?.volume = 1f; muteConfirmStep = 0 } else muteConfirmStep++ }) { Text(if (muteConfirmStep >= 3) "Ton einschalten" else "Ja, weiter") } },
+                dismissButton = { TextButton(onClick = { muteConfirmStep = 0 }) { Text("Stumm lassen") } },
+                containerColor = NfcPanel, titleContentColor = Color.White, textContentColor = Color.White
+            )
+        }
         if (showBiometricOffer) {
             AlertDialog(
                 onDismissRequest = { showBiometricOffer = false; pendingBiometricContainer = null },
