@@ -323,6 +323,7 @@ fun NebulaVaultExplorerScreen() {
                         var dest = File(target, clean)
                         var suffix = 1
                         while (dest.exists()) { dest = File(target, "$base (Kopie $suffix)$ext"); suffix++ }
+                        created += dest
                         val digestSource = MessageDigest.getInstance("SHA-256")
                         var sourceBytes = 0L
                         openExplorerSourceInput(context, active, entry).use { input ->
@@ -348,7 +349,6 @@ fun NebulaVaultExplorerScreen() {
                             }
                         }
                         check(digestSource.digest().contentEquals(digestTarget.digest())) { "Prüfsummen stimmen nicht: ${entry.name}" }
-                        created += dest
                     }
                 } catch (copyFailure: Throwable) {
                     created.forEach { runCatching { it.delete() } }
