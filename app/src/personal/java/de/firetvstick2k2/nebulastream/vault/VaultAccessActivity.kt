@@ -75,6 +75,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var videoVolume by mutableFloatStateOf(0f)
     private var videoPlaying by mutableStateOf(false)
     private var videoToolsVisible by mutableStateOf(true)
+    private var videoControllerVisible by mutableStateOf(true)
     private var videoFullscreen by mutableStateOf(false)
     private var videoResizeMode by mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT)
     private var imageFullscreen by mutableStateOf(false)
@@ -281,12 +282,7 @@ class VaultAccessActivity : FragmentActivity() {
                 imageOffset = Offset.Zero
                 videoToolsVisible = true
             }
-            LaunchedEffect(videoToolsVisible, videoPlaying, isVideoPreview) {
-                if (isVideoPreview && videoToolsVisible && videoPlaying) {
-                    kotlinx.coroutines.delay(3_000)
-                    videoToolsVisible = false
-                }
-            }
+
             Dialog(
                 onDismissRequest = {
                     previewFile = null
@@ -297,6 +293,7 @@ class VaultAccessActivity : FragmentActivity() {
                     videoFullscreen = false
                     imageFullscreen = false
                     videoToolsVisible = true
+                    videoControllerVisible = true
                     muteConfirmStep = 0
                 },
                 properties = DialogProperties(usePlatformDefaultWidth = !isMediaFullscreen)
@@ -355,13 +352,20 @@ class VaultAccessActivity : FragmentActivity() {
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 factory = { context ->
                                     PlayerView(context).apply {
+                                        this.player = videoPlayer
                                         useController = true
                                         resizeMode = videoResizeMode
+                                        setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                                         setControllerShowTimeoutMs(3_000)
                                         setControllerHideOnTouch(true)
                                         setControllerAutoShow(true)
+                                        setControllerVisibilityListener(
+                                            PlayerView.ControllerVisibilityListener { visibility ->
+                                                videoControllerVisible = visibility == View.VISIBLE
+                                                videoToolsVisible = visibility == View.VISIBLE
+                                            }
+                                        )
                                         setShutterBackgroundColor(android.graphics.Color.BLACK)
-                                        setOnClickListener { videoToolsVisible = true }
                                         val player = ExoPlayer.Builder(context).build()
                                         videoPlayer = player
                                         player.volume = 0f
@@ -380,7 +384,12 @@ class VaultAccessActivity : FragmentActivity() {
                                     it.setControllerShowTimeoutMs(3_000)
                                     it.setControllerHideOnTouch(true)
                                     it.setControllerAutoShow(true)
-                                    it.setOnClickListener { videoToolsVisible = true }
+                                    it.setControllerVisibilityListener(
+                                        PlayerView.ControllerVisibilityListener { visibility ->
+                                            videoControllerVisible = visibility == View.VISIBLE
+                                            videoToolsVisible = visibility == View.VISIBLE
+                                        }
+                                    )
                                 }
                             )
                             if (videoToolsVisible || !videoPlaying) Column(
@@ -425,17 +434,6 @@ class VaultAccessActivity : FragmentActivity() {
                                             )
                                         }
                                     }
-                                }
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                                    Button(
-                                        onClick = {
-                                            val player = videoPlayer ?: return@Button
-                                            if (player.isPlaying) { player.pause(); videoPlaying = false }
-                                            else { player.play(); videoPlaying = true }
-                                        },
-                                        colors = ButtonDefaults.buttonColors(containerColor = PrivateBlue, contentColor = Color.Black),
-                                        shape = RoundedCornerShape(24.dp)
-                                    ) { Text(if (videoPlaying) "Ⅱ" else "▶", fontSize = 20.sp) }
                                 }
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                     TextButton(onClick = { muteConfirmStep = 1; requestedVolume = 1f }) {
