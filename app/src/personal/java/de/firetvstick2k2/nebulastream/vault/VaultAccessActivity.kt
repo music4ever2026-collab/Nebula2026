@@ -162,6 +162,7 @@ class VaultAccessActivity : FragmentActivity() {
                 if (openedContainer == null) {
                     Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedButton({ checkStorageAccess() }, modifier = Modifier.fillMaxWidth().height(44.dp)) { Text(if (destinationTree == null) "Vault-Speicher verbinden" else "Vault-Speicher prüfen") }
+                        OutlinedButton({ restoreHiddenContainers() }, modifier = Modifier.fillMaxWidth().height(40.dp), enabled = destinationTree != null) { Text("Ausgeblendete Tresore wieder anzeigen") }
                         Surface(color = Color(0xFF0B1522), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(20.dp)) {
                                 Text("PRIVATER BEREICH", color = Color(0xFF79CFFF), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
@@ -696,6 +697,19 @@ class VaultAccessActivity : FragmentActivity() {
         getSharedPreferences("nebula_nfc_biometrics", MODE_PRIVATE).edit().putStringSet("enabled_containers", biometricIds).apply()
         refreshContainerList()
         status = "Tresor aus der Liste ausgeblendet. Die Originaldatei bleibt im verbundenen Speicherordner."
+    }
+
+    private fun restoreHiddenContainers() {
+        val prefs = getSharedPreferences("nebula_nfc", MODE_PRIVATE)
+        val hidden = prefs.getStringSet("hidden_containers", emptySet()).orEmpty()
+        if (hidden.isEmpty()) {
+            status = "Es sind keine ausgeblendeten Tresore vorhanden."
+            refreshContainerList()
+            return
+        }
+        prefs.edit().remove("hidden_containers").apply()
+        refreshContainerList()
+        status = "Ausgeblendete Tresore werden wieder in der Liste angezeigt. Die Originaldateien bleiben unverändert."
     }
 
     private fun restoreStorageFolder() {
