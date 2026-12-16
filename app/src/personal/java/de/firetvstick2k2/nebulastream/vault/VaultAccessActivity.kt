@@ -6,12 +6,14 @@ import android.os.Bundle
 import android.provider.DocumentsContract
 import android.database.Cursor
 import android.graphics.BitmapFactory
+import android.view.WindowManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
@@ -122,6 +124,11 @@ class VaultAccessActivity : FragmentActivity() {
 
     @Composable
     private fun Screen() {
+        val configuration = LocalConfiguration.current
+        SideEffect {
+            val fullscreen = selectedMedia != null && isImage(selectedMedia!!.path) && configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            if (fullscreen) window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN) else window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        }
         Surface(Modifier.fillMaxSize(), color = NfcBlack) {
             Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
