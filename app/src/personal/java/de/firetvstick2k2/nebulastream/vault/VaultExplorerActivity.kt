@@ -6,7 +6,6 @@ import androidx.fragment.app.FragmentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
-import de.firetvstick2k2.nebulastream.NebulaVaultExplorerScreen
 
 class VaultExplorerActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
