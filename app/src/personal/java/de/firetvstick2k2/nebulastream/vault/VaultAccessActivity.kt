@@ -507,6 +507,7 @@ class VaultAccessActivity : FragmentActivity() {
                             zip.addFolder(folder, params)
                         }
                         check(zip.fileHeaders.isNotEmpty()) { "Der Tresor enthält keine sicherbaren Inhalte." }
+                        check(zip.isEncrypted) { "Die Backup-Dateien wurden nicht verschlüsselt." }
                         contentResolver.openOutputStream(destination, "w")?.use { output ->
                             temp.inputStream().buffered().use { input -> input.copyTo(output, 1024 * 1024) }
                         } ?: throw IOException("Zieldatei kann nicht geschrieben werden.")
