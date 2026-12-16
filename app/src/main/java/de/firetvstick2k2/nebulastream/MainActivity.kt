@@ -691,7 +691,7 @@ private fun NebulaHome(
                                 runCatching {
                                     context.startActivity(Intent().setClassName(
                                         context,
-                                        "de.firetvstick2k2.nebulastream.vault.VaultAccessActivity"
+                                        "de.firetvstick2k2.nebulastream.vault.VaultGateActivity"
                                     ))
                                 }.onFailure {
                                     NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Could not open private area", "ERROR")
