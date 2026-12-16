@@ -58,6 +58,9 @@ class VaultAccessActivity : FragmentActivity() {
     private var savedContainers by mutableStateOf<List<ContainerRow>>(emptyList())
     private var showBiometricOffer by mutableStateOf(false)
     private var pendingBiometricContainer by mutableStateOf<Uri?>(null)
+    private var showCreateDialog by mutableStateOf(false)
+    private var openedContainerName by mutableStateOf("Tresor")
+    private var selectedCategory by mutableStateOf<String?>(null)
 
     private data class EntryRow(val path: String, val directory: Boolean, val size: Long)
     private data class ContainerRow(val uri: Uri, val name: String, val size: Long)
@@ -125,72 +128,33 @@ class VaultAccessActivity : FragmentActivity() {
                     }
                 }
                 if (openedContainer == null) {
-                    Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                        Text("NEUEN CONTAINER ERSTELLEN", color = NfcBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
-                        OutlinedTextField(containerName, { containerName = it.take(100) }, Modifier.fillMaxWidth(), label = { Text("Name des Tresors") }, singleLine = true, shape = RoundedCornerShape(14.dp))
-                        OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(), label = { Text("Eigenes Container-Passwort") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), shape = RoundedCornerShape(14.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            VaultActionTile("▤", "Dateien", "${selectedSources.size} ausgewählt", Modifier.weight(1f)) { sourcePicker.launch(arrayOf("*/*")) }
-                            VaultActionTile("▣", "Speicherort", if (destinationTree == null) "Noch offen" else "Gespeichert", Modifier.weight(1f)) { folderPicker.launch(null) }
-                        }
-                        Button({ createContainer() }, enabled = !busy && selectedSources.isNotEmpty() && destinationTree != null && password.length >= 8, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) {
-                            Text("＋  VERSCHLÜSSELTEN TRESOR ERSTELLEN", fontWeight = FontWeight.Bold)
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("MEINE TRESORE", color = NfcBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp, modifier = Modifier.weight(1f))
-                            TextButton({ refreshContainerList() }, enabled = !busy && destinationTree != null) { Text("Aktualisieren") }
-                        }
-                        if (savedContainers.isEmpty()) {
-                            Surface(color = NfcPanel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
-                                Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text("▣", color = NfcBlue, fontSize = 28.sp)
-                                    Text(if (destinationTree == null) "Speicherort auswählen" else "Noch keine Tresore vorhanden", color = Color.White, fontWeight = FontWeight.SemiBold)
-                                    Text("Deine .NFC-Container erscheinen hier.", color = Color(0xFF9EADBC), fontSize = 12.sp)
-                                }
-                            }
-                        } else {
-                            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(savedContainers, key = { it.uri.toString() }) { item ->
-                                    Surface(color = NfcPanel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy && password.length >= 8) { requestContainerBiometric(item.uri) }, border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF203D56))) {
-                                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Text("▣", color = NfcBlue, fontSize = 25.sp); Spacer(Modifier.width(12.dp))
-                                            Column(Modifier.weight(1f)) {
-                                                Text(item.name, color = Color.White, fontWeight = FontWeight.SemiBold)
-                                                Text("${item.size} Byte · antippen zum Entsperren", color = Color(0xFF9EADBC), fontSize = 11.sp)
-                                            }
-                                            Text("›", color = NfcBlue, fontSize = 25.sp)
-                                        }
-                                    }
-                                }
+                    Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Surface(color = Color(0xFF0B1522), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(20.dp)) {
+                                Text("PRIVATER BEREICH", color = Color(0xFF79CFFF), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                Row(verticalAlignment = Alignment.CenterVertically) { Text("Deine Tresore", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); Text(savedContainers.size.toString(), color = Color(0xFF79CFFF), fontSize = 28.sp, fontWeight = FontWeight.Bold) }
                             }
                         }
+                        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) { items(savedContainers, key = { it.uri.toString() }) { item -> Surface(color = NfcPanel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy && password.length >= 8) { requestContainerBiometric(item.uri) }) { Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) { Text("▣", color = Color(0xFF79CFFF), fontSize = 30.sp); Spacer(Modifier.width(14.dp)); Column(Modifier.weight(1f)) { Text(item.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold); Text("Antippen zum Öffnen · verschlüsselt", color = Color(0xFF9EADBC), fontSize = 12.sp) }; Text("›", color = NfcBlue, fontSize = 28.sp) } } } }
+                        Button({ containerPicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("＋  Vorhandenen Tresor hinzufügen") }
+                        OutlinedButton({ showCreateDialog = true }, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("＋  Weiteren Tresor erstellen") }
                     }
                 } else {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                        Text("INHALT DES TRESORS", color = NfcBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
-                        Surface(color = NfcPanel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(14.dp)) {
-                                Text("${openedEntries.size} Einträge", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                                Text("Dateien und Ordner im geöffneten Container", color = Color(0xFF9EADBC), fontSize = 12.sp)
-                            }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) { Text("‹", color = NfcBlue, fontSize = 30.sp, modifier = Modifier.clickable { closeOpenedContainer() }); Column(Modifier.weight(1f)) { Text("NEBULA VAULT", color = Color(0xFF79CFFF), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp); Text(openedContainerName, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold) }; Text(openedEntries.size.toString(), color = Color(0xFF79CFFF), fontSize = 25.sp, fontWeight = FontWeight.Bold) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            VaultCategoryTile("▧", "Bilder", openedEntries.count { !it.directory && isImage(it.path) }, Modifier.weight(1f)) { selectedCategory = "Bilder" }
+                            VaultCategoryTile("▣", "Videos", openedEntries.count { !it.directory && isVideo(it.path) }, Modifier.weight(1f)) { selectedCategory = "Videos" }
+                            VaultCategoryTile("▤", "Dateien", openedEntries.count { !it.directory && !isImage(it.path) && !isVideo(it.path) }, Modifier.weight(1f)) { selectedCategory = "Dateien" }
                         }
-                        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            items(openedEntries) { entry ->
-                                Surface(color = NfcPanel, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Text(if (entry.directory) "📁" else "📄", fontSize = 20.sp); Spacer(Modifier.width(10.dp))
-                                        Column(Modifier.weight(1f)) {
-                                            Text(entry.path, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                                            if (!entry.directory) Text("${entry.size} Byte", color = Color(0xFF9EADBC), fontSize = 10.sp)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        Button({ extractContainer() }, enabled = !busy && destinationTree != null, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(15.dp)) { Text("↓  ALLE DATEIEN WIEDERHERSTELLEN", fontWeight = FontWeight.Bold) }
-                        OutlinedButton({ closeOpenedContainer() }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(15.dp)) { Text("Tresor schließen / aushängen") }
+                        if (selectedCategory == null) { Button({ sourcePicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("＋  Dateien hinzufügen") } }
+NaN
+                        Spacer(Modifier.weight(1f))
+                        if (selectedCategory == null) { Button({ extractContainer() }, enabled = !busy && destinationTree != null, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("Alle Dateien wiederherstellen") } }
+                        OutlinedButton({ closeOpenedContainer() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Tresor schließen") }
                     }
                 }
+                if (showCreateDialog) { AlertDialog(onDismissRequest = { showCreateDialog = false }, title = { Text("Neuen Tresor erstellen") }, text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { OutlinedTextField(containerName, { containerName = it.take(100) }, label = { Text("Name des Tresors") }, singleLine = true); OutlinedTextField(password, { password = it }, label = { Text("Container-Passwort") }, singleLine = true, visualTransformation = PasswordVisualTransformation()); Button({ sourcePicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) { Text("Dateien auswählen: " + selectedSources.size) }; OutlinedButton({ folderPicker.launch(null) }, modifier = Modifier.fillMaxWidth()) { Text(if (destinationTree == null) "Speicherort auswählen" else "Speicherort ändern") } } }, confirmButton = { TextButton(onClick = { showCreateDialog = false; createContainer() }, enabled = selectedSources.isNotEmpty() && destinationTree != null && password.length >= 8) { Text("Erstellen") } }, dismissButton = { TextButton(onClick = { showCreateDialog = false }) { Text("Abbrechen") } }, containerColor = NfcPanel, titleContentColor = Color.White, textContentColor = Color.White) }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = NfcBlue, trackColor = NfcPanel)
                 Text(status, color = Color(0xFF9FB2C4), style = MaterialTheme.typography.bodySmall)
                 TextButton({ finish() }, modifier = Modifier.align(Alignment.End)) { Text("Schließen") }
@@ -205,6 +169,20 @@ class VaultAccessActivity : FragmentActivity() {
                 dismissButton = { TextButton(onClick = { showBiometricOffer = false; pendingBiometricContainer = null }) { Text("Vorerst nicht") } },
                 containerColor = NfcPanel, titleContentColor = Color.White, textContentColor = Color.White
             )
+        }
+    }
+
+    private fun isImage(path: String): Boolean = path.substringAfterLast('.', "").lowercase() in setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "heic")
+    private fun isVideo(path: String): Boolean = path.substringAfterLast('.', "").lowercase() in setOf("mp4", "m4v", "mkv", "webm", "mov", "3gp")
+
+    @Composable
+    private fun VaultCategoryTile(icon: String, title: String, count: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
+        Surface(modifier.height(190.dp).clickable(onClick = onClick), color = Color(0xFF0B1725), shape = RoundedCornerShape(22.dp)) {
+            Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text(icon, color = Color(0xFF79CFFF), fontSize = 42.sp)
+                Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(count.toString(), color = Color(0xFF9EADBC), fontSize = 13.sp)
+            }
         }
     }
 
@@ -318,6 +296,7 @@ class VaultAccessActivity : FragmentActivity() {
     }
 
     private fun closeOpenedContainer() {
+        selectedCategory = null
         openedContainer?.delete()
         openedContainer = null
         openedEntries = emptyList()
@@ -411,6 +390,8 @@ class VaultAccessActivity : FragmentActivity() {
                         NfcContainer.open(channel, secret).use { reader -> reader.entries.map { EntryRow(it.path, it.directory, it.size) } }
                     }
                 }
+                openedContainerName = displayName(uri)
+                selectedCategory = null
                 status = "Container geöffnet und Inhaltsverzeichnis authentifiziert."
             } catch (failure: Throwable) {
                 status = "Öffnen fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}"
