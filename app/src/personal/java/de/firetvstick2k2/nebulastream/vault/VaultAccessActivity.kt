@@ -104,6 +104,23 @@ class VaultAccessActivity : FragmentActivity() {
             if (it.isNotEmpty()) status = "${it.size} Quelldatei(en) ausgewählt."
         }
     }
+    private val containerFilePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            try {
+                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                val name = displayName(uri)
+                require(name.endsWith(".NFC", true)) { "Bitte eine NEBULA-.NFC-Datei auswählen." }
+                val prefs = getSharedPreferences("nebula_nfc", MODE_PRIVATE)
+                val files = prefs.getStringSet("external_container_uris", emptySet())?.toMutableSet() ?: mutableSetOf()
+                files.add(uri.toString())
+                prefs.edit().putStringSet("external_container_uris", files).apply()
+                refreshContainerList()
+                status = "Tresor-Datei ausgewählt: $name"
+            } catch (failure: Throwable) {
+                status = "Tresor-Datei konnte nicht eingebunden werden: ${failure.message ?: failure.javaClass.simpleName}"
+            }
+        }
+    }
     private val folderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             try {
@@ -170,7 +187,8 @@ class VaultAccessActivity : FragmentActivity() {
                             }
                         }
                         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) { items(savedContainers, key = { it.uri.toString() }) { item -> Surface(color = NfcPanel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) { pendingOpenContainer = item.uri; password = ""; showUnlockDialog = true }) { Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) { Text("▣", color = Color(0xFF79CFFF), fontSize = 30.sp); Spacer(Modifier.width(14.dp)); Column(Modifier.weight(1f)) { Text(item.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold); Text("Antippen zum Öffnen · verschlüsselt", color = Color(0xFF9EADBC), fontSize = 12.sp) }; Column(horizontalAlignment = Alignment.End) { Text("›", color = NfcBlue, fontSize = 28.sp); TextButton(onClick = { pendingRemoveContainer = item.uri }, contentPadding = PaddingValues(0.dp)) { Text("Entfernen", color = Color(0xFFFF9A9A), fontSize = 10.sp) } } } } } }
-                        Button({ folderPicker.launch(destinationTree) }, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("＋  Tresor-Speicherordner verbinden") }
+                        Button({ containerFilePicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("＋  Tresor-Datei auswählen") }
+                        OutlinedButton({ folderPicker.launch(destinationTree) }, modifier = Modifier.fillMaxWidth().height(46.dp)) { Text("Speicherordner für Wiederherstellung verbinden") }
                         OutlinedButton({ showCreateDialog = true }, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("＋  Weiteren Tresor erstellen") }
                     }
                 } else if (selectedMedia != null) {
@@ -730,34 +748,46 @@ class VaultAccessActivity : FragmentActivity() {
         super.onResume()
         if (!initialStorageCheckDone) {
             initialStorageCheckDone = true
-            checkStorageAccess()
+            if (destinationTree != null) checkStorageAccess() else refreshContainerList()
         } else if (destinationTree != null) {
             checkStorageAccess()
+        } else {
+            refreshContainerList()
         }
     }
 
     private fun refreshContainerList() {
-        val tree = destinationTree ?: run { savedContainers = emptyList(); return }
+        val tree = destinationTree
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching {
-                val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-                val hidden = getSharedPreferences("nebula_nfc", MODE_PRIVATE).getStringSet("hidden_containers", emptySet()).orEmpty()
-                val rows = mutableListOf<ContainerRow>()
-                contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_SIZE), null, null, null)?.use { cursor ->
-                    val idCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
-                    val nameCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                    val sizeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
-                    while (cursor.moveToNext()) {
-                        val name = cursor.getString(nameCol) ?: continue
-                        if (!name.endsWith(".NFC", true)) continue
-                        val id = cursor.getString(idCol) ?: continue
-                        val doc = DocumentsContract.buildDocumentUriUsingTree(tree, id)
-                        if (doc.toString() !in hidden) {
-                            rows += ContainerRow(doc, name, if (sizeCol >= 0 && !cursor.isNull(sizeCol)) cursor.getLong(sizeCol) else 0L)
+                val prefs = getSharedPreferences("nebula_nfc", MODE_PRIVATE)
+                val hidden = prefs.getStringSet("hidden_containers", emptySet()).orEmpty()
+                val rows = linkedMapOf<String, ContainerRow>()
+                if (tree != null) {
+                    val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+                    contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_SIZE), null, null, null)?.use { cursor ->
+                        val idCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+                        val nameCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                        val sizeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
+                        while (cursor.moveToNext()) {
+                            val name = cursor.getString(nameCol) ?: continue
+                            if (!name.endsWith(".NFC", true)) continue
+                            val id = cursor.getString(idCol) ?: continue
+                            val doc = DocumentsContract.buildDocumentUriUsingTree(tree, id)
+                            if (doc.toString() !in hidden) rows[doc.toString()] = ContainerRow(doc, name, if (sizeCol >= 0 && !cursor.isNull(sizeCol)) cursor.getLong(sizeCol) else 0L)
                         }
                     }
                 }
-                rows.sortedBy { it.name.lowercase() }
+                val selected = prefs.getStringSet("external_container_uris", emptySet())?.toSet().orEmpty()
+                selected.forEach { raw ->
+                    val uri = runCatching { Uri.parse(raw) }.getOrNull() ?: return@forEach
+                    if (raw in hidden) return@forEach
+                    runCatching {
+                        val name = displayName(uri)
+                        if (name.endsWith(".NFC", true)) rows[raw] = ContainerRow(uri, name, querySize(uri))
+                    }
+                }
+                rows.values.sortedBy { it.name.lowercase() }
             } }
             result.onSuccess { savedContainers = it }.onFailure { status = "Containerliste kann nicht gelesen werden: ${it.message}" }
         }
