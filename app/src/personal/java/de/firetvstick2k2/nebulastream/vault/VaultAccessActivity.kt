@@ -610,7 +610,7 @@ class VaultAccessActivity : FragmentActivity() {
                                     "Vorhandene Datei konnte nicht sicher für das Zurückrollen gesichert werden: " + target.name
                                 }
                             } else null
-                            val temporary = File(target.parentFile, ".\${target.name}.restore_tmp")
+                            val temporary = File(target.parentFile, ".${target.name}.restore_tmp")
                             try {
                                 staged.inputStream().buffered().use { input ->
                                     temporary.outputStream().buffered().use { output -> input.copyTo(output, 1024 * 1024) }
@@ -639,7 +639,6 @@ class VaultAccessActivity : FragmentActivity() {
                             }
                         }
                         throw failure
-                    }
                     } finally {
                         archive.delete()
                         staging.deleteRecursively()
