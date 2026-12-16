@@ -1,14 +1,20 @@
 package de.firetvstick2k2.nebulastream.vault
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.window.Dialog
+import androidx.core.net.toUri
+import coil.compose.AsyncImage
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -43,6 +49,8 @@ class VaultAccessActivity : FragmentActivity() {
     private var status by mutableStateOf("Deine Dateien bleiben im privaten NEBULA-App-Speicher.")
     private var busy by mutableStateOf(false)
     private var pendingDelete by mutableStateOf<File?>(null)
+    private var previewFile by mutableStateOf<File?>(null)
+    private var videoPlayer: ExoPlayer? = null
 
     private val importPicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) importFiles(uris)
@@ -101,7 +109,7 @@ class VaultAccessActivity : FragmentActivity() {
                         Text("${entries.size} Elemente", color = Color(0xFF9EADBC), fontSize = 12.sp)
                     }
                     Text(category.uppercase(Locale.ROOT), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                    Button(onClick = { importPicker.launch(arrayOf("*/*")) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = { importPicker.launch(arrayOf(when (category) { "Bilder" -> "image/*"; "Videos" -> "video/*"; else -> "*/*" })) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                         Text(if (busy) "Bitte warten …" else "＋ Dateien hinzufügen")
                     }
                     if (entries.isEmpty()) {
