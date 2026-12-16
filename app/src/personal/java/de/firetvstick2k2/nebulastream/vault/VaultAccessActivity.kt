@@ -263,10 +263,10 @@ class VaultAccessActivity : FragmentActivity() {
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 factory = { context -> PlayerView(context).apply {
                                     useController = true
-                                    resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                                    resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
                                     player = this@VaultAccessActivity.player
                                 } },
-                                update = { it.player = player; it.resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM }
+                                update = { it.player = player; it.resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT }
                             )
                             if (!mediaFullscreen) {
                                 Text("AUTO-MUTE AKTIV · TON STANDARDMÄSSIG AUS", color = Color(0xFF79CFFF), fontSize = 11.sp)
@@ -285,16 +285,24 @@ class VaultAccessActivity : FragmentActivity() {
                                 }
                                 Box(
                                     Modifier.weight(1f).fillMaxWidth()
-                                        .then(if (scale <= 1f) Modifier.pointerInput(media.path, openedEntries) {
-                                            detectHorizontalDragGestures(
-                                                onDragEnd = {
-                                                    if (kotlin.math.abs(imageSwipeDelta) > 65f) showAdjacentImage(if (imageSwipeDelta < 0f) 1 else -1)
-                                                    imageSwipeDelta = 0f
-                                                },
-                                                onHorizontalDrag = { _, amount -> imageSwipeDelta += amount }
-                                            )
-                                        } else Modifier)
-                                        .transformable(transform),
+                                        .then(
+                                            if (scale > 1f) {
+                                                Modifier.transformable(transform)
+                                            } else {
+                                                Modifier.pointerInput(media.path, openedEntries) {
+                                                    detectHorizontalDragGestures(
+                                                        onDragEnd = {
+                                                            if (kotlin.math.abs(imageSwipeDelta) > 65f) {
+                                                                showAdjacentImage(if (imageSwipeDelta < 0f) 1 else -1)
+                                                            }
+                                                            imageSwipeDelta = 0f
+                                                        },
+                                                        onDragCancel = { imageSwipeDelta = 0f },
+                                                        onHorizontalDrag = { _, amount -> imageSwipeDelta += amount }
+                                                    )
+                                                }
+                                            }
+                                        ),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Image(
