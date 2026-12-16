@@ -409,9 +409,6 @@ class VaultAccessActivity : FragmentActivity() {
                     } finally { temp.delete() }
                 }
                 status = "Container erfolgreich erstellt: ${displayName(result)}"
-                val remembered = getSharedPreferences("nebula_nfc", MODE_PRIVATE).getStringSet("remembered_containers", emptySet())?.toMutableSet() ?: mutableSetOf()
-                remembered.add(result.toString())
-                getSharedPreferences("nebula_nfc", MODE_PRIVATE).edit().putStringSet("remembered_containers", remembered).apply()
                 val hidden = getSharedPreferences("nebula_nfc", MODE_PRIVATE).getStringSet("hidden_containers", emptySet())?.toMutableSet() ?: mutableSetOf()
                 hidden.remove(result.toString())
                 getSharedPreferences("nebula_nfc", MODE_PRIVATE).edit().putStringSet("hidden_containers", hidden).apply()
