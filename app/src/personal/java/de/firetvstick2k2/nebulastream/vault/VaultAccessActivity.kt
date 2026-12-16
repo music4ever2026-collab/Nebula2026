@@ -552,12 +552,12 @@ class VaultAccessActivity : FragmentActivity() {
                         val headers = zip.fileHeaders
                         check(headers.isNotEmpty()) { "Das Backup ist leer." }
                         headers.forEach { header ->
-                            val name = header.fileName.replace('\\\\', '/')
+                            val name = header.fileName.replace('\\\\', '/').trimEnd('/')
                             val parts = name.split('/')
-                            check(!name.startsWith("/") && !name.startsWith("\\\\") && parts.none { it == ".." || it.isBlank() }) {
+                            check(name.isNotBlank() && !name.startsWith("/") && !name.startsWith("\\\\") && parts.none { it == ".." || it == "." || it.isBlank() }) {
                                 "Ungültiger oder unsicherer Archivpfad."
                             }
-                            check(parts.firstOrNull() in Categories) { "Das Archiv ist kein NEBULA-Vault-Backup." }
+                            check(parts.firstOrNull()?.let { it in Categories } == true) { "Das Archiv ist kein NEBULA-Vault-Backup." }
                         }
                         staging.mkdirs()
                         zip.extractAll(staging.absolutePath)
@@ -574,10 +574,10 @@ class VaultAccessActivity : FragmentActivity() {
                             val targetFolder = File(privateRoot, category)
                             targetFolder.mkdirs()
                             val target = uniqueDestination(targetFolder, staged.name)
+                            copied += target
                             staged.inputStream().buffered().use { input ->
                                 target.outputStream().buffered().use { output -> input.copyTo(output, 1024 * 1024) }
                             }
-                            copied += target
                             check(target.length() == staged.length() && sha256(target).contentEquals(sha256(staged))) {
                                 "Dateiprüfung fehlgeschlagen: " + staged.name
                             }
