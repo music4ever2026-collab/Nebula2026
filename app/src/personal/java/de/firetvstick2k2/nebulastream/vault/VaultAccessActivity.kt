@@ -207,7 +207,11 @@ class VaultAccessActivity : FragmentActivity() {
         }
     }
 
-    private fun treeDocumentUri(treeUri: Uri): Uri = DocumentsContract.buildDocumentUriUsingTree(\n        treeUri, DocumentsContract.getTreeDocumentId(treeUri)\n    )\n\n    private fun displayName(uri: Uri): String {
+    private fun treeDocumentUri(treeUri: Uri): Uri = DocumentsContract.buildDocumentUriUsingTree(
+        treeUri, DocumentsContract.getTreeDocumentId(treeUri)
+    )
+
+    private fun displayName(uri: Uri): String {
         contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
             if (cursor.moveToFirst()) return cursor.getString(0) ?: "Datei"
         }
