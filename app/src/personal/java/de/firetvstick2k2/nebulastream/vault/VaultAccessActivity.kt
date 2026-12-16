@@ -92,7 +92,6 @@ class VaultAccessActivity : FragmentActivity() {
     private var player by mutableStateOf<ExoPlayer?>(null)
     private var muteConfirmStep by mutableStateOf(0)
     private var pendingRemoveContainer by mutableStateOf<Uri?>(null)
-    private var initialStorageCheckDone = false
 
     private data class EntryRow(val path: String, val directory: Boolean, val size: Long)
     private data class ContainerRow(val uri: Uri, val name: String, val size: Long)
@@ -746,14 +745,8 @@ class VaultAccessActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (!initialStorageCheckDone) {
-            initialStorageCheckDone = true
-            if (destinationTree != null) checkStorageAccess() else refreshContainerList()
-        } else if (destinationTree != null) {
-            checkStorageAccess()
-        } else {
-            refreshContainerList()
-        }
+        // Keine automatische SAF-Prüfung beim Zurückkehren in die Activity.
+        // Der Benutzer startet die Speicherprüfung bewusst über den sichtbaren Button.
     }
 
     private fun refreshContainerList() {
