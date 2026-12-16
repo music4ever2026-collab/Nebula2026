@@ -569,7 +569,7 @@ class VaultAccessActivity : FragmentActivity() {
                 withContext(Dispatchers.IO) {
                     val archive = File(cacheDir, "nebula_restore_" + System.currentTimeMillis() + ".NFC")
                     val staging = File(cacheDir, "nebula_restore_stage_" + System.currentTimeMillis())
-                    val copied = mutableListOf<File>()
+                    val committed = mutableListOf<Pair<File, File?>>()
                     try {
                         contentResolver.openInputStream(source)?.use { input ->
                             archive.outputStream().buffered().use { output -> input.copyTo(output, 1024 * 1024) }
@@ -588,31 +588,58 @@ class VaultAccessActivity : FragmentActivity() {
                         }
                         staging.mkdirs()
                         zip.extractAll(staging.absolutePath)
+                        val sourceRoot = staging.canonicalFile
                         val stagedFiles = Categories.flatMap { category ->
                             File(staging, category).walkTopDown().filter { it.isFile && it.name != ".nomedia" }.toList()
                         }
                         check(stagedFiles.isNotEmpty()) { "Das Backup enthält keine Dateien." }
-                        val sourceRoot = staging.canonicalFile
-                        stagedFiles.forEach { staged ->
+                        val prepared = stagedFiles.map { staged ->
                             check(staged.canonicalFile.toPath().startsWith(sourceRoot.toPath())) { "Unsicherer Dateipfad im Backup." }
                             val relative = staged.relativeTo(sourceRoot).invariantSeparatorsPath
                             val category = relative.substringBefore('/')
                             check(category in Categories) { "Unbekannte Tresor-Kategorie." }
-                            val targetFolder = File(privateRoot, category)
-                            targetFolder.mkdirs()
-                            val target = uniqueDestination(targetFolder, staged.name)
-                            copied += target
-                            staged.inputStream().buffered().use { input ->
-                                target.outputStream().buffered().use { output -> input.copyTo(output, 1024 * 1024) }
-                            }
-                            check(target.length() == staged.length() && sha256(target).contentEquals(sha256(staged))) {
-                                "Dateiprüfung fehlgeschlagen: " + staged.name
+                            val targetFolder = File(privateRoot, category).apply { mkdirs() }
+                            staged to File(targetFolder, staged.name)
+                        }
+                        val duplicateTargets = prepared.map { it.second.absolutePath }
+                        check(duplicateTargets.distinct().size == duplicateTargets.size) { "Das Backup enthält doppelte Dateinamen in derselben Kategorie." }
+                        prepared.forEachIndexed { index, (staged, target) ->
+                            val backup = if (target.exists()) File(staging, "rollback_$index").also { old ->
+                                target.copyTo(old, overwrite = true)
+                                check(old.length() == target.length() && sha256(old).contentEquals(sha256(target))) {
+                                    "Vorhandene Datei konnte nicht sicher für das Zurückrollen gesichert werden: " + target.name
+                                }
+                            } else null
+                            val temporary = File(target.parentFile, ".\${target.name}.restore_tmp")
+                            try {
+                                staged.inputStream().buffered().use { input ->
+                                    temporary.outputStream().buffered().use { output -> input.copyTo(output, 1024 * 1024) }
+                                }
+                                check(temporary.length() == staged.length() && sha256(temporary).contentEquals(sha256(staged))) {
+                                    "Dateiprüfung fehlgeschlagen: " + staged.name
+                                }
+                                if (target.exists() && !target.delete()) throw IOException("Vorhandene Datei kann nicht ersetzt werden: " + target.name)
+                                if (!temporary.renameTo(target)) throw IOException("Neue Datei kann nicht eingesetzt werden: " + target.name)
+                                check(target.length() == staged.length() && sha256(target).contentEquals(sha256(staged))) {
+                                    "Prüfung nach dem Ersetzen fehlgeschlagen: " + staged.name
+                                }
+                                committed += target to backup
+                            } catch (failure: Throwable) {
+                                temporary.delete()
+                                if (backup != null && backup.exists()) backup.copyTo(target, overwrite = true)
+                                throw failure
                             }
                         }
-                        copied.size
+                        committed.size
                     } catch (failure: Throwable) {
-                        copied.forEach { it.delete() }
+                        committed.asReversed().forEach { (target, backup) ->
+                            runCatching {
+                                if (backup != null && backup.exists()) backup.copyTo(target, overwrite = true)
+                                else target.delete()
+                            }
+                        }
                         throw failure
+                    }
                     } finally {
                         archive.delete()
                         staging.deleteRecursively()
