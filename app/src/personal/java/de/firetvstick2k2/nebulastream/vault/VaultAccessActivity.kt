@@ -76,6 +76,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var player by mutableStateOf<ExoPlayer?>(null)
     private var muteConfirmStep by mutableStateOf(0)
     private var pendingRemoveContainer by mutableStateOf<Uri?>(null)
+    private var pendingRemoveContainer by mutableStateOf<Uri?>(null)
 
     private data class EntryRow(val path: String, val directory: Boolean, val size: Long)
     private data class ContainerRow(val uri: Uri, val name: String, val size: Long)
@@ -151,7 +152,7 @@ class VaultAccessActivity : FragmentActivity() {
                                 Row(verticalAlignment = Alignment.CenterVertically) { Text("Deine Tresore", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); Text(savedContainers.size.toString(), color = Color(0xFF79CFFF), fontSize = 28.sp, fontWeight = FontWeight.Bold) }
                             }
                         }
-                        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) { items(savedContainers, key = { it.uri.toString() }) { item -> Surface(color = NfcPanel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy && password.length >= 8) { requestContainerBiometric(item.uri) }) { Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) { Text("▣", color = Color(0xFF79CFFF), fontSize = 30.sp); Spacer(Modifier.width(14.dp)); Column(Modifier.weight(1f)) { Text(item.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold); Text("Antippen zum Öffnen · verschlüsselt", color = Color(0xFF9EADBC), fontSize = 12.sp) }; Text("›", color = NfcBlue, fontSize = 28.sp) } } } }
+                        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) { items(savedContainers, key = { it.uri.toString() }) { item -> Surface(color = NfcPanel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy && password.length >= 8) { requestContainerBiometric(item.uri) }) { Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) { Text("▣", color = Color(0xFF79CFFF), fontSize = 30.sp); Spacer(Modifier.width(14.dp)); Column(Modifier.weight(1f)) { Text(item.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold); Text("Antippen zum Öffnen · verschlüsselt", color = Color(0xFF9EADBC), fontSize = 12.sp) }; Column(horizontalAlignment = Alignment.End) { Text("›", color = NfcBlue, fontSize = 28.sp); TextButton(onClick = { pendingRemoveContainer = item.uri }, contentPadding = PaddingValues(0.dp)) { Text("Entfernen", color = Color(0xFFFF9A9A), fontSize = 10.sp) } } } } }
                         Button({ containerPicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("＋  Vorhandenen Tresor hinzufügen") }
                         OutlinedButton({ showCreateDialog = true }, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("＋  Weiteren Tresor erstellen") }
                     }
@@ -211,6 +212,10 @@ class VaultAccessActivity : FragmentActivity() {
                 Text(status, color = Color(0xFF9FB2C4), style = MaterialTheme.typography.bodySmall)
                 TextButton({ finish() }, modifier = Modifier.align(Alignment.End)) { Text("Schließen") }
             }
+        }
+        if (pendingRemoveContainer != null) {
+            val target = pendingRemoveContainer!!
+            AlertDialog(onDismissRequest = { pendingRemoveContainer = null }, title = { Text("Tresor aushängen?") }, text = { Text("Der Tresor wird nur aus deiner NEBULA-Liste entfernt. Die verschlüsselte Datei am Speicherort bleibt unverändert.") }, confirmButton = { TextButton(onClick = { unmountContainer(target); pendingRemoveContainer = null }) { Text("Aushängen") } }, dismissButton = { TextButton(onClick = { pendingRemoveContainer = null }) { Text("Abbrechen") } }, containerColor = NfcPanel, titleContentColor = Color.White, textContentColor = Color.White)
         }
         if (muteConfirmStep > 0) {
             val prompts = listOf("", "Möchtest du den Ton wirklich einschalten?", "Bist du dir sicher? Auto-Mute ist bewusst voreingestellt.", "Letzte Bestätigung: Ton jetzt ausdrücklich aktivieren?")
@@ -409,6 +414,19 @@ class VaultAccessActivity : FragmentActivity() {
         openedEntries = emptyList()
         password = ""
         status = "Tresor geschlossen. Der entschlüsselte Schlüssel und die temporäre Datei wurden freigegeben."
+    }
+
+    private fun unmountContainer(uri: Uri) {
+        val prefs = getSharedPreferences("nebula_nfc", MODE_PRIVATE)
+        val remembered = prefs.getStringSet("remembered_containers", emptySet())?.toMutableSet() ?: mutableSetOf()
+        remembered.remove(uri.toString())
+        prefs.edit().putStringSet("remembered_containers", remembered).apply()
+        val biometricIds = containerBiometricIds()
+        biometricIds.remove(uri.toString())
+        getSharedPreferences("nebula_nfc_biometrics", MODE_PRIVATE).edit().putStringSet("enabled_containers", biometricIds).apply()
+        runCatching { contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        restoreRememberedContainers()
+        status = "Tresor aus der Liste ausgehängt. Die Originaldatei wurde nicht gelöscht."
     }
 
     private fun restoreRememberedContainers() {
