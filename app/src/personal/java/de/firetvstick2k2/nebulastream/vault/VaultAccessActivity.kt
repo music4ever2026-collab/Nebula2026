@@ -57,6 +57,8 @@ import de.firetvstick2k2.nebulastream.vault.nfc.NfcSafContainerStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
@@ -73,6 +75,8 @@ class VaultAccessActivity : FragmentActivity() {
     private var selectedSources by mutableStateOf<List<Uri>>(emptyList())
     private var destinationTree by mutableStateOf<Uri?>(null)
     private var openedContainer by mutableStateOf<File?>(null)
+    // Begrenzte Parallelität beim Erzeugen vieler Galerie-Vorschauen.
+    private val thumbnailLoadSemaphore = Semaphore(2)
     private var openedEntries by mutableStateOf<List<EntryRow>>(emptyList())
     private var status by mutableStateOf("Nur lokaler Gerätespeicher. Keine Cloud-Anbieter.")
     private var busy by mutableStateOf(false)
@@ -467,22 +471,36 @@ class VaultAccessActivity : FragmentActivity() {
     private fun VaultImageThumbnail(entry: EntryRow) {
         val bitmap by produceState<android.graphics.Bitmap?>(null, entry.path, openedContainer, password) {
             value = withContext(Dispatchers.IO) {
-                val source = openedContainer
-                if (source == null) null else runCatching {
-                    val temp = File(cacheDir, "vault-thumb-${System.nanoTime()}.tmp")
-                    val secret = password.toCharArray()
-                    try {
-                        FileChannel.open(source.toPath(), StandardOpenOption.READ).use { channel ->
-                            NfcContainer.open(channel, secret).use { reader ->
-                                temp.outputStream().use { output -> reader.extract(entry.path, output) }
+                thumbnailLoadSemaphore.withPermit {
+                    val source = openedContainer
+                    if (source == null) null else runCatching {
+                        val temp = File(cacheDir, "vault-thumb-${entry.path.hashCode()}-${System.nanoTime()}.tmp")
+                        val secret = password.toCharArray()
+                        try {
+                            FileChannel.open(source.toPath(), StandardOpenOption.READ).use { channel ->
+                                NfcContainer.open(channel, secret).use { reader ->
+                                    temp.outputStream().use { output -> reader.extract(entry.path, output) }
+                                }
                             }
+                            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                            BitmapFactory.decodeFile(temp.absolutePath, bounds)
+                            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) null
+                            else {
+                                val sample = maxOf(1, kotlin.math.ceil(maxOf(bounds.outWidth, bounds.outHeight) / 160.0).toInt())
+                                BitmapFactory.decodeFile(
+                                    temp.absolutePath,
+                                    BitmapFactory.Options().apply {
+                                        inSampleSize = sample
+                                        inPreferredConfig = android.graphics.Bitmap.Config.RGB_565
+                                    }
+                                )
+                            }
+                        } finally {
+                            secret.fill(0.toChar())
+                            temp.delete()
                         }
-                        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                        BitmapFactory.decodeFile(temp.absolutePath, bounds)
-                        val sample = maxOf(1, maxOf(bounds.outWidth, bounds.outHeight) / 320)
-                        BitmapFactory.decodeFile(temp.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
-                    } finally { secret.fill(0.toChar()); temp.delete() }
-                }.getOrNull()
+                    }.getOrNull()
+                }
             }
         }
         Surface(Modifier.size(58.dp), color = Color(0xFF0B1725), shape = RoundedCornerShape(10.dp)) {
