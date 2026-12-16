@@ -164,3 +164,126 @@ Dieser Abschnitt ist maßgeblich und aktualisiert ältere, oben dokumentierte Zw
 - Weiterhin ausschließlich `development`; `main` bleibt unangetastet.
 - Keine Release-APK und keine Veröffentlichung in der aktuellen JVM-Testphase.
 - Keine Behauptung, dass reale Android-/SAF-Provider bereits getestet seien.
+
+---
+# Verbindliche Fortsetzung – Vault-UI, Explorer-Import und Ordnerrechte
+Stand: 16.12.2026
+
+Dieser Abschnitt ist die aktuelle, maßgebliche Übergabe. Die nachfolgende Zieloberfläche ist noch NICHT vollständig implementiert.
+
+## 1. Verbindliche UI-Referenzen
+
+Die zwei vom Nutzer bereitgestellten Screenshots und die schriftliche Ablaufbeschreibung sind verbindlich. Nicht erneut frei gestalten und nicht auf eine vereinfachte technische Testoberfläche ausweichen.
+
+### Ansicht 1 – NEBULA VAULT / Tresorübersicht (vor dem Entsperren)
+- Oben steht „NEBULA VAULT“ mit Schloss-Symbol.
+- Eine große Karte „PRIVATER BEREICH / Deine Tresore“ zeigt die Anzahl vorhandener Tresore.
+- Darunter wird jeder vorhandene Tresor als eigene Karte angezeigt.
+- Antippen eines Tresors öffnet den Passwort-/Biometrie-Entsperrvorgang.
+- Unten befindet sich „Weiteren Tresor erstellen“.
+- Die Tresorübersicht listet die .NFC-Dateien im einmalig festgelegten Tresor-Speicherordner auf.
+
+### Ansicht 2 – Geöffneter Tresor (nach erfolgreicher Entsperrung)
+- Oben Zurück-Pfeil und Name des geöffneten Tresors.
+- Drei große Kacheln nebeneinander: Bilder – Anzahl; Videos – Anzahl; Dateien – Anzahl.
+- Darunter ein großer Button „Dateien hinzufügen“.
+- Antippen einer Kategorie zeigt deren enthaltene Dateien.
+- Der Nutzer muss den Tresor ausdrücklich schließen/aushängen können. Dabei sind Schlüssel und temporäre Klartextkopien zuverlässig freizugeben/löschen.
+
+## 2. Verbindlicher Importablauf
+1. „Dateien hinzufügen“ öffnet den bestehenden NEBULA-Explorer im Auswahlmodus.
+2. Der bestehende Explorer und seine normale Speicher-/Ordnernavigation werden wiederverwendet.
+3. Der Nutzer navigiert durch seine normalen Android-Ordner.
+4. Gewünschte Dateien werden markiert.
+5. Auswahl bestätigen.
+6. Anschließend wählt der Nutzer das Ziel: Bilder, Videos oder Dateien.
+7. Import wird verschlüsselt in den bereits geöffneten .NFC-Container übernommen.
+8. Eine sichtbare Fortschrittsanzeige informiert während des Imports.
+9. Nach erfolgreichem Import werden die drei Kategorie-Anzahlen und die Dateiansicht aktualisiert.
+10. Vorhandene Containerinhalte müssen erhalten bleiben. Beim Ergänzen wird ein sicherer neuer Container erstellt und nach vollständiger Prüfung sicher ersetzt; niemals blindes In-Place-Überschreiben.
+
+Dateien werden nach der vom Nutzer gewählten Zielkategorie abgelegt. Dateinamen sollen erhalten bleiben; bei Namenskonflikten muss der Nutzer eine verständliche Rückmeldung erhalten. Keine stillen Überschreibungen.
+
+## 3. Bereits vorhandene Explorer-Berechtigung – besonders wichtig
+
+Der Nutzer hat NEBULA im normalen Explorer bereits über den Button „Speicher“ Zugriff auf /storage/emulated/0 gegeben.
+
+Daher gilt:
+- Der Vault darf keinen zweiten, unabhängigen Dateiauswahl-/Speicherzugriff für den normalen Import erfinden.
+- „Dateien hinzufügen“ muss den vorhandenen NEBULA-Explorer mit dessen bereits eingerichteter Speicherberechtigung verwenden.
+- Der Nutzer soll nicht erneut jeden Ordner einzeln freigeben müssen.
+- Die vorhandene Explorer-Navigation, Ordnerzugriffe und SAF-/Dateizugriffsroutinen sind zu untersuchen und wiederzuverwenden.
+- Nicht ungeprüft annehmen, dass MANAGE_EXTERNAL_STORAGE, ein SAF-Tree-Grant und ein Uri-Grant dasselbe sind. Der bereits eingerichtete Explorer-Zugriff ist konkret im vorhandenen Code zu identifizieren.
+- Separat davon darf der Vault seinen eigenen Speicherordner für .NFC-Container einmalig über SAF auswählen. Diese Tree-URI und die persistente Lese-/Schreibberechtigung werden gespeichert und bei jedem Start wiederhergestellt.
+- Bei gültiger gespeicherter Berechtigung keine erneute Auswahlabfrage. Nur bei widerrufener/ungültiger Freigabe den Nutzer zur erneuten Auswahl auffordern.
+
+## 4. Technische Umsetzung – Sicherheitsvorgaben
+- .NFC bleibt ein eigenständiges, verschlüsseltes Containerformat.
+- Die bestehende NFC-Kryptografie und das Binärformat nicht ändern, nur um UI oder Import zu vereinfachen.
+- Beim Import vorhandene Dateien aus dem alten Container blockweise authentifiziert lesen und blockweise in den neu geschriebenen Container übernehmen; keine großen Klartextdateien im Speicher oder als dauerhafte Cache-Dateien ablegen.
+- Bei Fehlern den bisherigen Tresor unverändert lassen.
+- Backup-/Recovery- und SAF-Transaktionslogik weiterverwenden.
+- Passwort und Schlüssel niemals protokollieren.
+- Temporäre Klartextkopien vermeiden und, soweit vorhanden, nach Nutzung sicher schließen/löschen.
+- Keine automatische Löschung oder Migration vorhandener .nfault-/sonstiger Dateien. Bestehende Daten nicht ohne ausdrückliche Nutzerentscheidung verändern.
+
+## 5. Aktueller Repository-Stand / was tatsächlich erledigt ist
+
+Branch development, aktueller bekannter HEAD zum Zeitpunkt dieser Übergabe:
+4f8b0acb2ec37133451b74d6da5ea6db103ce2bc
+
+Wichtige Dateien:
+- app/src/personal/java/de/firetvstick2k2/nebulastream/vault/VaultAccessActivity.kt
+- app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt
+- app/src/main/java/de/firetvstick2k2/nebulastream/vault/nfc/NfcContainer.kt
+- app/src/main/java/de/firetvstick2k2/nebulastream/vault/nfc/NfcContainerFileStore.kt
+- app/src/main/java/de/firetvstick2k2/nebulastream/vault/nfc/NfcSafContainerStore.kt
+- app/src/main/java/de/firetvstick2k2/nebulastream/vault/nfc/NfcSafContainerTransaction.kt
+- app/src/test/java/de/firetvstick2k2/nebulastream/vault/nfc/
+
+Vorhanden:
+- NFC-Format/Krypto/Manifest/Datenblock-Codec und Streaming-Reader/Writer.
+- Lokale sichere Transaktionsschicht.
+- SAF-Transaktionskoordinator mit Backup-/Recovery-Verhalten.
+- Fake-Provider-Tests für zahlreiche Fehlerfälle.
+- In VaultAccessActivity Diagnose-Logging für Erstellen und Öffnen synchron geschrieben, ohne Passwort-/Schlüsseldaten.
+- Eine erste Zwischenstufe mit gespeicherter Speicherordner-URI, Anzeige vorhandener .NFC-Dateien, Passwortöffnung und einer Schließen-Funktion wurde committed.
+
+Wichtig: Die letzte Zwischenstufe ist noch nicht das vereinbarte endgültige UI. Die aktuelle Oberfläche ist nicht vollständig an die zwei Referenzscreenshots und den Importablauf angepasst. Der normale Explorer ist noch nicht als Auswahlmodus an den Vault-Import angebunden. Es gibt noch keinen vollständig integrierten Kategorieimport mit sichtbarer Fortschrittsanzeige.
+
+Ein späterer größerer Umbauversuch wurde vorbereitet, ist aber mit einem Skriptfehler abgebrochen, bevor Änderungen im Repository geschrieben wurden. Daher darf nicht behauptet werden, dieser größere Umbau sei committed oder gebaut.
+
+## 6. Nächste konkrete Entwicklungsaufgaben
+1. development-HEAD und Blob-SHAs aller betroffenen Dateien erneut abrufen.
+2. VaultAccessActivity.kt anhand der beiden Referenzansichten neu strukturieren: Tresorübersicht vor Entsperrung; Passwort-/Biometrie-Entsperrung pro Tresor; geöffnete Tresoransicht mit drei Kategorie-Kacheln und Anzahl; Kategorie-Dateiansicht; „Dateien hinzufügen“ und „Tresor schließen/aushängen“.
+3. Den vorhandenen NebulaExplorerScreen analysieren und einen echten Auswahlmodus ergänzen, ohne den normalen Explorerbetrieb zu verändern. Auswahlmodus muss ausgewählte Dateien mit Name, MIME-Typ, Größe und erneut öffnungsfähigem Stream an den Vault zurückgeben.
+4. Die vorhandene Explorer-Speicherberechtigung wiederverwenden. Keine zweite Speicherfreigabe für /storage/emulated/0 anfordern.
+5. Die einmalige SAF-Freigabe nur für den .NFC-Tresor-Speicherordner dauerhaft speichern und beim Neustart wiederherstellen.
+6. Kategorieauswahl nach Bestätigung der Explorer-Auswahl anzeigen.
+7. NFC-Import so implementieren, dass vorhandene Einträge erhalten bleiben und neue Dateien blockweise verschlüsselt ergänzt werden. Vorhandene Dateien blockweise streamen, keine unbeschränkte Klartextpufferung.
+8. Fortschrittsanzeige und korrekte Zähleraktualisierung integrieren.
+9. Explizites Schließen/Aushängen: Reader/Streams schließen, Schlüssel freigeben, temporäre lokale Kopie löschen und zur Tresorübersicht zurückkehren.
+10. Tests ergänzen für Import in leeren Container; Import in bestehenden Container ohne Verlust bisheriger Dateien; Namenskonflikte; Abbruch/Fehler während des Imports mit unverändertem Original; Kategorie-Zähler; Explorer-Auswahlmodus bei unverändertem Normalbetrieb; Wiederherstellung gespeicherter SAF-Tree-URI.
+11. Erst nach echter Codeprüfung JVM-Tests ausführen. Android-/APK-Test nur gemäß Workflow-Einstellungen und Nutzerabsprache. Keine Release-Veröffentlichung.
+12. Commit- und Actions-Links an den Nutzer senden.
+
+## 7. Strikte Projektregeln
+- Ausschließlich development.
+- main bleibt unangetastet, bis der Nutzer ausdrücklich „Please Main überschreiben“ sagt.
+- Vor jeder Änderung Branch-HEAD und aktuelle Blob-SHAs der betroffenen Dateien abrufen.
+- Application ID de.firetvstick2k2.nebulastream nicht ändern.
+- Lizenzsystem, TSL1, Licence Studio, Product Claim, Topf-Secret-Admin-Activation und Ephemeriden-Engine nicht verändern.
+- Bestehende Explorer-Archivfunktionen ZIP/7z/RAR nicht beschädigen.
+- Keine automatischen GitHub-Releases oder Release-APK-Veröffentlichungen.
+- Builds und Tests nicht als grün melden, bevor die tatsächlichen Ergebnisse geprüft wurden.
+- Der Nutzer möchte direkte Links zu jedem Commit und jedem tatsächlichen Actions-Run.
+
+## 8. Referenz und Zusammenarbeit
+
+Die beiden vom Nutzer gesendeten Vault-Screenshots und die oben dokumentierte Importsequenz sind die verbindliche UI-Referenz. Keine neue UX erfinden und nicht unnötig weitere Entscheidungen vom Nutzer verlangen.
+
+Der Nutzer hat ausdrücklich bestätigt, dass NEBULA im normalen Explorer bereits über den Button „Speicher“ Zugriff auf /storage/emulated/0 erhalten hat.
+
+Daraus folgt: Der vorhandene Explorer-Zugriff muss für die Dateiauswahl genutzt werden. Der separate Tresor-Speicherordner wird nur einmalig über SAF festgelegt.
+
+Ziel: Tresor antippen, entsperren, Kategorie-Kacheln sehen, „Dateien hinzufügen“, Dateien im vorhandenen NEBULA-Explorer auswählen, Zielkategorie wählen, Importfortschritt sehen – fertig.
