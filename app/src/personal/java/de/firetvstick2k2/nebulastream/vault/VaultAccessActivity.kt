@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.media.AudioManager
 import android.provider.OpenableColumns
+import android.provider.DocumentsContract
 import java.security.MessageDigest
 import net.lingala.zip4j.ZipFile
 import net.lingala.zip4j.model.ZipParameters
@@ -61,6 +62,7 @@ class VaultAccessActivity : FragmentActivity() {
     private val privateRoot: File by lazy { File(noBackupFilesDir, "nebula_private_area") }
     private var selectedCategory by mutableStateOf<String?>(null)
     private var entries by mutableStateOf<List<File>>(emptyList())
+    private var selectedForExport by mutableStateOf<Set<String>>(emptySet())
     private var counts by mutableStateOf(mapOf("Bilder" to 0, "Videos" to 0, "Dateien" to 0))
     private var status by mutableStateOf("Deine Dateien bleiben im privaten NEBULA-App-Speicher.")
     private var busy by mutableStateOf(false)
@@ -83,6 +85,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var pendingBackupPassword: CharArray? = null
     private var pendingRestoreUri: Uri? = null
     private var pendingExportFile: File? = null
+    private var pendingExportFiles: List<File> = emptyList()
 
     private val backupCreatePicker = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val password = pendingBackupPassword
@@ -101,6 +104,11 @@ class VaultAccessActivity : FragmentActivity() {
         val file = pendingExportFile
         pendingExportFile = null
         if (uri != null && file != null) exportVaultFile(uri, file)
+    }
+    private val exportFolderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        val files = pendingExportFiles
+        pendingExportFiles = emptyList()
+        if (uri != null && files.isNotEmpty()) exportVaultFilesToFolder(uri, files)
     }
 
     private val importPicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -200,8 +208,19 @@ class VaultAccessActivity : FragmentActivity() {
                         TextButton(onClick = { selectedCategory = null; refreshStorage() }) { Text("‹ Zur Übersicht", color = PrivateBlue) }
                         Spacer(Modifier.weight(1f))
                         Text("${entries.size} Elemente", color = Color(0xFF9EADBC), fontSize = 12.sp)
+                        TextButton(onClick = { selectedForExport = if (selectedForExport.size == entries.size) emptySet() else entries.map { it.absolutePath }.toSet() }, enabled = !busy && entries.isNotEmpty()) {
+                            Text(if (selectedForExport.size == entries.size) "Auswahl aufheben" else "Alle markieren", color = PrivateBlue)
+                        }
                     }
                     Text(category.uppercase(Locale.ROOT), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    if (selectedForExport.isNotEmpty()) {
+                        Button(onClick = {
+                            pendingExportFiles = entries.filter { it.absolutePath in selectedForExport }
+                            exportFolderPicker.launch(null)
+                        }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                            Text("Auswahl exportieren (${selectedForExport.size})")
+                        }
+                    }
                     Button(onClick = {
                         startActivity(android.content.Intent(this@VaultAccessActivity, VaultExplorerActivity::class.java).apply {
                             putExtra("vault_selection_mode", true)
@@ -220,6 +239,11 @@ class VaultAccessActivity : FragmentActivity() {
                             items(entries, key = { it.absolutePath }) { file ->
                                 Surface(color = PrivatePanel, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                                     Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(
+                                            checked = file.absolutePath in selectedForExport,
+                                            onCheckedChange = { checked -> selectedForExport = if (checked) selectedForExport + file.absolutePath else selectedForExport - file.absolutePath },
+                                            enabled = !busy
+                                        )
                                         if (category == "Bilder") {
                                             AsyncImage(model = file, contentDescription = file.name, modifier = Modifier.size(58.dp).clickable { previewFile = file }, contentScale = ContentScale.Crop)
                                         } else {
@@ -638,6 +662,57 @@ class VaultAccessActivity : FragmentActivity() {
         }
     }
 
+    private fun exportVaultFilesToFolder(treeUri: Uri, files: List<File>) {
+        busy = true
+        status = "Ausgewählte Dateien werden exportiert …"
+        lifecycleScope.launch {
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    val rootId = DocumentsContract.getTreeDocumentId(treeUri)
+                    val created = mutableListOf<Uri>()
+                    var totalBytes = 0L
+                    try {
+                        files.forEach { source ->
+                            val targetUri = DocumentsContract.createDocument(
+                                contentResolver,
+                                DocumentsContract.buildDocumentUriUsingTree(treeUri, rootId),
+                                "application/octet-stream",
+                                source.name
+                            ) ?: throw IOException("Zieldatei konnte nicht angelegt werden: ${source.name}")
+                            created += targetUri
+                            val sourceHash = sha256(source)
+                            contentResolver.openOutputStream(targetUri, "w")?.use { output ->
+                                source.inputStream().buffered().use { input -> input.copyTo(output, 1024 * 1024) }
+                            } ?: throw IOException("Zieldatei kann nicht geschrieben werden: ${source.name}")
+                            val targetHash = contentResolver.openInputStream(targetUri)?.use { input ->
+                                val digest = MessageDigest.getInstance("SHA-256")
+                                val buffer = ByteArray(64 * 1024)
+                                while (true) {
+                                    val n = input.read(buffer)
+                                    if (n < 0) break
+                                    digest.update(buffer, 0, n)
+                                }
+                                digest.digest()
+                            } ?: throw IOException("Export konnte nicht geprüft werden: ${source.name}")
+                            check(sourceHash.contentEquals(targetHash)) { "Prüfsumme stimmt nicht: ${source.name}" }
+                            totalBytes += source.length()
+                        }
+                        totalBytes
+                    } catch (failure: Throwable) {
+                        created.forEach { runCatching { DocumentsContract.deleteDocument(contentResolver, it) } }
+                        throw failure
+                    }
+                }
+            }
+            busy = false
+            selectedForExport = emptySet()
+            status = result.fold(
+                { "${files.size} Datei(en) exportiert und geprüft (${formatSize(it)}). Originale bleiben im Tresor." },
+                { "Export fehlgeschlagen: ${it.message ?: it.javaClass.simpleName}. Originale bleiben im Tresor." }
+            )
+        }
+    }
+
     private fun sha256(file: File): ByteArray {
         val digest = MessageDigest.getInstance("SHA-256")
         file.inputStream().buffered().use { input ->
@@ -674,6 +749,7 @@ class VaultAccessActivity : FragmentActivity() {
     }
 
     private fun refreshEntries(category: String) {
+        selectedForExport = emptySet()
         lifecycleScope.launch {
             entries = withContext(Dispatchers.IO) {
                 ensurePrivateFolders()
