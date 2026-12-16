@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
+import de.firetvstick2k2.nebulastream.NebulaDiagnosticLogger
 import de.firetvstick2k2.nebulastream.vault.nfc.NfcContainer
 import de.firetvstick2k2.nebulastream.vault.nfc.NfcContainerFileStore
 import de.firetvstick2k2.nebulastream.vault.nfc.NfcSafContainerStore
@@ -30,7 +31,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.RandomAccessFile
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.nio.channels.FileChannel
+import java.security.MessageDigest
 import java.nio.file.StandardOpenOption
 
 private val NfcBlack = Color(0xFF05080D)
@@ -128,7 +133,9 @@ class VaultAccessActivity : FragmentActivity() {
                     val temp = File(cacheDir, "nfc-create-${System.nanoTime()}.tmp")
                     try {
                         NfcContainerFileStore.createOrReplace(temp.toPath(), secret, entries)
+                        val sourceFingerprint = containerFingerprint(temp)
                         val saved = NfcSafContainerStore.createOrReplace(contentResolver, treeDocumentUri(target), null, name, temp.toPath(), secret, cacheDir.toPath())
+                        NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT_NFC_CREATE", "Container gespeichert: name=$name; $sourceFingerprint")
                         saved
                     } finally { temp.delete() }
                 }
@@ -147,14 +154,22 @@ class VaultAccessActivity : FragmentActivity() {
             try {
                 val result = withContext(Dispatchers.IO) {
                     val temp = File(cacheDir, "nfc-open-${System.nanoTime()}.tmp")
+                    val selectedName = displayName(uri)
                     contentResolver.openInputStream(uri)?.use { input -> temp.outputStream().use { output -> input.copyTo(output) } } ?: error("Container kann nicht gelesen werden.")
+                    val fingerprint = containerFingerprint(temp)
+                    NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT_NFC_OPEN", "Öffnungsversuch: name=$selectedName; $fingerprint")
                     try {
                         FileChannel.open(temp.toPath(), StandardOpenOption.READ).use { channel ->
                             NfcContainer.open(channel, secret).use { reader ->
+                                NebulaDiagnosticLogger.writeAsync(this@VaultAccessActivity, "VAULT_NFC_OPEN", "Manifest authentifiziert: name=$selectedName; entries=${reader.entries.size}")
                                 reader.entries.map { EntryRow(it.path, it.directory, it.size) }
                             }
                         }
-                    } catch (failure: Throwable) { temp.delete(); throw failure }
+                    } catch (failure: Throwable) {
+                        NebulaDiagnosticLogger.write(this@VaultAccessActivity, "VAULT_NFC_OPEN", "Container-Authentifizierung fehlgeschlagen: name=$selectedName; $fingerprint", "ERROR", failure)
+                        temp.delete()
+                        throw failure
+                    }
                     temp
                 }
                 openedContainer?.delete()
@@ -205,6 +220,37 @@ class VaultAccessActivity : FragmentActivity() {
                 status = "Wiederherstellung fehlgeschlagen: ${failure.message ?: failure.javaClass.simpleName}"
             } finally { secret.fill('\u0000'); busy = false }
         }
+    }
+
+    /**
+     * Fingerprint only the immutable header and encrypted manifest, not file contents.
+     * This lets diagnostics compare the cryptographic input before and after SAF storage
+     * without recording passwords, keys, plaintext, or reading multi-gigabyte payloads.
+     */
+    private fun containerFingerprint(file: File): String {
+        return runCatching {
+            RandomAccessFile(file, "r").use { input ->
+                require(input.length() >= 88L) { "Container ist zu kurz für Header und Footer." }
+                val header = ByteArray(56).also(input::readFully)
+                input.seek(input.length() - 32L)
+                val footer = ByteArray(32).also(input::readFully)
+                val footerBuffer = ByteBuffer.wrap(footer).order(ByteOrder.BIG_ENDIAN)
+                footerBuffer.position(8)
+                val manifestOffset = footerBuffer.long
+                val manifestLength = footerBuffer.long
+                val declaredLength = footerBuffer.long
+                require(declaredLength == input.length() && manifestLength in 1L..(32L * 1024L * 1024L))
+                require(manifestOffset >= 56L && manifestOffset + manifestLength == input.length() - 32L)
+                val manifest = ByteArray(manifestLength.toInt())
+                input.seek(manifestOffset)
+                input.readFully(manifest)
+                val digest = MessageDigest.getInstance("SHA-256")
+                digest.update(header)
+                digest.update(manifest)
+                val shortHash = digest.digest().take(8).joinToString("") { "%02x".format(it) }
+                "bytes=${input.length()}; headerManifestSha256=$shortHash"
+            }
+        }.getOrElse { "fingerprint=unavailable(${it.javaClass.simpleName})" }
     }
 
     private fun treeDocumentUri(treeUri: Uri): Uri = DocumentsContract.buildDocumentUriUsingTree(
