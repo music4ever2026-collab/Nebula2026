@@ -114,7 +114,7 @@ class VaultGateActivity : FragmentActivity() {
         }
     }
 
-    private fun verifyOrCreatePassword {
+    private fun verifyOrCreatePassword() {
         val entered = password
         val savedHash = prefs.getString("password_hash", null)
         if (savedHash == null) {
