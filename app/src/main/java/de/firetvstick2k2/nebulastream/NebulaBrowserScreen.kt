@@ -70,6 +70,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     var orientationBeforeFullscreen by remember { mutableIntStateOf(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) }
     val detectedMedia = remember { mutableStateMapOf<String, NebulaMediaInfo>() }
     var showMediaDialog by remember { mutableStateOf(false) }
+    var menuExpanded by remember { mutableStateOf(false) }
 
     fun recordMedia(url: String) {
         val type = NebulaMediaDetection.typeForUrl(url) ?: return
@@ -161,61 +162,47 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
 
     Column(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (!fullScreen) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.browser_title), color = BrowserBlue, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                if (detectedMedia.isNotEmpty()) {
-                    TextButton(onClick = { showMediaDialog = true }) { Text("⬇", color = MediaGreen, style = MaterialTheme.typography.headlineLarge) }
-                }
-                TextButton(onClick = {
-                    val current = webView?.url
-                    if (!current.isNullOrBlank() && current != "about:blank" && favorites.none { it.url == current }) {
-                        if (favorites.size >= MAX_BROWSER_FAVORITES) {
-                            browserError = "Du kannst maximal 10 Favoriten speichern. Entferne zuerst einen bestehenden Favoriten."
-                        } else {
-                            favorites.add(BrowserFavorite(webView?.title?.takeIf { it.isNotBlank() } ?: current, current))
-                            saveFavorites()
-                            browserError = null
-                        }
-                    }
-                }) { Text(if (favorites.any { it.url == webView?.url }) "♥" else "♡", color = Color(0xFFFF5B8A), style = MaterialTheme.typography.headlineSmall) }
-                TextButton(onClick = onClose) { Text(stringResource(R.string.action_close), color = BrowserBlue) }
-            }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                OutlinedTextField(value = address, onValueChange = { address = it }, modifier = Modifier.weight(1f).height(56.dp), singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp),
-                    label = { Text(stringResource(R.string.browser_address_hint), style = MaterialTheme.typography.labelSmall) },
+                OutlinedTextField(
+                    value = address,
+                    onValueChange = { address = it },
+                    modifier = Modifier.weight(1f).height(48.dp),
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
+                    placeholder = { Text(stringResource(R.string.browser_address_hint), style = MaterialTheme.typography.labelSmall) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
-                    keyboardActions = KeyboardActions(onGo = { navigate(address) }))
-                Button(onClick = { navigate(address) }, modifier = Modifier.height(46.dp), contentPadding = PaddingValues(horizontal = 14.dp), colors = ButtonDefaults.buttonColors(containerColor = BrowserBlue, contentColor = BrowserBlack)) { Text(stringResource(R.string.browser_go), style = MaterialTheme.typography.labelLarge) }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                listOf("‹", "›", "↻", "⌂").forEachIndexed { index, glyph ->
-                    OutlinedButton(onClick = {
-                        when(index) {
-                            0 -> webView?.goBack()
-                            1 -> webView?.goForward()
-                            2 -> { browserError = null; webView?.reload() }
-                            else -> { address = "about:blank"; startPage = true; browserError = null; detectedMedia.clear(); webView?.loadUrl("about:blank") }
-                        }
-                    }, enabled = when(index) { 0 -> canGoBack; 1 -> canGoForward; 2 -> webView != null; else -> true },
-                        modifier = Modifier.height(34.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)) {
-                        Text(glyph, style = MaterialTheme.typography.labelLarge)
+                    keyboardActions = KeyboardActions(onGo = { navigate(address) })
+                )
+                Button(onClick = { navigate(address) }, modifier = Modifier.height(42.dp), contentPadding = PaddingValues(horizontal = 12.dp), colors = ButtonDefaults.buttonColors(containerColor = BrowserBlue, contentColor = BrowserBlack)) { Text(stringResource(R.string.browser_go), style = MaterialTheme.typography.labelMedium) }
+                Box {
+                    IconButton(onClick = { menuExpanded = true }, modifier = Modifier.size(42.dp)) { Text("☰", color = BrowserBlue, fontSize = 25.sp) }
+                    DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        DropdownMenuItem(text = { Text("Zurück") }, enabled = canGoBack, onClick = { menuExpanded = false; webView?.goBack() })
+                        DropdownMenuItem(text = { Text("Vorwärts") }, enabled = canGoForward, onClick = { menuExpanded = false; webView?.goForward() })
+                        DropdownMenuItem(text = { Text("Neu laden") }, enabled = webView != null, onClick = { menuExpanded = false; browserError = null; webView?.reload() })
+                        DropdownMenuItem(text = { Text("Startseite") }, onClick = { menuExpanded = false; address = "about:blank"; startPage = true; browserError = null; detectedMedia.clear(); webView?.loadUrl("about:blank") })
+                        DropdownMenuItem(text = { Text(if (favorites.any { it.url == webView?.url }) "Favorit gespeichert" else "Zu Favoriten hinzufügen") }, enabled = !webView?.url.isNullOrBlank() && webView?.url != "about:blank", onClick = {
+                            menuExpanded = false
+                            val current = webView?.url
+                            if (!current.isNullOrBlank() && current != "about:blank" && favorites.none { it.url == current }) {
+                                if (favorites.size >= MAX_BROWSER_FAVORITES) browserError = "Du kannst maximal 10 Favoriten speichern. Entferne zuerst einen bestehenden Favoriten."
+                                else {
+                                    favorites.add(BrowserFavorite(webView?.title?.takeIf { it.isNotBlank() } ?: current, current))
+                                    saveFavorites()
+                                    browserError = null
+                                }
+                            }
+                        })
+                        DropdownMenuItem(text = { Text("Erkannte Medien") }, enabled = detectedMedia.isNotEmpty(), onClick = { menuExpanded = false; showMediaDialog = true })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.action_close)) }, onClick = { menuExpanded = false; onClose() })
                     }
                 }
-                Spacer(Modifier.weight(1f))
-                Text("$progress%", color = BrowserMuted, style = MaterialTheme.typography.labelSmall)
             }
             if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth(), color = BrowserBlue)
             browserError?.let { message -> Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             consoleIssue?.let { message ->
                 Text(stringResource(R.string.browser_web_notice), color = BrowserMuted, style = MaterialTheme.typography.labelSmall, maxLines = 2)
-                if (message.contains("Mixed Content", ignoreCase = true) || message.contains("mixed content", ignoreCase = true)) {
-                    TextButton(onClick = {
-                        webView?.settings?.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-                        webView?.reload()
-                        consoleIssue = "HTTP-Inhalte für diese Browser-Sitzung ausdrücklich freigegeben."
-                    }) { Text(stringResource(R.string.browser_allow_http), color = Color(0xFFFFC266)) }
-                }
+
             }
         }
         if (startPage && !fullScreen) {
@@ -269,7 +256,8 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                         settings.allowContentAccess = false
                         settings.javaScriptCanOpenWindowsAutomatically = true
                         settings.setSupportMultipleWindows(false)
-                        settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                        // Allow HTTP media/resources inside HTTPS pages automatically.
+                        settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                         settings.mediaPlaybackRequiresUserGesture = true
                         CookieManager.getInstance().setAcceptCookie(true)
                         CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
