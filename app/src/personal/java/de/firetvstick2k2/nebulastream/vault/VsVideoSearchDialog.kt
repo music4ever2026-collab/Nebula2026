@@ -339,9 +339,15 @@ private object VsSearchEngine {
         if (result.source == "YouPorn") {
             // YouPorn exposes signed HLS and MP4 endpoints in its player configuration.
             // These URLs do not carry a file extension; the declared format is authoritative.
+            // The player configuration is embedded as an escaped JavaScript string
+            // in some YouPorn page responses (\\\"key\\\":\\\"value\\\").
+            // Normalize only the serialized page text before extracting its JSON fields.
+            val normalizedPlayerHtml = html
+                .replace("\\\"", "\"")
+                .replace("\\/", "/")
             val mediaBlock = Regex(
                 """(?is)["']?mediaDefinitions?["']?\s*:\s*\[(.{0,40000}?)\]"""
-            ).find(html)?.groupValues?.get(1)
+            ).find(normalizedPlayerHtml)?.groupValues?.get(1)
                 ?: throw IllegalStateException("YouPorn-Playerdaten (mediaDefinitions) wurden nicht gefunden.")
 
             val definitions = Regex("""(?is)\{([^{}]{1,12000})\}""")
