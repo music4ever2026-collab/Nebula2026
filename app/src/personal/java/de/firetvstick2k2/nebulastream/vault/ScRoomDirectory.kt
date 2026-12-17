@@ -94,7 +94,7 @@ private object ScApi {
 
 @Composable
 internal fun ScRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
-    var adultConfirmed by remember { mutableStateOf(false) }
+    var adultConfirmed by remember { mutableStateOf(true) }
     var rooms by remember { mutableStateOf<List<ScRoom>>(emptyList()) }
     var selectedCategory by remember { mutableStateOf("girls") }
     var loading by remember { mutableStateOf(false) }

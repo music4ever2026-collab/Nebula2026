@@ -140,7 +140,7 @@ private object CbApi {
 
 @Composable
 internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
-    var adultConfirmed by remember { mutableStateOf(false) }
+    var adultConfirmed by remember { mutableStateOf(true) }
     var rooms by remember { mutableStateOf<List<CbRoom>>(emptyList()) }
     var tags by remember { mutableStateOf<List<CbTag>>(emptyList()) }
     var selectedTag by remember { mutableStateOf<String?>(null) }
