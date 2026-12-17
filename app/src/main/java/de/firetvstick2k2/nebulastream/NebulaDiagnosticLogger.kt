@@ -72,7 +72,8 @@ internal object NebulaDiagnosticLogger {
         "PLAYLIST" to "Playlist-Manager",
         "NETWORK" to "Netzwerk",
         "BACKUP" to "Backup",
-        "VAULT" to "Private Vault"
+        "VAULT" to "Private Vault",
+        "VS" to "Video Search"
     )
 
     fun localizedModuleLabel(context: Context, key: String): String = when (key) {
@@ -137,6 +138,7 @@ internal object NebulaDiagnosticLogger {
             value.contains("BROWSER") -> "BROWSER"
             value.contains("BLUETOOTH") -> "BLUETOOTH"
             value.contains("VAULT") -> "VAULT"
+            value == "VS" || value.contains("VIDEO_SEARCH") -> "VS"
             value.contains("BACKUP") -> "BACKUP"
             value.contains("PLAYLIST") -> "PLAYLIST"
             value.contains("NETWORK") -> "NETWORK"
