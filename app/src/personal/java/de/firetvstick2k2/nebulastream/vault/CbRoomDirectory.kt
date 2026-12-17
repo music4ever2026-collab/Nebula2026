@@ -36,6 +36,7 @@ import java.net.URLEncoder
 private const val CB_ROOM_ENDPOINT = "https://chaturbate.com/api/ts/roomlist/room-list/?enable_recommendations=false&limit=60&offset=0"
 private const val CB_HLS_ENDPOINT = "https://chaturbate.com/get_edge_hls_url_ajax/"
 private const val CB_USER_AGENT = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36"
+private const val CB_STREAM_USER_AGENT = "AppleCoreMedia/1.0.0.21H16 (iPhone; U; CPU OS 17_6 like Mac OS X; en_us)"
 private val CbBlue = Color(0xFF00A8FF)
 private val CbPanel = Color(0xFF101A27)
 
@@ -134,7 +135,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
     val exoPlayer = remember(streamUrl) {
         streamUrl?.let { uri ->
             val factory = DefaultHttpDataSource.Factory()
-                .setUserAgent(CB_USER_AGENT)
+                .setUserAgent(CB_STREAM_USER_AGENT)
                 .setDefaultRequestProperties(mapOf("Referer" to "https://chaturbate.com/"))
             ExoPlayer.Builder(context)
                 .setMediaSourceFactory(DefaultMediaSourceFactory(factory))
