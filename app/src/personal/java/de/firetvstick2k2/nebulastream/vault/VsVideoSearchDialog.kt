@@ -288,11 +288,6 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                                 })
                                                 exo.prepare()
                                                 exo.playWhenReady = true
-                                                exo.addListener(object : Player.Listener {
-                                                    override fun onPlayerError(error: PlaybackException) {
-                                                        playerError = error.message ?: "Stream konnte nicht abgespielt werden."
-                                                    }
-                                                })
                                             }.onFailure {
                                                 vsError("RESOLVE_FAILED source=${result.source}", it)
                                                 playerError = it.message ?: "Stream konnte nicht aufgelöst werden."
