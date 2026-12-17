@@ -95,6 +95,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var cbHeaderTapCount by mutableIntStateOf(0)
     private var cbLastHeaderTapAt = 0L
     private var showCbInfo by mutableStateOf(false)
+    private var showCbDirectory by mutableStateOf(false)
 
     private val backupCreatePicker = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val password = pendingBackupPassword
@@ -222,7 +223,7 @@ class VaultAccessActivity : FragmentActivity() {
                     }
                     if (showCbInfo) {
                         OutlinedButton(
-                            onClick = { status = "CB-Zugang freigeschaltet – die Raumübersicht wird als eigener Bereich ergänzt." },
+                            onClick = { showCbDirectory = true },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = PrivateBlue),
                             border = androidx.compose.foundation.BorderStroke(1.dp, PrivateBlue),
@@ -298,6 +299,13 @@ class VaultAccessActivity : FragmentActivity() {
                     OutlinedButton(onClick = { finish() }, modifier = Modifier.fillMaxWidth()) { Text("Privaten Bereich schließen") }
                 }
             }
+        }
+
+        if (showCbDirectory) {
+            CbRoomDirectoryDialog(
+                context = this@VaultAccessActivity,
+                onDismiss = { showCbDirectory = false }
+            )
         }
 
         previewFile?.let { file ->

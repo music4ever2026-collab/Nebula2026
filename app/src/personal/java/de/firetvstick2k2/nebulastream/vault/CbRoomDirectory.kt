@@ -1,0 +1,247 @@
+package de.firetvstick2k2.nebulastream.vault
+
+import android.content.Context
+import android.view.ViewGroup
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.media3.common.MediaItem
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import coil.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+
+private const val CB_ROOM_ENDPOINT = "https://chaturbate.com/api/ts/roomlist/room-list/?enable_recommendations=false&limit=60&offset=0"
+private const val CB_HLS_ENDPOINT = "https://chaturbate.com/get_edge_hls_url_ajax/"
+private const val CB_USER_AGENT = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36"
+private val CbBlue = Color(0xFF00A8FF)
+private val CbPanel = Color(0xFF101A27)
+
+private data class CbRoom(val username: String, val viewers: Int, val subject: String, val imageUrl: String)
+
+private object CbApi {
+    suspend fun rooms(): List<CbRoom> = withContext(Dispatchers.IO) {
+        val connection = (URL(CB_ROOM_ENDPOINT).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 12_000
+            readTimeout = 15_000
+            setRequestProperty("User-Agent", CB_USER_AGENT)
+            setRequestProperty("Accept", "application/json, text/plain, */*")
+            setRequestProperty("X-Requested-With", "XMLHttpRequest")
+            setRequestProperty("Referer", "https://chaturbate.com/")
+        }
+        try {
+            val root = JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+            val array = root.optJSONArray("rooms") ?: return@withContext emptyList()
+            buildList {
+                for (index in 0 until array.length()) {
+                    val room = array.optJSONObject(index) ?: continue
+                    val username = room.optString("username").trim()
+                    if (username.isBlank()) continue
+                    add(CbRoom(
+                        username,
+                        room.optInt("num_users", 0),
+                        room.optString("subject").replace(Regex("<[^>]*>"), "").trim(),
+                        room.optString("img").replace("/riw/", "/ri/")
+                    ))
+                }
+            }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    suspend fun stream(username: String): String = withContext(Dispatchers.IO) {
+        val payload = "room_slug=${URLEncoder.encode(username, "UTF-8")}&bandwidth=high"
+        val connection = (URL(CB_HLS_ENDPOINT).openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            doOutput = true
+            connectTimeout = 12_000
+            readTimeout = 15_000
+            setRequestProperty("User-Agent", CB_USER_AGENT)
+            setRequestProperty("Accept", "application/json, text/plain, */*")
+            setRequestProperty("X-Requested-With", "XMLHttpRequest")
+            setRequestProperty("Referer", "https://chaturbate.com/")
+            setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+        }
+        try {
+            connection.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+            val json = JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+            require(json.optString("room_status") == "public") { "Dieser Raum ist derzeit nicht öffentlich verfügbar." }
+            var url = json.optString("url")
+            require(url.startsWith("https://")) { "Für diesen Raum ist aktuell kein Stream verfügbar." }
+            if (json.optBoolean("cmaf_edge")) {
+                url = url.replace("playlist.m3u8", "playlist_sfm4s.m3u8")
+                    .replace(Regex("live-.+amlst"), "live-c-fhls/amlst")
+            }
+            url
+        } finally {
+            connection.disconnect()
+        }
+    }
+}
+
+@Composable
+internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
+    var adultConfirmed by remember { mutableStateOf(false) }
+    var rooms by remember { mutableStateOf<List<CbRoom>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var selectedRoom by remember { mutableStateOf<CbRoom?>(null) }
+    var streamUrl by remember { mutableStateOf<String?>(null) }
+    var playerError by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    suspend fun loadRooms() {
+        loading = true
+        error = null
+        try {
+            rooms = CbApi.rooms()
+            if (rooms.isEmpty()) error = "Aktuell wurden keine öffentlichen Live-Räume geliefert."
+        } catch (exception: Exception) {
+            error = exception.message ?: "Die CB-Raumliste konnte nicht geladen werden."
+        } finally {
+            loading = false
+        }
+    }
+
+    LaunchedEffect(adultConfirmed) {
+        if (adultConfirmed) loadRooms()
+    }
+
+    val exoPlayer = remember(streamUrl) {
+        streamUrl?.let { uri ->
+            val factory = DefaultHttpDataSource.Factory()
+                .setUserAgent(CB_USER_AGENT)
+                .setDefaultRequestProperties(mapOf("Referer" to "https://chaturbate.com/"))
+            ExoPlayer.Builder(context)
+                .setMediaSourceFactory(DefaultMediaSourceFactory(factory))
+                .build()
+                .apply {
+                    setMediaItem(MediaItem.fromUri(uri))
+                    prepare()
+                    playWhenReady = true
+                }
+        }
+    }
+    DisposableEffect(exoPlayer) {
+        onDispose { exoPlayer?.release() }
+    }
+
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f).padding(horizontal = 12.dp),
+            color = Color(0xFF05080D),
+            shape = RoundedCornerShape(20.dp)
+        ) {
+            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("NEBULA · CB", color = CbBlue, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                        Text(if (streamUrl == null) "LIVE-RÄUME" else selectedRoom?.username ?: "WIEDERGABE", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                    }
+                    TextButton(onClick = onDismiss) { Text("Schließen", color = CbBlue) }
+                }
+
+                if (!adultConfirmed) {
+                    Spacer(Modifier.weight(1f))
+                    Text("Nur für Erwachsene (18+)", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("Dieser Bereich kann Inhalte für Erwachsene enthalten. Mit Fortfahren bestätigst du, dass du mindestens 18 Jahre alt bist und die Inhalte an deinem Standort nutzen darfst.", color = Color(0xFFB8C3CF))
+                    Button(onClick = { adultConfirmed = true }, modifier = Modifier.fillMaxWidth()) { Text("Ich bin mindestens 18 Jahre alt") }
+                    OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Abbrechen") }
+                    Spacer(Modifier.weight(1f))
+                } else if (streamUrl != null && exoPlayer != null) {
+                    AndroidView(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        factory = { viewContext ->
+                            PlayerView(viewContext).apply {
+                                player = exoPlayer
+                                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                            }
+                        },
+                        update = { it.player = exoPlayer }
+                    )
+                    OutlinedButton(onClick = { streamUrl = null; selectedRoom = null; playerError = null }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Zurück zur Raumliste")
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Öffentliche Räume", color = Color(0xFFB8C3CF), modifier = Modifier.weight(1f))
+                        TextButton(onClick = { scope.launch { loadRooms() } }, enabled = !loading) { Text("Aktualisieren", color = CbBlue) }
+                    }
+                    if (loading) {
+                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CbBlue) }
+                    } else if (error != null) {
+                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(error!!, color = Color(0xFFB8C3CF))
+                                Button(onClick = { scope.launch { loadRooms() } }) { Text("Erneut versuchen") }
+                            }
+                        }
+                    } else {
+                        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            items(rooms, key = { it.username }) { room ->
+                                Surface(color = CbPanel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable {
+                                    selectedRoom = room
+                                    playerError = null
+                                }) {
+                                    Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        AsyncImage(model = room.imageUrl, contentDescription = "Vorschaubild von ${room.username}", modifier = Modifier.size(76.dp), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                                        Spacer(Modifier.width(12.dp))
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text(room.username, color = Color.White, fontWeight = FontWeight.Bold)
+                                            Text("${room.viewers} Zuschauer", color = CbBlue, fontSize = 12.sp)
+                                            if (room.subject.isNotBlank()) Text(room.subject, color = Color(0xFFB8C3CF), fontSize = 11.sp, maxLines = 2)
+                                        }
+                                        Text("▶", color = CbBlue, fontSize = 20.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (selectedRoom != null) {
+                        Button(
+                            onClick = {
+                                val room = selectedRoom ?: return@Button
+                                playerError = "Stream wird angefordert …"
+                                scope.launch {
+                                    try {
+                                        streamUrl = CbApi.stream(room.username)
+                                        playerError = null
+                                    } catch (exception: Exception) {
+                                        playerError = exception.message ?: "Der Stream konnte nicht gestartet werden."
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Raum starten: ${selectedRoom?.username}") }
+                        playerError?.let { Text(it, color = Color(0xFFB8C3CF), fontSize = 12.sp) }
+                    }
+                }
+            }
+        }
+    }
+}

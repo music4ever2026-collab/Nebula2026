@@ -287,3 +287,19 @@ Der Nutzer hat ausdrücklich bestätigt, dass NEBULA im normalen Explorer bereit
 Daraus folgt: Der vorhandene Explorer-Zugriff muss für die Dateiauswahl genutzt werden. Der separate Tresor-Speicherordner wird nur einmalig über SAF festgelegt.
 
 Ziel: Tresor antippen, entsperren, Kategorie-Kacheln sehen, „Dateien hinzufügen“, Dateien im vorhandenen NEBULA-Explorer auswählen, Zielkategorie wählen, Importfortschritt sehen – fertig.
+
+---
+
+## CB-Erweiterung im Vault – 17.12.2026
+
+- Der versteckte Sechs-Tap-Einstieg auf „PRIVATER BEREICH“ schaltet den CB-Button frei.
+- Der CB-Button sitzt direkt unter der Kachel „Dateien“ und oberhalb des Vault-Erklärungstextes.
+- Neue Implementierung: `vault/CbRoomDirectory.kt`.
+- Die CB-Ansicht zeigt vor dem Laden eine Altersbestätigung (18+).
+- Nach Bestätigung wird eine aktuelle Liste öffentlicher Räume über die öffentliche Raumlisten-Schnittstelle geladen. Angezeigt werden Benutzername, Vorschaubild, Zuschauerzahl und – falls vorhanden – Betreff.
+- Die Raumliste kann manuell aktualisiert werden. Stream-Adressen werden nicht dauerhaft gespeichert.
+- Beim Start eines ausgewählten Raums wird die HLS-Adresse erst dann angefordert und in einem eigenen Media3/ExoPlayer-Fenster wiedergegeben.
+- Der CB-Bereich ist ausschließlich in der Personal-Vault-Oberfläche erreichbar.
+- Die technische API-Domain bleibt in Netzwerkaufrufen erhalten; sichtbare Projektbezeichnungen verwenden ausschließlich „CB“.
+- Noch nicht verifiziert: tatsächliche API-Erreichbarkeit, CDN-/HLS-Kompatibilität auf Android und Wiedergabe auf einem realen Gerät.
+- In diesem Arbeitsschritt wurden keine Builds, Tests oder GitHub Actions gestartet.
