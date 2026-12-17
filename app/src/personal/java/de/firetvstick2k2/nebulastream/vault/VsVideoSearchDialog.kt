@@ -32,7 +32,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
@@ -121,21 +123,41 @@ private object VsSearchEngine {
         return results
     }
 
-    suspend fun resolve(context: android.content.Context, pageUrl: String): String = withContext(Dispatchers.IO) {
+    suspend fun resolve(context: android.content.Context, result: VsResult): String = withContext(Dispatchers.IO) {
+        val pageUrl = result.pageUrl
+        val source = sources.firstOrNull { it.id == result.source }
+            ?: throw IllegalStateException("Unbekannte Videoquelle: ${result.source}")
         val host = runCatching { URL(pageUrl).host }.getOrDefault("unknown")
         vsLog(context, "RESOLVE_START host=$host")
         if (pageUrl.matches(Regex("(?i)^https?://.+\\.(m3u8|mp4|mpd)(?:\\?.*)?$"))) {
             vsLog(context, "RESOLVE_DIRECT host=$host type=${pageUrl.substringBefore('?').substringAfterLast('.', "unknown")}")
             return@withContext pageUrl
         }
-        val html = request(context, pageUrl)
+        val html = request(context, pageUrl, source.baseUrl + "/")
         vsLog(context, "RESOLVE_PAGE_OK host=$host htmlChars=${html.length}")
-        val patterns = listOf(
+        val commonPatterns = listOf(
             "(?is)<source[^>]+src=[\\\"']([^\\\"']+)",
             "(?is)<video[^>]+src=[\\\"']([^\\\"']+)",
-            "(?is)[\\\"'](?:file|hls|video_url|contentUrl)[\\\"']\\s*:\\s*[\\\"']([^\\\"']+)",
+            "(?is)[\\\"'](?:file|hls|video_url|videoUrl|contentUrl|defaultQuality)[\\\"']\\s*:\\s*[\\\"']([^\\\"']+)",
             "(?is)<meta[^>]+property=[\\\"']og:video(?::url)?[\\\"'][^>]+content=[\\\"']([^\\\"']+)"
         )
+        val sourcePatterns = when (result.source) {
+            "Pornhub" -> listOf(
+                "(?is)[\\\"']mediaDefinitions[\\\"']\\s*:\\s*(\\\\?\\\".*?\\\\?\\\")",
+                "(?is)[\\\"']videoUrl[\\\"']\\s*:\\s*[\\\"'](https?:[^\\\"']+)",
+                "(?is)[\\\"']quality[\\\"']\\s*:\\s*[\\\"'][^\\\"']+[\\\"']\\s*,\\s*[\\\"']url[\\\"']\\s*:\\s*[\\\"'](https?:[^\\\"']+)"
+            )
+            "YouPorn", "RedTube" -> listOf(
+                "(?is)[\\\"'](?:videoUrl|contentUrl|mediaUrl|file|hls)[\\\"']\\s*:\\s*[\\\"'](https?:[^\\\"']+)",
+                "(?is)[\\\"']sources[\\\"']\\s*:\\s*\\[.{0,12000}?[\\\"']src[\\\"']\\s*:\\s*[\\\"'](https?:[^\\\"']+)"
+            )
+            "XNXX" -> listOf(
+                "(?is)[\\\"'](?:video_url|videoUrl|url|file)[\\\"']\\s*:\\s*[\\\"'](https?:[^\\\"']+)",
+                "(?is)<video[^>]+(?:data-src|src)=[\\\"']([^\\\"']+)"
+            )
+            else -> emptyList()
+        }
+        val patterns = sourcePatterns + commonPatterns
         for (pattern in patterns) {
             val value = Regex(pattern).find(html)?.groupValues?.getOrNull(1) ?: continue
             val absolute = absoluteUrl(pageUrl, value)
@@ -148,7 +170,7 @@ private object VsSearchEngine {
         throw IllegalStateException("Diese Quelle stellt keinen direkt erkennbaren Stream bereit.")
     }
 
-    private fun request(context: android.content.Context, url: String): String {
+    private fun request(context: android.content.Context, url: String, referer: String? = null): String {
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = 9000
@@ -157,6 +179,7 @@ private object VsSearchEngine {
             connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/121.0 Mobile Safari/537.36")
             connection.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8")
             connection.setRequestProperty("Accept-Language", "en-US,en;q=0.8")
+            connection.setRequestProperty("Referer", referer ?: "https://www.google.com/")
             val status = connection.responseCode
             val host = runCatching { URL(url).host }.getOrDefault("unknown")
             vsLog(context, "HTTP_RESPONSE host=$host status=$status contentType=${connection.contentType ?: "unknown"}")
@@ -293,12 +316,24 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                         resolving = true
                                         playerError = null
                                         scope.launch {
-                                            val resolved = runCatching { VsSearchEngine.resolve(context, result.pageUrl) }
+                                            val resolved = runCatching { VsSearchEngine.resolve(context, result) }
                                             resolving = false
                                             resolved.onSuccess { url ->
                                                 vsLog(context, "RESOLVE_SUCCESS source=${result.source} host=${runCatching { URL(url).host }.getOrDefault("unknown")} type=${url.substringBefore('?').substringAfterLast('.', "unknown")}")
                                                 streamUrl = url
-                                                val exo = ExoPlayer.Builder(context).build()
+                                                val requestHeaders = mapOf(
+                                                    "Referer" to result.pageUrl,
+                                                    "Origin" to "https://${runCatching { URL(result.pageUrl).host }.getOrDefault("")}",
+                                                    "Accept" to "*/*"
+                                                )
+                                                val dataSourceFactory = DefaultHttpDataSource.Factory()
+                                                    .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/121.0 Mobile Safari/537.36")
+                                                    .setDefaultRequestProperties(requestHeaders)
+                                                val mediaSourceFactory = DefaultMediaSourceFactory(context)
+                                                    .setDataSourceFactory(dataSourceFactory)
+                                                val exo = ExoPlayer.Builder(context)
+                                                    .setMediaSourceFactory(mediaSourceFactory)
+                                                    .build()
                                                 player = exo
                                                 exo.setMediaItem(MediaItem.fromUri(url))
                                                 exo.addListener(object : Player.Listener {
