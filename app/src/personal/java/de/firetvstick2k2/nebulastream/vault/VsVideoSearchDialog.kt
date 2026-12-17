@@ -114,7 +114,12 @@ private object VsSearchEngine {
         val results = mutableListOf<VsResult>()
         val seen = hashSetOf<String>()
         val divTag = Regex("""(?is)</?div\b[^>]*>""")
-        val cardStarts = Regex("""(?is)<div\b[^>]*\bdata-id\s*=""")
+        // XNXX serves legacy video_<id>/data-eid cards and modern
+        // video-thumb-<id>/data-video cards inside .video-listing.mozaique.
+        val cardStarts = Regex(
+            """(?is)<div\b(?=[^>]*(?:\bid\s*=\s*["']video(?:-thumb)?[-_][^"']*["']|\bdata-eid\s*=|\bdata-video\s*=|class\s*=\s*["'][^"']*\bthumb\b))[^>]*>"""
+        )
+        val candidates = mutableListOf<Pair<String, String>>()
         for (start in cardStarts.findAll(html)) {
             var depth = 0
             var blockEnd = -1
@@ -125,35 +130,84 @@ private object VsSearchEngine {
                     break
                 }
             }
-            if (blockEnd <= start.range.first) continue
-            val block = html.substring(start.range.first, blockEnd)
-            val imageTag = Regex("""(?is)<img\b[^>]*\bdata-videoid\s*=[^>]*>""")
-                .find(block)?.value ?: continue
-            val thumb = listOf("data-src", "data-lazy-src", "data-original", "src")
-                .firstNotNullOfOrNull { htmlAttribute(imageTag, it) }
-                ?.takeIf { it.isNotBlank() && !it.startsWith("data:", true) }
-                ?: continue
+            if (blockEnd > start.range.first) {
+                candidates += html.substring(start.range.first, blockEnd) to start.value
+            }
+        }
+
+        fun addCandidate(block: String, openingTag: String = "") {
+            val data = htmlAttribute(openingTag, "data-video")
+                ?.let(::decodeEntities)
+                ?.let { runCatching { JSONObject(it) }.getOrNull() }
             val anchors = Regex("""(?is)<a\b[^>]*>.*?</a>""").findAll(block).map { it.value }.toList()
             val videoAnchor = anchors.firstOrNull { anchor ->
                 val tag = anchor.substringBefore('>') + ">"
                 val href = htmlAttribute(tag, "href").orEmpty()
                 href.contains("/video-", true) || href.contains("/video/", true)
             } ?: anchors.firstOrNull { htmlAttribute(it.substringBefore('>') + ">", "href") != null }
-            val anchorTag = videoAnchor?.substringBefore('>')?.plus(">") ?: continue
-            val href = htmlAttribute(anchorTag, "href") ?: continue
+            val anchorTag = videoAnchor?.substringBefore('>')?.plus(">") ?: ""
+            val imageTag = Regex("""(?is)<img\b[^>]*>""").find(block)?.value.orEmpty()
+
+            val href = data?.optString("url")?.takeIf { it.isNotBlank() && it != "null" }
+                ?: data?.optString("videoUrl")?.takeIf { it.isNotBlank() && it != "null" }
+                ?: data?.optString("href")?.takeIf { it.isNotBlank() && it != "null" }
+                ?: htmlAttribute(anchorTag, "href")
+                ?: return
+            val thumb = sequenceOf(
+                data?.optString("thumb"), data?.optString("thumbnail"),
+                data?.optString("thumbUrl"), data?.optString("image"),
+                htmlAttribute(imageTag, "data-src"),
+                htmlAttribute(imageTag, "data-lazy-src"),
+                htmlAttribute(imageTag, "data-original"),
+                htmlAttribute(imageTag, "src")
+            ).filterNotNull().firstOrNull {
+                it.isNotBlank() && it != "null" && !it.startsWith("data:", true)
+            } ?: return
+            val title = sequenceOf(
+                data?.optString("title"),
+                htmlAttribute(anchorTag, "title"),
+                htmlAttribute(imageTag, "alt"),
+                htmlAttribute(anchorTag, "aria-label")
+            ).filterNotNull().firstOrNull { it.isNotBlank() && it != "null" } ?: return
+
             val absolutePage = absoluteUrl(source.baseUrl, href)
             val absoluteThumb = absoluteUrl(source.baseUrl, thumb)
-            val title = htmlAttribute(anchorTag, "title")
-                ?: htmlAttribute(imageTag, "alt")
-                ?: htmlAttribute(anchorTag, "aria-label")
-                ?: continue
-            if (!absolutePage.contains("xnxx.com/", true)) continue
-            if (!absoluteThumb.startsWith("http") || title.isBlank()) continue
-            if (absoluteThumb.contains("logo", true) || absoluteThumb.contains("placeholder", true)) continue
+            val host = runCatching { URL(absolutePage).host.lowercase() }.getOrDefault("")
+            if (!(host == "xnxx.com" || host.endsWith(".xnxx.com"))) return
+            if (!absoluteThumb.startsWith("http") || title.isBlank()) return
+            if (absoluteThumb.contains("logo", true) || absoluteThumb.contains("placeholder", true)) return
             if (seen.add(absolutePage)) results += VsResult(decodeEntities(title), absoluteThumb, absolutePage, source.id)
+        }
+
+        for ((block, openingTag) in candidates) {
+            addCandidate(block, openingTag)
             if (results.size >= 24) break
         }
-        vsLog(context, "XNXX_SEARCH_CARDS cards=${results.size}")
+
+        // Fallback for shell variants where the thumbnail anchor is outside the card wrapper.
+        if (results.size < 24) {
+            val anchors = Regex("""(?is)<a\b([^>]*?)href=["']([^"']+)["']([^>]*)>(.{0,12000}?)</a>""")
+            for (match in anchors.findAll(html)) {
+                val href = match.groupValues[2]
+                if (!href.contains("/video-", true) && !href.contains("/video/", true)) continue
+                val body = match.groupValues[4]
+                val imageTag = Regex("""(?is)<img\b[^>]*>""").find(body)?.value ?: continue
+                val thumb = sequenceOf("data-src", "data-lazy-src", "data-original", "src")
+                    .mapNotNull { htmlAttribute(imageTag, it) }
+                    .firstOrNull { it.isNotBlank() && !it.startsWith("data:", true) } ?: continue
+                val anchorTag = "<a " + match.groupValues[1] + " href=\"" + href + "\" " + match.groupValues[3] + ">"
+                val title = htmlAttribute(anchorTag, "title") ?: htmlAttribute(imageTag, "alt") ?: continue
+                val absolutePage = absoluteUrl(source.baseUrl, href)
+                val absoluteThumb = absoluteUrl(source.baseUrl, thumb)
+                val host = runCatching { URL(absolutePage).host.lowercase() }.getOrDefault("")
+                if (!(host == "xnxx.com" || host.endsWith(".xnxx.com"))) continue
+                if (!absoluteThumb.startsWith("http") || title.isBlank()) continue
+                if (seen.add(absolutePage)) results += VsResult(decodeEntities(title), absoluteThumb, absolutePage, source.id)
+                if (results.size >= 24) break
+            }
+        }
+
+        vsLog(context, "XNXX_SEARCH_CARDS cards=" + results.size + " candidates=" + candidates.size)
         return results
     }
 
