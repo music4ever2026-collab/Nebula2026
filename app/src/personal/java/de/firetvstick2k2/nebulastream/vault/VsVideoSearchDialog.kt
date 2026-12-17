@@ -101,8 +101,11 @@ private object VsSearchEngine {
 
     private fun parseSource(context: android.content.Context, source: VsSource, searchUrl: String): List<VsResult> {
         val html = request(context, searchUrl, source.baseUrl + "/")
-        val results = if (source.id == "XNXX") parseXnxxSearchResults(context, source, html)
-            else parseGenericSearchResults(source, html)
+        val results = when (source.id) {
+            "XNXX" -> parseXnxxSearchResults(context, source, html)
+            "YouPorn" -> parseYouPornSearchResults(source, html)
+            else -> parseGenericSearchResults(source, html)
+        }
         vsLog(context, "SEARCH_PARSE source=${source.id} htmlChars=${html.length} parsed=${results.size}")
         return results
     }
@@ -217,6 +220,44 @@ private object VsSearchEngine {
         }
 
         vsLog(context, "XNXX_SEARCH_CARDS cards=" + results.size + " candidates=" + candidates.size)
+        return results
+    }
+
+    private fun parseYouPornSearchResults(source: VsSource, html: String): List<VsResult> {
+        val results = mutableListOf<VsResult>()
+        val seen = hashSetOf<String>()
+        // YouPorn search results are article cards; the image URL is lazy-loaded
+        // and the title lives in a separate video-title-text anchor.
+        val cards = Regex("""(?is)<article\\b(?=[^>]*data-testid\\s*=\\s*["']video-box["'])[^>]*>(.{0,30000}?)</article>""")
+        for (match in cards.findAll(html)) {
+            val card = match.value
+            val watchHref = Regex("""(?is)<a\\b([^>]*?)href=["']([^"']*/watch/[^"']*)["']([^>]*)>""")
+                .find(card)?.groupValues?.get(2) ?: continue
+            val imageTag = Regex("""(?is)<img\\b[^>]*>""").find(card)?.value ?: continue
+            val thumb = sequenceOf(
+                htmlAttribute(imageTag, "data-src"),
+                htmlAttribute(imageTag, "data-poster"),
+                htmlAttribute(imageTag, "data-original"),
+                htmlAttribute(imageTag, "data-lazy-src"),
+                htmlAttribute(imageTag, "src")
+            ).filterNotNull().firstOrNull {
+                it.isNotBlank() && !it.startsWith("data:", true) &&
+                    !it.contains("placeholder", true) && !it.contains("blank", true)
+            } ?: continue
+            val titleAnchor = Regex("""(?is)<a\\b[^>]*class=["'][^"']*video-title-text[^"']*["'][^>]*>(.{0,2000}?)</a>""")
+                .find(card)?.groupValues?.get(1).orEmpty()
+            val title = Regex("""(?is)<span\\b[^>]*>(.*?)</span>""").find(titleAnchor)
+                ?.groupValues?.get(1)?.replace(Regex("""(?is)<[^>]+>"""), "")?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?: htmlAttribute(imageTag, "alt")
+                ?: htmlAttribute(imageTag, "title")
+                ?: continue
+            val page = absoluteUrl(source.baseUrl, watchHref)
+            val image = absoluteUrl(source.baseUrl, thumb)
+            if (!page.startsWith("http") || !image.startsWith("http")) continue
+            if (seen.add(page)) results += VsResult(decodeEntities(title), image, page, source.id)
+            if (results.size >= 60) break
+        }
         return results
     }
 
