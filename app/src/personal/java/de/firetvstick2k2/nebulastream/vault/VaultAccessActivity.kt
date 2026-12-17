@@ -97,6 +97,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var showCbInfo by mutableStateOf(false)
     private var showCbDirectory by mutableStateOf(false)
     private var showScDirectory by mutableStateOf(false)
+    private var showVsDirectory by mutableStateOf(false)
 
     private val backupCreatePicker = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val password = pendingBackupPassword
@@ -245,6 +246,15 @@ class VaultAccessActivity : FragmentActivity() {
                             ) {
                                 Text("SC", fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                             }
+                            OutlinedButton(
+                                onClick = { showVsDirectory = true },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF8C9EFF)),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF8C9EFF)),
+                                shape = RoundedCornerShape(16.dp)
+                            ) {
+                                Text("VS", fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                            }
                         }
                     }
                     Spacer(Modifier.weight(1f))
@@ -327,6 +337,12 @@ class VaultAccessActivity : FragmentActivity() {
             ScRoomDirectoryDialog(
                 context = this@VaultAccessActivity,
                 onDismiss = { showScDirectory = false }
+            )
+        }
+
+        if (showVsDirectory) {
+            VsVideoSearchDialog(
+                onDismiss = { showVsDirectory = false }
             )
         }
 
