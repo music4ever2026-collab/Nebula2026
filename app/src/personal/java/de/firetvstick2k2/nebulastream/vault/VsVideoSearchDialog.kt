@@ -1,7 +1,8 @@
 package de.firetvstick2k2.nebulastream.vault
 
+import de.firetvstick2k2.nebulastream.NebulaDiagnosticLogger
+
 import android.net.Uri
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,10 +52,14 @@ private val VsBackground = Color(0xFF070B13)
 private val VsPanel = Color(0xFF111B2A)
 private val VsAccent = Color(0xFF8C9EFF)
 
-private const val VS_LOG_TAG = "NEBULA_VS"
-private fun vsLog(message: String) { Log.i(VS_LOG_TAG, message) }
-private fun vsError(message: String, error: Throwable? = null) {
-    Log.e(VS_LOG_TAG, message + (error?.let { " | ${it.javaClass.simpleName}: ${it.message}" } ?: ""), error)
+private fun vsLog(context: android.content.Context, message: String) {
+    NebulaDiagnosticLogger.writeAsync(context, "VS", message, "INFO")
+}
+private fun vsError(context: android.content.Context, message: String, error: Throwable? = null) {
+    NebulaDiagnosticLogger.writeAsync(
+        context, "VS", message + (error?.let { " | ${it.javaClass.simpleName}: ${it.message}" } ?: ""),
+        "ERROR"
+    )
 }
 
 private data class VsSource(val id: String, val searchUrl: String, val baseUrl: String)
@@ -63,39 +68,36 @@ private data class VsResult(val title: String, val thumb: String, val pageUrl: S
 private object VsSearchEngine {
     // Independent Android source adapters. The list can be extended without changing the UI.
     private val sources = listOf(
-        VsSource("Eporner", "https://www.eporner.com/search/{q}/", "https://www.eporner.com"),
-        VsSource("Porner", "https://porner.com/search/{q}", "https://porner.com"),
-        VsSource("JavGuru", "https://javguru.to/search/{q}", "https://javguru.to"),
-        VsSource("MissAV", "https://missav.com/en/search/{q}", "https://missav.com"),
-        VsSource("XHamster", "https://xhamster.com/search/{q}", "https://xhamster.com"),
-        VsSource("DrTuber", "https://www.drtuber.com/search/videos/{q}", "https://www.drtuber.com"),
-        VsSource("Beeg", "https://beeg.com/search/{q}", "https://beeg.com"),
-        VsSource("Jable", "https://jable.tv/search/{q}", "https://jable.tv")
+        VsSource("XNXX", "https://www.xnxx.com/search/{q}", "https://www.xnxx.com"),
+        VsSource("Pornhub", "https://www.pornhub.com/video/search?search={q}", "https://www.pornhub.com"),
+        VsSource("YouPorn", "https://www.youporn.com/search/?query={q}", "https://www.youporn.com"),
+        VsSource("RedTube", "https://www.redtube.com/?search={q}", "https://www.redtube.com"),
+        VsSource("SpankBang", "https://spankbang.com/s/{q}/", "https://spankbang.com")
     )
 
     val sourceIds: List<String> get() = sources.map { it.id }
 
-    suspend fun search(query: String, enabledSources: Set<String>): List<VsResult> = coroutineScope {
+    suspend fun search(context: android.content.Context, query: String, enabledSources: Set<String>): List<VsResult> = coroutineScope {
         val activeSources = sources.filter { it.id in enabledSources }
         val encoded = URLEncoder.encode(query.trim(), "UTF-8")
-        vsLog("SEARCH_START queryLength=${query.trim().length} sourceCount=${activeSources.size}")
+        vsLog(context, "SEARCH_START queryLength=${query.trim().length} sourceCount=${activeSources.size}")
         val batches = activeSources.map { source ->
             async(Dispatchers.IO) {
                 runCatching {
-                    val found = parseSource(source, source.searchUrl.replace("{q}", encoded))
-                    vsLog("SEARCH_SOURCE_OK source=${source.id} results=${found.size}")
+                    val found = parseSource(context, source, source.searchUrl.replace("{q}", encoded))
+                    vsLog(context, "SEARCH_SOURCE_OK source=${source.id} results=${found.size}")
                     found
-                }.onFailure { vsError("SEARCH_SOURCE_FAIL source=${source.id}", it) }
+                }.onFailure { vsError(context, "SEARCH_SOURCE_FAIL source=${source.id}", it) }
                     .getOrDefault(emptyList())
             }
         }.awaitAll()
         val combined = batches.flatten().distinctBy { it.pageUrl }.take(96)
-        vsLog("SEARCH_FINISH total=${combined.size} successfulSources=${batches.count { it.isNotEmpty() }}")
+        vsLog(context, "SEARCH_FINISH total=${combined.size} successfulSources=${batches.count { it.isNotEmpty() }}")
         combined
     }
 
-    private fun parseSource(source: VsSource, searchUrl: String): List<VsResult> {
-        val html = request(searchUrl)
+    private fun parseSource(context: android.content.Context, source: VsSource, searchUrl: String): List<VsResult> {
+        val html = request(context, searchUrl)
         val anchors = Regex("(?is)<a\\b([^>]*?)href=[\\\"']([^\\\"']+)[\\\"']([^>]*)>(.{0,5000}?)</a>")
         val results = mutableListOf<VsResult>()
         for (match in anchors.findAll(html)) {
@@ -119,15 +121,15 @@ private object VsSearchEngine {
         return results
     }
 
-    suspend fun resolve(pageUrl: String): String = withContext(Dispatchers.IO) {
+    suspend fun resolve(context: android.content.Context, pageUrl: String): String = withContext(Dispatchers.IO) {
         val host = runCatching { URL(pageUrl).host }.getOrDefault("unknown")
-        vsLog("RESOLVE_START host=$host")
+        vsLog(context, "RESOLVE_START host=$host")
         if (pageUrl.matches(Regex("(?i)^https?://.+\\.(m3u8|mp4|mpd)(?:\\?.*)?$"))) {
-            vsLog("RESOLVE_DIRECT host=$host type=${pageUrl.substringBefore('?').substringAfterLast('.', "unknown")}")
+            vsLog(context, "RESOLVE_DIRECT host=$host type=${pageUrl.substringBefore('?').substringAfterLast('.', "unknown")}")
             return@withContext pageUrl
         }
-        val html = request(pageUrl)
-        vsLog("RESOLVE_PAGE_OK host=$host htmlChars=${html.length}")
+        val html = request(context, pageUrl)
+        vsLog(context, "RESOLVE_PAGE_OK host=$host htmlChars=${html.length}")
         val patterns = listOf(
             "(?is)<source[^>]+src=[\\\"']([^\\\"']+)",
             "(?is)<video[^>]+src=[\\\"']([^\\\"']+)",
@@ -138,15 +140,15 @@ private object VsSearchEngine {
             val value = Regex(pattern).find(html)?.groupValues?.getOrNull(1) ?: continue
             val absolute = absoluteUrl(pageUrl, value)
             if (absolute.matches(Regex("(?i)^https?://.+\\.(m3u8|mp4|mpd)(?:\\?.*)?$"))) {
-                vsLog("RESOLVE_STREAM_FOUND host=$host type=${absolute.substringBefore('?').substringAfterLast('.', "unknown")}")
+                vsLog(context, "RESOLVE_STREAM_FOUND host=$host type=${absolute.substringBefore('?').substringAfterLast('.', "unknown")}")
                 return@withContext absolute
             }
         }
-        vsLog("RESOLVE_NO_STREAM host=$host htmlChars=${html.length}")
+        vsLog(context, "RESOLVE_NO_STREAM host=$host htmlChars=${html.length}")
         throw IllegalStateException("Diese Quelle stellt keinen direkt erkennbaren Stream bereit.")
     }
 
-    private fun request(url: String): String {
+    private fun request(context: android.content.Context, url: String): String {
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = 9000
@@ -157,12 +159,12 @@ private object VsSearchEngine {
             connection.setRequestProperty("Accept-Language", "en-US,en;q=0.8")
             val status = connection.responseCode
             val host = runCatching { URL(url).host }.getOrDefault("unknown")
-            vsLog("HTTP_RESPONSE host=$host status=$status contentType=${connection.contentType ?: "unknown"}")
+            vsLog(context, "HTTP_RESPONSE host=$host status=$status contentType=${connection.contentType ?: "unknown"}")
             if (status !in 200..299) throw IllegalStateException("HTTP $status")
             return connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
         } catch (error: Throwable) {
             val host = runCatching { URL(url).host }.getOrDefault("unknown")
-            vsError("HTTP_REQUEST_FAIL host=$host", error)
+            vsError(context, "HTTP_REQUEST_FAIL host=$host", error)
             throw error
         } finally {
             connection.disconnect()
@@ -224,7 +226,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                 results = emptyList()
                                 message = "Quellen werden parallel durchsucht …"
                                 scope.launch {
-                                    val found = runCatching { VsSearchEngine.search(query, enabledSources) }
+                                    val found = runCatching { VsSearchEngine.search(context, query, enabledSources) }
                                     results = found.getOrDefault(emptyList())
                                     message = found.fold(
                                         { if (it.isEmpty()) "Keine Vorschaubilder gefunden." else "${it.size} Treffer" },
@@ -239,7 +241,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                             if (query.isNotBlank() && !loading) {
                                 loading = true
                                 scope.launch {
-                                    val found = runCatching { VsSearchEngine.search(query, enabledSources) }
+                                    val found = runCatching { VsSearchEngine.search(context, query, enabledSources) }
                                     results = found.getOrDefault(emptyList())
                                     message = found.fold({ "${it.size} Treffer" }, { "Suche fehlgeschlagen." })
                                     loading = false
@@ -287,14 +289,14 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                     .background(VsPanel, RoundedCornerShape(7.dp))
                                     .clickable {
                                         selected = result
-                                        vsLog("RESULT_TAP source=${result.source} host=${runCatching { URL(result.pageUrl).host }.getOrDefault("unknown")}")
+                                        vsLog(context, "RESULT_TAP source=${result.source} host=${runCatching { URL(result.pageUrl).host }.getOrDefault("unknown")}")
                                         resolving = true
                                         playerError = null
                                         scope.launch {
-                                            val resolved = runCatching { VsSearchEngine.resolve(result.pageUrl) }
+                                            val resolved = runCatching { VsSearchEngine.resolve(context, result.pageUrl) }
                                             resolving = false
                                             resolved.onSuccess { url ->
-                                                vsLog("RESOLVE_SUCCESS source=${result.source} host=${runCatching { URL(url).host }.getOrDefault("unknown")} type=${url.substringBefore('?').substringAfterLast('.', "unknown")}")
+                                                vsLog(context, "RESOLVE_SUCCESS source=${result.source} host=${runCatching { URL(url).host }.getOrDefault("unknown")} type=${url.substringBefore('?').substringAfterLast('.', "unknown")}")
                                                 streamUrl = url
                                                 val exo = ExoPlayer.Builder(context).build()
                                                 player = exo
@@ -302,16 +304,16 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                                 exo.addListener(object : Player.Listener {
                                                     override fun onPlayerError(error: PlaybackException) {
                                                         playerError = error.message ?: "Stream konnte nicht abgespielt werden."
-                                                        vsError("PLAYER_ERROR code=${error.errorCode} name=${error.errorCodeName}", error)
+                                                        vsError(context, "PLAYER_ERROR code=${error.errorCode} name=${error.errorCodeName}", error)
                                                     }
                                                     override fun onPlaybackStateChanged(playbackState: Int) {
-                                                        vsLog("PLAYER_STATE state=$playbackState playWhenReady=${exo.playWhenReady}")
+                                                        vsLog(context, "PLAYER_STATE state=$playbackState playWhenReady=${exo.playWhenReady}")
                                                     }
                                                 })
                                                 exo.prepare()
                                                 exo.playWhenReady = true
                                             }.onFailure {
-                                                vsError("RESOLVE_FAILED source=${result.source}", it)
+                                                vsError(context, "RESOLVE_FAILED source=${result.source}", it)
                                                 playerError = it.message ?: "Stream konnte nicht aufgelöst werden."
                                             }
                                         }
