@@ -151,6 +151,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
     var selectedRoom by remember { mutableStateOf<CbRoom?>(null) }
     var streamUrl by remember { mutableStateOf<String?>(null) }
     var playerError by remember { mutableStateOf<String?>(null) }
+    var zoomed by remember(streamUrl) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val activity = context as? Activity
     val originalOrientation = remember(activity) { activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
@@ -191,9 +192,10 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
         }
     }
 
+    // Keep the player's orientation sensor-driven: opening a stream must not force landscape.
     LaunchedEffect(streamUrl) {
         activity?.requestedOrientation = if (streamUrl != null) {
-            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         } else {
             originalOrientation
         }
@@ -230,8 +232,15 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
 
     Dialog(
         onDismissRequest = {
-            activity?.requestedOrientation = originalOrientation
-            onDismiss()
+            // Back/outside dismissal while watching a stream closes only the player.
+            if (streamUrl != null) {
+                streamUrl = null
+                selectedRoom = null
+                playerError = null
+            } else {
+                activity?.requestedOrientation = originalOrientation
+                onDismiss()
+            }
         },
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -249,16 +258,28 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
                             PlayerView(viewContext).apply {
                                 player = exoPlayer
                                 useController = true
-                                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                                resizeMode = if (zoomed) AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                                    else AspectRatioFrameLayout.RESIZE_MODE_FIT
                                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                             }
                         },
-                        update = { it.player = exoPlayer }
+                        update = {
+                            it.player = exoPlayer
+                            it.resizeMode = if (zoomed) AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                                else AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        }
                     )
-                    TextButton(
-                        onClick = { streamUrl = null; selectedRoom = null; playerError = null },
-                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
-                    ) { Text("Zurück", color = Color.White, fontWeight = FontWeight.Bold) }
+                    Row(
+                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        TextButton(onClick = { zoomed = !zoomed }) {
+                            Text(if (zoomed) "Einpassen" else "Zoom", color = Color.White, fontWeight = FontWeight.Bold)
+                        }
+                        TextButton(
+                            onClick = { streamUrl = null; selectedRoom = null; playerError = null },
+                        ) { Text("Zurück", color = Color.White, fontWeight = FontWeight.Bold) }
+                    }
                 }
             } else {
                 Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
