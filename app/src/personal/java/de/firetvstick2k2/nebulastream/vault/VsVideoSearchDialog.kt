@@ -146,6 +146,12 @@ private object VsSearchEngine {
                 href.contains("/video-", true) || href.contains("/video/", true)
             } ?: anchors.firstOrNull { htmlAttribute(it.substringBefore('>') + ">", "href") != null }
             val anchorTag = videoAnchor?.substringBefore('>')?.plus(">") ?: ""
+            // In the legacy XNXX layout the image link has no title; a separate
+            // text link later in the same card carries the title attribute.
+            val titleAnchorTag = anchors.asSequence()
+                .map { it.substringBefore('>') + ">" }
+                .firstOrNull { !htmlAttribute(it, "title").isNullOrBlank() }
+                ?: anchorTag
             val imageTag = Regex("""(?is)<img\b[^>]*>""").find(block)?.value.orEmpty()
 
             val href = data?.optString("url")?.takeIf { it.isNotBlank() && it != "null" }
@@ -165,8 +171,10 @@ private object VsSearchEngine {
             } ?: return
             val title = sequenceOf(
                 data?.optString("title"),
+                htmlAttribute(titleAnchorTag, "title"),
                 htmlAttribute(anchorTag, "title"),
                 htmlAttribute(imageTag, "alt"),
+                htmlAttribute(titleAnchorTag, "aria-label"),
                 htmlAttribute(anchorTag, "aria-label")
             ).filterNotNull().firstOrNull { it.isNotBlank() && it != "null" } ?: return
 
