@@ -228,12 +228,12 @@ private object VsSearchEngine {
         val seen = hashSetOf<String>()
         // YouPorn search results are article cards; the image URL is lazy-loaded
         // and the title lives in a separate video-title-text anchor.
-        val cards = Regex("""(?is)<article\\b(?=[^>]*data-testid\\s*=\\s*["']video-box["'])[^>]*>(.{0,30000}?)</article>""")
+        val cards = Regex("""(?is)<article\b(?=[^>]*data-testid\s*=\s*["']video-box["'])[^>]*>(.{0,30000}?)</article>""")
         for (match in cards.findAll(html)) {
             val card = match.value
-            val watchHref = Regex("""(?is)<a\\b([^>]*?)href=["']([^"']*/watch/[^"']*)["']([^>]*)>""")
+            val watchHref = Regex("""(?is)<a\b([^>]*?)href=["']([^"']*/watch/[^"']*)["']([^>]*)>""")
                 .find(card)?.groupValues?.get(2) ?: continue
-            val imageTag = Regex("""(?is)<img\\b[^>]*>""").find(card)?.value ?: continue
+            val imageTag = Regex("""(?is)<img\b[^>]*>""").find(card)?.value ?: continue
             val thumb = sequenceOf(
                 htmlAttribute(imageTag, "data-src"),
                 htmlAttribute(imageTag, "data-poster"),
@@ -244,9 +244,9 @@ private object VsSearchEngine {
                 it.isNotBlank() && !it.startsWith("data:", true) &&
                     !it.contains("placeholder", true) && !it.contains("blank", true)
             } ?: continue
-            val titleAnchor = Regex("""(?is)<a\\b[^>]*class=["'][^"']*video-title-text[^"']*["'][^>]*>(.{0,2000}?)</a>""")
+            val titleAnchor = Regex("""(?is)<a\b[^>]*class=["'][^"']*video-title-text[^"']*["'][^>]*>(.{0,2000}?)</a>""")
                 .find(card)?.groupValues?.get(1).orEmpty()
-            val title = Regex("""(?is)<span\\b[^>]*>(.*?)</span>""").find(titleAnchor)
+            val title = Regex("""(?is)<span\b[^>]*>(.*?)</span>""").find(titleAnchor)
                 ?.groupValues?.get(1)?.replace(Regex("""(?is)<[^>]+>"""), "")?.trim()
                 ?.takeIf { it.isNotBlank() }
                 ?: htmlAttribute(imageTag, "alt")
