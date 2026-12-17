@@ -238,7 +238,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                             if (query.isNotBlank() && !loading) {
                                 loading = true
                                 scope.launch {
-                                    val found = runCatching { VsSearchEngine.search(query) }
+                                    val found = runCatching { VsSearchEngine.search(query, enabledSources) }
                                     results = found.getOrDefault(emptyList())
                                     message = found.fold({ "${it.size} Treffer" }, { "Suche fehlgeschlagen." })
                                     loading = false
