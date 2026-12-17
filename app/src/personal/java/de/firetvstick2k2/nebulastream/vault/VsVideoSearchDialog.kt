@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -71,10 +72,13 @@ private object VsSearchEngine {
         VsSource("Jable", "https://jable.tv/search/{q}", "https://jable.tv")
     )
 
-    suspend fun search(query: String): List<VsResult> = coroutineScope {
+    val sourceIds: List<String> get() = sources.map { it.id }
+
+    suspend fun search(query: String, enabledSources: Set<String>): List<VsResult> = coroutineScope {
+        val activeSources = sources.filter { it.id in enabledSources }
         val encoded = URLEncoder.encode(query.trim(), "UTF-8")
-        vsLog("SEARCH_START queryLength=${query.trim().length} sourceCount=${sources.size}")
-        val batches = sources.map { source ->
+        vsLog("SEARCH_START queryLength=${query.trim().length} sourceCount=${activeSources.size}")
+        val batches = activeSources.map { source ->
             async(Dispatchers.IO) {
                 runCatching {
                     val found = parseSource(source, source.searchUrl.replace("{q}", encoded))
@@ -173,6 +177,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<VsResult>>(emptyList()) }
+    var enabledSources by remember { mutableStateOf(VsSearchEngine.sourceIds.toSet()) }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Suchbegriff eingeben und suchen.") }
     var selected by remember { mutableStateOf<VsResult?>(null) }
@@ -218,7 +223,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                 results = emptyList()
                                 message = "Quellen werden parallel durchsucht …"
                                 scope.launch {
-                                    val found = runCatching { VsSearchEngine.search(query) }
+                                    val found = runCatching { VsSearchEngine.search(query, enabledSources) }
                                     results = found.getOrDefault(emptyList())
                                     message = found.fold(
                                         { if (it.isEmpty()) "Keine Vorschaubilder gefunden." else "${it.size} Treffer" },
@@ -245,7 +250,23 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                             focusedBorderColor = VsAccent, unfocusedBorderColor = Color(0xFF34445A)
                         )
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(6.dp))
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        VsSearchEngine.sourceIds.forEach { sourceId ->
+                            FilterChip(
+                                selected = sourceId in enabledSources,
+                                onClick = {
+                                    enabledSources = if (sourceId in enabledSources) enabledSources - sourceId else enabledSources + sourceId
+                                },
+                                label = { Text(sourceId, fontSize = 11.sp) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = VsAccent.copy(alpha = 0.22f),
+                                    selectedLabelColor = Color.White
+                                )
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (loading) CircularProgressIndicator(Modifier.size(16.dp), color = VsAccent, strokeWidth = 2.dp)
                         Text(message, color = Color(0xFF9EADBC), fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp))
@@ -301,7 +322,10 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { closePlayer() }) { Text("‹ Zurück", color = VsAccent) }
                         Spacer(Modifier.weight(1f))
-                        Text(selected?.title.orEmpty(), color = Color.White, maxLines = 1)
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                            Text(selected?.title.orEmpty(), color = Color.White, maxLines = 1)
+                            Text("Quelle: ${selected?.source ?: "Unbekannt"}", color = VsAccent, fontSize = 12.sp, maxLines = 1)
+                        }
                     }
                     if (resolving) {
                         Spacer(Modifier.height(24.dp))
