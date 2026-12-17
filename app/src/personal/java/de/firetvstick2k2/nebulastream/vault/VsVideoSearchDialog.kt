@@ -100,20 +100,78 @@ private object VsSearchEngine {
 
     private fun parseSource(context: android.content.Context, source: VsSource, searchUrl: String): List<VsResult> {
         val html = request(context, searchUrl, source.baseUrl + "/")
+        val results = if (source.id == "XNXX") parseXnxxSearchResults(context, source, html)
+            else parseGenericSearchResults(source, html)
+        vsLog(context, "SEARCH_PARSE source=\${source.id} htmlChars=\${html.length} parsed=\${results.size}")
+        return results
+    }
+
+    private fun parseXnxxSearchResults(
+        context: android.content.Context,
+        source: VsSource,
+        html: String
+    ): List<VsResult> {
         val results = mutableListOf<VsResult>()
         val seen = hashSetOf<String>()
-        val anchors = Regex("(?is)<a\\b([^>]*?)href=[\\\"']([^\\\"']+)[\\\"']([^>]*)>(.{0,9000}?)</a>")
+        val divTag = Regex("""(?is)</?div\b[^>]*>""")
+        val cardStarts = Regex("""(?is)<div\b[^>]*\bdata-id\s*=""")
+        for (start in cardStarts.findAll(html)) {
+            var depth = 0
+            var blockEnd = -1
+            for (tag in divTag.findAll(html, start.range.first)) {
+                if (tag.value.startsWith("</")) depth-- else depth++
+                if (depth == 0) {
+                    blockEnd = tag.range.last + 1
+                    break
+                }
+            }
+            if (blockEnd <= start.range.first) continue
+            val block = html.substring(start.range.first, blockEnd)
+            val imageTag = Regex("""(?is)<img\b[^>]*\bdata-videoid\s*=[^>]*>""")
+                .find(block)?.value ?: continue
+            val thumb = listOf("data-src", "data-lazy-src", "data-original", "src")
+                .firstNotNullOfOrNull { htmlAttribute(imageTag, it) }
+                ?.takeIf { it.isNotBlank() && !it.startsWith("data:", true) }
+                ?: continue
+            val anchors = Regex("""(?is)<a\b[^>]*>.*?</a>""").findAll(block).map { it.value }.toList()
+            val videoAnchor = anchors.firstOrNull { anchor ->
+                val tag = anchor.substringBefore('>') + ">"
+                val href = htmlAttribute(tag, "href").orEmpty()
+                href.contains("/video-", true) || href.contains("/video/", true)
+            } ?: anchors.firstOrNull { htmlAttribute(it.substringBefore('>') + ">", "href") != null }
+            val anchorTag = videoAnchor?.substringBefore('>')?.plus(">") ?: continue
+            val href = htmlAttribute(anchorTag, "href") ?: continue
+            val absolutePage = absoluteUrl(source.baseUrl, href)
+            val absoluteThumb = absoluteUrl(source.baseUrl, thumb)
+            val title = htmlAttribute(anchorTag, "title")
+                ?: htmlAttribute(imageTag, "alt")
+                ?: htmlAttribute(anchorTag, "aria-label")
+                ?: continue
+            if (!absolutePage.contains("xnxx.com/", true)) continue
+            if (!absoluteThumb.startsWith("http") || title.isBlank()) continue
+            if (absoluteThumb.contains("logo", true) || absoluteThumb.contains("placeholder", true)) continue
+            if (seen.add(absolutePage)) results += VsResult(decodeEntities(title), absoluteThumb, absolutePage, source.id)
+            if (results.size >= 24) break
+        }
+        vsLog(context, "XNXX_SEARCH_CARDS cards=\${results.size}")
+        return results
+    }
+
+    private fun parseGenericSearchResults(source: VsSource, html: String): List<VsResult> {
+        val results = mutableListOf<VsResult>()
+        val seen = hashSetOf<String>()
+        val anchors = Regex("""(?is)<a\b([^>]*?)href=["']([^"']+)["']([^>]*)>(.{0,9000}?)</a>""")
         for (match in anchors.findAll(html)) {
             val href = match.groupValues[2]
             val anchorAttrs = match.groupValues[1] + " " + match.groupValues[3]
             val body = match.groupValues[4]
-            val imageAttrs = Regex("(?is)<img\\b([^>]+)>").find(body)?.groupValues?.get(1).orEmpty()
+            val imageAttrs = Regex("""(?is)<img\b([^>]+)>""").find(body)?.groupValues?.get(1).orEmpty()
             val allAttrs = "$anchorAttrs $imageAttrs"
-            val thumb = Regex("(?i)(?:data-lazy-src|data-src|data-original|data-srcset|srcset|poster|src)=[\\\"']([^\\\"', ]+)")
+            val thumb = Regex("""(?i)(?:data-lazy-src|data-src|data-original|data-srcset|srcset|poster|src)=["']([^"', ]+)""")
                 .find(allAttrs)?.groupValues?.get(1) ?: continue
-            val title = Regex("(?i)(?:data-video-title|aria-label|title|alt)=[\\\"']([^\\\"']+)")
+            val title = Regex("""(?i)(?:data-video-title|aria-label|title|alt)=["']([^"']+)""")
                 .find(allAttrs)?.groupValues?.get(1)
-                ?: Regex("(?is)>([^<]{3,160})<").find(body)?.groupValues?.get(1)?.trim()
+                ?: Regex("""(?is)>([^<]{3,160})<""").find(body)?.groupValues?.get(1)?.trim()
                 ?: continue
             val absolutePage = absoluteUrl(source.baseUrl, href)
             val absoluteThumb = absoluteUrl(source.baseUrl, thumb)
@@ -128,8 +186,13 @@ private object VsSearchEngine {
             }
             if (results.size >= 24) break
         }
-        vsLog(context, "SEARCH_PARSE source=${source.id} htmlChars=${html.length} parsed=${results.size}")
         return results
+    }
+
+    private fun htmlAttribute(tag: String, name: String): String? {
+        val match = Regex("""(?is)\b\${Regex.escape(name)}\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
+            .find(tag) ?: return null
+        return match.groupValues.drop(1).firstOrNull { it.isNotEmpty() }
     }
 
     suspend fun resolve(context: android.content.Context, result: VsResult): String = withContext(Dispatchers.IO) {
@@ -144,6 +207,31 @@ private object VsSearchEngine {
         }
         val html = request(context, pageUrl, source.baseUrl + "/")
         vsLog(context, "RESOLVE_PAGE_OK host=$host htmlChars=${html.length}")
+        if (result.source == "XNXX") {
+            val playerCalls = Regex("""(?is)html5player\.(setVideoUrlHigh|setVideoUrlLow|setVideoHLS|setVideoTitle|setThumbUrl)\s*\(\s*(['"])(.*?)\2\s*\)""")
+                .findAll(html)
+                .associate { it.groupValues[1] to decodeJsString(it.groupValues[3]) }
+            val hls = playerCalls["setVideoHLS"].orEmpty()
+            val high = playerCalls["setVideoUrlHigh"].orEmpty()
+            val low = playerCalls["setVideoUrlLow"].orEmpty()
+            vsLog(context, "XNXX_PLAYER_DATA hls=\${hls.isNotBlank()} high=\${high.isNotBlank()} low=\${low.isNotBlank()} scriptCalls=\${playerCalls.size}")
+            val candidates = listOf(hls, high, low)
+                .filter { it.isNotBlank() }
+                .map { absoluteUrl(pageUrl, it) }
+                .filter { it.startsWith("https://") || it.startsWith("http://") }
+            val stream = candidates.firstOrNull()
+            if (stream != null) {
+                val kind = when {
+                    stream.substringBefore('?').endsWith(".m3u8", true) -> "hls"
+                    stream.substringBefore('?').endsWith(".mp4", true) -> "mp4"
+                    else -> "unknown"
+                }
+                vsLog(context, "XNXX_STREAM_SELECTED type=$kind")
+                return@withContext stream
+            }
+            vsLog(context, "XNXX_PLAYER_DATA_MISSING htmlChars=\${html.length}")
+            throw IllegalStateException("XNXX-Playerdaten wurden auf der Videoseite nicht gefunden.")
+        }
         val commonPatterns = listOf(
             "(?is)<source[^>]+src=[\\\"']([^\\\"']+)",
             "(?is)<video[^>]+src=[\\\"']([^\\\"']+)",
@@ -202,6 +290,14 @@ private object VsSearchEngine {
             connection.disconnect()
         }
     }
+
+    private fun decodeJsString(value: String): String = value
+        .replace("\\/", "/")
+        .replace("\\u0026", "&", ignoreCase = true)
+        .replace("\\x26", "&", ignoreCase = true)
+        .replace("\\'", "'")
+        .replace("\\\"", "\"")
+        .replace("\\\\", "\\")
 
     private fun absoluteUrl(base: String, value: String): String = runCatching { URL(URL(base), value).toString() }.getOrDefault("")
     private fun decodeEntities(value: String): String = value.replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">").trim()
