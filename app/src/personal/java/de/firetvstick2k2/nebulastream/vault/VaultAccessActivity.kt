@@ -96,6 +96,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var cbLastHeaderTapAt = 0L
     private var showCbInfo by mutableStateOf(false)
     private var showCbDirectory by mutableStateOf(false)
+    private var showScDirectory by mutableStateOf(false)
 
     private val backupCreatePicker = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val password = pendingBackupPassword
@@ -222,14 +223,28 @@ class VaultAccessActivity : FragmentActivity() {
                         }
                     }
                     if (showCbInfo) {
-                        OutlinedButton(
-                            onClick = { showCbDirectory = true },
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = PrivateBlue),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, PrivateBlue),
-                            shape = RoundedCornerShape(16.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text("CB", fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                            OutlinedButton(
+                                onClick = { showCbDirectory = true },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = PrivateBlue),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, PrivateBlue),
+                                shape = RoundedCornerShape(16.dp)
+                            ) {
+                                Text("CB", fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                            }
+                            OutlinedButton(
+                                onClick = { showScDirectory = true },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFF8A65)),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFF8A65)),
+                                shape = RoundedCornerShape(16.dp)
+                            ) {
+                                Text("SC", fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                            }
                         }
                     }
                     Spacer(Modifier.weight(1f))
@@ -305,6 +320,13 @@ class VaultAccessActivity : FragmentActivity() {
             CbRoomDirectoryDialog(
                 context = this@VaultAccessActivity,
                 onDismiss = { showCbDirectory = false }
+            )
+        }
+
+        if (showScDirectory) {
+            ScRoomDirectoryDialog(
+                context = this@VaultAccessActivity,
+                onDismiss = { showScDirectory = false }
             )
         }
 
