@@ -94,7 +94,7 @@ private object VsSearchEngine {
                     .getOrDefault(emptyList())
             }
         }.awaitAll()
-        val combined = batches.flatten().distinctBy { it.pageUrl }.take(96)
+        val combined = batches.flatten().distinctBy { it.pageUrl }.take(240)
         vsLog(context, "SEARCH_FINISH total=${combined.size} successfulSources=${batches.count { it.isNotEmpty() }}")
         combined
     }
@@ -190,11 +190,11 @@ private object VsSearchEngine {
 
         for ((block, openingTag) in candidates) {
             addCandidate(block, openingTag)
-            if (results.size >= 24) break
+            if (results.size >= 60) break
         }
 
         // Fallback for shell variants where the thumbnail anchor is outside the card wrapper.
-        if (results.size < 24) {
+        if (results.size < 60) {
             val anchors = Regex("""(?is)<a\b([^>]*?)href=["']([^"']+)["']([^>]*)>(.{0,12000}?)</a>""")
             for (match in anchors.findAll(html)) {
                 val href = match.groupValues[2]
@@ -401,6 +401,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<VsResult>>(emptyList()) }
+    var displayedResultCount by remember { mutableIntStateOf(24) }
     var enabledSources by remember { mutableStateOf(VsSearchEngine.sourceIds.toSet()) }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Suchbegriff eingeben und suchen.") }
@@ -445,10 +446,12 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                 if (query.isBlank() || loading) return@IconButton
                                 loading = true
                                 results = emptyList()
+                                displayedResultCount = 24
                                 message = "Quellen werden parallel durchsucht …"
                                 scope.launch {
                                     val found = runCatching { VsSearchEngine.search(context, query, enabledSources) }
                                     results = found.getOrDefault(emptyList())
+                                    displayedResultCount = 24
                                     message = found.fold(
                                         { if (it.isEmpty()) "Keine Vorschaubilder gefunden." else "${it.size} Treffer" },
                                         { "Suche fehlgeschlagen: ${it.message ?: "Unbekannter Fehler"}" }
@@ -498,11 +501,11 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                     Spacer(Modifier.height(8.dp))
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(4),
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxWidth().weight(1f),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        items(results) { result ->
+                        items(results.take(displayedResultCount)) { result ->
                             AsyncImage(
                                 model = result.thumb,
                                 contentDescription = null,
@@ -557,6 +560,20 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                         }
                                     }
                             )
+                        }
+                    }
+                    if (displayedResultCount < results.size) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "${minOf(displayedResultCount, results.size)} von ${results.size} Treffern angezeigt",
+                            color = Color(0xFF9EADBC), fontSize = 11.sp
+                        )
+                        OutlinedButton(
+                            onClick = { displayedResultCount = (displayedResultCount + 24).coerceAtMost(results.size) },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = VsAccent)
+                        ) {
+                            Text("Weitere Ergebnisse anzeigen (+24)")
                         }
                     }
                 } else {
