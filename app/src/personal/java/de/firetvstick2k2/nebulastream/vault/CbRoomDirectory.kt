@@ -72,51 +72,24 @@ private object CbApi {
         }
     }
 
-    suspend fun tags(): List<CbTag> = withContext(Dispatchers.IO) {
-        val root = runCatching { openJson(CB_TAG_ENDPOINT) }
-            .recoverCatching { openJson(CB_TOP_TAG_ENDPOINT) }
-            .getOrThrow()
-        val found = linkedMapOf<String, Int>()
-
-        fun addEntry(value: Any?) {
-            when (value) {
-                is String -> value.trim().removePrefix("#").takeIf { it.isNotBlank() }?.let { found.putIfAbsent(it, 0) }
-                is JSONObject -> {
-                    val name = sequenceOf("tag", "name", "label", "slug", "tag_name", "hashtag")
-                        .map { value.optString(it).trim().removePrefix("#") }
-                        .firstOrNull { it.isNotBlank() && it != "null" }
-                    if (name != null) {
-                        val count = sequenceOf("num_rooms", "room_count", "count", "rooms")
-                            .map { key -> value.opt(key) }
-                            .mapNotNull { item -> when (item) {
-                                is Number -> item.toInt()
-                                is JSONObject -> item.optInt("count", 0)
-                                else -> null
-                            } }
-                            .firstOrNull() ?: 0
-                        found[name] = maxOf(found[name] ?: 0, count)
-                    } else {
-                        value.keys().forEach { key -> addEntry(value.opt(key)) }
-                    }
-                }
-                is JSONArray -> for (i in 0 until value.length()) addEntry(value.opt(i))
+    suspend fun tags(gender: String = ""): List<CbTag> = withContext(Dispatchers.IO) {
+        val query = "g=${URLEncoder.encode(gender, "UTF-8")}&page=1&limit=100&sort=ht"
+        val root = openJson("https://chaturbate.com/api/ts/hashtags/tag-table-data/?$query")
+        val array = root.optJSONArray("hashtags") ?: return@withContext emptyList()
+        buildList {
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                val name = item.optString("hashtag").trim().removePrefix("#")
+                if (name.isNotBlank()) add(CbTag(name, item.optInt("room_count", 0)))
             }
         }
-
-        sequenceOf("tags", "results", "all_tags", "data", "objects")
-            .mapNotNull { root.opt(it) }
-            .forEach(::addEntry)
-        if (found.isEmpty()) addEntry(root)
-        found.entries
-            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key.lowercase() })
-            .map { CbTag(it.key, it.value) }
-            .take(100)
     }
 
-    suspend fun rooms(tag: String? = null): List<CbRoom> = withContext(Dispatchers.IO) {
+    suspend fun rooms(tag: String? = null, gender: String = ""): List<CbRoom> = withContext(Dispatchers.IO) {
         val query = buildString {
             append("enable_recommendations=false&limit=60&offset=0")
-            if (!tag.isNullOrBlank()) append("&tag=").append(URLEncoder.encode(tag, "UTF-8"))
+            if (gender.isNotBlank()) append("&genders=").append(URLEncoder.encode(gender, "UTF-8"))
+            if (!tag.isNullOrBlank()) append("&hashtags=").append(URLEncoder.encode(tag, "UTF-8"))
         }
         val root = openJson("$CB_ROOM_ENDPOINT?$query")
         val array = root.optJSONArray("rooms") ?: return@withContext emptyList()
@@ -171,6 +144,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
     var rooms by remember { mutableStateOf<List<CbRoom>>(emptyList()) }
     var tags by remember { mutableStateOf<List<CbTag>>(emptyList()) }
     var selectedTag by remember { mutableStateOf<String?>(null) }
+    var selectedGender by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var loadingTags by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -184,7 +158,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
     suspend fun loadTags() {
         loadingTags = true
         try {
-            tags = CbApi.tags()
+            tags = CbApi.tags(selectedGender)
         } catch (_: Exception) {
             tags = emptyList()
         } finally {
@@ -192,12 +166,12 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
         }
     }
 
-    suspend fun loadRooms(tag: String? = selectedTag) {
+    suspend fun loadRooms(tag: String? = selectedTag, gender: String = selectedGender) {
         loading = true
         error = null
         selectedRoom = null
         try {
-            rooms = CbApi.rooms(tag)
+            rooms = CbApi.rooms(tag, gender)
             if (rooms.isEmpty()) error = if (tag == null) {
                 "Aktuell wurden keine öffentlichen Live-Räume geliefert."
             } else {
@@ -213,7 +187,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
     LaunchedEffect(adultConfirmed) {
         if (adultConfirmed) {
             loadTags()
-            loadRooms(null)
+            loadRooms(null, selectedGender)
         }
     }
 
@@ -309,6 +283,31 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
                             TextButton(onClick = { scope.launch { loadRooms() } }, enabled = !loading) { Text("Aktualisieren", color = CbBlue) }
                         }
 
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            val genders = listOf("Alle" to "", "Frauen" to "f", "Männer" to "m", "Paare" to "c", "Trans" to "t")
+                            items(genders, key = { it.second }) { (label, code) ->
+                                FilterChip(
+                                    selected = selectedGender == code,
+                                    onClick = {
+                                        selectedGender = code
+                                        selectedTag = null
+                                        scope.launch {
+                                            loadTags()
+                                            loadRooms(null, code)
+                                        }
+                                    },
+                                    label = { Text(label) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = CbBlue.copy(alpha = 0.22f),
+                                        selectedLabelColor = CbBlue
+                                    )
+                                )
+                            }
+                        }
+
                         if (tags.isNotEmpty()) {
                             LazyRow(
                                 modifier = Modifier.fillMaxWidth(),
@@ -320,7 +319,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
                                         selected = selectedTag == null,
                                         onClick = {
                                             selectedTag = null
-                                            scope.launch { loadRooms(null) }
+                                            scope.launch { loadRooms(null, selectedGender) }
                                         },
                                         label = { Text("Alle") },
                                         colors = FilterChipDefaults.filterChipColors(
@@ -334,7 +333,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
                                         selected = selectedTag == tag.name,
                                         onClick = {
                                             selectedTag = tag.name
-                                            scope.launch { loadRooms(tag.name) }
+                                            scope.launch { loadRooms(tag.name, selectedGender) }
                                         },
                                         label = {
                                             Text(if (tag.roomCount > 0) "${tag.name} · ${tag.roomCount}" else tag.name, maxLines = 1)
