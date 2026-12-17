@@ -102,7 +102,7 @@ private object VsSearchEngine {
         val html = request(context, searchUrl, source.baseUrl + "/")
         val results = if (source.id == "XNXX") parseXnxxSearchResults(context, source, html)
             else parseGenericSearchResults(source, html)
-        vsLog(context, "SEARCH_PARSE source=\${source.id} htmlChars=\${html.length} parsed=\${results.size}")
+        vsLog(context, "SEARCH_PARSE source=${source.id} htmlChars=${html.length} parsed=${results.size}")
         return results
     }
 
@@ -153,7 +153,7 @@ private object VsSearchEngine {
             if (seen.add(absolutePage)) results += VsResult(decodeEntities(title), absoluteThumb, absolutePage, source.id)
             if (results.size >= 24) break
         }
-        vsLog(context, "XNXX_SEARCH_CARDS cards=\${results.size}")
+        vsLog(context, "XNXX_SEARCH_CARDS cards=${results.size}")
         return results
     }
 
@@ -190,7 +190,7 @@ private object VsSearchEngine {
     }
 
     private fun htmlAttribute(tag: String, name: String): String? {
-        val match = Regex("""(?is)\b\${Regex.escape(name)}\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
+        val match = Regex("""(?is)\b${Regex.escape(name)}\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
             .find(tag) ?: return null
         return match.groupValues.drop(1).firstOrNull { it.isNotEmpty() }
     }
@@ -214,7 +214,7 @@ private object VsSearchEngine {
             val hls = playerCalls["setVideoHLS"].orEmpty()
             val high = playerCalls["setVideoUrlHigh"].orEmpty()
             val low = playerCalls["setVideoUrlLow"].orEmpty()
-            vsLog(context, "XNXX_PLAYER_DATA hls=\${hls.isNotBlank()} high=\${high.isNotBlank()} low=\${low.isNotBlank()} scriptCalls=\${playerCalls.size}")
+            vsLog(context, "XNXX_PLAYER_DATA hls=${hls.isNotBlank()} high=${high.isNotBlank()} low=${low.isNotBlank()} scriptCalls=${playerCalls.size}")
             val candidates = listOf(hls, high, low)
                 .filter { it.isNotBlank() }
                 .map { absoluteUrl(pageUrl, it) }
@@ -229,7 +229,7 @@ private object VsSearchEngine {
                 vsLog(context, "XNXX_STREAM_SELECTED type=$kind")
                 return@withContext stream
             }
-            vsLog(context, "XNXX_PLAYER_DATA_MISSING htmlChars=\${html.length}")
+            vsLog(context, "XNXX_PLAYER_DATA_MISSING htmlChars=${html.length}")
             throw IllegalStateException("XNXX-Playerdaten wurden auf der Videoseite nicht gefunden.")
         }
         val commonPatterns = listOf(
