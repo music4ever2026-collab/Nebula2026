@@ -125,13 +125,13 @@ jobs:
           gradle --no-daemon --stacktrace assembleShareRelease assemblePersonalRelease
 
       - name: Prepare edition APKs for release
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[release]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
         run: |
           cp app/build/outputs/apk/share/release/app-share-release.apk NEBULA-Share.apk
           cp app/build/outputs/apk/personal/release/app-personal-release.apk NEBULA-Personal.apk
 
       - name: Set release metadata
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[release]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
         id: release_meta
         shell: bash
         run: |
@@ -141,7 +141,7 @@ jobs:
           echo "prerelease=true" >> "$GITHUB_OUTPUT"
 
       - name: Publish NEBULA release
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[release]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release_meta.outputs.tag }}
