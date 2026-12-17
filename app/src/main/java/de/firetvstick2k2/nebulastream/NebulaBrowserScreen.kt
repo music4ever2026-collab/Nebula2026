@@ -18,6 +18,7 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebStorage
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
@@ -70,10 +71,33 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     var orientationBeforeFullscreen by remember { mutableIntStateOf(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) }
     val detectedMedia = remember { mutableStateMapOf<String, NebulaMediaInfo>() }
     var showMediaDialog by remember { mutableStateOf(false) }
+    var showClearDataDialog by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
     val browserPrefs = remember { context.getSharedPreferences("nebula_browser_settings", android.content.Context.MODE_PRIVATE) }
     var ignoreSslErrors by remember { mutableStateOf(browserPrefs.getBoolean("ignore_ssl_errors", false)) }
     var favoritesExpanded by remember { mutableStateOf(false) }
+
+    fun clearBrowserData() {
+        webView?.apply {
+            stopLoading()
+            loadUrl("about:blank")
+            clearHistory()
+            clearCache(true)
+            clearFormData()
+            clearSslPreferences()
+        }
+        detectedMedia.clear()
+        address = "about:blank"
+        startPage = true
+        progress = 0
+        canGoBack = false
+        canGoForward = false
+        browserError = null
+        consoleIssue = null
+        CookieManager.getInstance().removeAllCookies(null)
+        CookieManager.getInstance().flush()
+        WebStorage.getInstance().deleteAllData()
+    }
 
     fun recordMedia(url: String) {
         val type = NebulaMediaDetection.typeForUrl(url) ?: return
@@ -131,6 +155,24 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             !startPage -> { startPage = true; address = "about:blank"; detectedMedia.clear(); webView?.loadUrl("about:blank") }
             else -> onClose()
         }
+    }
+
+    if (showClearDataDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDataDialog = false },
+            title = { Text("Browserdaten löschen?") },
+            text = { Text("Cookies, Cache, WebStorage, Formular- und Verlaufsdaten werden entfernt. Deine gespeicherten Favoriten bleiben erhalten.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    clearBrowserData()
+                    showClearDataDialog = false
+                    menuExpanded = false
+                }) { Text("Jetzt löschen") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDataDialog = false }) { Text(stringResource(R.string.action_cancel)) }
+            }
+        )
     }
 
     if (showMediaDialog) {
@@ -197,6 +239,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                             }
                         })
                         DropdownMenuItem(text = { Text("Erkannte Medien") }, enabled = detectedMedia.isNotEmpty(), onClick = { menuExpanded = false; showMediaDialog = true })
+                        DropdownMenuItem(text = { Text("Browserdaten löschen") }, onClick = { menuExpanded = false; showClearDataDialog = true })
                         HorizontalDivider()
                         DropdownMenuItem(
                             text = {
@@ -396,10 +439,20 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
         onDispose {
             fullScreenView?.let { view -> (view.parent as? ViewGroup)?.removeView(view) }
             customViewCallback?.onCustomViewHidden()
-            webView?.stopLoading()
-            webView?.destroy()
+            webView?.apply {
+                stopLoading()
+                clearHistory()
+                clearCache(true)
+                clearFormData()
+                clearSslPreferences()
+                loadUrl("about:blank")
+                destroy()
+            }
             webView = null
             browserContainer = null
+            CookieManager.getInstance().removeAllCookies(null)
+            CookieManager.getInstance().flush()
+            WebStorage.getInstance().deleteAllData()
         }
     }
 }
