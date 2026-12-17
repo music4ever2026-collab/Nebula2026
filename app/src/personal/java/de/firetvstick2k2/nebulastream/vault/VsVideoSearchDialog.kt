@@ -30,6 +30,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -294,6 +295,36 @@ private object VsSearchEngine {
             vsLog(context, "XNXX_PLAYER_DATA_MISSING htmlChars=${html.length}")
             throw IllegalStateException("XNXX-Playerdaten wurden auf der Videoseite nicht gefunden.")
         }
+        if (result.source == "YouPorn") {
+            // YouPorn exposes signed HLS and MP4 endpoints in its player configuration.
+            // These URLs do not carry a file extension; the declared format is authoritative.
+            val mediaBlock = Regex(
+                """(?is)[\"']?mediaDefinitions?[\"']?\\s*:\\s*\\[(.{0,40000}?)\\]"""
+            ).find(html)?.groupValues?.get(1)
+                ?: throw IllegalStateException("YouPorn-Playerdaten (mediaDefinitions) wurden nicht gefunden.")
+
+            val definitions = Regex("""(?is)\\{([^{}]{1,12000})\\}""")
+                .findAll(mediaBlock)
+                .mapNotNull { match ->
+                    val item = match.groupValues[1]
+                    val format = Regex("""(?is)[\"']format[\"']\\s*:\\s*[\"']([^\"']+)[\"']""")
+                        .find(item)?.groupValues?.get(1)?.lowercase()
+                    val rawUrl = Regex("""(?is)[\"']videoUrl[\"']\\s*:\\s*[\"']((?:\\\\.|[^\"'])+)[\"']""")
+                        .find(item)?.groupValues?.get(1)
+                    val stream = rawUrl?.let(::decodeJsString)?.let { absoluteUrl(pageUrl, it) }
+                    if (format != null && !stream.isNullOrBlank() &&
+                        (format == "hls" || format == "mp4") &&
+                        (stream.startsWith("https://") || stream.startsWith("http://"))) {
+                        format to stream
+                    } else null
+                }.toList()
+
+            val selected = definitions.firstOrNull { it.first == "hls" }
+                ?: definitions.firstOrNull { it.first == "mp4" }
+                ?: throw IllegalStateException("YouPorn hat keine verwendbare HLS- oder MP4-Quelle geliefert.")
+            vsLog(context, "YOUPORN_PLAYER_DATA formats=${definitions.map { it.first }.distinct().joinToString(",")} selected=${selected.first}")
+            return@withContext selected.second
+        }
         val commonPatterns = listOf(
             "(?is)<source[^>]+src=[\\\"']([^\\\"']+)",
             "(?is)<video[^>]+src=[\\\"']([^\\\"']+)",
@@ -502,7 +533,12 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                                     .setMediaSourceFactory(mediaSourceFactory)
                                                     .build()
                                                 player = exo
-                                                exo.setMediaItem(MediaItem.fromUri(url))
+                                                val mediaItem = if (result.source == "YouPorn" && url.contains("/media/hls/")) {
+                                                    MediaItem.Builder().setUri(url).setMimeType(MimeTypes.APPLICATION_M3U8).build()
+                                                } else {
+                                                    MediaItem.fromUri(url)
+                                                }
+                                                exo.setMediaItem(mediaItem)
                                                 exo.addListener(object : Player.Listener {
                                                     override fun onPlayerError(error: PlaybackException) {
                                                         playerError = error.message ?: "Stream konnte nicht abgespielt werden."
