@@ -131,7 +131,7 @@ private object VsSearchEngine {
         }
     }
 
-    private fun absoluteUrl(base: String, value: String): String = runCatching { Uri.parse(base).buildUpon().build().let { Uri.withAppendedPath(Uri.parse(base), "").toString().trimEnd('/') }.let { URL(URL(base), value).toString() } }.getOrDefault("")
+    private fun absoluteUrl(base: String, value: String): String = runCatching { URL(URL(base), value).toString() }.getOrDefault("")
     private fun decodeEntities(value: String): String = value.replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">").trim()
 }
 
@@ -161,7 +161,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = {
         closePlayer()
         onDismiss()
-    }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = VsBackground) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -271,7 +271,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                 PlayerView(viewContext).apply {
                                     useController = true
                                     resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                                    player = this@VsVideoSearchDialog.player
+                                    this.player = player
                                 }
                             },
                             update = { it.player = player },
