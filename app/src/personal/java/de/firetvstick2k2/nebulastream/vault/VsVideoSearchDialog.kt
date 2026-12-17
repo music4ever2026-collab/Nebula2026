@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream.vault
 
 import android.net.Uri
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,6 +49,12 @@ private val VsBackground = Color(0xFF070B13)
 private val VsPanel = Color(0xFF111B2A)
 private val VsAccent = Color(0xFF8C9EFF)
 
+private const val VS_LOG_TAG = "NEBULA_VS"
+private fun vsLog(message: String) { Log.i(VS_LOG_TAG, message) }
+private fun vsError(message: String, error: Throwable? = null) {
+    Log.e(VS_LOG_TAG, message + (error?.let { " | ${it.javaClass.simpleName}: ${it.message}" } ?: ""), error)
+}
+
 private data class VsSource(val id: String, val searchUrl: String, val baseUrl: String)
 private data class VsResult(val title: String, val thumb: String, val pageUrl: String, val source: String)
 
@@ -66,11 +73,20 @@ private object VsSearchEngine {
 
     suspend fun search(query: String): List<VsResult> = coroutineScope {
         val encoded = URLEncoder.encode(query.trim(), "UTF-8")
-        sources.map { source ->
+        vsLog("SEARCH_START queryLength=${query.trim().length} sourceCount=${sources.size}")
+        val batches = sources.map { source ->
             async(Dispatchers.IO) {
-                runCatching { parseSource(source, source.searchUrl.replace("{q}", encoded)) }.getOrDefault(emptyList())
+                runCatching {
+                    val found = parseSource(source, source.searchUrl.replace("{q}", encoded))
+                    vsLog("SEARCH_SOURCE_OK source=${source.id} results=${found.size}")
+                    found
+                }.onFailure { vsError("SEARCH_SOURCE_FAIL source=${source.id}", it) }
+                    .getOrDefault(emptyList())
             }
-        }.awaitAll().flatten().distinctBy { it.pageUrl }.take(96)
+        }.awaitAll()
+        val combined = batches.flatten().distinctBy { it.pageUrl }.take(96)
+        vsLog("SEARCH_FINISH total=${combined.size} successfulSources=${batches.count { it.isNotEmpty() }}")
+        combined
     }
 
     private fun parseSource(source: VsSource, searchUrl: String): List<VsResult> {
@@ -99,8 +115,14 @@ private object VsSearchEngine {
     }
 
     suspend fun resolve(pageUrl: String): String = withContext(Dispatchers.IO) {
-        if (pageUrl.matches(Regex("(?i)^https?://.+\\.(m3u8|mp4|mpd)(?:\\?.*)?$"))) return@withContext pageUrl
+        val host = runCatching { URL(pageUrl).host }.getOrDefault("unknown")
+        vsLog("RESOLVE_START host=$host")
+        if (pageUrl.matches(Regex("(?i)^https?://.+\\.(m3u8|mp4|mpd)(?:\\?.*)?$"))) {
+            vsLog("RESOLVE_DIRECT host=$host type=${pageUrl.substringBefore('?').substringAfterLast('.', "unknown")}")
+            return@withContext pageUrl
+        }
         val html = request(pageUrl)
+        vsLog("RESOLVE_PAGE_OK host=$host htmlChars=${html.length}")
         val patterns = listOf(
             "(?is)<source[^>]+src=[\\\"']([^\\\"']+)",
             "(?is)<video[^>]+src=[\\\"']([^\\\"']+)",
@@ -110,8 +132,12 @@ private object VsSearchEngine {
         for (pattern in patterns) {
             val value = Regex(pattern).find(html)?.groupValues?.getOrNull(1) ?: continue
             val absolute = absoluteUrl(pageUrl, value)
-            if (absolute.matches(Regex("(?i)^https?://.+\\.(m3u8|mp4|mpd)(?:\\?.*)?$"))) return@withContext absolute
+            if (absolute.matches(Regex("(?i)^https?://.+\\.(m3u8|mp4|mpd)(?:\\?.*)?$"))) {
+                vsLog("RESOLVE_STREAM_FOUND host=$host type=${absolute.substringBefore('?').substringAfterLast('.', "unknown")}")
+                return@withContext absolute
+            }
         }
+        vsLog("RESOLVE_NO_STREAM host=$host htmlChars=${html.length}")
         throw IllegalStateException("Diese Quelle stellt keinen direkt erkennbaren Stream bereit.")
     }
 
@@ -124,8 +150,15 @@ private object VsSearchEngine {
             connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/121.0 Mobile Safari/537.36")
             connection.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8")
             connection.setRequestProperty("Accept-Language", "en-US,en;q=0.8")
-            if (connection.responseCode !in 200..299) throw IllegalStateException("HTTP ${connection.responseCode}")
+            val status = connection.responseCode
+            val host = runCatching { URL(url).host }.getOrDefault("unknown")
+            vsLog("HTTP_RESPONSE host=$host status=$status contentType=${connection.contentType ?: "unknown"}")
+            if (status !in 200..299) throw IllegalStateException("HTTP $status")
             return connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        } catch (error: Throwable) {
+            val host = runCatching { URL(url).host }.getOrDefault("unknown")
+            vsError("HTTP_REQUEST_FAIL host=$host", error)
+            throw error
         } finally {
             connection.disconnect()
         }
@@ -232,16 +265,27 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                     .background(VsPanel, RoundedCornerShape(7.dp))
                                     .clickable {
                                         selected = result
+                                        vsLog("RESULT_TAP source=${result.source} host=${runCatching { URL(result.pageUrl).host }.getOrDefault("unknown")}")
                                         resolving = true
                                         playerError = null
                                         scope.launch {
                                             val resolved = runCatching { VsSearchEngine.resolve(result.pageUrl) }
                                             resolving = false
                                             resolved.onSuccess { url ->
+                                                vsLog("RESOLVE_SUCCESS source=${result.source} host=${runCatching { URL(url).host }.getOrDefault("unknown")} type=${url.substringBefore('?').substringAfterLast('.', "unknown")}")
                                                 streamUrl = url
                                                 val exo = ExoPlayer.Builder(context).build()
                                                 player = exo
                                                 exo.setMediaItem(MediaItem.fromUri(url))
+                                                exo.addListener(object : Player.Listener {
+                                                    override fun onPlayerError(error: PlaybackException) {
+                                                        playerError = error.message ?: "Stream konnte nicht abgespielt werden."
+                                                        vsError("PLAYER_ERROR code=${error.errorCode} name=${error.errorCodeName}", error)
+                                                    }
+                                                    override fun onPlaybackStateChanged(playbackState: Int) {
+                                                        vsLog("PLAYER_STATE state=$playbackState playWhenReady=${exo.playWhenReady}")
+                                                    }
+                                                })
                                                 exo.prepare()
                                                 exo.playWhenReady = true
                                                 exo.addListener(object : Player.Listener {
@@ -249,7 +293,10 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                                         playerError = error.message ?: "Stream konnte nicht abgespielt werden."
                                                     }
                                                 })
-                                            }.onFailure { playerError = it.message ?: "Stream konnte nicht aufgelöst werden." }
+                                            }.onFailure {
+                                                vsError("RESOLVE_FAILED source=${result.source}", it)
+                                                playerError = it.message ?: "Stream konnte nicht aufgelöst werden."
+                                            }
                                         }
                                     }
                             )
