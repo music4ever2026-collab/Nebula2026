@@ -128,7 +128,7 @@ private object VsSearchEngine {
             }
             if (results.size >= 24) break
         }
-        vsLog(context, "SEARCH_PARSE source=\${source.id} htmlChars=\${html.length} parsed=\${results.size}")
+        vsLog(context, "SEARCH_PARSE source=${source.id} htmlChars=${html.length} parsed=${results.size}")
         return results
     }
 
