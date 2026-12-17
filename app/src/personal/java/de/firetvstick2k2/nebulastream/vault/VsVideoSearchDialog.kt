@@ -1,0 +1,289 @@
+package de.firetvstick2k2.nebulastream.vault
+
+import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import coil.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.util.concurrent.atomic.AtomicBoolean
+
+private val VsBackground = Color(0xFF070B13)
+private val VsPanel = Color(0xFF111B2A)
+private val VsAccent = Color(0xFF8C9EFF)
+
+private data class VsSource(val id: String, val searchUrl: String, val baseUrl: String)
+private data class VsResult(val title: String, val thumb: String, val pageUrl: String, val source: String)
+
+private object VsSearchEngine {
+    // Independent Android source adapters. The list can be extended without changing the UI.
+    private val sources = listOf(
+        VsSource("Eporner", "https://www.eporner.com/search/{q}/", "https://www.eporner.com"),
+        VsSource("Porner", "https://porner.com/search/{q}", "https://porner.com"),
+        VsSource("JavGuru", "https://javguru.to/search/{q}", "https://javguru.to"),
+        VsSource("MissAV", "https://missav.com/en/search/{q}", "https://missav.com"),
+        VsSource("XHamster", "https://xhamster.com/search/{q}", "https://xhamster.com"),
+        VsSource("DrTuber", "https://www.drtuber.com/search/videos/{q}", "https://www.drtuber.com"),
+        VsSource("Beeg", "https://beeg.com/search/{q}", "https://beeg.com"),
+        VsSource("Jable", "https://jable.tv/search/{q}", "https://jable.tv")
+    )
+
+    suspend fun search(query: String): List<VsResult> = coroutineScope {
+        val encoded = URLEncoder.encode(query.trim(), "UTF-8")
+        sources.map { source ->
+            async(Dispatchers.IO) {
+                runCatching { parseSource(source, source.searchUrl.replace("{q}", encoded)) }.getOrDefault(emptyList())
+            }
+        }.awaitAll().flatten().distinctBy { it.pageUrl }.take(96)
+    }
+
+    private fun parseSource(source: VsSource, searchUrl: String): List<VsResult> {
+        val html = request(searchUrl)
+        val anchors = Regex("(?is)<a\\b([^>]*?)href=[\\\"']([^\\\"']+)[\\\"']([^>]*)>(.{0,5000}?)</a>")
+        val results = mutableListOf<VsResult>()
+        for (match in anchors.findAll(html)) {
+            val href = match.groupValues[2]
+            val body = match.groupValues[4]
+            val img = Regex("(?is)<img\\b([^>]+)>").find(body)?.groupValues?.get(1) ?: continue
+            val thumb = Regex("(?i)(?:data-src|data-original|src|poster)=[\\\"']([^\\\"']+)")
+                .find(img)?.groupValues?.get(1) ?: continue
+            val title = Regex("(?i)(?:alt|title)=[\\\"']([^\\\"']+)")
+                .find(img)?.groupValues?.get(1)
+                ?: Regex("(?is)>([^<]{3,120})<").find(body)?.groupValues?.get(1)?.trim()
+                ?: continue
+            val absolutePage = absoluteUrl(source.baseUrl, href)
+            val absoluteThumb = absoluteUrl(source.baseUrl, thumb)
+            if (absolutePage.startsWith("http") && absoluteThumb.startsWith("http") &&
+                !absoluteThumb.contains("logo", true) && title.isNotBlank()) {
+                results += VsResult(decodeEntities(title), absoluteThumb, absolutePage, source.id)
+            }
+            if (results.size >= 24) break
+        }
+        return results
+    }
+
+    suspend fun resolve(pageUrl: String): String = withContext(Dispatchers.IO) {
+        if (pageUrl.matches(Regex("(?i)^https?://.+\\.(m3u8|mp4|mpd)(?:\\?.*)?$"))) return@withContext pageUrl
+        val html = request(pageUrl)
+        val patterns = listOf(
+            "(?is)<source[^>]+src=[\\\"']([^\\\"']+)",
+            "(?is)<video[^>]+src=[\\\"']([^\\\"']+)",
+            "(?is)[\\\"'](?:file|hls|video_url|contentUrl)[\\\"']\\s*:\\s*[\\\"']([^\\\"']+)",
+            "(?is)<meta[^>]+property=[\\\"']og:video(?::url)?[\\\"'][^>]+content=[\\\"']([^\\\"']+)"
+        )
+        for (pattern in patterns) {
+            val value = Regex(pattern).find(html)?.groupValues?.getOrNull(1) ?: continue
+            val absolute = absoluteUrl(pageUrl, value)
+            if (absolute.matches(Regex("(?i)^https?://.+\\.(m3u8|mp4|mpd)(?:\\?.*)?$"))) return@withContext absolute
+        }
+        throw IllegalStateException("Diese Quelle stellt keinen direkt erkennbaren Stream bereit.")
+    }
+
+    private fun request(url: String): String {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = 9000
+            connection.readTimeout = 12000
+            connection.instanceFollowRedirects = true
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/121.0 Mobile Safari/537.36")
+            connection.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8")
+            connection.setRequestProperty("Accept-Language", "en-US,en;q=0.8")
+            if (connection.responseCode !in 200..299) throw IllegalStateException("HTTP ${connection.responseCode}")
+            return connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun absoluteUrl(base: String, value: String): String = runCatching { Uri.parse(base).buildUpon().build().let { Uri.withAppendedPath(Uri.parse(base), "").toString().trimEnd('/') }.let { URL(URL(base), value).toString() } }.getOrDefault("")
+    private fun decodeEntities(value: String): String = value.replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">").trim()
+}
+
+@Composable
+internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<VsResult>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("Suchbegriff eingeben und suchen.") }
+    var selected by remember { mutableStateOf<VsResult?>(null) }
+    var streamUrl by remember { mutableStateOf<String?>(null) }
+    var resolving by remember { mutableStateOf(false) }
+    var playerError by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    var player by remember { mutableStateOf<ExoPlayer?>(null) }
+
+    fun closePlayer() {
+        player?.release()
+        player = null
+        selected = null
+        streamUrl = null
+        playerError = null
+    }
+
+    BackHandler(enabled = selected != null) { closePlayer() }
+    Dialog(onDismissRequest = {
+        closePlayer()
+        onDismiss()
+    }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Surface(Modifier.fillMaxSize(), color = VsBackground) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("VS", color = VsAccent, fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Black)
+                    Spacer(Modifier.width(10.dp))
+                    Text("VIDEO SEARCH", color = Color.White, fontSize = 17.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = onDismiss) { Text("Schließen", color = VsAccent) }
+                }
+                if (selected == null) {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text("Videos suchen …") },
+                        trailingIcon = {
+                            IconButton(onClick = {
+                                if (query.isBlank() || loading) return@IconButton
+                                loading = true
+                                results = emptyList()
+                                message = "Quellen werden parallel durchsucht …"
+                                scope.launch {
+                                    val found = runCatching { VsSearchEngine.search(query) }
+                                    results = found.getOrDefault(emptyList())
+                                    message = found.fold(
+                                        { if (it.isEmpty()) "Keine Vorschaubilder gefunden." else "${it.size} Treffer" },
+                                        { "Suche fehlgeschlagen: ${it.message ?: "Unbekannter Fehler"}" }
+                                    )
+                                    loading = false
+                                }
+                            }) { Icon(Icons.Default.Search, contentDescription = "Suchen", tint = VsAccent) }
+                        },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = {
+                            if (query.isNotBlank() && !loading) {
+                                loading = true
+                                scope.launch {
+                                    val found = runCatching { VsSearchEngine.search(query) }
+                                    results = found.getOrDefault(emptyList())
+                                    message = found.fold({ "${it.size} Treffer" }, { "Suche fehlgeschlagen." })
+                                    loading = false
+                                }
+                            }
+                        }),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                            focusedBorderColor = VsAccent, unfocusedBorderColor = Color(0xFF34445A)
+                        )
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (loading) CircularProgressIndicator(Modifier.size(16.dp), color = VsAccent, strokeWidth = 2.dp)
+                        Text(message, color = Color(0xFF9EADBC), fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(4),
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        items(results) { result ->
+                            AsyncImage(
+                                model = result.thumb,
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxWidth().aspectRatio(1.35f)
+                                    .background(VsPanel, RoundedCornerShape(7.dp))
+                                    .clickable {
+                                        selected = result
+                                        resolving = true
+                                        playerError = null
+                                        scope.launch {
+                                            val resolved = runCatching { VsSearchEngine.resolve(result.pageUrl) }
+                                            resolving = false
+                                            resolved.onSuccess { url ->
+                                                streamUrl = url
+                                                val exo = ExoPlayer.Builder(context).build()
+                                                player = exo
+                                                exo.setMediaItem(MediaItem.fromUri(url))
+                                                exo.prepare()
+                                                exo.playWhenReady = true
+                                                exo.addListener(object : Player.Listener {
+                                                    override fun onPlayerError(error: PlaybackException) {
+                                                        playerError = error.message ?: "Stream konnte nicht abgespielt werden."
+                                                    }
+                                                })
+                                            }.onFailure { playerError = it.message ?: "Stream konnte nicht aufgelöst werden." }
+                                        }
+                                    }
+                            )
+                        }
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { closePlayer() }) { Text("‹ Zurück", color = VsAccent) }
+                        Spacer(Modifier.weight(1f))
+                        Text(selected?.title.orEmpty(), color = Color.White, maxLines = 1)
+                    }
+                    if (resolving) {
+                        Spacer(Modifier.height(24.dp))
+                        CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally), color = VsAccent)
+                        Text("Stream wird vorbereitet …", color = Color(0xFF9EADBC), modifier = Modifier.align(Alignment.CenterHorizontally))
+                    } else if (player != null) {
+                        AndroidView(
+                            factory = { viewContext ->
+                                PlayerView(viewContext).apply {
+                                    useController = true
+                                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                                    player = this@VsVideoSearchDialog.player
+                                }
+                            },
+                            update = { it.player = player },
+                            modifier = Modifier.fillMaxWidth().weight(1f)
+                        )
+                        playerError?.let { Text(it, color = Color(0xFFFF8A80), modifier = Modifier.padding(8.dp)) }
+                    } else {
+                        Text(playerError ?: "Stream nicht verfügbar.", color = Color(0xFFFF8A80), modifier = Modifier.padding(12.dp))
+                    }
+                }
+            }
+        }
+    }
+    DisposableEffect(Unit) { onDispose { player?.release() } }
+}
