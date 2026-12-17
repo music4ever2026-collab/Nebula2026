@@ -92,6 +92,9 @@ class VaultAccessActivity : FragmentActivity() {
     private var pendingRestoreUri: Uri? = null
     private var pendingExportFile: File? = null
     private var pendingExportFiles: List<File> = emptyList()
+    private var cbHeaderTapCount by mutableIntStateOf(0)
+    private var cbLastHeaderTapAt = 0L
+    private var showCbInfo by mutableStateOf(false)
 
     private val backupCreatePicker = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val password = pendingBackupPassword
@@ -177,7 +180,18 @@ class VaultAccessActivity : FragmentActivity() {
         BackHandler(enabled = selectedCategory != null) { selectedCategory = null; refreshStorage() }
         Surface(Modifier.fillMaxSize(), color = PrivateBlack) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(
+                    modifier = Modifier.clickable {
+                        val now = System.currentTimeMillis()
+                        cbHeaderTapCount = if (now - cbLastHeaderTapAt > 2200L) 1 else cbHeaderTapCount + 1
+                        cbLastHeaderTapAt = now
+                        if (cbHeaderTapCount >= 6) {
+                            cbHeaderTapCount = 0
+                            showCbInfo = true
+                        }
+                    },
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
                     Text("NEBULA", color = PrivateBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 7.sp)
                     Text("PRIVATER BEREICH", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
                     Text("DEINE DATEIEN – NUR IN NEBULA", color = Color(0xFF79CFFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
@@ -204,6 +218,17 @@ class VaultAccessActivity : FragmentActivity() {
                                 }
                                 Text("$count", color = PrivateBlue, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                             }
+                        }
+                    }
+                    if (showCbInfo) {
+                        OutlinedButton(
+                            onClick = { status = "CB-Zugang freigeschaltet – die Raumübersicht wird als eigener Bereich ergänzt." },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = PrivateBlue),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, PrivateBlue),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text("CB", fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                         }
                     }
                     Spacer(Modifier.weight(1f))
