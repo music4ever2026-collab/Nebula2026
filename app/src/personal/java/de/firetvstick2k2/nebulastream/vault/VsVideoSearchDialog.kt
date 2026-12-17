@@ -99,27 +99,36 @@ private object VsSearchEngine {
     }
 
     private fun parseSource(context: android.content.Context, source: VsSource, searchUrl: String): List<VsResult> {
-        val html = request(context, searchUrl)
-        val anchors = Regex("(?is)<a\\b([^>]*?)href=[\\\"']([^\\\"']+)[\\\"']([^>]*)>(.{0,5000}?)</a>")
+        val html = request(context, searchUrl, source.baseUrl + "/")
         val results = mutableListOf<VsResult>()
+        val seen = hashSetOf<String>()
+        val anchors = Regex("(?is)<a\\b([^>]*?)href=[\\\"']([^\\\"']+)[\\\"']([^>]*)>(.{0,9000}?)</a>")
         for (match in anchors.findAll(html)) {
             val href = match.groupValues[2]
+            val anchorAttrs = match.groupValues[1] + " " + match.groupValues[3]
             val body = match.groupValues[4]
-            val img = Regex("(?is)<img\\b([^>]+)>").find(body)?.groupValues?.get(1) ?: continue
-            val thumb = Regex("(?i)(?:data-src|data-original|src|poster)=[\\\"']([^\\\"']+)")
-                .find(img)?.groupValues?.get(1) ?: continue
-            val title = Regex("(?i)(?:alt|title)=[\\\"']([^\\\"']+)")
-                .find(img)?.groupValues?.get(1)
-                ?: Regex("(?is)>([^<]{3,120})<").find(body)?.groupValues?.get(1)?.trim()
+            val imageAttrs = Regex("(?is)<img\\b([^>]+)>").find(body)?.groupValues?.get(1).orEmpty()
+            val allAttrs = "$anchorAttrs $imageAttrs"
+            val thumb = Regex("(?i)(?:data-lazy-src|data-src|data-original|data-srcset|srcset|poster|src)=[\\\"']([^\\\"', ]+)")
+                .find(allAttrs)?.groupValues?.get(1) ?: continue
+            val title = Regex("(?i)(?:data-video-title|aria-label|title|alt)=[\\\"']([^\\\"']+)")
+                .find(allAttrs)?.groupValues?.get(1)
+                ?: Regex("(?is)>([^<]{3,160})<").find(body)?.groupValues?.get(1)?.trim()
                 ?: continue
             val absolutePage = absoluteUrl(source.baseUrl, href)
             val absoluteThumb = absoluteUrl(source.baseUrl, thumb)
-            if (absolutePage.startsWith("http") && absoluteThumb.startsWith("http") &&
-                !absoluteThumb.contains("logo", true) && title.isNotBlank()) {
+            val videoPath = absolutePage.contains("/video", true) ||
+                absolutePage.contains("/watch", true) ||
+                absolutePage.contains("/view", true) ||
+                absolutePage.contains("/videos/", true)
+            if (videoPath && absolutePage.startsWith("http") && absoluteThumb.startsWith("http") &&
+                !absoluteThumb.contains("logo", true) && !absoluteThumb.contains("placeholder", true) &&
+                title.isNotBlank() && seen.add(absolutePage)) {
                 results += VsResult(decodeEntities(title), absoluteThumb, absolutePage, source.id)
             }
             if (results.size >= 24) break
         }
+        vsLog(context, "SEARCH_PARSE source=\${source.id} htmlChars=\${html.length} parsed=\${results.size}")
         return results
     }
 
