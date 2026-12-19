@@ -9,9 +9,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -80,23 +79,24 @@ private object VsSearchEngine {
 
     val sourceIds: List<String> get() = sources.map { it.id }
 
-    suspend fun search(context: android.content.Context, query: String, enabledSources: Set<String>): List<VsResult> = coroutineScope {
-        val activeSources = sources.filter { it.id in enabledSources }
+    suspend fun search(
+        context: android.content.Context,
+        query: String,
+        sourceId: String,
+        page: Int
+    ): List<VsResult> = withContext(Dispatchers.IO) {
+        val source = sources.firstOrNull { it.id == sourceId }
+            ?: throw IllegalArgumentException("Unbekannte Suchquelle: $sourceId")
         val encoded = URLEncoder.encode(query.trim(), "UTF-8")
-        vsLog(context, "SEARCH_START queryLength=${query.trim().length} sourceCount=${activeSources.size}")
-        val batches = activeSources.map { source ->
-            async(Dispatchers.IO) {
-                runCatching {
-                    val found = parseSource(context, source, source.searchUrl.replace("{q}", encoded))
-                    vsLog(context, "SEARCH_SOURCE_OK source=${source.id} results=${found.size}")
-                    found
-                }.onFailure { vsError(context, "SEARCH_SOURCE_FAIL source=${source.id}", it) }
-                    .getOrDefault(emptyList())
-            }
-        }.awaitAll()
-        val combined = batches.flatten().distinctBy { it.pageUrl }.take(240)
-        vsLog(context, "SEARCH_FINISH total=${combined.size} successfulSources=${batches.count { it.isNotEmpty() }}")
-        combined
+        val searchUrl = when (source.id) {
+            "XNXX" -> source.searchUrl.replace("{q}", encoded).trimEnd('/') + if (page > 1) "/$page" else ""
+            else -> source.searchUrl.replace("{q}", encoded) +
+                (if (source.searchUrl.contains("?")) "&" else "?") + "page=$page"
+        }
+        vsLog(context, "SEARCH_START source=$sourceId page=$page queryLength=${query.trim().length}")
+        val found = parseSource(context, source, searchUrl).distinctBy { it.pageUrl }.take(35)
+        vsLog(context, "SEARCH_FINISH source=$sourceId page=$page results=${found.size}")
+        found
     }
 
     private fun parseSource(context: android.content.Context, source: VsSource, searchUrl: String): List<VsResult> {
@@ -193,11 +193,11 @@ private object VsSearchEngine {
 
         for ((block, openingTag) in candidates) {
             addCandidate(block, openingTag)
-            if (results.size >= 60) break
+            if (results.size >= 100) break
         }
 
         // Fallback for shell variants where the thumbnail anchor is outside the card wrapper.
-        if (results.size < 60) {
+        if (results.size < 100) {
             val anchors = Regex("""(?is)<a\b([^>]*?)href=["']([^"']+)["']([^>]*)>(.{0,12000}?)</a>""")
             for (match in anchors.findAll(html)) {
                 val href = match.groupValues[2]
@@ -215,7 +215,7 @@ private object VsSearchEngine {
                 if (!(host == "xnxx.com" || host.endsWith(".xnxx.com"))) continue
                 if (!absoluteThumb.startsWith("http") || title.isBlank()) continue
                 if (seen.add(absolutePage)) results += VsResult(decodeEntities(title), absoluteThumb, absolutePage, source.id)
-                if (results.size >= 24) break
+                if (results.size >= 100) break
             }
         }
 
@@ -256,7 +256,7 @@ private object VsSearchEngine {
             val image = absoluteUrl(source.baseUrl, thumb)
             if (!page.startsWith("http") || !image.startsWith("http")) continue
             if (seen.add(page)) results += VsResult(decodeEntities(title), image, page, source.id)
-            if (results.size >= 60) break
+            if (results.size >= 100) break
         }
         return results
     }
@@ -288,7 +288,7 @@ private object VsSearchEngine {
                 title.isNotBlank() && seen.add(absolutePage)) {
                 results += VsResult(decodeEntities(title), absoluteThumb, absolutePage, source.id)
             }
-            if (results.size >= 24) break
+            if (results.size >= 100) break
         }
         return results
     }
