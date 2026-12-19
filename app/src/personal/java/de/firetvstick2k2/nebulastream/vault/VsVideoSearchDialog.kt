@@ -637,44 +637,6 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                         }
                     }
                 } else {
-                                                    MediaItem.fromUri(url)
-                                                }
-                                                exo.setMediaItem(mediaItem)
-                                                exo.addListener(object : Player.Listener {
-                                                    override fun onPlayerError(error: PlaybackException) {
-                                                        playerError = error.message ?: "Stream konnte nicht abgespielt werden."
-                                                        vsError(context, "PLAYER_ERROR code=${error.errorCode} name=${error.errorCodeName}", error)
-                                                    }
-                                                    override fun onPlaybackStateChanged(playbackState: Int) {
-                                                        vsLog(context, "PLAYER_STATE state=$playbackState playWhenReady=${exo.playWhenReady}")
-                                                    }
-                                                })
-                                                exo.prepare()
-                                                exo.playWhenReady = true
-                                            }.onFailure {
-                                                vsError(context, "RESOLVE_FAILED source=${result.source}", it)
-                                                playerError = it.message ?: "Stream konnte nicht aufgelöst werden."
-                                            }
-                                        }
-                                    }
-                            )
-                        }
-                    }
-                    if (displayedResultCount < results.size) {
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "${minOf(displayedResultCount, results.size)} von ${results.size} Treffern angezeigt",
-                            color = Color(0xFF9EADBC), fontSize = 11.sp
-                        )
-                        OutlinedButton(
-                            onClick = { displayedResultCount = (displayedResultCount + 24).coerceAtMost(results.size) },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = VsAccent)
-                        ) {
-                            Text("Weitere Ergebnisse anzeigen (+24)")
-                        }
-                    }
-                } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { closePlayer() }) { Text("‹ Zurück", color = VsAccent) }
                         Spacer(Modifier.weight(1f))
