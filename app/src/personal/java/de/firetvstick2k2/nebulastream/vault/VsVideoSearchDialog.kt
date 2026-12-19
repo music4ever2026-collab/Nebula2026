@@ -106,7 +106,7 @@ private object VsSearchEngine {
         require(requestedHost == allowedHost || requestedHost.endsWith(".$allowedHost")) {
             "Ungültige Suchadresse für $sourceId."
         }
-        vsLog(context, "SEARCH_START source=$sourceId page=$page queryLength=\${query.trim().length}")
+        vsLog(context, "SEARCH_START source=$sourceId page=$page queryLength=${query.trim().length}")
         val html = request(context, searchUrl, source.baseUrl + "/")
         val parsed = when (source.id) {
             "XNXX" -> parseXnxxSearchResults(context, source, html)
@@ -115,7 +115,7 @@ private object VsSearchEngine {
         }
         val navigation = parsePagination(source, html, searchUrl, page)
         val found = parsed.distinctBy { it.pageUrl }.take(35)
-        vsLog(context, "SEARCH_FINISH source=$sourceId page=$page results=\${found.size} hasNext=\${navigation.nextPageUrl != null}")
+        vsLog(context, "SEARCH_FINISH source=$sourceId page=$page results=${found.size} hasNext=${navigation.nextPageUrl != null}")
         VsSearchPage(found, navigation.pageUrls, navigation.previousPageUrl, navigation.nextPageUrl)
     }
 
@@ -565,11 +565,11 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                 message = if (pageResult.results.isEmpty()) {
                     "Keine Treffer auf Seite $currentPage."
                 } else {
-                    "\${pageResult.results.size} Treffer – Seite $currentPage"
+                    "${pageResult.results.size} Treffer – Seite $currentPage"
                 }
             }.onFailure { error ->
                 results = emptyList()
-                message = "Suche fehlgeschlagen: \${error.message ?: "Unbekannter Fehler"}"
+                message = "Suche fehlgeschlagen: ${error.message ?: "Unbekannter Fehler"}"
             }
             loading = false
         }

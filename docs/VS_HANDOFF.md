@@ -95,21 +95,12 @@ Der Nutzer hat noch keine erfolgreiche Wiedergabe bestätigt. YouPorn ist daher 
 - Der Nutzer möchte zunächst klassische Videoportale; keine JAV-/Hentai-Kategorien.
 
 ## Nächste sinnvolle Arbeitsschritte
-1. Zuerst aktuellen Branch-Stand und aktuellen Actions-Lauf prüfen.
-2. `VsVideoSearchDialog.kt` erneut vollständig abrufen und den aktuellen Stand nicht aus älteren Chat-Snippets rekonstruieren.
-3. Gemeinsames UI beibehalten: Dropdown oben, Suchfeld, große einspaltige 16:9-Karten mit Titel, 35 pro Seite, Seitennavigation unten.
-4. Paginierung je Quelle korrekt implementieren:
-   - echte URL-/Query-Parameter bzw. Pfadsegmente ermitteln
-   - Seitenwechsel muss die Quelle erneut abfragen
-   - erkennen, ob eine Folgeseite existiert; keine endlosen erfundenen Seiten anbieten
-5. YouPorn zuerst stabilisieren:
-   - Nutzer-HTML als Referenz für Card-Struktur und Player-Konfiguration nutzen
-   - prüfen, ob der Player-Konfigurationsblock im tatsächlich abgerufenen HTML escaped, mehrfach escaped oder anders eingebettet ist
-   - JSON strukturiert auslesen, wenn möglich, statt fragile Regex-Ketten zu erweitern
-   - HLS bevorzugen, MP4 als Fallback
-   - keine zeitlich begrenzten Token loggen
-6. Danach XNXX und die übrigen Quellen nacheinander mit jeweils eigenem Parser/Resolver und realer Paginierung testen.
-7. Keine neue Quelle als „funktionierend“ deklarieren, bevor der Nutzer sie auf dem Gerät erfolgreich getestet hat.
+1. Den automatisch durch den Abschluss-Commit ausgelösten Actions-Lauf prüfen; keine manuelle Workflow-Auslösung.
+2. Auf dem Gerät jede Quelle einzeln testen: Suche, Vorschaubilder, echte Seite 2, Zurück/Vorwärts und Trefferzahl.
+3. YouPorn-Playerresolver mit aktuellem Videoseiten-HTML testen; HLS bevorzugen, MP4 als Fallback, signierte Token niemals protokollieren.
+4. XNXX und RedTube anhand aktueller HTML-Snapshots gezielt nachbessern, falls ihre Kartenstruktur vom Parser abweicht.
+5. Pornhub-HTTP-2004 und SpankBang-HTTP-403 getrennt diagnostizieren; keine Zugriffsbeschränkungen oder Schutzmechanismen umgehen.
+6. Keine Quelle als vollständig funktionierend einstufen, bevor der Nutzer sie auf dem Gerät erfolgreich getestet hat.
 
 ## Browser / Player / spätere Aufgaben
 - CB-Player: Nutzer möchte später echtes Pinch-to-Zoom mit zwei Fingern, Verschieben/Panning und Zurücksetzen; vorhandener Zoom-Knopf muss bleiben.
