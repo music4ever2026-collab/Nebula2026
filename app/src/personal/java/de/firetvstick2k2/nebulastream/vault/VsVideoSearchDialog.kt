@@ -66,6 +66,17 @@ private fun vsError(context: android.content.Context, message: String, error: Th
 
 private data class VsSource(val id: String, val searchUrl: String, val baseUrl: String)
 private data class VsResult(val title: String, val thumb: String, val pageUrl: String, val source: String)
+private data class VsSearchPage(
+    val results: List<VsResult>,
+    val pageUrls: Map<Int, String>,
+    val previousPageUrl: String?,
+    val nextPageUrl: String?
+)
+private data class VsPagination(
+    val pageUrls: Map<Int, String>,
+    val previousPageUrl: String?,
+    val nextPageUrl: String?
+)
 
 private object VsSearchEngine {
     // Independent Android source adapters. The list can be extended without changing the UI.
@@ -83,31 +94,84 @@ private object VsSearchEngine {
         context: android.content.Context,
         query: String,
         sourceId: String,
-        page: Int
-    ): List<VsResult> = withContext(Dispatchers.IO) {
+        page: Int,
+        requestedUrl: String? = null
+    ): VsSearchPage = withContext(Dispatchers.IO) {
         val source = sources.firstOrNull { it.id == sourceId }
             ?: throw IllegalArgumentException("Unbekannte Suchquelle: $sourceId")
         val encoded = URLEncoder.encode(query.trim(), "UTF-8")
-        val searchUrl = when (source.id) {
-            "XNXX" -> source.searchUrl.replace("{q}", encoded).trimEnd('/') + if (page > 1) "/$page" else ""
-            else -> source.searchUrl.replace("{q}", encoded) +
-                (if (source.searchUrl.contains("?")) "&" else "?") + "page=$page"
+        val searchUrl = requestedUrl ?: source.searchUrl.replace("{q}", encoded)
+        val requestedHost = runCatching { URL(searchUrl).host.lowercase() }.getOrDefault("")
+        val allowedHost = runCatching { URL(source.baseUrl).host.lowercase() }.getOrDefault("")
+        require(requestedHost == allowedHost || requestedHost.endsWith(".$allowedHost")) {
+            "Ungültige Suchadresse für $sourceId."
         }
-        vsLog(context, "SEARCH_START source=$sourceId page=$page queryLength=${query.trim().length}")
-        val found = parseSource(context, source, searchUrl).distinctBy { it.pageUrl }.take(35)
-        vsLog(context, "SEARCH_FINISH source=$sourceId page=$page results=${found.size}")
-        found
-    }
-
-    private fun parseSource(context: android.content.Context, source: VsSource, searchUrl: String): List<VsResult> {
+        vsLog(context, "SEARCH_START source=$sourceId page=$page queryLength=\${query.trim().length}")
         val html = request(context, searchUrl, source.baseUrl + "/")
-        val results = when (source.id) {
+        val parsed = when (source.id) {
             "XNXX" -> parseXnxxSearchResults(context, source, html)
             "YouPorn" -> parseYouPornSearchResults(source, html)
             else -> parseGenericSearchResults(source, html)
         }
-        vsLog(context, "SEARCH_PARSE source=${source.id} htmlChars=${html.length} parsed=${results.size}")
-        return results
+        val navigation = parsePagination(source, html, searchUrl, page)
+        val found = parsed.distinctBy { it.pageUrl }.take(35)
+        vsLog(context, "SEARCH_FINISH source=$sourceId page=$page results=\${found.size} hasNext=\${navigation.nextPageUrl != null}")
+        VsSearchPage(found, navigation.pageUrls, navigation.previousPageUrl, navigation.nextPageUrl)
+    }
+
+    private fun parsePagination(
+        source: VsSource,
+        html: String,
+        currentUrl: String,
+        currentPage: Int
+    ): VsPagination {
+        val pages = linkedMapOf<Int, String>()
+        pages[currentPage] = currentUrl
+        var previousUrl: String? = null
+        var nextUrl: String? = null
+        val nav = Regex("""(?is)<nav\b[^>]*(?:pagination|pager)[^>]*>.*?</nav>""")
+            .find(html)?.value
+        val region = nav ?: html
+        val anchors = Regex("""(?is)<a\b[^>]*>.*?</a>""")
+        for (match in anchors.findAll(region)) {
+            val anchor = match.value
+            val opening = anchor.substringBefore('>') + ">"
+            val href = htmlAttribute(opening, "href")?.let(::decodeEntities)?.trim().orEmpty()
+            if (href.isBlank() || href.startsWith("javascript:", true) || href == "#") continue
+            val absolute = absoluteUrl(source.baseUrl, href)
+            val host = runCatching { URL(absolute).host.lowercase() }.getOrDefault("")
+            val allowedHost = runCatching { URL(source.baseUrl).host.lowercase() }.getOrDefault("")
+            if (host.isBlank() || !(host == allowedHost || host.endsWith(".$allowedHost"))) continue
+
+            val label = htmlAttribute(opening, "aria-label").orEmpty()
+            val rel = htmlAttribute(opening, "rel").orEmpty()
+            val classes = htmlAttribute(opening, "class").orEmpty()
+            val text = anchor.substringAfter('>', "").substringBeforeLast("</a>", "")
+                .replace(Regex("""(?is)<[^>]+>"""), "").trim()
+            val pageNumber = htmlAttribute(opening, "data-page-number")?.toIntOrNull()
+                ?: Regex("""(?i)page\s+(\d+)""").find(label)?.groupValues?.getOrNull(1)?.toIntOrNull()
+                ?: text.toIntOrNull()
+                ?: runCatching {
+                    val parsedUrl = URL(absolute)
+                    Regex("""(?:^|&)page=(\d+)""").find(parsedUrl.query.orEmpty())
+                        ?.groupValues?.getOrNull(1)?.toIntOrNull()
+                        ?: parsedUrl.path.trimEnd('/').substringAfterLast('/').toIntOrNull()
+                }.getOrNull()
+            if (pageNumber != null && pageNumber in 1..10000) pages[pageNumber] = absolute
+
+            val isNext = label.contains("next", true) || rel.contains("next", true) ||
+                classes.contains("next", true) || text.equals("next", true) || text == "›" || text == "»"
+            val isPrevious = label.contains("previous", true) || label.contains("prev", true) ||
+                rel.contains("prev", true) || classes.contains("prev", true) ||
+                text.equals("previous", true) || text.equals("prev", true) || text == "‹" || text == "«"
+            if (isNext) nextUrl = absolute
+            if (isPrevious) previousUrl = absolute
+        }
+        if (nextUrl == null) nextUrl = pages[currentPage + 1]
+        if (previousUrl == null) previousUrl = pages[currentPage - 1]
+        if (nextUrl != null && pages[currentPage + 1] == null) pages[currentPage + 1] = nextUrl
+        if (previousUrl != null && pages[currentPage - 1] == null) pages[currentPage - 1] = previousUrl
+        return VsPagination(pages, previousUrl, nextUrl)
     }
 
     private fun parseXnxxSearchResults(
@@ -451,6 +515,9 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
     var selectedSource by remember { mutableStateOf(VsSearchEngine.sourceIds.first()) }
     var sourceMenuExpanded by remember { mutableStateOf(false) }
     var currentPage by remember { mutableIntStateOf(1) }
+    var pageUrls by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
+    var previousPageUrl by remember { mutableStateOf<String?>(null) }
+    var nextPageUrl by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Suchbegriff eingeben und suchen.") }
     var selected by remember { mutableStateOf<VsResult?>(null) }
@@ -468,19 +535,42 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
         playerError = null
     }
 
-    fun startSearch(page: Int) {
+    fun startSearch(page: Int, targetUrl: String? = null) {
         if (query.isBlank() || loading) return
+        val requestedUrl = if (page == 1) null else {
+            targetUrl ?: pageUrls[page] ?: if (page == currentPage + 1) nextPageUrl else null
+        }
+        if (page > 1 && requestedUrl.isNullOrBlank()) {
+            message = "Diese Quelle stellt keine bestätigte Adresse für Seite $page bereit."
+            return
+        }
         currentPage = page.coerceAtLeast(1)
         loading = true
         results = emptyList()
+        if (page == 1) {
+            pageUrls = emptyMap()
+            previousPageUrl = null
+            nextPageUrl = null
+        }
         message = "$selectedSource – Seite $currentPage wird geladen …"
         scope.launch {
-            val found = runCatching { VsSearchEngine.search(context, query, selectedSource, currentPage) }
-            results = found.getOrDefault(emptyList())
-            message = found.fold(
-                { if (it.isEmpty()) "Keine weiteren Treffer auf dieser Seite." else "${it.size} Treffer – Seite $currentPage" },
-                { "Suche fehlgeschlagen: ${it.message ?: "Unbekannter Fehler"}" }
-            )
+            val found = runCatching {
+                VsSearchEngine.search(context, query, selectedSource, currentPage, requestedUrl)
+            }
+            found.onSuccess { pageResult ->
+                results = pageResult.results
+                pageUrls = if (currentPage == 1) pageResult.pageUrls else pageUrls + pageResult.pageUrls
+                previousPageUrl = pageResult.previousPageUrl
+                nextPageUrl = pageResult.nextPageUrl
+                message = if (pageResult.results.isEmpty()) {
+                    "Keine Treffer auf Seite $currentPage."
+                } else {
+                    "\${pageResult.results.size} Treffer – Seite $currentPage"
+                }
+            }.onFailure { error ->
+                results = emptyList()
+                message = "Suche fehlgeschlagen: \${error.message ?: "Unbekannter Fehler"}"
+            }
             loading = false
         }
     }
@@ -500,25 +590,6 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                     TextButton(onClick = onDismiss) { Text("Schließen", color = VsAccent) }
                 }
                 if (selected == null) {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        placeholder = { Text("Videos suchen …") },
-                        trailingIcon = {
-                            IconButton(onClick = { startSearch(1) }) { Icon(Icons.Default.Search, contentDescription = "Suchen", tint = VsAccent) }
-                        },
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = {
-                            startSearch(1)
-                        }),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-                            focusedBorderColor = VsAccent, unfocusedBorderColor = Color(0xFF34445A)
-                        )
-                    )
-                    Spacer(Modifier.height(6.dp))
                     Box {
                         OutlinedButton(onClick = { sourceMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
                             Text("Suchseite: $selectedSource", color = Color.White)
@@ -538,6 +609,23 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                             }
                         }
                     }
+                    Spacer(Modifier.height(6.dp))
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text("Videos suchen …") },
+                        trailingIcon = {
+                            IconButton(onClick = { startSearch(1) }) { Icon(Icons.Default.Search, contentDescription = "Suchen", tint = VsAccent) }
+                        },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { startSearch(1) }),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                            focusedBorderColor = VsAccent, unfocusedBorderColor = Color(0xFF34445A)
+                        )
+                    )
                     Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (loading) CircularProgressIndicator(Modifier.size(16.dp), color = VsAccent, strokeWidth = 2.dp)
@@ -619,12 +707,21 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = { if (currentPage > 1) startSearch(currentPage - 1) }, enabled = currentPage > 1 && !loading) {
+                        val previous = pageUrls[currentPage - 1] ?: previousPageUrl
+                        TextButton(
+                            onClick = { previous?.let { startSearch(currentPage - 1, it) } },
+                            enabled = currentPage > 1 && previous != null && !loading
+                        ) {
                             Text("‹", color = VsAccent, fontSize = 18.sp)
                         }
-                        val lastVisiblePage = maxOf(5, currentPage + 3)
-                        (1..lastVisiblePage).forEach { page ->
-                            TextButton(onClick = { startSearch(page) }, enabled = page != currentPage && !loading) {
+                        val visiblePages = pageUrls.keys
+                            .filter { it in (currentPage - 2).coerceAtLeast(1)..(currentPage + 3) }
+                            .sorted()
+                        visiblePages.forEach { page ->
+                            TextButton(
+                                onClick = { pageUrls[page]?.let { startSearch(page, it) } },
+                                enabled = page != currentPage && !loading
+                            ) {
                                 Text(
                                     page.toString(),
                                     color = if (page == currentPage) Color.White else VsAccent,
@@ -632,7 +729,11 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                 )
                             }
                         }
-                        TextButton(onClick = { startSearch(currentPage + 1) }, enabled = results.isNotEmpty() && results.size >= 35 && !loading) {
+                        val next = pageUrls[currentPage + 1] ?: nextPageUrl
+                        TextButton(
+                            onClick = { next?.let { startSearch(currentPage + 1, it) } },
+                            enabled = next != null && !loading
+                        ) {
                             Text("›", color = VsAccent, fontSize = 18.sp)
                         }
                     }

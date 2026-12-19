@@ -42,17 +42,16 @@ Die Provider verwenden unterschiedliche Such-URLs, HTML-Strukturen und Paginieru
 Hauptdatei:
 `app/src/personal/java/de/firetvstick2k2/nebulastream/vault/VsVideoSearchDialog.kt`
 
-Zuletzt abgerufener Blob-SHA (development):
-`2566efb43b8ea37649f063ac81f4a443fdd9ea19`
+Die aktuelle Datei wird direkt vom `development`-Branch abgerufen; den gültigen Blob-SHA liefert der jeweilige Commit.
 
-Beim letzten Abruf war im UI-Code bereits Folgendes vorhanden:
-- Dropdown mit den fünf Quellen
-- einspaltige große Trefferkarten mit Bild im 16:9-Format und Titel darunter
-- 35 Treffer pro Suchaufruf
-- Seitensteuerung mit Zurück, nummerierten Seiten und Vorwärts
-- Auswahl einer Quelle und erneute Suche auf Seite 1
+Beim aktuellen Stand:
+- Einheitliches UI: Quellen-Dropdown oben, Suchfeld darunter, einspaltige 16:9-Karten mit Titel darunter.
+- Trefferliste wird auf maximal 35 Einträge pro abgerufener Quellseite begrenzt.
+- Seitennavigation verwendet ausschließlich echte Links aus der HTML-Paginierung (`nav`/`pager`, `data-page-number`, `aria-label`, `rel=next/prev`).
+- Nicht bestätigte Seitenzahlen werden nicht künstlich angeboten; Vorwärtsnavigation ist nur aktiv, wenn die Quelle einen Folgelink liefert.
+- YouPorn-HTML vom 17.12.2026 bestätigt `?page=2`, `?page=3` usw. in der echten Pagination.
 
-**Wichtig:** Das Vorhandensein der UI-Elemente beweist noch nicht, dass die Seitennavigation für jede Website korrekt funktioniert. Insbesondere die generische URL-Erzeugung hängt für Nicht-XNXX-Quellen pauschal `page=<n>` an. Das muss pro Provider verifiziert und angepasst werden. Außerdem ist die tatsächliche Zahl der Seiten nicht bekannt; Seitenzahlen dürfen nicht als garantiert verfügbar dargestellt werden, wenn die Quelle sie nicht liefert.
+**Einschränkung:** Provider können weniger als 35 Treffer liefern. Die App zeigt dann die tatsächlich gelieferten Treffer; sie erfindet keine zusätzlichen Ergebnisse. Für XNXX, Pornhub, RedTube und SpankBang müssen die aktuellen Live-Markups und die reale Erreichbarkeit weiterhin auf dem Gerät bestätigt werden.
 
 ## YouPorn – bisherige Diagnose
 Der Nutzer hat HTML-Quelltexte der YouPorn-Suchergebnisseite und einer Videoseite hochgeladen.
@@ -121,4 +120,4 @@ Der Nutzer hat noch keine erfolgreiche Wiedergabe bestätigt. YouPorn ist daher 
 - Releases: https://github.com/music4ever2026-collab/Nebula2026/releases
 
 ## Test- und Build-Regel
-Keine manuelle Workflow-Auslösung. Actions-Läufe nur nach Commit über Commit-SHA abrufen. Status, Jobs und veröffentlichte APK/Release-Artefakte einzeln prüfen. Wenn kein Lauf sichtbar ist, ausdrücklich „noch nicht sichtbar / nicht verifiziert“ schreiben.
+Keine manuelle Workflow-Auslösung. Der Commit `f61b83e009d245d4cc562e15fe5951be3a46781c` hat bereits automatisch Actions-Lauf #1254 ausgelöst; dieser war bei der Bestandsaufnahme noch `in_progress`. Weitere Änderungen werden gesammelt und in einem gemeinsamen Abschluss-Commit gespeichert. Danach den automatisch ausgelösten Lauf über dessen Commit-SHA prüfen. Status, Jobs und veröffentlichte APK/Release-Artefakte einzeln prüfen. Wenn kein Lauf sichtbar ist, ausdrücklich „noch nicht sichtbar / nicht verifiziert“ schreiben.
