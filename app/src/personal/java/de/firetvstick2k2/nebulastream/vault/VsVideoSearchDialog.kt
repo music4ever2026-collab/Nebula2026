@@ -81,11 +81,7 @@ private data class VsPagination(
 private object VsSearchEngine {
     // Independent Android source adapters. The list can be extended without changing the UI.
     private val sources = listOf(
-        VsSource("XNXX", "https://www.xnxx.com/search/{q}", "https://www.xnxx.com"),
-        VsSource("Pornhub", "https://www.pornhub.com/video/search?search={q}", "https://www.pornhub.com"),
-        VsSource("YouPorn", "https://www.youporn.com/search/?query={q}", "https://www.youporn.com"),
-        VsSource("RedTube", "https://www.redtube.com/?search={q}", "https://www.redtube.com"),
-        VsSource("SpankBang", "https://spankbang.com/s/{q}/", "https://spankbang.com")
+        VsSource("XNXX", "https://www.xnxx.com/search/{q}", "https://www.xnxx.com")
     )
 
     val sourceIds: List<String> get() = sources.map { it.id }
