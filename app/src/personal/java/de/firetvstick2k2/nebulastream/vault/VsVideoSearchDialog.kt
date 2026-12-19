@@ -448,8 +448,9 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<VsResult>>(emptyList()) }
-    var displayedResultCount by remember { mutableIntStateOf(24) }
-    var enabledSources by remember { mutableStateOf(VsSearchEngine.sourceIds.toSet()) }
+    var selectedSource by remember { mutableStateOf(VsSearchEngine.sourceIds.first()) }
+    var sourceMenuExpanded by remember { mutableStateOf(false) }
+    var currentPage by remember { mutableIntStateOf(1) }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Suchbegriff eingeben und suchen.") }
     var selected by remember { mutableStateOf<VsResult?>(null) }
@@ -465,6 +466,23 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
         selected = null
         streamUrl = null
         playerError = null
+    }
+
+    fun startSearch(page: Int) {
+        if (query.isBlank() || loading) return
+        currentPage = page.coerceAtLeast(1)
+        loading = true
+        results = emptyList()
+        message = "$selectedSource – Seite $currentPage wird geladen …"
+        scope.launch {
+            val found = runCatching { VsSearchEngine.search(context, query, selectedSource, currentPage) }
+            results = found.getOrDefault(emptyList())
+            message = found.fold(
+                { if (it.isEmpty()) "Keine weiteren Treffer auf dieser Seite." else "${it.size} Treffer – Seite $currentPage" },
+                { "Suche fehlgeschlagen: ${it.message ?: "Unbekannter Fehler"}" }
+            )
+            loading = false
+        }
     }
 
     BackHandler(enabled = selected != null) { closePlayer() }
@@ -489,35 +507,11 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                         singleLine = true,
                         placeholder = { Text("Videos suchen …") },
                         trailingIcon = {
-                            IconButton(onClick = {
-                                if (query.isBlank() || loading) return@IconButton
-                                loading = true
-                                results = emptyList()
-                                displayedResultCount = 24
-                                message = "Quellen werden parallel durchsucht …"
-                                scope.launch {
-                                    val found = runCatching { VsSearchEngine.search(context, query, enabledSources) }
-                                    results = found.getOrDefault(emptyList())
-                                    displayedResultCount = 24
-                                    message = found.fold(
-                                        { if (it.isEmpty()) "Keine Vorschaubilder gefunden." else "${it.size} Treffer" },
-                                        { "Suche fehlgeschlagen: ${it.message ?: "Unbekannter Fehler"}" }
-                                    )
-                                    loading = false
-                                }
-                            }) { Icon(Icons.Default.Search, contentDescription = "Suchen", tint = VsAccent) }
+                            IconButton(onClick = { startSearch(1) }) { Icon(Icons.Default.Search, contentDescription = "Suchen", tint = VsAccent) }
                         },
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = {
-                            if (query.isNotBlank() && !loading) {
-                                loading = true
-                                scope.launch {
-                                    val found = runCatching { VsSearchEngine.search(context, query, enabledSources) }
-                                    results = found.getOrDefault(emptyList())
-                                    message = found.fold({ "${it.size} Treffer" }, { "Suche fehlgeschlagen." })
-                                    loading = false
-                                }
-                            }
+                            startSearch(1)
                         }),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.White, unfocusedTextColor = Color.White,
@@ -525,19 +519,23 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                         )
                     )
                     Spacer(Modifier.height(6.dp))
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        VsSearchEngine.sourceIds.forEach { sourceId ->
-                            FilterChip(
-                                selected = sourceId in enabledSources,
-                                onClick = {
-                                    enabledSources = if (sourceId in enabledSources) enabledSources - sourceId else enabledSources + sourceId
-                                },
-                                label = { Text(sourceId, fontSize = 11.sp) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = VsAccent.copy(alpha = 0.22f),
-                                    selectedLabelColor = Color.White
+                    Box {
+                        OutlinedButton(onClick = { sourceMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Suchseite: $selectedSource", color = Color.White)
+                            Spacer(Modifier.weight(1f))
+                            Text("⌄", color = VsAccent)
+                        }
+                        DropdownMenu(expanded = sourceMenuExpanded, onDismissRequest = { sourceMenuExpanded = false }) {
+                            VsSearchEngine.sourceIds.forEach { sourceId ->
+                                DropdownMenuItem(
+                                    text = { Text(sourceId) },
+                                    onClick = {
+                                        selectedSource = sourceId
+                                        sourceMenuExpanded = false
+                                        if (query.isNotBlank()) startSearch(1)
+                                    }
                                 )
-                            )
+                            }
                         }
                     }
                     Spacer(Modifier.height(6.dp))
@@ -546,18 +544,14 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                         Text(message, color = Color(0xFF9EADBC), fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp))
                     }
                     Spacer(Modifier.height(8.dp))
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(4),
+                    LazyColumn(
                         modifier = Modifier.fillMaxWidth().weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        items(results.take(displayedResultCount)) { result ->
-                            AsyncImage(
-                                model = result.thumb,
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxWidth().aspectRatio(1.35f)
-                                    .background(VsPanel, RoundedCornerShape(7.dp))
+                        items(results) { result ->
+                            Column(
+                                modifier = Modifier.fillMaxWidth()
+                                    .background(VsPanel, RoundedCornerShape(8.dp))
                                     .clickable {
                                         selected = result
                                         vsLog(context, "RESULT_TAP source=${result.source} host=${runCatching { URL(result.pageUrl).host }.getOrDefault("unknown")}")
@@ -585,7 +579,64 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                                 player = exo
                                                 val mediaItem = if (result.source == "YouPorn" && url.contains("/media/hls/")) {
                                                     MediaItem.Builder().setUri(url).setMimeType(MimeTypes.APPLICATION_M3U8).build()
-                                                } else {
+                                                } else MediaItem.fromUri(url)
+                                                exo.setMediaItem(mediaItem)
+                                                exo.addListener(object : Player.Listener {
+                                                    override fun onPlayerError(error: PlaybackException) {
+                                                        playerError = error.message ?: "Stream konnte nicht abgespielt werden."
+                                                        vsError(context, "PLAYER_ERROR code=${error.errorCode} name=${error.errorCodeName}", error)
+                                                    }
+                                                    override fun onPlaybackStateChanged(playbackState: Int) {
+                                                        vsLog(context, "PLAYER_STATE state=$playbackState playWhenReady=${exo.playWhenReady}")
+                                                    }
+                                                })
+                                                exo.prepare()
+                                                exo.playWhenReady = true
+                                            }.onFailure {
+                                                vsError(context, "RESOLVE_FAILED source=${result.source}", it)
+                                                playerError = it.message ?: "Stream konnte nicht aufgelöst werden."
+                                            }
+                                        }
+                                    }
+                            ) {
+                                AsyncImage(
+                                    model = result.thumb,
+                                    contentDescription = result.title,
+                                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                                        .background(VsBackground, RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
+                                )
+                                Text(
+                                    result.title,
+                                    color = Color.White,
+                                    fontSize = 15.sp,
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)
+                                )
+                            }
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = { if (currentPage > 1) startSearch(currentPage - 1) }, enabled = currentPage > 1 && !loading) {
+                            Text("‹", color = VsAccent, fontSize = 18.sp)
+                        }
+                        val lastVisiblePage = maxOf(5, currentPage + 3)
+                        (1..lastVisiblePage).forEach { page ->
+                            TextButton(onClick = { startSearch(page) }, enabled = page != currentPage && !loading) {
+                                Text(
+                                    page.toString(),
+                                    color = if (page == currentPage) Color.White else VsAccent,
+                                    fontWeight = if (page == currentPage) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal
+                                )
+                            }
+                        }
+                        TextButton(onClick = { startSearch(currentPage + 1) }, enabled = results.isNotEmpty() && results.size >= 35 && !loading) {
+                            Text("›", color = VsAccent, fontSize = 18.sp)
+                        }
+                    }
+                } else {
                                                     MediaItem.fromUri(url)
                                                 }
                                                 exo.setMediaItem(mediaItem)
