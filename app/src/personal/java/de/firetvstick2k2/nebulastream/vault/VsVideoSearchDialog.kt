@@ -375,6 +375,10 @@ private object VsSearchEngine {
         }
         val html = request(context, pageUrl, source.baseUrl + "/")
         vsLog(context, "RESOLVE_PAGE_OK host=$host htmlChars=${html.length}")
+        if (result.source == "YouPorn") {
+            val normalized = html.replace("\\\"", "\"").replace("\\/", "/")
+            vsLog(context, "YOUPORN_PAGE_MARKERS playervars=${normalized.contains("playervars")} generalConfig=${normalized.contains("generalVideoConfig")} mediaDefinitions=${normalized.contains("mediaDefinitions")} mediaDefinition=${normalized.contains("mediaDefinition")}")
+        }
         if (result.source == "XNXX") {
             val playerCalls = Regex("""(?is)html5player\.(setVideoUrlHigh|setVideoUrlLow|setVideoHLS|setVideoTitle|setThumbUrl)\s*\(\s*(['"])(.*?)\2\s*\)""")
                 .findAll(html)
@@ -577,8 +581,9 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
 
     BackHandler(enabled = selected != null) { closePlayer() }
     Dialog(onDismissRequest = {
-        closePlayer()
-        onDismiss()
+        // Android may dispatch Back to the Dialog window before the in-dialog BackHandler.
+        // Treat dismissal as a stack pop: player -> results -> close VS.
+        if (selected != null) closePlayer() else onDismiss()
     }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = VsBackground) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(12.dp)) {
