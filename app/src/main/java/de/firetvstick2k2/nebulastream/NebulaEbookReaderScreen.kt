@@ -51,10 +51,10 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>) {
     }
     Column(Modifier.fillMaxSize().background(Color(0xFF05070B)).padding(horizontal=12.dp, vertical=7.dp), verticalArrangement=Arrangement.spacedBy(7.dp)) {
         Column(Modifier.fillMaxWidth().weight(1f).background(ReaderShelfBack,RoundedCornerShape(5.dp)).padding(horizontal=7.dp,vertical=8.dp)) {
-            repeat(3) { shelfIndex ->
-                val shelfBooks=books.drop(shelfIndex*5).take(5)
+            repeat(5) { shelfIndex ->
+                val shelfBooks=books.drop(shelfIndex*4).take(4)
                 Box(Modifier.fillMaxWidth().weight(1f).background(Brush.verticalGradient(listOf(Color(0xFF241710),Color(0xFF120D0A)))),contentAlignment=Alignment.BottomCenter) {
-                    if(shelfBooks.isEmpty() && shelfIndex==1 && books.isEmpty()) {
+                    if(shelfBooks.isEmpty() && shelfIndex==2 && books.isEmpty()) {
                         Column(Modifier.align(Alignment.Center).padding(horizontal=12.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                             Text(androidx.compose.ui.res.stringResource(R.string.reader_empty_title),color=Color(0xFFD8B995),fontSize=14.sp,fontWeight=FontWeight.Medium,textAlign=TextAlign.Center)
                             Spacer(Modifier.height(5.dp))
@@ -62,7 +62,7 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>) {
                         }
                     } else Row(Modifier.fillMaxWidth().padding(horizontal=5.dp).padding(bottom=13.dp),horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=Alignment.Bottom) {
                         shelfBooks.forEachIndexed { index,book ->
-                            Column(Modifier.width(62.dp).height(128.dp).background(Brush.horizontalGradient(listOf(Color(0xFF24445A),Color(0xFF102536),Color(0xFF31566A))),RoundedCornerShape(topStart=3.dp,topEnd=3.dp)).clickable { openedBook = book }.padding(horizontal=3.dp,vertical=6.dp),verticalArrangement=Arrangement.SpaceBetween,horizontalAlignment=Alignment.CenterHorizontally) {
+                            Column(Modifier.width(72.dp).height(120.dp).background(Brush.horizontalGradient(listOf(Color(0xFF24445A),Color(0xFF102536),Color(0xFF31566A))),RoundedCornerShape(topStart=3.dp,topEnd=3.dp)).clickable { openedBook = book }.padding(horizontal=3.dp,vertical=6.dp),verticalArrangement=Arrangement.SpaceBetween,horizontalAlignment=Alignment.CenterHorizontally) {
                                 Text(book.format,color=Color(0xFFD7C5A5),fontSize=8.sp,fontWeight=FontWeight.Bold)
                                 Text(book.title,color=Color.White,fontSize=8.sp,fontWeight=FontWeight.SemiBold,maxLines=7,textAlign=TextAlign.Center)
                             }
