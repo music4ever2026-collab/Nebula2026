@@ -19,71 +19,73 @@
 
 ## Arbeitsblock A – bestätigte UI-Korrekturen
 
-Alle Punkte sind Anforderungen und noch nicht als implementiert zu betrachten.
+Status: Teilumsetzung auf development; siehe Häkchen und offene Punkte.
 
 ### 1. eBook Reader
 
 - [ ] Querformat als echtes Buch-Doppelseitenlayout: linke und rechte Buchseite nebeneinander.
 - [ ] Der Textfluss soll passend auf zwei Seiten verteilt werden; nicht einfach eine Hochformatseite unverändert auf links kopieren. Je nach Inhalt darf der Seitenumbruch den Text sinnvoll über die Doppelseite verteilen.
 - [ ] Querformat-Lesemodus ohne Statusleiste, Android-Navigationsleiste und NEBULA-Untermenü.
-- [ ] Bücherregal um zwei zusätzliche Regalreihen erweitern.
-- [ ] Ungefähr vier Bücher pro Reihe; Buchabmessungen harmonisieren, damit die Cover nicht schmal und langgezogen erscheinen.
+- [x] Bücherregal um zwei zusätzliche Regalreihen erweitern (jetzt fünf Reihen).
+- [x] Vier Bücher pro Reihe; Buchabmessungen angepasst, damit die Cover weniger schmal wirken.
 - [ ] Cover-Vorderseite bevorzugen, wenn im Buch vorhanden. Keine Rückseite und kein beliebiges Innenbild als Cover verwenden; bei fehlendem Cover eine passende Titel-/Autor-Ersatzdarstellung.
 
 ### 2. Explorer – kompakte Kopfzeile (Hoch- und Querformat)
 
 - [ ] Hamburger-Menü und NEBULA-Explorer-Titel in der Hauptzeile beibehalten.
 - [ ] Aktionen **Speicher**, **iADB**, **Kacheln** und **Drei-Punkte-Menü** in die Hauptzeile integrieren.
-- [ ] Zusätzliche Überschriftenzeilen „EXPLORER“ und „Dateiverwaltung“ entfernen, damit der Dateibereich höher/größer wird.
+- [x] Zusätzliche Überschriftenzeilen „EXPLORER“ und „Dateiverwaltung“ im kompakten Explorer-Kopf entfernt.
+- [ ] Aktionen Speicher, iADB, Kacheln und Drei-Punkte-Menü in die globale NEBULA-Hauptzeile verschieben.
+- [ ] Kopfzeilenverhalten in Hoch- und Querformat vereinheitlichen.
 - [ ] Gleiches Verhalten und Layoutprinzip im Querformat.
 
 ### 3. Aktuell / TV-Zeitung
 
-- [ ] Die Zusatzzeilen „TV-ZEITUNG“ und „Dein Fernsehprogramm“ sowie die Schließen-Aktion entfernen.
-- [ ] Programmansicht nach oben rücken.
-- [ ] Senderlogos, Programmkacheln und Texte größer und besser lesbar darstellen.
+- [x] Die Zusatzzeilen „TV-ZEITUNG“ und „Dein Fernsehprogramm“ sowie die Schließen-Aktion entfernt.
+- [x] Programmansicht durch Entfernen der Überschrift nach oben gerückt.
+- [x] Senderlogos, Programmzeilen und Programmtitel vergrößert; Zeilenhöhe erhöht.
 - [ ] Weniger Sender gleichzeitig auf dem Bildschirm sind ausdrücklich in Ordnung, wenn dadurch Inhalte deutlich größer werden.
 - [ ] Gleiches Prinzip im Querformat; Hochformat darf nicht regressieren.
 
 ### 4. Radio
 
-- [ ] Reihenfolge der Inhalte: **Player → Suche → Favoriten**.
-- [ ] Zusätzliche Überschrift „Radio“ und oberer doppelter Vollbildknopf entfernen.
+- [x] Reihenfolge der Inhalte: **Player → Suche → Favoriten**.
+- [x] Zusätzliche Überschrift „Radio“ und oberer doppelter Vollbildknopf entfernt; der Vollbildknopf im Player bleibt.
 - [ ] Den bereits im Player vorhandenen Vollbildknopf beibehalten.
 - [ ] Layout auch im Querformat passend gestalten.
 
 ### 5. MP3-Player und Musikbibliothek
 
-- [ ] Im Player die zweite Überschriftenebene „NEBULA MUSIC / MP3 PLAYER“ entfernen.
-- [ ] Die Aktionen **Cover** und **Bibliothek** rechts in die obere Hauptzeile verschieben.
-- [ ] In der Bibliothek die zweite Überschriftenebene „MUSIK-KARTEI / Bibliothek“ entfernen.
-- [ ] Die Bibliotheksaktion in die obere Hauptzeile integrieren.
+- [x] Im Player die zweite Überschriftenebene „NEBULA MUSIC / MP3 PLAYER“ entfernt.
+- [ ] Die Aktionen **Cover** und **Bibliothek** rechts in die globale NEBULA-Hauptzeile verschieben (aktuell noch in der Player-Kopfzeile).
+- [x] In der Bibliothek die zweite Überschriftenebene „MUSIK-KARTEI / Bibliothek“ entfernt.
+- [ ] Die Bibliotheksaktion in die globale NEBULA-Hauptzeile integrieren (aktuell bleibt sie im Bibliothekskopf).
 - [ ] Gewonnenen vertikalen Platz dem eigentlichen Inhalt geben; Hoch- und Querformat berücksichtigen.
 
 ### 6. DivX
 
 - [ ] Gleiches kompaktes Kopfzeilenprinzip wie bei den anderen Modulen.
-- [ ] Die Modulüberschrift „NEBULA DIVX / VIDEOORDNER“ nicht als zusätzliche Inhaltszeile unter der Hauptzeile wiederholen.
+- [x] Die Modulüberschrift „NEBULA DIVX“ als zusätzliche Zeile entfernt; der aktuelle Ordnername bleibt sichtbar.
 - [ ] Info- und Aktualisieren-Aktionen sinnvoll in der Hauptzeile platzieren.
 - [ ] Hoch- und Querformat berücksichtigen.
 
 ### 7. Discovery
 
-- [ ] Zweite Überschriftenebene „NEBULA DISCOVERY / Doküs, Reportagen & mehr entdecken“ entfernen.
-- [ ] Schließen-Aktion entfernen; die Modulnavigation übernimmt den Wechsel.
+- [x] Zweite Überschriftenebene „NEBULA DISCOVERY / Doküs, Reportagen & mehr entdecken“ entfernt.
+- [x] Schließen-Aktion entfernt; die Modulnavigation übernimmt den Wechsel.
 - [ ] Suchfeld und Themenauswahl bleiben gut erreichbar.
 - [ ] Hoch- und Querformat berücksichtigen.
 
 ### 8. Browser
 
-- [ ] Startseitenüberschrift **„NEBULA“** in **„Startseite“** umbenennen.
-- [ ] Text „Was möchtest du finden?“ entfernen, da das Suchfeld bereits den Zweck erklärt.
-- [ ] Darstellungsfehler korrigieren, bei dem der untere Teil von Webseiten im Browserfenster abgeschnitten/zu stark gezoomt erscheint (Beispiel Google-Seite; Buchstabenunterlängen wie g und p müssen vollständig sichtbar sein).
+- [x] Startseitenüberschrift **„NEBULA“** in **„Startseite“** umbenannt.
+- [x] Text „Was möchtest du finden?“ entfernt.
+- [ ] Darstellungsfehler bei abgeschnittenen Webseiten-Inhalten (z. B. g-/p-Unterlängen) noch untersuchen und korrigieren. Die ausdrücklich ausgenommene Tastatur-/Resize-Änderung bleibt unberührt.
 - [ ] Die vom Nutzer ausdrücklich ausgenommene Anpassung beim Einblenden der Tastatur **nicht** vornehmen; aktuelles Verhalten in diesem Punkt unverändert lassen.
 
 ### 9. Privater Bereich – Videoplayer
 
-- [ ] Hochkant aufgenommene Videos müssen nach Drehung ins Querformat vollständig sichtbar bleiben.
+- [ ] Hochkant aufgenommene Videos müssen nach Drehung ins Querformat vollständig sichtbar bleiben (noch offen).
 - [ ] Seitenverhältnis respektieren und den Bildinhalt passend einpassen, statt nur einen vergrößerten mittleren Ausschnitt zu zeigen.
 - [ ] Verhalten im Hochformat erhalten.
 
@@ -104,12 +106,43 @@ Alle Punkte sind Anforderungen und noch nicht als implementiert zu betrachten.
 - [ ] Bei Namenskonflikten verständliche Rückfrage anbieten.
 - [ ] Bestehende Speicher-, SAF- und iADB-Funktionen erhalten.
 
+
+## Umgesetzt in der ersten Code-Runde
+
+- [x] Browser-Startseite: Bezeichnung Startseite, Erklärungstext entfernt.
+- [x] Discovery: redundanter Titelblock und Schließen-Aktion entfernt.
+- [x] DivX: redundante Modulüberschrift entfernt.
+- [x] Reader-Regal: fünf Reihen mit vier Büchern pro Reihe; Buchabmessungen angepasst.
+- [x] Radio: Player → Suche → Favoriten; doppelter oberer Titel-/Vollbildblock entfernt.
+- [x] MP3-Player: redundante Überschriftenzeile entfernt; Cover- und Bibliotheksaktionen bleiben vorerst in der Player-Kopfzeile.
+- [x] Musikbibliothek: redundanter Titelblock entfernt; Zurück- und Playlist-Aktion bleiben erhalten.
+- [x] Explorer: redundante Titelzeilen im kompakten Kopf entfernt.
+- [x] Aktuell/EPG: Titel-/Schließen-Zeile entfernt; Senderlogos, Programmzeilen und Programmtitel vergrößert.
+- [ ] Noch offen: EPUB-/PDF-Doppelseitenlayout und immersive Reader-Ansicht.
+- [ ] Noch offen: Cover-Vorderseiten-Erkennung für EPUB/PDF.
+- [ ] Noch offen: globale Kopfzeilenaktionen für Explorer/MP3/Bibliothek/DivX.
+- [ ] Noch offen: Browser-Webseiten-Clipping und privater Videoplayer im Querformat.
+- [ ] Noch offen: vollständige Sichtprüfung aller Module in beiden Orientierungen.
+
+## Code-Commits dieser Runde
+
+- 283f37d2b7a2219f981737252133527795eca273 – Browser-Startseite
+- 7d741b699b5160b5316838d7ea92b722b8e7001c – Discovery
+- 1f1f720723c9d72c614e7abf980b98fd903a8c5f – DivX
+- 0e827a68abc81b17fd0ce1ace94badb9588ebbec – Reader-Regal
+- eb17101885facd4ae0a602ddf877951eab60031b – Radio-Reihenfolge
+- cf2747d6aac1a3912ec0c399334d5ec195592847 – Radio-Kopf
+- cda5d2e1a995a0274e25acf3b412a3622e34ca89 – MP3-Player
+- 01389c0b26c6117bc57a50f0cb2e7b1d27ec1b2e – Musikbibliothek
+- c323b8192d95120240f455d3f5febd9d14fa9361 – Explorer-Kopf
+- 2ef77890e05ac270eb30663c4f003233c034a6bb – Aktuell/EPG
+
 ## Vorgesehene Reihenfolge
 
 1. [x] Änderungswünsche aus Nutzerfeedback gesammelt und als Handoff dokumentiert.
-2. [ ] Betroffene Dateien für Arbeitsblock A einzeln vollständig abrufen und Blob-SHAs prüfen.
-3. [ ] Änderungen in logisch zusammengehörigen Gruppen umsetzen.
-4. [ ] Codeänderungen und diesen Handoff gemeinsam aktualisieren; erledigte Punkte abhaken, offene Punkte klar stehen lassen.
+2. [x] Betroffene Dateien für die erste Code-Runde einzeln abrufen und Blob-SHAs prüfen.
+3. [ ] Offene Punkte aus Arbeitsblock A in weiteren Code-Runden umsetzen.
+4. [x] Codeänderungen und Handoff gemeinsam dokumentiert; erledigte Punkte abgehakt, offene Punkte stehen gelassen.
 5. [ ] Commit ausschließlich auf `development`; keine Builds/Actions auslösen.
 6. [ ] Nutzer baut und testet; gemeldete Ergebnisse anschließend dokumentieren.
 7. [ ] Erst nach Abnahme von Arbeitsblock A den Norton-Commander-Modus (Arbeitsblock B) beginnen.
