@@ -360,30 +360,7 @@ fun NebulaRadioScreen() {
             }
         }
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.radio_favorites).uppercase(), color = RadioBlue, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-            Spacer(Modifier.weight(1f))
-            Text(stringResource(R.string.radio_favorites_count, favorites.size), color = RadioMuted, fontSize = 12.sp)
-        }
-        if (favorites.isEmpty()) {
-            Surface(color = RadioPanel, shape = RoundedCornerShape(14.dp)) {
-                Text(stringResource(R.string.radio_no_favorites),
-                    Modifier.padding(16.dp), color = RadioMuted)
-            }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-                favorites.forEach { station ->
-                    RadioStationRow(
-                        station = station, isFavorite = true,
-                        onPlay = { playStation(station) },
-                        onFavorite = { toggleFavorite(station) },
-                        favoriteEnabled = true
-                    )
-                }
-            }
-        }
-
-        // Einklappbare Sendersuche: standardmäßig geschlossen, Favoriten bleiben direkt unter dem Player.
+        // Sendersuche direkt unter dem Player; Favoriten folgen darunter.
         Surface(
             color = RadioPanel,
             shape = RoundedCornerShape(12.dp),
@@ -447,6 +424,29 @@ fun NebulaRadioScreen() {
                         }
                         searchError?.let { Text(it, color = Color(0xFFFF8A80), fontSize = 12.sp) }
                     }
+                }
+            }
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.radio_favorites).uppercase(), color = RadioBlue, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Spacer(Modifier.weight(1f))
+            Text(stringResource(R.string.radio_favorites_count, favorites.size), color = RadioMuted, fontSize = 12.sp)
+        }
+        if (favorites.isEmpty()) {
+            Surface(color = RadioPanel, shape = RoundedCornerShape(14.dp)) {
+                Text(stringResource(R.string.radio_no_favorites),
+                    Modifier.padding(16.dp), color = RadioMuted)
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+                favorites.forEach { station ->
+                    RadioStationRow(
+                        station = station, isFavorite = true,
+                        onPlay = { playStation(station) },
+                        onFavorite = { toggleFavorite(station) },
+                        favoriteEnabled = true
+                    )
                 }
             }
         }
