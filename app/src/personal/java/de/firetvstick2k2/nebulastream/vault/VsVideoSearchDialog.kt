@@ -81,8 +81,7 @@ private data class VsPagination(
 private object VsSearchEngine {
     // Independent Android source adapters. The list can be extended without changing the UI.
     private val sources = listOf(
-        VsSource("XNXX", "https://www.xnxx.com/search/{q}", "https://www.xnxx.com"),
-        VsSource("Tube8", "https://www.tube8.com/searches.html/?q={q}", "https://www.tube8.com")
+        VsSource("XNXX", "https://www.xnxx.com/search/{q}", "https://www.xnxx.com")
     )
 
     val sourceIds: List<String> get() = sources.map { it.id }
@@ -107,7 +106,6 @@ private object VsSearchEngine {
         val html = request(context, searchUrl, source.baseUrl + "/")
         val parsed = when (source.id) {
             "XNXX" -> parseXnxxSearchResults(context, source, html)
-            "Tube8" -> parseTube8SearchResults(context, source, html)
             "YouPorn" -> parseYouPornSearchResults(source, html)
             else -> parseGenericSearchResults(source, html)
         }
@@ -285,63 +283,6 @@ private object VsSearchEngine {
         return results
     }
 
-    private fun parseTube8SearchResults(
-        context: android.content.Context,
-        source: VsSource,
-        html: String
-    ): List<VsResult> {
-        val results = mutableListOf<VsResult>()
-        val seen = hashSetOf<String>()
-        // Tube8 search pages use article[data-testid="video-box"] cards.
-        // Titles may be omitted from the server-rendered card, so retain the
-        // video ID as a usable fallback instead of discarding valid results.
-        val cards = Regex(
-            """(?is)<article\b(?=[^>]*data-testid\s*=\s*["']video-box["'])[^>]*>.*?</article>"""
-        )
-        for (match in cards.findAll(html)) {
-            val card = match.value
-            val opening = card.substringBefore('>') + ">"
-            val videoId = htmlAttribute(opening, "data-video-id").orEmpty()
-            val anchor = Regex(
-                """(?is)<a\b(?=[^>]*data-testid\s*=\s*["']plw_video_thumbnail_link["'])[^>]*>"""
-            ).find(card)?.value
-                ?: Regex("""(?is)<a\b[^>]*href=["']([^"']*/porn-video/[^"']+)["'][^>]*>""")
-                    .find(card)?.value
-                ?: continue
-            val href = htmlAttribute(anchor, "href")?.let(::decodeEntities) ?: continue
-            val image = Regex("""(?is)<img\b[^>]*>""").find(card)?.value.orEmpty()
-            val thumb = sequenceOf(
-                htmlAttribute(image, "data-src"),
-                htmlAttribute(image, "data-poster"),
-                htmlAttribute(image, "data-lazy-src"),
-                htmlAttribute(image, "data-original"),
-                htmlAttribute(image, "src")
-            ).filterNotNull().firstOrNull {
-                it.isNotBlank() && !it.startsWith("data:", true) &&
-                    !it.contains("placeholder", true)
-            } ?: continue
-            val title = sequenceOf(
-                htmlAttribute(opening, "aria-label"),
-                htmlAttribute(opening, "title"),
-                htmlAttribute(anchor, "aria-label"),
-                htmlAttribute(anchor, "title"),
-                htmlAttribute(image, "alt"),
-                htmlAttribute(image, "title")
-            ).filterNotNull().firstOrNull { it.isNotBlank() }
-                ?: videoId.takeIf { it.isNotBlank() }?.let { "Tube8-Video $it" }
-                ?: "Tube8-Video"
-            val pageUrl = absoluteUrl(source.baseUrl, href)
-            val thumbUrl = absoluteUrl(source.baseUrl, thumb)
-            val host = runCatching { URL(pageUrl).host.lowercase() }.getOrDefault("")
-            if (!(host == "tube8.com" || host.endsWith(".tube8.com"))) continue
-            if (!thumbUrl.startsWith("http") || !seen.add(pageUrl)) continue
-            results += VsResult(decodeEntities(title), thumbUrl, pageUrl, source.id)
-            if (results.size >= 100) break
-        }
-        vsLog(context, "TUBE8_SEARCH_CARDS cards=" + results.size)
-        return results
-    }
-
     private fun parseYouPornSearchResults(source: VsSource, html: String): List<VsResult> {
         val results = mutableListOf<VsResult>()
         val seen = hashSetOf<String>()
@@ -430,7 +371,7 @@ private object VsSearchEngine {
         }
         val html = request(context, pageUrl, source.baseUrl + "/")
         vsLog(context, "RESOLVE_PAGE_OK host=$host htmlChars=${html.length}")
-        if (result.source == "YouPorn" || result.source == "Tube8") {
+        if (result.source == "YouPorn") {
             val normalized = html.replace("\\\"", "\"").replace("\\/", "/")
             vsLog(context, "${result.source.uppercase()}_PAGE_MARKERS playervars=${normalized.contains("playervars")} mediaDefinitions=${normalized.contains("mediaDefinitions")}")
         }
@@ -459,8 +400,8 @@ private object VsSearchEngine {
             vsLog(context, "XNXX_PLAYER_DATA_MISSING htmlChars=${html.length}")
             throw IllegalStateException("XNXX-Playerdaten wurden auf der Videoseite nicht gefunden.")
         }
-        if (result.source == "YouPorn" || result.source == "Tube8") {
-            // Both providers expose per-video signed HLS and MP4 endpoints in mediaDefinitions.
+        if (result.source == "YouPorn") {
+            // YouPorn exposes per-video signed HLS and MP4 endpoints in mediaDefinitions.
             // Extract them from the current watch page; never persist signed URLs.
             val providerLabel = result.source
             // The player configuration can be embedded as an escaped JavaScript string.
@@ -725,7 +666,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                                     .setMediaSourceFactory(mediaSourceFactory)
                                                     .build()
                                                 player = exo
-                                                val mediaItem = if ((result.source == "YouPorn" || result.source == "Tube8") && url.contains("/media/hls/")) {
+                                                val mediaItem = if ((result.source == "YouPorn") && url.contains("/media/hls/")) {
                                                     MediaItem.Builder().setUri(url).setMimeType(MimeTypes.APPLICATION_M3U8).build()
                                                 } else MediaItem.fromUri(url)
                                                 exo.setMediaItem(mediaItem)
