@@ -197,9 +197,12 @@ class VaultAccessActivity : FragmentActivity() {
                     if (file.absolutePath !in videoThumbnails) {
                         val bitmap = withContext(Dispatchers.IO) {
                             runCatching {
-                                MediaMetadataRetriever().use { retriever ->
+                                val retriever = MediaMetadataRetriever()
+                                try {
                                     retriever.setDataSource(file.absolutePath)
                                     retriever.getFrameAtTime(1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                                } finally {
+                                    retriever.release()
                                 }
                             }.getOrNull()
                         }
@@ -312,14 +315,26 @@ class VaultAccessActivity : FragmentActivity() {
                             Text("Auswahl exportieren (${selectedForExport.size})")
                         }
                     }
-                    Button(onClick = {
-                        startActivity(android.content.Intent(this@VaultAccessActivity, VaultExplorerActivity::class.java).apply {
-                            putExtra("vault_selection_mode", true)
-                            putExtra("vault_category", category)
-                            putExtra("vault_target_path", File(privateRoot, category).absolutePath)
-                        })
-                    }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (busy) "Bitte warten …" else "＋ Dateien hinzufügen")
+                    if (isLandscape) {
+                        TextButton(onClick = {
+                            startActivity(android.content.Intent(this@VaultAccessActivity, VaultExplorerActivity::class.java).apply {
+                                putExtra("vault_selection_mode", true)
+                                putExtra("vault_category", category)
+                                putExtra("vault_target_path", File(privateRoot, category).absolutePath)
+                            })
+                        }, enabled = !busy, modifier = Modifier.align(Alignment.End), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp)) {
+                            Text(if (busy) "Bitte warten …" else "＋ Dateien hinzufügen", color = PrivateBlue)
+                        }
+                    } else {
+                        Button(onClick = {
+                            startActivity(android.content.Intent(this@VaultAccessActivity, VaultExplorerActivity::class.java).apply {
+                                putExtra("vault_selection_mode", true)
+                                putExtra("vault_category", category)
+                                putExtra("vault_target_path", File(privateRoot, category).absolutePath)
+                            })
+                        }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                            Text(if (busy) "Bitte warten …" else "＋ Dateien hinzufügen")
+                        }
                     }
                     if (entries.isEmpty()) {
                         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
