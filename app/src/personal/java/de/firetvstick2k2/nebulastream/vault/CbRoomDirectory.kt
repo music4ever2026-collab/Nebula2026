@@ -386,7 +386,15 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
                                 items(rooms, key = { it.username }) { room ->
                                     Surface(color = CbPanel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable {
                                         selectedRoom = room
-                                        playerError = null
+                                        playerError = "Stream wird angefordert …"
+                                        scope.launch {
+                                            try {
+                                                streamUrl = CbApi.stream(room.username)
+                                                playerError = null
+                                            } catch (exception: Exception) {
+                                                playerError = exception.message ?: "Der Stream konnte nicht gestartet werden."
+                                            }
+                                        }
                                     }) {
                                         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                             AsyncImage(model = room.imageUrl, contentDescription = "Vorschaubild von ${room.username}", modifier = Modifier.size(76.dp), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
@@ -403,24 +411,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
                             }
                         }
 
-                        if (selectedRoom != null) {
-                            Button(
-                                onClick = {
-                                    val room = selectedRoom ?: return@Button
-                                    playerError = "Stream wird angefordert …"
-                                    scope.launch {
-                                        try {
-                                            streamUrl = CbApi.stream(room.username)
-                                            playerError = null
-                                        } catch (exception: Exception) {
-                                            playerError = exception.message ?: "Der Stream konnte nicht gestartet werden."
-                                        }
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            ) { Text("Raum starten: ${selectedRoom?.username}") }
-                            playerError?.let { Text(it, color = Color(0xFFB8C3CF), fontSize = 12.sp) }
-                        }
+                        playerError?.let { Text(it, color = Color(0xFFB8C3CF), fontSize = 12.sp) }
                     }
                 }
             }
