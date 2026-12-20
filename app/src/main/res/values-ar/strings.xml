@@ -653,4 +653,14 @@
     <string name="live_filter_radio">الراديو</string>
     <string name="tv_live_empty_tv">لا توجد قنوات تلفزيونية في هذا الاختيار.</string>
     <string name="tv_live_empty_radio">لا توجد محطات راديو في هذا الاختيار.</string>
+    <string name="reader_settings_title">قارئ الكتب الإلكترونية</string>
+    <string name="reader_settings_description">استورد الكتب الإلكترونية وأدرها هنا. يبقى القارئ منفصلًا عن الخزنة الخاصة.</string>
+    <string name="reader_add_books">إضافة كتب</string>
+    <string name="reader_bookshelf_title">رف الكتب</string>
+    <string name="reader_empty_title">مكتبتك فارغة حاليًا.</string>
+    <string name="reader_empty_hint">أضف ملفات EPUB أو PDF أو TXT من إعدادات Nebula.</string>
+    <string name="reader_import_success">تمت إضافة «%1$s» إلى مكتبتك.</string>
+    <string name="reader_import_invalid">نوع الملف غير مدعوم. اختر EPUB أو PDF أو TXT.</string>
+    <string name="reader_import_failed">تعذّر استيراد الكتاب.</string>
+    <string name="reader_book_count">%1$d كتاب في مكتبتك</string>
 </resources>

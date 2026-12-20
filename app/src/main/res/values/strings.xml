@@ -664,4 +664,14 @@
     <string name="live_filter_radio">Radio</string>
     <string name="tv_live_empty_tv">Keine Fernsehsender in dieser Auswahl.</string>
     <string name="tv_live_empty_radio">Keine Radiosender in dieser Auswahl.</string>
+    <string name="reader_settings_title">E-Book-Reader</string>
+    <string name="reader_settings_description">Importiere und verwalte deine eBooks hier. Der Reader bleibt vom privaten Tresor getrennt.</string>
+    <string name="reader_add_books">Bücher hinzufügen</string>
+    <string name="reader_bookshelf_title">Bücherregal</string>
+    <string name="reader_empty_title">Deine Bibliothek ist noch leer.</string>
+    <string name="reader_empty_hint">Füge EPUB-, PDF- oder TXT-Dateien über die Nebula-Einstellungen hinzu.</string>
+    <string name="reader_import_success">Buch „%1$s“ wurde hinzugefügt.</string>
+    <string name="reader_import_invalid">Dieser Dateityp wird nicht unterstützt. Wähle EPUB, PDF oder TXT.</string>
+    <string name="reader_import_failed">Das Buch konnte nicht importiert werden.</string>
+    <string name="reader_book_count">%1$d Bücher in deiner Bibliothek</string>
 </resources>
