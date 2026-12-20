@@ -191,6 +191,23 @@ class VaultAccessActivity : FragmentActivity() {
     @Composable
     private fun PrivateScreen() {
         BackHandler(enabled = selectedCategory != null) { selectedCategory = null; refreshStorage() }
+        LaunchedEffect(entries, selectedCategory) {
+            if (selectedCategory == "Videos") {
+                entries.forEach { file ->
+                    if (file.absolutePath !in videoThumbnails) {
+                        val bitmap = withContext(Dispatchers.IO) {
+                            runCatching {
+                                MediaMetadataRetriever().use { retriever ->
+                                    retriever.setDataSource(file.absolutePath)
+                                    retriever.getFrameAtTime(1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                                }
+                            }.getOrNull()
+                        }
+                        if (bitmap != null) videoThumbnails[file.absolutePath] = bitmap
+                    }
+                }
+            }
+        }
         val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         Surface(Modifier.fillMaxSize(), color = PrivateBlack) {
             Column(
@@ -389,7 +406,8 @@ class VaultAccessActivity : FragmentActivity() {
         previewFile?.let { file ->
             val isVideoPreview = selectedCategory == "Videos"
             val isMediaFullscreen = if (isVideoPreview) videoFullscreen else imageFullscreen
-            LaunchedEffect(file.absolutePath) {
+            LaunchedEffect(file.absolutePath, isVideoPreview, isLandscape) {
+                if (isVideoPreview && isLandscape) videoFullscreen = true
                 imageScale = 1f
                 imageOffset = Offset.Zero
                 videoScale = 1f
