@@ -199,7 +199,6 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
                     }
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("NEBULA DIVX", color = DivxBlue, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                     Text(currentFolder?.name ?: stringResource(R.string.divx_video_folder), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 }
                 IconButton(onClick = { showCodecInfo = true }) {
