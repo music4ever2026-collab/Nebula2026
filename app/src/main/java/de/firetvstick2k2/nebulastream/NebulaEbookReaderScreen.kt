@@ -107,6 +107,26 @@ private fun readerLabel(key: String): String {
 }
 
 private data class EpubChapter(val title: String, val html: String, val baseUrl: String)
+private data class ReaderSettings(val fontSize: Float = 19f, val fontFamily: String = "Serif", val lineSpacing: Float = 1.65f, val margin: Float = 7f, val theme: String = "Sepia")
+
+private fun readerSettingLabel(key: String): String {
+    val language = java.util.Locale.getDefault().language
+    val labels = mapOf(
+        "de" to listOf("Leseeinstellungen", "Schriftgröße", "Schriftart", "Zeilenabstand", "Seitenränder", "Darstellung", "Serif", "Sans", "Monospace", "Hell", "Dunkel", "Sepia", "Schließen"),
+        "en" to listOf("Reading settings", "Font size", "Font family", "Line spacing", "Page margins", "Appearance", "Serif", "Sans", "Monospace", "Light", "Dark", "Sepia", "Close"),
+        "fr" to listOf("Paramètres de lecture", "Taille du texte", "Police", "Interligne", "Marges", "Apparence", "Serif", "Sans", "Monospace", "Clair", "Sombre", "Sépia", "Fermer"),
+        "tr" to listOf("Okuma ayarları", "Yazı boyutu", "Yazı tipi", "Satır aralığı", "Kenar boşlukları", "Görünüm", "Serif", "Sans", "Monospace", "Açık", "Koyu", "Sepya", "Kapat"),
+        "ru" to listOf("Настройки чтения", "Размер шрифта", "Шрифт", "Межстрочный интервал", "Поля", "Оформление", "Serif", "Sans", "Monospace", "Светлая", "Тёмная", "Сепия", "Закрыть"),
+        "ar" to listOf("إعدادات القراءة", "حجم الخط", "نوع الخط", "تباعد الأسطر", "الهوامش", "المظهر", "Serif", "Sans", "Monospace", "فاتح", "داكن", "سيبيا", "إغلاق"),
+        "fa" to listOf("تنظیمات مطالعه", "اندازه قلم", "نوع قلم", "فاصله خطوط", "حاشیه‌ها", "ظاهر", "Serif", "Sans", "Monospace", "روشن", "تیره", "سپیا", "بستن"),
+        "am" to listOf("የንባብ ቅንብሮች", "የፊደል መጠን", "የፊደል አይነት", "የመስመር ክፍተት", "የገጽ ዳርቻ", "መልክ", "Serif", "Sans", "Monospace", "ብርሃን", "ጨለማ", "ሴፒያ", "ዝጋ"),
+        "ce" to listOf("Йеша йозанаш", "Жима хьажор", "Жима тайпа", "Терахьанан йоза", "АгӀонан йист", "Кеп", "Serif", "Sans", "Monospace", "Седа", "Босса", "Sepia", "ДӀадаккха"),
+        "lv" to listOf("Lasīšanas iestatījumi", "Fonta lielums", "Fonta veids", "Rindstarpa", "Lappuses malas", "Izskats", "Serif", "Sans", "Monospace", "Gaišs", "Tumšs", "Sēpija", "Aizvērt")
+    )
+    val values = labels[language] ?: labels["en"]!!
+    val index = when (key) { "title" -> 0; "size" -> 1; "font" -> 2; "spacing" -> 3; "margin" -> 4; "theme" -> 5; "serif" -> 6; "sans" -> 7; "mono" -> 8; "light" -> 9; "dark" -> 10; "sepia" -> 11; else -> 12 }
+    return values[index]
+}
 
 @Composable
 private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) {
@@ -119,8 +139,17 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
     var pdfDescriptor by remember(book.uri) { mutableStateOf<ParcelFileDescriptor?>(null) }
     var pdfBitmap by remember(book.uri) { mutableStateOf<Bitmap?>(null) }
     var chapters by remember(book.uri) { mutableStateOf<List<EpubChapter>>(emptyList()) }
-    var epubDirectory by remember(book.uri) { mutableStateOf<File?>(null) }
     var loading by remember(book.uri) { mutableStateOf(true) }
+    val settingsPrefs = remember(book.uri) { context.getSharedPreferences("nebula_reader_settings", android.content.Context.MODE_PRIVATE) }
+    var readerSettings by remember(book.uri) { mutableStateOf(ReaderSettings(
+        fontSize = settingsPrefs.getFloat("font_size", 19f).coerceIn(14f, 30f),
+        fontFamily = settingsPrefs.getString("font_family", "Serif") ?: "Serif",
+        lineSpacing = settingsPrefs.getFloat("line_spacing", 1.65f).coerceIn(1.2f, 2.2f),
+        margin = settingsPrefs.getFloat("margin", 7f).coerceIn(3f, 14f),
+        theme = settingsPrefs.getString("theme", "Sepia") ?: "Sepia"
+    )) }
+    var showReaderSettings by remember(book.uri) { mutableStateOf(false) }
+
     var pdfScale by remember(book.uri) { mutableFloatStateOf(1f) }
     val pdfTransform = rememberTransformableState { zoom, _, _ -> pdfScale = (pdfScale * zoom).coerceIn(1f, 4f) }
 
@@ -189,7 +218,6 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
                         loaded += EpubChapter(title, raw, chapterFile.parentFile?.toURI()?.toString().orEmpty())
                     }
                     require(loaded.isNotEmpty()) { "Das EPUB enthält keine lesbaren Kapitel." }
-                    epubDirectory = opfFile.parentFile
                     chapters = loaded
                     pageIndex = pageIndex.coerceIn(0, loaded.lastIndex)
                 } else error("Dieses Format wird im Reader nicht unterstützt.")
@@ -229,6 +257,47 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
                 Text(book.title, color=Color.White, fontWeight=FontWeight.SemiBold, maxLines=1)
                 Text(book.format, color=Color(0xFF69C9FF), fontSize=11.sp)
             }
+            TextButton(onClick = { showReaderSettings = true }) { Text("Aa", color = Color(0xFF69C9FF), fontWeight = FontWeight.Bold) }
+        }
+        if (showReaderSettings) {
+            AlertDialog(
+                onDismissRequest = { showReaderSettings = false },
+                title = { Text(readerSettingLabel("title")) },
+                text = {
+                    Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(readerSettingLabel("size"), color = MaterialTheme.colorScheme.onSurface)
+                        Slider(value = readerSettings.fontSize, onValueChange = { readerSettings = readerSettings.copy(fontSize = it) }, valueRange = 14f..30f)
+                        Text("${readerSettings.fontSize.toInt()} sp", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(readerSettingLabel("font"), color = MaterialTheme.colorScheme.onSurface)
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOf("Serif" to "serif", "Sans" to "sans", "Monospace" to "mono").forEach { (value, label) ->
+                                FilterChip(selected = readerSettings.fontFamily == value, onClick = { readerSettings = readerSettings.copy(fontFamily = value) }, label = { Text(readerSettingLabel(label)) })
+                            }
+                        }
+                        Text(readerSettingLabel("spacing"), color = MaterialTheme.colorScheme.onSurface)
+                        Slider(value = readerSettings.lineSpacing, onValueChange = { readerSettings = readerSettings.copy(lineSpacing = it) }, valueRange = 1.2f..2.2f)
+                        Text(String.format(java.util.Locale.ROOT, "%.2f", readerSettings.lineSpacing), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(readerSettingLabel("margin"), color = MaterialTheme.colorScheme.onSurface)
+                        Slider(value = readerSettings.margin, onValueChange = { readerSettings = readerSettings.copy(margin = it) }, valueRange = 3f..14f)
+                        Text("${readerSettings.margin.toInt()} %", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(readerSettingLabel("theme"), color = MaterialTheme.colorScheme.onSurface)
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOf("Light" to "light", "Dark" to "dark", "Sepia" to "sepia").forEach { (value, label) ->
+                                FilterChip(selected = readerSettings.theme == value, onClick = { readerSettings = readerSettings.copy(theme = value) }, label = { Text(readerSettingLabel(label)) })
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { showReaderSettings = false }) { Text(readerSettingLabel("close")) } },
+                containerColor = Color(0xFF18212D),
+                titleContentColor = Color.White,
+                textContentColor = Color.White
+            )
+        }
+        LaunchedEffect(book.uri, readerSettings) {
+            settingsPrefs.edit().putFloat("font_size", readerSettings.fontSize).putString("font_family", readerSettings.fontFamily)
+                .putFloat("line_spacing", readerSettings.lineSpacing).putFloat("margin", readerSettings.margin)
+                .putString("theme", readerSettings.theme).apply()
         }
         when {
             loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment=Alignment.Center) { Column(horizontalAlignment=Alignment.CenterHorizontally) { CircularProgressIndicator(color=Color(0xFF69C9FF)); Spacer(Modifier.height(10.dp)); Text(readerLabel("loading"), color=Color.LightGray) } }
@@ -256,7 +325,13 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
                     } },
                     update = { web ->
                         val chapter = chapters[pageIndex.coerceIn(chapters.indices)]
-                        val css = "<style>body{font-family:serif;font-size:19px;line-height:1.65;color:#28231e;background:#faf7ef;padding:7%;} img{max-width:100%;height:auto;} h1,h2,h3{line-height:1.25}</style>"
+                        val (background, foreground) = when (readerSettings.theme) {
+                            "Dark" -> "#17191D" to "#E6E1D8"
+                            "Light" -> "#FFFFFF" to "#242424"
+                            else -> "#FAF7EF" to "#28231E"
+                        }
+                        val font = when (readerSettings.fontFamily) { "Sans" -> "sans-serif"; "Monospace" -> "monospace"; else -> "serif" }
+                        val css = "<style>html,body{font-family:$font;font-size:${readerSettings.fontSize}px;line-height:${readerSettings.lineSpacing};color:$foreground;background:$background;padding:${readerSettings.margin}%;} img{max-width:100%;height:auto;} h1,h2,h3{line-height:1.25}</style>"
                         web.loadDataWithBaseURL(chapter.baseUrl, "<html><head><meta charset='utf-8'>$css</head><body>${chapter.html}</body></html>", "text/html", "UTF-8", null)
                     },
                     modifier=Modifier.weight(1f).fillMaxWidth()
