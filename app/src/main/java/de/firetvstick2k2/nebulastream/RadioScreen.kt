@@ -306,18 +306,6 @@ fun NebulaRadioScreen() {
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.radio_title), modifier = Modifier.weight(1f), color = RadioBlue, fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-            OutlinedButton(
-                onClick = {
-                    previousRadioOrientation = hostActivity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                    hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-                    showLandscapeCockpit = true
-                },
-                border = androidx.compose.foundation.BorderStroke(1.dp, RadioBlue),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = RadioBlue)
-            ) { Text("⛶ " + stringResource(R.string.action_fullscreen)) }
-        }
         // Compact persistent-in-screen player
         Surface(
             color = RadioPanel, shape = RoundedCornerShape(16.dp),
