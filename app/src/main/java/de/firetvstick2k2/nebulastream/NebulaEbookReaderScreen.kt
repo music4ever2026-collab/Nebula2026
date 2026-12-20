@@ -77,13 +77,44 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>) {
     }
 }
 
+
+private fun readerLabel(key: String): String {
+    val language = java.util.Locale.getDefault().language
+    val translations = mapOf(
+        "en" to listOf("Previous page", "Next page", "Previous chapter", "Next chapter", "Loading…", "The book could not be opened.", "The PDF page could not be displayed."),
+        "de" to listOf("Vorherige Seite", "Nächste Seite", "Vorheriges Kapitel", "Nächstes Kapitel", "Wird geladen …", "Buch konnte nicht geöffnet werden.", "PDF-Seite konnte nicht dargestellt werden."),
+        "ar" to listOf("الصفحة السابقة", "الصفحة التالية", "الفصل السابق", "الفصل التالي", "جارٍ التحميل …", "تعذّر فتح الكتاب.", "تعذّر عرض صفحة PDF."),
+        "fr" to listOf("Page précédente", "Page suivante", "Chapitre précédent", "Chapitre suivant", "Chargement …", "Impossible d’ouvrir le livre.", "Impossible d’afficher la page PDF."),
+        "tr" to listOf("Önceki sayfa", "Sonraki sayfa", "Önceki bölüm", "Sonraki bölüm", "Yükleniyor …", "Kitap açılamadı.", "PDF sayfası görüntülenemedi."),
+        "am" to listOf("ቀዳሚ ገጽ", "ቀጣይ ገጽ", "ቀዳሚ ምዕራፍ", "ቀጣይ ምዕራፍ", "በመጫን ላይ …", "መጽሐፉን መክፈት አልተቻለም።", "የPDF ገጹን ማሳየት አልተቻለም።"),
+        "ru" to listOf("Предыдущая страница", "Следующая страница", "Предыдущая глава", "Следующая глава", "Загрузка …", "Не удалось открыть книгу.", "Не удалось отобразить страницу PDF."),
+        "ce" to listOf("Хьалха агӀо", "ТӀаьхьа агӀо", "Хьалха дакъа", "ТӀаьхьа дакъа", "Чуьйоьшуш …", "Книжка ачаьлла ца йоьлу.", "PDF агӀо гойту ца йоьлу."),
+        "fa" to listOf("صفحهٔ قبل", "صفحهٔ بعد", "فصل قبل", "فصل بعد", "در حال بارگذاری …", "باز کردن کتاب ممکن نشد.", "نمایش صفحهٔ PDF ممکن نشد."),
+        "lv" to listOf("Iepriekšējā lapa", "Nākamā lapa", "Iepriekšējā nodaļa", "Nākamā nodaļa", "Ielādē …", "Neizdevās atvērt grāmatu.", "Neizdevās parādīt PDF lapu.")
+    )
+    val fallback = translations["en"]!!
+    val values = translations[language] ?: fallback
+    val index = when (key) {
+        "pdf_previous" -> 0
+        "pdf_next" -> 1
+        "epub_previous" -> 2
+        "epub_next" -> 3
+        "loading" -> 4
+        "open_error" -> 5
+        else -> 6
+    }
+    return values[index]
+}
+
 private data class EpubChapter(val title: String, val html: String)
 
 @Composable
 private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) {
     val context = LocalContext.current
     var readerError by remember(book.uri) { mutableStateOf<String?>(null) }
-    var pageIndex by remember(book.uri) { mutableIntStateOf(0) }
+    val progressPrefs = remember(book.uri) { context.getSharedPreferences("nebula_reader_progress", android.content.Context.MODE_PRIVATE) }
+    val progressKey = remember(book.uri) { "position_" + book.uri.hashCode().toUInt().toString(16) }
+    var pageIndex by remember(book.uri) { mutableIntStateOf(progressPrefs.getInt(progressKey, 0).coerceAtLeast(0)) }
     var pdfRenderer by remember(book.uri) { mutableStateOf<PdfRenderer?>(null) }
     var pdfDescriptor by remember(book.uri) { mutableStateOf<ParcelFileDescriptor?>(null) }
     var pdfBitmap by remember(book.uri) { mutableStateOf<Bitmap?>(null) }
@@ -161,10 +192,14 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
                     chapters = loaded
                 } else error("Dieses Format wird im Reader nicht unterstützt.")
             } catch (e: Exception) {
-                readerError = e.message ?: "Buch konnte nicht geöffnet werden."
+                readerError = e.message ?: readerLabel("open_error")
             }
         }
         loading = false
+    }
+
+    LaunchedEffect(book.uri, pageIndex, loading) {
+        if (!loading) progressPrefs.edit().putInt(progressKey, pageIndex).apply()
     }
 
     LaunchedEffect(pdfRenderer, pageIndex) {
@@ -181,7 +216,7 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
                 val old = pdfBitmap
                 pdfBitmap = bitmap
                 if (old !== bitmap) old?.recycle()
-            }.onFailure { readerError = it.message ?: "PDF-Seite konnte nicht dargestellt werden." }
+            }.onFailure { readerError = it.message ?: readerLabel("pdf_error") }
         }
     }
 
@@ -194,7 +229,7 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
             }
         }
         when {
-            loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment=Alignment.Center) { CircularProgressIndicator(color=Color(0xFF69C9FF)) }
+            loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment=Alignment.Center) { Column(horizontalAlignment=Alignment.CenterHorizontally) { CircularProgressIndicator(color=Color(0xFF69C9FF)); Spacer(Modifier.height(10.dp)); Text(readerLabel("loading"), color=Color.LightGray) } }
             readerError != null -> Box(Modifier.weight(1f).fillMaxWidth().padding(24.dp), contentAlignment=Alignment.Center) { Text(readerError!!, color=Color(0xFFFFB4AB), textAlign=TextAlign.Center) }
             book.format == "PDF" -> {
                 Box(Modifier.weight(1f).fillMaxWidth().padding(8.dp).background(Color.White), contentAlignment=Alignment.Center) {
@@ -203,9 +238,9 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
                 }
                 val count = pdfRenderer?.pageCount ?: 0
                 Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.SpaceBetween) {
-                    TextButton(onClick={ if(pageIndex>0) pageIndex-- }, enabled=pageIndex>0) { Text("‹ Zurück") }
+                    TextButton(onClick={ if(pageIndex>0) pageIndex-- }, enabled=pageIndex>0) { Text("‹ " + readerLabel("pdf_previous")) }
                     Text("${pageIndex+1} / $count", color=Color.White)
-                    TextButton(onClick={ if(pageIndex<count-1) pageIndex++ }, enabled=pageIndex<count-1) { Text("Weiter ›") }
+                    TextButton(onClick={ if(pageIndex<count-1) pageIndex++ }, enabled=pageIndex<count-1) { Text(readerLabel("pdf_next") + " ›") }
                 }
             }
             book.format == "EPUB" && chapters.isNotEmpty() -> {
@@ -225,9 +260,9 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
                     modifier=Modifier.weight(1f).fillMaxWidth()
                 )
                 Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.SpaceBetween) {
-                    TextButton(onClick={ if(pageIndex>0) pageIndex-- }, enabled=pageIndex>0) { Text("‹ Kapitel") }
+                    TextButton(onClick={ if(pageIndex>0) pageIndex-- }, enabled=pageIndex>0) { Text("‹ " + readerLabel("epub_previous")) }
                     Text("${pageIndex+1} / ${chapters.size}", color=Color.White)
-                    TextButton(onClick={ if(pageIndex<chapters.lastIndex) pageIndex++ }, enabled=pageIndex<chapters.lastIndex) { Text("Kapitel ›") }
+                    TextButton(onClick={ if(pageIndex<chapters.lastIndex) pageIndex++ }, enabled=pageIndex<chapters.lastIndex) { Text(readerLabel("epub_next") + " ›") }
                 }
             }
         }
