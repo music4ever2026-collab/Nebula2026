@@ -81,7 +81,8 @@ private data class VsPagination(
 private object VsSearchEngine {
     // Independent Android source adapters. The list can be extended without changing the UI.
     private val sources = listOf(
-        VsSource("XNXX", "https://www.xnxx.com/search/{q}", "https://www.xnxx.com")
+        VsSource("XNXX", "https://www.xnxx.com/search/{q}", "https://www.xnxx.com"),
+        VsSource("Tube8", "https://www.tube8.com/searches.html/?q={q}", "https://www.tube8.com")
     )
 
     val sourceIds: List<String> get() = sources.map { it.id }
@@ -371,9 +372,9 @@ private object VsSearchEngine {
         }
         val html = request(context, pageUrl, source.baseUrl + "/")
         vsLog(context, "RESOLVE_PAGE_OK host=$host htmlChars=${html.length}")
-        if (result.source == "YouPorn") {
+        if (result.source == "YouPorn" || result.source == "Tube8") {
             val normalized = html.replace("\\\"", "\"").replace("\\/", "/")
-            vsLog(context, "YOUPORN_PAGE_MARKERS playervars=${normalized.contains("playervars")} generalConfig=${normalized.contains("generalVideoConfig")} mediaDefinitions=${normalized.contains("mediaDefinitions")} mediaDefinition=${normalized.contains("mediaDefinition")}")
+            vsLog(context, "${result.source.uppercase()}_PAGE_MARKERS playervars=${normalized.contains("playervars")} mediaDefinitions=${normalized.contains("mediaDefinitions")}")
         }
         if (result.source == "XNXX") {
             val playerCalls = Regex("""(?is)html5player\.(setVideoUrlHigh|setVideoUrlLow|setVideoHLS|setVideoTitle|setThumbUrl)\s*\(\s*(['"])(.*?)\2\s*\)""")
@@ -400,27 +401,27 @@ private object VsSearchEngine {
             vsLog(context, "XNXX_PLAYER_DATA_MISSING htmlChars=${html.length}")
             throw IllegalStateException("XNXX-Playerdaten wurden auf der Videoseite nicht gefunden.")
         }
-        if (result.source == "YouPorn") {
-            // YouPorn exposes signed HLS and MP4 endpoints in its player configuration.
-            // These URLs do not carry a file extension; the declared format is authoritative.
-            // The player configuration is embedded as an escaped JavaScript string
-            // in some YouPorn page responses (\\\"key\\\":\\\"value\\\").
-            // Normalize only the serialized page text before extracting its JSON fields.
+        if (result.source == "YouPorn" || result.source == "Tube8") {
+            // Both providers expose per-video signed HLS and MP4 endpoints in mediaDefinitions.
+            // Extract them from the current watch page; never persist signed URLs.
+            val providerLabel = result.source
+            // The player configuration can be embedded as an escaped JavaScript string.
+            // Normalize only serialized quote and slash escapes before extracting JSON fields.
             val normalizedPlayerHtml = html
                 .replace("\\\"", "\"")
                 .replace("\\/", "/")
             val mediaBlock = Regex(
-                """(?is)["']?mediaDefinitions?["']?\s*:\s*\[(.{0,40000}?)\]"""
+                """(?is)["']?mediaDefinitions?["']?\\s*:\\s*\\[(.{0,40000}?)\\]"""
             ).find(normalizedPlayerHtml)?.groupValues?.get(1)
-                ?: throw IllegalStateException("YouPorn-Playerdaten (mediaDefinitions) wurden nicht gefunden.")
+                ?: throw IllegalStateException("$providerLabel-Playerdaten (mediaDefinitions) wurden nicht gefunden.")
 
-            val definitions = Regex("""(?is)\{([^{}]{1,12000})\}""")
+            val definitions = Regex("""(?is)\\{([^{}]{1,12000})\\}""")
                 .findAll(mediaBlock)
                 .mapNotNull { match ->
                     val item = match.groupValues[1]
-                    val format = Regex("""(?is)["']format["']\s*:\s*["']([^"']+)["']""")
+                    val format = Regex("""(?is)["']format["']\\s*:\\s*["']([^"']+)["']""")
                         .find(item)?.groupValues?.get(1)?.lowercase()
-                    val rawUrl = Regex("""(?is)["']videoUrl["']\s*:\s*["']((?:\\.|[^"'])+)["']""")
+                    val rawUrl = Regex("""(?is)["']videoUrl["']\\s*:\\s*["']((?:\\\\.|[^"'])+)["']""")
                         .find(item)?.groupValues?.get(1)
                     val stream = rawUrl?.let(::decodeJsString)?.let { absoluteUrl(pageUrl, it) }
                     if (format != null && !stream.isNullOrBlank() &&
@@ -432,8 +433,8 @@ private object VsSearchEngine {
 
             val selected = definitions.firstOrNull { it.first == "hls" }
                 ?: definitions.firstOrNull { it.first == "mp4" }
-                ?: throw IllegalStateException("YouPorn hat keine verwendbare HLS- oder MP4-Quelle geliefert.")
-            vsLog(context, "YOUPORN_PLAYER_DATA formats=${definitions.map { it.first }.distinct().joinToString(",")} selected=${selected.first}")
+                ?: throw IllegalStateException("$providerLabel hat keine verwendbare HLS- oder MP4-Quelle geliefert.")
+            vsLog(context, "${providerLabel.uppercase()}_PLAYER_DATA formats=${definitions.map { it.first }.distinct().joinToString(",")} selected=${selected.first}")
             return@withContext selected.second
         }
         val commonPatterns = listOf(
@@ -666,7 +667,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                                     .setMediaSourceFactory(mediaSourceFactory)
                                                     .build()
                                                 player = exo
-                                                val mediaItem = if (result.source == "YouPorn" && url.contains("/media/hls/")) {
+                                                val mediaItem = if ((result.source == "YouPorn" || result.source == "Tube8") && url.contains("/media/hls/")) {
                                                     MediaItem.Builder().setUri(url).setMimeType(MimeTypes.APPLICATION_M3U8).build()
                                                 } else MediaItem.fromUri(url)
                                                 exo.setMediaItem(mediaItem)
