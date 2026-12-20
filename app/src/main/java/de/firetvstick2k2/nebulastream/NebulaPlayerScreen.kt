@@ -335,6 +335,7 @@ fun NebulaPlayerScreen(
                     useController = false
                     resizeMode = resizeMode
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
+                    NebulaPlayerZoom.install(this)
                 }
             },
             update = {

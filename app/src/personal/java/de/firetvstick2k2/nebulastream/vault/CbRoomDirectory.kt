@@ -258,6 +258,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
                             PlayerView(viewContext).apply {
                                 player = exoPlayer
                                 useController = true
+                                de.firetvstick2k2.nebulastream.NebulaPlayerZoom.install(this)
                                 resizeMode = if (zoomed) AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                                     else AspectRatioFrameLayout.RESIZE_MODE_FIT
                                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)

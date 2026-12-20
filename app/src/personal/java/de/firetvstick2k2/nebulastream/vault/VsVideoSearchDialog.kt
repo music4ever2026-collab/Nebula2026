@@ -758,6 +758,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                     useController = true
                                     resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                                     this.player = player
+                                    de.firetvstick2k2.nebulastream.NebulaPlayerZoom.install(this)
                                 }
                             },
                             update = { it.player = player },
