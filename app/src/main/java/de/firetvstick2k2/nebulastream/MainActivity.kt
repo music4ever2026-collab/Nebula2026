@@ -87,6 +87,8 @@ private fun isRadioStream(channel: TvChannel): Boolean {
     return listOf(".mp3", ".aac", ".m4a", ".ogg", ".oga", ".opus", ".flac", ".wav", ".wma", ".pls").any(path::endsWith)
 }
 
+data class EbookLibraryItem(val uri: String, val title: String, val format: String)
+
 data class TvPlaylist(
     val id: String,
     val name: String,
@@ -590,6 +592,13 @@ private fun NebulaHome(
     var pendingChannels by remember { mutableStateOf<List<TvChannel>?>(null) }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
+    var ebookLibrary by remember {
+        mutableStateOf(runCatching {
+            val saved = context.getSharedPreferences("nebula_ebook_library", Context.MODE_PRIVATE).getString("books", "[]") ?: "[]"
+            val array = JSONArray(saved)
+            (0 until array.length()).map { i -> val item = array.getJSONObject(i); EbookLibraryItem(item.getString("uri"), item.getString("title"), item.getString("format")) }
+        }.getOrDefault(emptyList()))
+    }
     var selectedGroup by remember { mutableStateOf("Alle") }
     var isNebulaLiveTv by remember { mutableStateOf(false) }
     var liveChannels by remember { mutableStateOf(initialLiveTvChannels) }
@@ -647,6 +656,22 @@ private fun NebulaHome(
                 }.onFailure { message = it.message ?: context.getString(R.string.playlist_import_failed) }
             }
         }
+    }
+    val ebookPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) runCatching {
+            context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            val name = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if(c.moveToFirst()) c.getString(0) else null }.orEmpty().ifBlank { "Book" }
+            val mime = context.contentResolver.getType(uri).orEmpty().lowercase()
+            val ext = name.substringAfterLast('.', "").lowercase()
+            val format = when { ext=="epub" || mime=="application/epub+zip" -> "EPUB"; ext=="pdf" || mime=="application/pdf" -> "PDF"; ext=="txt" || mime.startsWith("text/") -> "TXT"; else -> error(context.getString(R.string.reader_import_invalid)) }
+            val book = EbookLibraryItem(uri.toString(), name.substringBeforeLast('.', name), format)
+            val updated = ebookLibrary.filterNot { it.uri==book.uri } + book
+            val json = JSONArray()
+            updated.forEach { b -> json.put(JSONObject().apply { put("uri",b.uri); put("title",b.title); put("format",b.format) }) }
+            context.getSharedPreferences("nebula_ebook_library", Context.MODE_PRIVATE).edit().putString("books",json.toString()).apply()
+            ebookLibrary=updated
+            message=context.getString(R.string.reader_import_success,book.title)
+        }.onFailure { message=it.message ?: context.getString(R.string.reader_import_failed) }
     }
     val groups = listOf("Alle") + channels.map { it.group }.distinct().sorted()
     val groupFilteredChannels = if (selectedGroup == "Alle") channels else channels.filter { it.group == selectedGroup }
@@ -960,7 +985,7 @@ private fun NebulaHome(
                     NebulaExplorerScreen()
                 }
                 "Reader" -> Box(Modifier.weight(1f).fillMaxSize()) {
-                    NebulaEbookReaderScreen()
+                    NebulaEbookReaderScreen(books = ebookLibrary)
                 }
                 "MP3" -> Box(Modifier.weight(1f).fillMaxSize()) {
                     var showMusicEqualizer by remember { mutableStateOf(false) }
@@ -1059,7 +1084,8 @@ private fun NebulaHome(
                 onOpenBrowser = { showMainMenu = false; selectedSection = "Browser" },
                 onOpenDiscovery = { showMainMenu = false; selectedSection = "Discovery" },
                 onOpenPlayer = { showMainMenu = false; selectedSection = "DivX" },
-                onDeletePlaylist = { playlist -> deletePlaylistId = playlist.id; showDeleteDialog = true }
+                onDeletePlaylist = { playlist -> deletePlaylistId = playlist.id; showDeleteDialog = true },
+                onImportEbooks = { showMainMenu = false; ebookPicker.launch(arrayOf("application/epub+zip", "application/pdf", "text/plain")) }
             )
         }
     }

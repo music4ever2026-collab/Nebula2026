@@ -52,7 +52,8 @@ fun NebulaMenuDialog(
     onOpenBrowser: () -> Unit,
     onOpenDiscovery: () -> Unit,
     onOpenPlayer: () -> Unit,
-    onDeletePlaylist: (TvPlaylist) -> Unit
+    onDeletePlaylist: (TvPlaylist) -> Unit,
+    onImportEbooks: () -> Unit
 ) {
     var page by remember { mutableStateOf("home") }
     val context = LocalContext.current
@@ -91,6 +92,10 @@ fun NebulaMenuDialog(
                 HorizontalDivider(color = MenuBlue.copy(alpha = 0.45f))
                 when (page) {
                     "settings" -> {
+                        Text(stringResource(R.string.reader_settings_title), color = MenuBlue, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.reader_settings_description), color = MenuMuted)
+                        MenuEntry(stringResource(R.string.reader_add_books), icon = "📚") { onImportEbooks() }
+                        HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
                         Text(stringResource(R.string.menu_m3u_title), color = MenuBlue, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.menu_m3u_description), color = MenuMuted)
                         MenuEntry(stringResource(R.string.menu_add_m3u_file), icon = "📂") { onImportFile() }
