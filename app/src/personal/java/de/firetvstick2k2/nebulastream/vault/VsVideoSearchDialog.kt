@@ -411,17 +411,17 @@ private object VsSearchEngine {
                 .replace("\\\"", "\"")
                 .replace("\\/", "/")
             val mediaBlock = Regex(
-                """(?is)["']?mediaDefinitions?["']?\\s*:\\s*\\[(.{0,40000}?)\\]"""
+                """(?is)["']?mediaDefinitions?["']?\s*:\s*\[(.{0,40000}?)\]"""
             ).find(normalizedPlayerHtml)?.groupValues?.get(1)
                 ?: throw IllegalStateException("$providerLabel-Playerdaten (mediaDefinitions) wurden nicht gefunden.")
 
-            val definitions = Regex("""(?is)\\{([^{}]{1,12000})\\}""")
+            val definitions = Regex("""(?is)\{([^{}]{1,12000})\}""")
                 .findAll(mediaBlock)
                 .mapNotNull { match ->
                     val item = match.groupValues[1]
-                    val format = Regex("""(?is)["']format["']\\s*:\\s*["']([^"']+)["']""")
+                    val format = Regex("""(?is)["']format["']\s*:\s*["']([^"']+)["']""")
                         .find(item)?.groupValues?.get(1)?.lowercase()
-                    val rawUrl = Regex("""(?is)["']videoUrl["']\\s*:\\s*["']((?:\\\\.|[^"'])+)["']""")
+                    val rawUrl = Regex("""(?is)["']videoUrl["']\s*:\s*["']((?:\\.|[^"'])+)["']""")
                         .find(item)?.groupValues?.get(1)
                     val stream = rawUrl?.let(::decodeJsString)?.let { absoluteUrl(pageUrl, it) }
                     if (format != null && !stream.isNullOrBlank() &&
