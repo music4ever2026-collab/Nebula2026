@@ -374,3 +374,16 @@ Aus dem erneuten Gerätetest wurden folgende Anforderungen umgesetzt bzw. zur Pr
 **Technischer Ansatz zur Prüfung:** EPUB-Inhalt in einer paginierten Layout-Engine darstellen (z.B. CSS columns mit exakt kontrollierter Spalten-/Seitenbreite und Scroll-/Offset-Steuerung oder eine geeignete EPUB-Rendering-Engine). Keine bloße nebeneinandergelegte WebView-Kopie. Seitenumbrüche, Bilder, Überschriften, Kapitelgrenzen und RTL-Inhalte prüfen. Android Immersive Sticky Mode für Status- und Navigationsleisten verwenden und Systemleisten bei Bedarf durch Nutzerinteraktion temporär einblenden.
 
 **Status:** Als neue Produktidee dokumentiert, noch nicht implementiert. Vor Umsetzung Renderer, Seitenzählung/Navigation, Vollbildverhalten und EPUB-Kompatibilität gezielt untersuchen. PDF-Doppelseitenmodus separat bewerten.
+
+
+### Präzisierung des Buchsatz-Ziels – Nutzerbestätigung (20.12.2026)
+
+- [x] Nutzer hat klargestellt: Die Hochformat-Seitenaufteilung darf und soll im Querformat vollständig neu berechnet werden.
+- [ ] Nicht die bisherige Hochformat-Seite links platzieren und rechts künstlich ergänzen.
+- [ ] EPUB-Text responsiv neu umbrechen und fortlaufend über linke und rechte Buchseite setzen.
+- [ ] Eine bisherige Hochformat-Seite darf je nach Inhalt, Schriftgröße und verfügbarem Platz auf zwei, vier oder mehr Querformat-Buchseiten verteilt werden.
+- [ ] Entscheidend ist ein durchgängiger, gut lesbarer Buchsatz und ein dauerhaftes Doppelseiten-Erlebnis – nicht die Beibehaltung der alten Seitenumbrüche.
+- [ ] Beide Seiten bilden stets eine zusammengehörige Doppelseite; Seitenzahlen/Fortschritt beziehen sich auf die neu berechnete Querformat-Paginierung.
+- [ ] Beim Ändern der Schrift- oder Anzeigeeinstellungen muss die Doppelseiten-Paginierung neu berechnet werden, ohne den Lesefortschritt unnötig zu verlieren.
+
+Diese Präzisierung ist verbindlicher Teil der noch nicht implementierten Reader-Spezifikation.
