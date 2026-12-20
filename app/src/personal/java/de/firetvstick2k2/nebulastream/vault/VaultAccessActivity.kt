@@ -506,7 +506,10 @@ class VaultAccessActivity : FragmentActivity() {
                                         detectTransformGestures { _, pan, zoom, _ ->
                                             if (zoom != 1f || imageScale > 1f) {
                                                 imageScale = (imageScale * zoom).coerceIn(1f, 5f)
-                                                imageOffset = if (imageScale > 1f) imageOffset + pan else Offset.Zero
+                                                imageOffset = if (imageScale > 1f) {
+                                                    val panBoost = 1.8f
+                                                    imageOffset + pan * panBoost
+                                                } else Offset.Zero
                                             } else {
                                                 swipeDistance += pan.x
                                                 if (swipeDistance < -100f && imageIndex >= 0 && imageIndex < imageFiles.lastIndex) {
