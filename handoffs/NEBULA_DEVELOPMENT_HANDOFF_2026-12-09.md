@@ -306,3 +306,20 @@ Der folgende Abschnitt stammt aus der vorherigen Übergabe vom 09.12.2026. Er bl
 - Sortierlogik korrigiert: interne Schlüssel sind sprachneutral `Name/Date/Size/Type`; zuvor passten `Date/Size/Type` nicht zu den deutschen Vergleichswerten in der Sortierlogik.
 - **Vault-Ziel:** Nach Abschluss des Lokalisierungs-Audits als nächstes größeres Feature beginnen. Anforderungen bleiben in `docs/PRIVATE_VAULT_HANDOFF.md`: versteckter Explorer-Einstieg nach sechsmaligem Tippen oben rechts, PIN/Kennwort und optional Biometrie, portabler verschlüsselter Container `nebula.nfault`, sichere Wiederherstellung und keine unverschlüsselten Caches/Thumbnails. Vor Implementierung Sicherheitsarchitektur und Containerformat prüfen; keine Eigenbau-Kryptografie.
 - Qualitätsvorbehalt: Chechenisch ist Best-Effort und benötigt Sprachprüfung; Arabisch/Persisch benötigen RTL-/Layoutprüfung. Diese Punkte bleiben offen.
+
+
+---
+
+## Reader-Praxistest und Korrekturen – 20.12.2026
+
+Aus dem Gerätetest des Nutzers wurden drei konkrete Punkte aufgenommen:
+
+- [x] EPUB-Fehlerursache eingegrenzt: Androids XML-Parser unterstützt die fest angeforderte Xerces-Funktion `disallow-doctype-decl` nicht auf allen Geräten; die bisherige ungeschützte `setFeature`-Anforderung brach das Öffnen des EPUB bereits vor dem Parsen ab.
+- [x] EPUB-XML-Verarbeitung angepasst: DOCTYPE-Deklarationen werden vor dem Parsen explizit abgewiesen; externe Entity-/DTD-Features und XInclude werden, soweit vom Parser unterstützt, deaktiviert. Nicht unterstützte optionale Parser-Flags blockieren gültige EPUB-Dateien nicht mehr.
+- [x] Bücherregal: Buchkarten erhalten feste Abmessungen statt ihre Breite abhängig von der Anzahl der Bücher über `weight(1f)` aufzuteilen.
+- [x] Untere Navigation: alle neun Einträge werden gleichmäßig über die verfügbare Breite verteilt; feste 54-dp-Spalten und horizontales Überlaufen entfallen.
+- [ ] Nutzer-Test auf dem Gerät: EPUBs öffnen und Kapitel lesen, Darstellung bei 1/2/5 Büchern prüfen, untere Navigationsabstände und Erreichbarkeit aller neun Bereiche kontrollieren.
+- [ ] Echte Cover-Vorderseiten aus EPUB-Metadaten ergänzen; PDF-Cover nur bei zuverlässig erkannter Vorderseite verwenden, sonst Titel-/Autor-Ersatzcover.
+- [ ] Regalposition beim Öffnen/Schließen eines Buchs erhalten und Regal-/Kapitelverhalten weiter prüfen.
+
+**Arbeitsregeln für diesen Block:** ausschließlich `development`; kein Build und keine GitHub Actions gestartet (Build-Minuten bleiben dem Nutzer vorbehalten). Package/Application ID, Lizenzsystem, TSL1, Licence Studio, Product Claim, Topf-Secret-Admin-Aktivierung und Ephemeriden-Engine bleiben unangetastet. Änderungen sind nicht als getestet oder gebaut zu deklarieren, bis der Nutzer den Build selbst ausführt.

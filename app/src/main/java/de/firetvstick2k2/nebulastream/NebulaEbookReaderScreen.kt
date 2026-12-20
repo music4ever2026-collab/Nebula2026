@@ -33,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.w3c.dom.Element
 import java.io.File
+import java.io.ByteArrayInputStream
 import java.util.zip.ZipInputStream
 import javax.xml.parsers.DocumentBuilderFactory
 
@@ -65,9 +66,9 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>) {
                         }
                     } else Row(Modifier.fillMaxWidth().padding(horizontal=5.dp).padding(bottom=13.dp),horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=Alignment.Bottom) {
                         shelfBooks.forEachIndexed { index,book ->
-                            Column(Modifier.weight(1f).height((82+(index%3)*9).dp).background(Brush.horizontalGradient(listOf(Color(0xFF24445A),Color(0xFF102536),Color(0xFF31566A))),RoundedCornerShape(topStart=3.dp,topEnd=3.dp)).clickable { openedBook = book }.padding(horizontal=3.dp,vertical=5.dp),verticalArrangement=Arrangement.SpaceBetween,horizontalAlignment=Alignment.CenterHorizontally) {
+                            Column(Modifier.width(62.dp).height(128.dp).background(Brush.horizontalGradient(listOf(Color(0xFF24445A),Color(0xFF102536),Color(0xFF31566A))),RoundedCornerShape(topStart=3.dp,topEnd=3.dp)).clickable { openedBook = book }.padding(horizontal=3.dp,vertical=6.dp),verticalArrangement=Arrangement.SpaceBetween,horizontalAlignment=Alignment.CenterHorizontally) {
                                 Text(book.format,color=Color(0xFFD7C5A5),fontSize=8.sp,fontWeight=FontWeight.Bold)
-                                Text(book.title,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.SemiBold,maxLines=4,textAlign=TextAlign.Center)
+                                Text(book.title,color=Color.White,fontSize=8.sp,fontWeight=FontWeight.SemiBold,maxLines=7,textAlign=TextAlign.Center)
                             }
                         }
                     }
@@ -106,6 +107,31 @@ private fun readerLabel(key: String): String {
         else -> 6
     }
     return values[index]
+}
+
+private fun parseSecureEpubXml(file: File): org.w3c.dom.Document {
+    val xmlBytes = file.readBytes()
+    // EPUB package XML must not need a DTD. Reject it explicitly so that
+    // parser implementations without the Xerces DOCTYPE feature stay safe.
+    val declarationScan = String(xmlBytes, Charsets.ISO_8859_1)
+    require(!Regex("<!DOCTYPE\\b", RegexOption.IGNORE_CASE).containsMatchIn(declarationScan)) {
+        "EPUB-XML mit DOCTYPE-Deklaration wird aus Sicherheitsgründen nicht unterstützt."
+    }
+
+    val factory = DocumentBuilderFactory.newInstance()
+    runCatching { factory.isXIncludeAware = false }
+    factory.isExpandEntityReferences = false
+    listOf(
+        "http://apache.org/xml/features/disallow-doctype-decl" to true,
+        "http://xml.org/sax/features/external-general-entities" to false,
+        "http://xml.org/sax/features/external-parameter-entities" to false,
+        "http://apache.org/xml/features/nonvalidating/load-external-dtd" to false
+    ).forEach { (feature, enabled) ->
+        // Android XML parsers differ: unsupported hardening flags must not
+        // prevent otherwise valid EPUBs from opening. DOCTYPE is rejected above.
+        runCatching { factory.setFeature(feature, enabled) }
+    }
+    return factory.newDocumentBuilder().parse(ByteArrayInputStream(xmlBytes))
 }
 
 private data class EpubChapter(val title: String, val html: String, val baseUrl: String)
@@ -198,9 +224,7 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
                     val opfPath = Regex("full-path=[\"']([^\"']+)[\"']").find(container)?.groupValues?.get(1)
                         ?: error("EPUB-Inhaltsverzeichnis fehlt.")
                     val opfFile = File(root, opfPath)
-                    val factory = DocumentBuilderFactory.newInstance()
-                    factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
-                    val opf = factory.newDocumentBuilder().parse(opfFile)
+                    val opf = parseSecureEpubXml(opfFile)
                     val manifest = mutableMapOf<String, String>()
                     val items = opf.getElementsByTagName("item")
                     for (i in 0 until items.length) {
