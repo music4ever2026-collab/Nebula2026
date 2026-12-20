@@ -205,11 +205,7 @@ fun NebulaMusicPlayerScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.player_title), color = PlayerBlue, fontSize = 11.sp,
-                    fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                Text(stringResource(R.string.player_mp3), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            }
+            Spacer(Modifier.weight(1f))
             OutlinedButton(
                 onClick = { showSkullBass = !showSkullBass },
                 modifier = Modifier.height(34.dp),
