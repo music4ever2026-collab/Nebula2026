@@ -14,7 +14,7 @@
 - Lizenzsystem, TSL1, Licence Studio, Product Claim, Topf-Secret-Admin-Aktivierung und Ephemeriden-Engine nicht verändern.
 - Vor jeder Codeänderung aktuellen Dateiinhalt und Blob-SHA abrufen.
 - Änderungen sinnvoll bündeln und dokumentieren.
-- **Keine Builds und keine GitHub Actions starten.** Der Nutzer führt Builds selbst aus.
+- **Build-/Actions-Regel nach Repository-Sichtbarkeit:** In öffentlichen Repositories dürfen konfigurierte GitHub Actions regulär durch Commits laufen. In privaten Repositories keine Builds/Actions starten, damit die knappen Build-Minuten gespart werden. Manuelle Workflow-Starts oder Reruns nur nach ausdrücklicher Freigabe.
 - Build-/Teststatus nur nach tatsächlicher Prüfung melden.
 
 ## Arbeitsblock A – bestätigte UI-Korrekturen
@@ -123,6 +123,13 @@ Status: Teilumsetzung auf development; siehe Häkchen und offene Punkte.
 - [ ] Noch offen: globale Kopfzeilenaktionen für Explorer/MP3/Bibliothek/DivX.
 - [ ] Noch offen: Browser-Webseiten-Clipping und privater Videoplayer im Querformat.
 - [ ] Noch offen: vollständige Sichtprüfung aller Module in beiden Orientierungen.
+
+## Buildfehler und Korrektur – Run #1299
+
+- [x] Fehlerursache im EPG identifiziert: `EpgSettingsScreen` verwendete `landscape`, obwohl die Variable in dieser Funktion nicht definiert ist.
+- [x] Korrektur: Sender-Schriftgröße dort wieder auf `17.sp` gesetzt; die separate Querformat-Logik in `EpgScreen` bleibt unverändert.
+- [x] Dokumentationsregel präzisiert: Actions in öffentlichen Repositories zulässig; private Repositories bleiben zum Sparen von Build-Minuten ohne Builds/Actions, sofern nicht ausdrücklich freigegeben.
+- [ ] Nutzer soll den automatisch gestarteten Run prüfen und das Ergebnis zurückmelden.
 
 ## Code-Commits dieser Runde
 

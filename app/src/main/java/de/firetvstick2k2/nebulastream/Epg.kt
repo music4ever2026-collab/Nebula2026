@@ -299,7 +299,7 @@ fun EpgSettingsScreen(onClose: () -> Unit) {
                     Checkbox(checked = checked, onCheckedChange = { value ->
                         selected = if (value) selected + channel.id else selected - channel.id
                     }, modifier = Modifier.size(36.dp))
-                    Text(channel.displayName, color = Color.White, fontSize = if (landscape) 15.sp else 17.sp, modifier = Modifier.weight(1f))
+                    Text(channel.displayName, color = Color.White, fontSize = 17.sp, modifier = Modifier.weight(1f))
                 }
             }
         }
