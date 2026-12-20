@@ -528,6 +528,8 @@ class VaultAccessActivity : FragmentActivity() {
                                 factory = { context ->
                                     PlayerView(context).apply {
                                         val playerView = this
+                                        var lastTouchX = 0f
+                                        var lastTouchY = 0f
                                         val scaleDetector = ScaleGestureDetector(
                                             context,
                                             object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -551,26 +553,40 @@ class VaultAccessActivity : FragmentActivity() {
                                         )
                                         setOnTouchListener { view, event ->
                                             scaleDetector.onTouchEvent(event)
-                                            when {
-                                                event.pointerCount >= 2 -> true
-                                                videoScale > 1f && event.actionMasked == MotionEvent.ACTION_MOVE -> {
-                                                    videoOffset = Offset(
-                                                        (videoOffset.x + event.x - event.getHistoricalX(0)).coerceIn(
-                                                            -(view.width * (videoScale - 1f)) / 2f,
-                                                            (view.width * (videoScale - 1f)) / 2f
-                                                        ),
-                                                        (videoOffset.y + event.y - event.getHistoricalY(0)).coerceIn(
-                                                            -(view.height * (videoScale - 1f)) / 2f,
-                                                            (view.height * (videoScale - 1f)) / 2f
-                                                        )
-                                                    )
-                                                    playerView.videoSurfaceView?.apply {
-                                                        translationX = videoOffset.x
-                                                        translationY = videoOffset.y
-                                                    }
-                                                    true
+                                            when (event.actionMasked) {
+                                                MotionEvent.ACTION_DOWN -> {
+                                                    lastTouchX = event.x
+                                                    lastTouchY = event.y
+                                                    false
                                                 }
-                                                else -> false
+                                                MotionEvent.ACTION_POINTER_DOWN -> true
+                                                MotionEvent.ACTION_MOVE -> {
+                                                    if (event.pointerCount >= 2) {
+                                                        true
+                                                    } else if (videoScale > 1f) {
+                                                        val dx = event.x - lastTouchX
+                                                        val dy = event.y - lastTouchY
+                                                        val maxX = (view.width * (videoScale - 1f)) / 2f
+                                                        val maxY = (view.height * (videoScale - 1f)) / 2f
+                                                        videoOffset = Offset(
+                                                            (videoOffset.x + dx).coerceIn(-maxX, maxX),
+                                                            (videoOffset.y + dy).coerceIn(-maxY, maxY)
+                                                        )
+                                                        playerView.videoSurfaceView?.apply {
+                                                            translationX = videoOffset.x
+                                                            translationY = videoOffset.y
+                                                        }
+                                                        lastTouchX = event.x
+                                                        lastTouchY = event.y
+                                                        true
+                                                    } else {
+                                                        lastTouchX = event.x
+                                                        lastTouchY = event.y
+                                                        false
+                                                    }
+                                                }
+                                                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> false
+                                                else -> event.pointerCount >= 2
                                             }
                                         }
                                         this.player = videoPlayer
