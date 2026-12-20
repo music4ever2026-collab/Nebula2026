@@ -49,11 +49,7 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>) {
         NebulaBookReadingScreen(book = openedBook!!, onBack = { openedBook = null })
         return
     }
-    Column(Modifier.fillMaxSize().background(Color(0xFF05070B)).padding(horizontal=12.dp, vertical=14.dp), verticalArrangement=Arrangement.spacedBy(18.dp)) {
-        Column(Modifier.fillMaxWidth().padding(top=4.dp,bottom=2.dp), horizontalAlignment=Alignment.CenterHorizontally) {
-            Text("NEBULA EBOOK",color=Color(0xFF69C9FF),fontSize=12.sp,fontWeight=FontWeight.Bold,letterSpacing=2.4.sp)
-            Text(androidx.compose.ui.res.stringResource(R.string.reader_bookshelf_title),color=Color.White,fontSize=25.sp,fontWeight=FontWeight.SemiBold)
-        }
+    Column(Modifier.fillMaxSize().background(Color(0xFF05070B)).padding(horizontal=12.dp, vertical=7.dp), verticalArrangement=Arrangement.spacedBy(7.dp)) {
         Column(Modifier.fillMaxWidth().weight(1f).background(ReaderShelfBack,RoundedCornerShape(5.dp)).padding(horizontal=7.dp,vertical=8.dp)) {
             repeat(3) { shelfIndex ->
                 val shelfBooks=books.drop(shelfIndex*5).take(5)
@@ -159,6 +155,7 @@ private fun readerSettingLabel(key: String): String {
 @Composable
 private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) {
     val context = LocalContext.current
+    val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     var readerError by remember(book.uri) { mutableStateOf<String?>(null) }
     val progressPrefs = remember(book.uri) { context.getSharedPreferences("nebula_reader_progress", android.content.Context.MODE_PRIVATE) }
     val progressKey = remember(book.uri) { "position_" + book.uri.hashCode().toUInt().toString(16) }
@@ -341,27 +338,32 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
                 }
             }
             book.format == "EPUB" && chapters.isNotEmpty() -> {
-                AndroidView(
-                    factory = { ctx -> WebView(ctx).apply {
-                        settings.javaScriptEnabled = false
-                        settings.allowFileAccess = true
-                        settings.allowContentAccess = false
-                        webViewClient = WebViewClient()
-                        setBackgroundColor(android.graphics.Color.rgb(250,247,239))
-                    } },
-                    update = { web ->
-                        val chapter = chapters[pageIndex.coerceIn(chapters.indices)]
-                        val (background, foreground) = when (readerSettings.theme) {
-                            "Dark" -> "#17191D" to "#E6E1D8"
-                            "Light" -> "#FFFFFF" to "#242424"
-                            else -> "#FAF7EF" to "#28231E"
-                        }
-                        val font = when (readerSettings.fontFamily) { "Sans" -> "sans-serif"; "Monospace" -> "monospace"; else -> "serif" }
-                        val css = "<style>html,body{font-family:$font;font-size:${readerSettings.fontSize}px;line-height:${readerSettings.lineSpacing};color:$foreground;background:$background;padding:${readerSettings.margin}%;} img{max-width:100%;height:auto;} h1,h2,h3{line-height:1.25}</style>"
-                        web.loadDataWithBaseURL(chapter.baseUrl, "<html><head><meta charset='utf-8'>$css</head><body>${chapter.html}</body></html>", "text/html", "UTF-8", null)
-                    },
-                    modifier=Modifier.weight(1f).fillMaxWidth()
-                )
+                key(isLandscape, book.uri) {
+                    AndroidView(
+                        factory = { ctx -> WebView(ctx).apply {
+                            settings.javaScriptEnabled = false
+                            settings.allowFileAccess = true
+                            settings.allowContentAccess = false
+                            settings.useWideViewPort = true
+                            settings.loadWithOverviewMode = true
+                            settings.defaultTextEncodingName = "UTF-8"
+                            webViewClient = WebViewClient()
+                            setBackgroundColor(android.graphics.Color.rgb(250,247,239))
+                        } },
+                        update = { web ->
+                            val chapter = chapters[pageIndex.coerceIn(chapters.indices)]
+                            val (background, foreground) = when (readerSettings.theme) {
+                                "Dark" -> "#17191D" to "#E6E1D8"
+                                "Light" -> "#FFFFFF" to "#242424"
+                                else -> "#FAF7EF" to "#28231E"
+                            }
+                            val font = when (readerSettings.fontFamily) { "Sans" -> "sans-serif"; "Monospace" -> "monospace"; else -> "serif" }
+                            val css = "<style>html,body{width:100%;box-sizing:border-box;font-family:$font;font-size:${readerSettings.fontSize}px;line-height:${readerSettings.lineSpacing};color:$foreground;background:$background;padding:${readerSettings.margin}%;overflow-wrap:break-word;} img{max-width:100%;height:auto;} h1,h2,h3{line-height:1.25}</style>"
+                            web.loadDataWithBaseURL(chapter.baseUrl, "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'>$css</head><body>${chapter.html}</body></html>", "text/html", "UTF-8", null)
+                        },
+                        modifier=Modifier.weight(1f).fillMaxWidth()
+                    )
+                }
                 Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.SpaceBetween) {
                     TextButton(onClick={ if(pageIndex>0) pageIndex-- }, enabled=pageIndex>0) { Text("‹ " + readerLabel("epub_previous")) }
                     Text("${pageIndex+1} / ${chapters.size}", color=Color.White)

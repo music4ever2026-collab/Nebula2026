@@ -696,19 +696,21 @@ private fun NebulaHome(
         ) {
             if (!divxFullscreenActive) Row(
                 Modifier.fillMaxWidth().background(NebulaPanel)
-                    .padding(horizontal = 18.dp, vertical = 13.dp),
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("☰", color = NeonBlue, fontSize = 27.sp,
-                    modifier = Modifier.clickable { showMainMenu = true }.padding(end = 16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("NEBULA", color = NeonBlue, fontSize = 15.sp,
-                        fontWeight = FontWeight.Black, letterSpacing = 5.sp)
-                    Text(selectedSection, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("☰", color = NeonBlue, fontSize = 23.sp,
+                    modifier = Modifier.clickable { showMainMenu = true }.padding(end = 11.dp))
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text("NEBULA", color = NeonBlue, fontSize = 14.sp,
+                        fontWeight = FontWeight.Black, letterSpacing = 3.sp, maxLines = 1)
+                    Spacer(Modifier.width(10.dp))
+                    Text(selectedSection, color = Color.White, fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold, maxLines = 1)
                 }
                 if (BuildConfig.PERSONAL_EDITION && selectedSection == "Explorer") {
                     Box(
-                        Modifier.size(56.dp).clickable {
+                        Modifier.size(40.dp).clickable {
                             vaultHeaderTapCount += 1
                             if (vaultHeaderTapCount >= 6) {
                                 vaultHeaderTapCount = 0
@@ -1009,11 +1011,13 @@ private fun NebulaHome(
                         .padding(horizontal = 3.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(1.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val navItemWidth = maxWidth / 8
+                        Row(
+                            Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(1.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                         listOf(
                             "TV" to "📺",
                             "Aktuell" to "📰",
@@ -1027,7 +1031,7 @@ private fun NebulaHome(
                         ).forEach { (label, glyph) ->
                             val selected = selectedSection == label
                             Column(
-                                Modifier.width(54.dp).fillMaxHeight()
+                                Modifier.width(navItemWidth).fillMaxHeight()
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(if (selected) Color(0xFF071A28) else Color.Transparent)
                                     .clickable {
@@ -1050,6 +1054,7 @@ private fun NebulaHome(
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
                                 )
                             }
+                        }
                         }
                     }
                 }

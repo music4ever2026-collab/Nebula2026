@@ -335,3 +335,21 @@ Aus dem Gerätetest des Nutzers wurden drei konkrete Punkte aufgenommen:
 - [x] Reader bleibt als zusätzlicher letzter Menüpunkt hinter Explorer erhalten; die bestehenden Menüpunktgrößen werden nicht verkleinert.
 - [ ] Nutzer prüft nach eigenem Build, dass die ursprünglichen Abstände/Größen wieder stimmen und Reader am Ende erreichbar ist.
 - Keine Builds oder GitHub Actions gestartet.
+
+
+---
+
+## NEBULA kompakte Kopfzeile, Navigation und Reader-Landscape – 20.12.2026
+
+Aus dem erneuten Gerätetest wurden folgende Anforderungen umgesetzt bzw. zur Prüfung aufgenommen:
+
+- [x] Globale Kopfzeile kompakt und einzeilig: `NEBULA` und der jeweilige Menüname stehen nebeneinander; vertikale Höhe, Hamburger-Symbol und Abstände reduziert.
+- [x] Versteckter Explorer-/Vault-Einstieg bleibt erhalten; die unsichtbare Trefferfläche wurde an die kompaktere Kopfzeile angepasst.
+- [x] Untere Navigation: acht Plätze entsprechen exakt der verfügbaren Breite; die ursprünglichen Bereiche TV, Aktuell, Radio, Browser, Discovery, DivX, MP3 und Explorer passen gemeinsam in die erste Ansicht. Reader bleibt als neunter Eintrag dahinter und wird durch horizontales Wischen sichtbar. Keine Komprimierung auf eine feste 54-dp-Breite.
+- [x] Reader-Bücherregal: dekorative Überschrift „NEBULA EBOOK / Bücherregal“ entfernt; Regal nutzt den frei gewordenen Platz. Außenabstände reduziert.
+- [x] EPUB-WebView: bei Wechsel zwischen Hoch- und Querformat wird die WebView gezielt neu erzeugt; Viewport-/Wide-Viewport-/Overview-Einstellungen ergänzt und HTML für variable Breiten robuster gemacht.
+- [ ] Gerätetest: alle Menüs auf einzeilige Kopfzeile und unveränderte Lesbarkeit prüfen.
+- [ ] Gerätetest: Navigation im Hochformat – acht Einträge bis Explorer sichtbar, Reader durch Wischen erreichbar.
+- [ ] Gerätetest: Bücherregal mit zusätzlicher Höhe/Regalreihen prüfen.
+- [ ] Gerätetest: EPUB im Querformat öffnen, drehen und Kapitel wechseln; tatsächliche Textdarstellung bestätigen.
+- Keine Builds oder GitHub Actions gestartet. Änderungen nur auf `development`; geschützte Lizenz-/Produkt-/Ephemeridenbereiche unberührt.
