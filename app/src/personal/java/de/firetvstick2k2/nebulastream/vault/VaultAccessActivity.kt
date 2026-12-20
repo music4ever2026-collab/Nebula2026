@@ -23,6 +23,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import android.content.res.Configuration
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.ui.graphics.graphicsLayer
@@ -46,6 +47,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -445,6 +450,27 @@ class VaultAccessActivity : FragmentActivity() {
                 },
                 properties = DialogProperties(usePlatformDefaultWidth = !isMediaFullscreen)
             ) {
+                val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+                DisposableEffect(dialogWindow, isMediaFullscreen) {
+                    if (dialogWindow != null) {
+                        val insetsController = WindowInsetsControllerCompat(dialogWindow, dialogWindow.decorView)
+                        WindowCompat.setDecorFitsSystemWindows(dialogWindow, !isMediaFullscreen)
+                        if (isMediaFullscreen) {
+                            insetsController.systemBarsBehavior =
+                                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                            insetsController.hide(WindowInsetsCompat.Type.systemBars())
+                        } else {
+                            insetsController.show(WindowInsetsCompat.Type.systemBars())
+                        }
+                    }
+                    onDispose {
+                        if (dialogWindow != null) {
+                            WindowInsetsControllerCompat(dialogWindow, dialogWindow.decorView)
+                                .show(WindowInsetsCompat.Type.systemBars())
+                            WindowCompat.setDecorFitsSystemWindows(dialogWindow, true)
+                        }
+                    }
+                }
                 Surface(
                     color = PrivatePanel,
                     shape = if (isMediaFullscreen) RoundedCornerShape(0.dp) else RoundedCornerShape(18.dp),
@@ -555,11 +581,11 @@ class VaultAccessActivity : FragmentActivity() {
                                 Modifier.fillMaxWidth().background(Color(0xE6101722)).padding(horizontal = 8.dp, vertical = 3.dp),
                                 verticalArrangement = Arrangement.spacedBy(1.dp)
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Text(file.name, color = PrivateBlue, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f))
-                                    TextButton(onClick = { videoFullscreen = !videoFullscreen }) {
-                                        Text(if (videoFullscreen) "Fenster" else "⛶ Vollbild", color = PrivateBlue)
-                                    }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     TextButton(onClick = {
                                         previewFile = null
                                         videoPlayer?.release()
