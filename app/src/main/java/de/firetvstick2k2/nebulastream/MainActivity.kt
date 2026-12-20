@@ -1010,7 +1010,7 @@ private fun NebulaHome(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(
-                        Modifier.fillMaxWidth(),
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(1.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -1027,7 +1027,7 @@ private fun NebulaHome(
                         ).forEach { (label, glyph) ->
                             val selected = selectedSection == label
                             Column(
-                                Modifier.weight(1f).fillMaxHeight()
+                                Modifier.width(54.dp).fillMaxHeight()
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(if (selected) Color(0xFF071A28) else Color.Transparent)
                                     .clickable {

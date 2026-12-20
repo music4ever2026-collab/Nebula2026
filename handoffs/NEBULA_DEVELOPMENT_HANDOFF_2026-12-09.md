@@ -323,3 +323,15 @@ Aus dem Gerätetest des Nutzers wurden drei konkrete Punkte aufgenommen:
 - [ ] Regalposition beim Öffnen/Schließen eines Buchs erhalten und Regal-/Kapitelverhalten weiter prüfen.
 
 **Arbeitsregeln für diesen Block:** ausschließlich `development`; kein Build und keine GitHub Actions gestartet (Build-Minuten bleiben dem Nutzer vorbehalten). Package/Application ID, Lizenzsystem, TSL1, Licence Studio, Product Claim, Topf-Secret-Admin-Aktivierung und Ephemeriden-Engine bleiben unangetastet. Änderungen sind nicht als getestet oder gebaut zu deklarieren, bis der Nutzer den Build selbst ausführt.
+
+
+---
+
+## Navigationsleiste – Wiederherstellung des bisherigen Maßrasters (20.12.2026)
+
+- [x] Nutzer bestätigte: Das Layout vor dem Hinzufügen des Reader-Menüpunkts war optisch und von den Abständen her bereits optimal.
+- [x] Die zwischenzeitliche gleichmäßige `weight(1f)`-Verteilung wurde zurückgenommen.
+- [x] Ursprüngliches Maßraster wiederhergestellt: feste Breite von 54 dp je Menüpunkt, bisherige Höhe (43 dp), bisherige Innenabstände und horizontales Scrollverhalten.
+- [x] Reader bleibt als zusätzlicher letzter Menüpunkt hinter Explorer erhalten; die bestehenden Menüpunktgrößen werden nicht verkleinert.
+- [ ] Nutzer prüft nach eigenem Build, dass die ursprünglichen Abstände/Größen wieder stimmen und Reader am Ende erreichbar ist.
+- Keine Builds oder GitHub Actions gestartet.
