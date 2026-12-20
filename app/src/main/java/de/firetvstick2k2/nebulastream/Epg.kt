@@ -299,7 +299,7 @@ fun EpgSettingsScreen(onClose: () -> Unit) {
                     Checkbox(checked = checked, onCheckedChange = { value ->
                         selected = if (value) selected + channel.id else selected - channel.id
                     }, modifier = Modifier.size(36.dp))
-                    Text(channel.displayName, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    Text(channel.displayName, color = Color.White, fontSize = if (landscape) 15.sp else 17.sp, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -384,16 +384,6 @@ fun EpgScreen(onClose: () -> Unit, onChooseLogo: (TvChannel) -> Unit = {}) {
     Column(Modifier.fillMaxSize().background(EpgBlack).padding(
         horizontal = if (landscape) 8.dp else 10.dp, vertical = 5.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.epg_title), color = EpgBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                Text(stringResource(R.string.epg_subtitle), color = Color.White,
-                    fontSize = if (landscape) 15.sp else 18.sp, fontWeight = FontWeight.Bold)
-            }
-            TextButton(onClick = onClose, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
-                Text(stringResource(R.string.action_close), color = EpgBlueSoft, fontSize = 11.sp)
-            }
-        }
         if (channels.isEmpty() || programmes.value.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.epg_empty),
@@ -418,13 +408,13 @@ fun EpgScreen(onClose: () -> Unit, onChooseLogo: (TvChannel) -> Unit = {}) {
                     val channel = names.value[id]
                     val list = programmes.value.filter { it.channelId == id && it.stopMillis > windowStart && it.startMillis < windowEnd }
                         .sortedBy { it.startMillis }
-                    Row(Modifier.fillMaxWidth().height(if (landscape) 46.dp else 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().height(if (landscape) 58.dp else 68.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.width(68.dp).padding(end = 4.dp), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center) {
                             if (channel != null) {
                                 TvChannelLogo(
                                     channel = TvChannel(name = channel.displayName, streamUrl = "", tvgId = channel.id),
-                                    size = 36.dp,
+                                    size = if (landscape) 40.dp else 46.dp,
                                     onClick = { onChooseLogo(TvChannel(name = channel.displayName, streamUrl = "", tvgId = channel.id)) }
                                 )
                             } else {
@@ -450,7 +440,7 @@ fun EpgScreen(onClose: () -> Unit, onChooseLogo: (TvChannel) -> Unit = {}) {
                                             shape = RoundedCornerShape(5.dp)) {
                                             Box(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 2.dp),
                                                 contentAlignment = Alignment.CenterStart) {
-                                                Text(p.title, color = Color.White, fontSize = 10.sp,
+                                                Text(p.title, color = Color.White, fontSize = if (landscape) 12.sp else 14.sp,
                                                     maxLines = 2, fontWeight = FontWeight.Medium)
                                             }
                                         }
