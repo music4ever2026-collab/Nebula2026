@@ -277,8 +277,8 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Spacer(Modifier.height(24.dp))
-                Text("NEBULA", color = BrowserBlue, style = MaterialTheme.typography.headlineMedium)
-                Text("Was möchtest du finden?", color = BrowserMuted, style = MaterialTheme.typography.bodyMedium)
+                Text("Startseite", color = BrowserBlue, style = MaterialTheme.typography.headlineMedium)
+                
                 OutlinedTextField(
                     value = homeSearch,
                     onValueChange = { homeSearch = it },
