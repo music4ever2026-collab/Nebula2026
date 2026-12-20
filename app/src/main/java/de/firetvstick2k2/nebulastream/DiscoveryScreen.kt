@@ -282,13 +282,6 @@ internal fun NebulaDiscoveryScreen(
 
     Surface(Modifier.fillMaxSize(), color = Color.Black) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.discovery_title), color = DiscoveryBlue, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                    Text(stringResource(R.string.discovery_subtitle), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                }
-                TextButton(onClick = onClose) { Text(stringResource(R.string.action_close), color = DiscoveryBlue) }
-            }
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
