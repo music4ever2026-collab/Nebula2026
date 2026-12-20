@@ -106,7 +106,7 @@ private fun readerLabel(key: String): String {
     return values[index]
 }
 
-private data class EpubChapter(val title: String, val html: String)
+private data class EpubChapter(val title: String, val html: String, val baseUrl: String)
 
 @Composable
 private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) {
@@ -143,6 +143,7 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
                     val renderer = PdfRenderer(descriptor)
                     pdfDescriptor = descriptor
                     pdfRenderer = renderer
+                    pageIndex = pageIndex.coerceIn(0, (renderer.pageCount - 1).coerceAtLeast(0))
                 } else if (book.format == "EPUB") {
                     val root = File(context.cacheDir, "epub_" + book.uri.hashCode().toUInt().toString(16))
                     root.deleteRecursively()
@@ -185,11 +186,12 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
                         if (!chapterFile.isFile) continue
                         val raw = chapterFile.readText()
                         val title = Regex("<title[^>]*>(.*?)</title>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)).find(raw)?.groupValues?.get(1)?.replace(Regex("<[^>]+>"), "")?.trim().orEmpty().ifBlank { "Kapitel ${i+1}" }
-                        loaded += EpubChapter(title, raw)
+                        loaded += EpubChapter(title, raw, chapterFile.parentFile?.toURI()?.toString().orEmpty())
                     }
                     require(loaded.isNotEmpty()) { "Das EPUB enthält keine lesbaren Kapitel." }
                     epubDirectory = opfFile.parentFile
                     chapters = loaded
+                    pageIndex = pageIndex.coerceIn(0, loaded.lastIndex)
                 } else error("Dieses Format wird im Reader nicht unterstützt.")
             } catch (e: Exception) {
                 readerError = e.message ?: readerLabel("open_error")
@@ -255,7 +257,7 @@ private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) 
                     update = { web ->
                         val chapter = chapters[pageIndex.coerceIn(chapters.indices)]
                         val css = "<style>body{font-family:serif;font-size:19px;line-height:1.65;color:#28231e;background:#faf7ef;padding:7%;} img{max-width:100%;height:auto;} h1,h2,h3{line-height:1.25}</style>"
-                        web.loadDataWithBaseURL(epubDirectory?.toURI()?.toString(), "<html><head><meta charset='utf-8'>$css</head><body>${chapter.html}</body></html>", "text/html", "UTF-8", null)
+                        web.loadDataWithBaseURL(chapter.baseUrl, "<html><head><meta charset='utf-8'>$css</head><body>${chapter.html}</body></html>", "text/html", "UTF-8", null)
                     },
                     modifier=Modifier.weight(1f).fillMaxWidth()
                 )
