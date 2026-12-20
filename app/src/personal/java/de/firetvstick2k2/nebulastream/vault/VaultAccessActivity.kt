@@ -4,6 +4,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.media.AudioManager
 import android.media.MediaMetadataRetriever
 import android.graphics.Bitmap
@@ -522,21 +524,55 @@ class VaultAccessActivity : FragmentActivity() {
                             )
                         } else if (isVideoPreview) {
                             AndroidView(
-                                modifier = Modifier.weight(1f).fillMaxWidth()
-                                    .graphicsLayer {
-                                        scaleX = videoScale
-                                        scaleY = videoScale
-                                        translationX = videoOffset.x
-                                        translationY = videoOffset.y
-                                    }
-                                    .pointerInput(file.absolutePath) {
-                                        detectTransformGestures { _, pan, zoom, _ ->
-                                            videoScale = (videoScale * zoom).coerceIn(1f, 4f)
-                                            videoOffset = if (videoScale > 1f) videoOffset + pan else Offset.Zero
-                                        }
-                                    },
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
                                 factory = { context ->
                                     PlayerView(context).apply {
+                                        val playerView = this
+                                        val scaleDetector = ScaleGestureDetector(
+                                            context,
+                                            object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                                                override fun onScale(detector: ScaleGestureDetector): Boolean {
+                                                    videoScale = (videoScale * detector.scaleFactor).coerceIn(1f, 4f)
+                                                    val maxX = (playerView.width * (videoScale - 1f)) / 2f
+                                                    val maxY = (playerView.height * (videoScale - 1f)) / 2f
+                                                    videoOffset = Offset(
+                                                        videoOffset.x.coerceIn(-maxX, maxX),
+                                                        videoOffset.y.coerceIn(-maxY, maxY)
+                                                    )
+                                                    playerView.videoSurfaceView?.apply {
+                                                        scaleX = videoScale
+                                                        scaleY = videoScale
+                                                        translationX = videoOffset.x
+                                                        translationY = videoOffset.y
+                                                    }
+                                                    return true
+                                                }
+                                            }
+                                        )
+                                        setOnTouchListener { view, event ->
+                                            scaleDetector.onTouchEvent(event)
+                                            when {
+                                                event.pointerCount >= 2 -> true
+                                                videoScale > 1f && event.actionMasked == MotionEvent.ACTION_MOVE -> {
+                                                    videoOffset = Offset(
+                                                        (videoOffset.x + event.x - event.getHistoricalX(0)).coerceIn(
+                                                            -(view.width * (videoScale - 1f)) / 2f,
+                                                            (view.width * (videoScale - 1f)) / 2f
+                                                        ),
+                                                        (videoOffset.y + event.y - event.getHistoricalY(0)).coerceIn(
+                                                            -(view.height * (videoScale - 1f)) / 2f,
+                                                            (view.height * (videoScale - 1f)) / 2f
+                                                        )
+                                                    )
+                                                    playerView.videoSurfaceView?.apply {
+                                                        translationX = videoOffset.x
+                                                        translationY = videoOffset.y
+                                                    }
+                                                    true
+                                                }
+                                                else -> false
+                                            }
+                                        }
                                         this.player = videoPlayer
                                         useController = true
                                         resizeMode = if (videoFullscreen) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else videoResizeMode
@@ -565,6 +601,12 @@ class VaultAccessActivity : FragmentActivity() {
                                 },
                                 update = {
                                     it.player = videoPlayer
+                                    it.videoSurfaceView?.apply {
+                                        scaleX = videoScale
+                                        scaleY = videoScale
+                                        translationX = videoOffset.x
+                                        translationY = videoOffset.y
+                                    }
                                     it.resizeMode = if (videoFullscreen) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else videoResizeMode
                                     it.setControllerShowTimeoutMs(3_000)
                                     it.setControllerHideOnTouch(true)
