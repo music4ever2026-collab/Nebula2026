@@ -513,7 +513,7 @@ class VaultAccessActivity : FragmentActivity() {
                                     PlayerView(context).apply {
                                         this.player = videoPlayer
                                         useController = true
-                                        resizeMode = videoResizeMode
+                                        resizeMode = if (videoFullscreen) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else videoResizeMode
                                         setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                                         setControllerShowTimeoutMs(3_000)
                                         setControllerHideOnTouch(true)
@@ -539,7 +539,7 @@ class VaultAccessActivity : FragmentActivity() {
                                 },
                                 update = {
                                     it.player = videoPlayer
-                                    it.resizeMode = videoResizeMode
+                                    it.resizeMode = if (videoFullscreen) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else videoResizeMode
                                     it.setControllerShowTimeoutMs(3_000)
                                     it.setControllerHideOnTouch(true)
                                     it.setControllerAutoShow(true)
