@@ -959,6 +959,9 @@ private fun NebulaHome(
                 "Explorer" -> Box(Modifier.weight(1f).fillMaxWidth()) {
                     NebulaExplorerScreen()
                 }
+                "Reader" -> Box(Modifier.weight(1f).fillMaxSize()) {
+                    NebulaEbookReaderScreen()
+                }
                 "MP3" -> Box(Modifier.weight(1f).fillMaxSize()) {
                     var showMusicEqualizer by remember { mutableStateOf(false) }
                     var showMusicLibrary by remember { mutableStateOf(false) }
@@ -982,7 +985,7 @@ private fun NebulaHome(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(
-                        Modifier.fillMaxWidth(),
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(1.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -994,11 +997,12 @@ private fun NebulaHome(
                             "Discovery" to "✨",
                             "DivX" to "🎬",
                             "MP3" to "🎵",
-                            "Explorer" to "📁"
+                            "Explorer" to "📁",
+                            "Reader" to "📚"
                         ).forEach { (label, glyph) ->
                             val selected = selectedSection == label
                             Column(
-                                Modifier.weight(1f).fillMaxHeight()
+                                Modifier.width(54.dp).fillMaxHeight()
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(if (selected) Color(0xFF071A28) else Color.Transparent)
                                     .clickable {
