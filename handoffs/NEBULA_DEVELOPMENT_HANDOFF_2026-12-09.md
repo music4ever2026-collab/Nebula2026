@@ -353,3 +353,24 @@ Aus dem erneuten Gerätetest wurden folgende Anforderungen umgesetzt bzw. zur Pr
 - [ ] Gerätetest: Bücherregal mit zusätzlicher Höhe/Regalreihen prüfen.
 - [ ] Gerätetest: EPUB im Querformat öffnen, drehen und Kapitel wechseln; tatsächliche Textdarstellung bestätigen.
 - Keine Builds oder GitHub Actions gestartet. Änderungen nur auf `development`; geschützte Lizenz-/Produkt-/Ephemeridenbereiche unberührt.
+
+
+---
+
+## Neue Reader-Idee: immersiver Doppelseitenmodus im Querformat – 20.12.2026
+
+**Idee und Zielbild (vom Nutzer vorgeschlagen):** Wird das Gerät ins Querformat gedreht, soll der EPUB-Reader wie ein aufgeschlagenes Buch erscheinen. Die linke und rechte Bildschirmhälfte zeigen zwei aufeinanderfolgende Buchseiten. Der Inhalt wird abhängig von verfügbarem Platz, Schriftgröße, Zeilenabstand und Rändern automatisch paginiert.
+
+**Darstellung und Bedienung:**
+- [ ] Querformat: echter Doppelseitenmodus mit linker und rechter Seite.
+- [ ] Textfluss über beide Seiten; keine zwei unabhängigen WebViews mit dupliziertem oder abgeschnittenem Inhalt.
+- [ ] Seitenwechsel jeweils um einen Doppelseiten-Satz; Wischen und/oder Tippen zum Blättern.
+- [ ] Immersiver Vollbildmodus: NEBULA-Kopfleiste, untere App-Navigation, Android-Statusleiste und System-Navigationsleiste ausblenden.
+- [ ] Optionales Tippen blendet eine minimale Steuerung vorübergehend ein; erneutes Tippen blendet sie aus.
+- [ ] Hochformat bleibt beim bestehenden einseitigen Lesemodus.
+- [ ] Einstellungen wie Schriftgröße, Schriftfamilie, Zeilenabstand und Seitenränder müssen auch im Doppelseitenmodus berücksichtigt werden.
+- [ ] EPUB-Lesefortschritt und Kapitelwechsel müssen über die neue Paginierung hinweg korrekt gespeichert/wiederhergestellt werden.
+
+**Technischer Ansatz zur Prüfung:** EPUB-Inhalt in einer paginierten Layout-Engine darstellen (z.B. CSS columns mit exakt kontrollierter Spalten-/Seitenbreite und Scroll-/Offset-Steuerung oder eine geeignete EPUB-Rendering-Engine). Keine bloße nebeneinandergelegte WebView-Kopie. Seitenumbrüche, Bilder, Überschriften, Kapitelgrenzen und RTL-Inhalte prüfen. Android Immersive Sticky Mode für Status- und Navigationsleisten verwenden und Systemleisten bei Bedarf durch Nutzerinteraktion temporär einblenden.
+
+**Status:** Als neue Produktidee dokumentiert, noch nicht implementiert. Vor Umsetzung Renderer, Seitenzählung/Navigation, Vollbildverhalten und EPUB-Kompatibilität gezielt untersuchen. PDF-Doppelseitenmodus separat bewerten.
