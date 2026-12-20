@@ -1,18 +1,38 @@
 package de.firetvstick2k2.nebulastream
 
+import android.graphics.Bitmap
+import android.graphics.pdf.PdfRenderer
+import android.net.Uri
+import android.view.ViewGroup
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.ImageView
+import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.w3c.dom.Element
+import java.io.File
+import java.util.zip.ZipInputStream
+import javax.xml.parsers.DocumentBuilderFactory
 
 private val ReaderWoodDark = Color(0xFF4A2818)
 private val ReaderWood = Color(0xFF8A512C)
@@ -21,6 +41,11 @@ private val ReaderShelfBack = Color(0xFF17110E)
 
 @Composable
 fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>) {
+    var openedBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
+    if (openedBook != null) {
+        NebulaBookReadingScreen(book = openedBook!!, onBack = { openedBook = null })
+        return
+    }
     Column(Modifier.fillMaxSize().background(Color(0xFF05070B)).padding(horizontal=12.dp, vertical=14.dp), verticalArrangement=Arrangement.spacedBy(18.dp)) {
         Column(Modifier.fillMaxWidth().padding(top=4.dp,bottom=2.dp), horizontalAlignment=Alignment.CenterHorizontally) {
             Text("NEBULA EBOOK",color=Color(0xFF69C9FF),fontSize=12.sp,fontWeight=FontWeight.Bold,letterSpacing=2.4.sp)
@@ -38,7 +63,7 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>) {
                         }
                     } else Row(Modifier.fillMaxWidth().padding(horizontal=5.dp).padding(bottom=13.dp),horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=Alignment.Bottom) {
                         shelfBooks.forEachIndexed { index,book ->
-                            Column(Modifier.weight(1f).height((82+(index%3)*9).dp).background(Brush.horizontalGradient(listOf(Color(0xFF24445A),Color(0xFF102536),Color(0xFF31566A))),RoundedCornerShape(topStart=3.dp,topEnd=3.dp)).padding(horizontal=3.dp,vertical=5.dp),verticalArrangement=Arrangement.SpaceBetween,horizontalAlignment=Alignment.CenterHorizontally) {
+                            Column(Modifier.weight(1f).height((82+(index%3)*9).dp).background(Brush.horizontalGradient(listOf(Color(0xFF24445A),Color(0xFF102536),Color(0xFF31566A))),RoundedCornerShape(topStart=3.dp,topEnd=3.dp)).clickable { openedBook = book }.padding(horizontal=3.dp,vertical=5.dp),verticalArrangement=Arrangement.SpaceBetween,horizontalAlignment=Alignment.CenterHorizontally) {
                                 Text(book.format,color=Color(0xFFD7C5A5),fontSize=8.sp,fontWeight=FontWeight.Bold)
                                 Text(book.title,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.SemiBold,maxLines=4,textAlign=TextAlign.Center)
                             }
@@ -49,5 +74,162 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>) {
             }
         }
         Text(androidx.compose.ui.res.stringResource(R.string.reader_book_count,books.size),Modifier.fillMaxWidth(),color=Color(0xFF718092),fontSize=11.sp,textAlign=TextAlign.Center)
+    }
+}
+
+private data class EpubChapter(val title: String, val html: String)
+
+@Composable
+private fun NebulaBookReadingScreen(book: EbookLibraryItem, onBack: () -> Unit) {
+    val context = LocalContext.current
+    var readerError by remember(book.uri) { mutableStateOf<String?>(null) }
+    var pageIndex by remember(book.uri) { mutableIntStateOf(0) }
+    var pdfRenderer by remember(book.uri) { mutableStateOf<PdfRenderer?>(null) }
+    var pdfDescriptor by remember(book.uri) { mutableStateOf<ParcelFileDescriptor?>(null) }
+    var pdfBitmap by remember(book.uri) { mutableStateOf<Bitmap?>(null) }
+    var chapters by remember(book.uri) { mutableStateOf<List<EpubChapter>>(emptyList()) }
+    var epubDirectory by remember(book.uri) { mutableStateOf<File?>(null) }
+    var loading by remember(book.uri) { mutableStateOf(true) }
+    var pdfScale by remember(book.uri) { mutableFloatStateOf(1f) }
+    val pdfTransform = rememberTransformableState { zoom, _, _ -> pdfScale = (pdfScale * zoom).coerceIn(1f, 4f) }
+
+    DisposableEffect(book.uri) {
+        onDispose {
+            runCatching { pdfRenderer?.close() }
+            runCatching { pdfDescriptor?.close() }
+            runCatching { pdfBitmap?.recycle() }
+        }
+    }
+
+    LaunchedEffect(book.uri) {
+        loading = true
+        readerError = null
+        withContext(Dispatchers.IO) {
+            try {
+                if (book.format == "PDF") {
+                    val descriptor = context.contentResolver.openFileDescriptor(Uri.parse(book.uri), "r")
+                        ?: error("PDF-Datei kann nicht geöffnet werden.")
+                    val renderer = PdfRenderer(descriptor)
+                    pdfDescriptor = descriptor
+                    pdfRenderer = renderer
+                } else if (book.format == "EPUB") {
+                    val root = File(context.cacheDir, "epub_" + book.uri.hashCode().toUInt().toString(16))
+                    root.deleteRecursively()
+                    root.mkdirs()
+                    context.contentResolver.openInputStream(Uri.parse(book.uri)).use { input ->
+                        requireNotNull(input) { "EPUB-Datei kann nicht gelesen werden." }
+                        ZipInputStream(input).use { zip ->
+                            while (true) {
+                                val entry = zip.nextEntry ?: break
+                                val target = File(root, entry.name).canonicalFile
+                                require(target.path.startsWith(root.canonicalPath + File.separator) || target == root) { "Ungültiger EPUB-Pfad." }
+                                if (entry.isDirectory) target.mkdirs() else {
+                                    target.parentFile?.mkdirs()
+                                    target.outputStream().use { output -> zip.copyTo(output) }
+                                }
+                                zip.closeEntry()
+                            }
+                        }
+                    }
+                    val container = File(root, "META-INF/container.xml").readText()
+                    val opfPath = Regex("full-path=[\"']([^\"']+)[\"']").find(container)?.groupValues?.get(1)
+                        ?: error("EPUB-Inhaltsverzeichnis fehlt.")
+                    val opfFile = File(root, opfPath)
+                    val factory = DocumentBuilderFactory.newInstance()
+                    factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+                    val opf = factory.newDocumentBuilder().parse(opfFile)
+                    val manifest = mutableMapOf<String, String>()
+                    val items = opf.getElementsByTagName("item")
+                    for (i in 0 until items.length) {
+                        val item = items.item(i) as Element
+                        manifest[item.getAttribute("id")] = item.getAttribute("href")
+                    }
+                    val spine = opf.getElementsByTagName("itemref")
+                    val loaded = mutableListOf<EpubChapter>()
+                    for (i in 0 until spine.length) {
+                        val ref = spine.item(i) as Element
+                        val href = manifest[ref.getAttribute("idref")] ?: continue
+                        val chapterFile = File(opfFile.parentFile, href).canonicalFile
+                        if (!chapterFile.path.startsWith(root.canonicalPath + File.separator)) continue
+                        if (!chapterFile.isFile) continue
+                        val raw = chapterFile.readText()
+                        val title = Regex("<title[^>]*>(.*?)</title>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)).find(raw)?.groupValues?.get(1)?.replace(Regex("<[^>]+>"), "")?.trim().orEmpty().ifBlank { "Kapitel ${i+1}" }
+                        loaded += EpubChapter(title, raw)
+                    }
+                    require(loaded.isNotEmpty()) { "Das EPUB enthält keine lesbaren Kapitel." }
+                    epubDirectory = opfFile.parentFile
+                    chapters = loaded
+                } else error("Dieses Format wird im Reader nicht unterstützt.")
+            } catch (e: Exception) {
+                readerError = e.message ?: "Buch konnte nicht geöffnet werden."
+            }
+        }
+        loading = false
+    }
+
+    LaunchedEffect(pdfRenderer, pageIndex) {
+        val renderer = pdfRenderer ?: return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val page = renderer.openPage(pageIndex)
+                val width = (page.width * 2).coerceAtLeast(1)
+                val height = (page.height * 2).coerceAtLeast(1)
+                val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                bitmap.eraseColor(android.graphics.Color.WHITE)
+                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                page.close()
+                val old = pdfBitmap
+                pdfBitmap = bitmap
+                if (old !== bitmap) old?.recycle()
+            }.onFailure { readerError = it.message ?: "PDF-Seite konnte nicht dargestellt werden." }
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(Color(0xFF080B12))) {
+        Row(Modifier.fillMaxWidth().background(Color(0xFF101722)).padding(horizontal=12.dp, vertical=10.dp), verticalAlignment=Alignment.CenterVertically) {
+            Text("‹", Modifier.clickable(onClick=onBack).padding(end=14.dp), color=Color(0xFF69C9FF), fontSize=30.sp)
+            Column(Modifier.weight(1f)) {
+                Text(book.title, color=Color.White, fontWeight=FontWeight.SemiBold, maxLines=1)
+                Text(book.format, color=Color(0xFF69C9FF), fontSize=11.sp)
+            }
+        }
+        when {
+            loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment=Alignment.Center) { CircularProgressIndicator(color=Color(0xFF69C9FF)) }
+            readerError != null -> Box(Modifier.weight(1f).fillMaxWidth().padding(24.dp), contentAlignment=Alignment.Center) { Text(readerError!!, color=Color(0xFFFFB4AB), textAlign=TextAlign.Center) }
+            book.format == "PDF" -> {
+                Box(Modifier.weight(1f).fillMaxWidth().padding(8.dp).background(Color.White), contentAlignment=Alignment.Center) {
+                    val bitmap = pdfBitmap
+                    if (bitmap != null) AndroidView(factory = { ImageView(it).apply { scaleType = ImageView.ScaleType.FIT_CENTER; adjustViewBounds = true } }, update = { it.setImageBitmap(bitmap); it.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT) }, modifier=Modifier.fillMaxSize().graphicsLayer(scaleX=pdfScale, scaleY=pdfScale).transformable(pdfTransform))
+                }
+                val count = pdfRenderer?.pageCount ?: 0
+                Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.SpaceBetween) {
+                    TextButton(onClick={ if(pageIndex>0) pageIndex-- }, enabled=pageIndex>0) { Text("‹ Zurück") }
+                    Text("${pageIndex+1} / $count", color=Color.White)
+                    TextButton(onClick={ if(pageIndex<count-1) pageIndex++ }, enabled=pageIndex<count-1) { Text("Weiter ›") }
+                }
+            }
+            book.format == "EPUB" && chapters.isNotEmpty() -> {
+                AndroidView(
+                    factory = { ctx -> WebView(ctx).apply {
+                        settings.javaScriptEnabled = false
+                        settings.allowFileAccess = true
+                        settings.allowContentAccess = false
+                        webViewClient = WebViewClient()
+                        setBackgroundColor(android.graphics.Color.rgb(250,247,239))
+                    } },
+                    update = { web ->
+                        val chapter = chapters[pageIndex.coerceIn(chapters.indices)]
+                        val css = "<style>body{font-family:serif;font-size:19px;line-height:1.65;color:#28231e;background:#faf7ef;padding:7%;} img{max-width:100%;height:auto;} h1,h2,h3{line-height:1.25}</style>"
+                        web.loadDataWithBaseURL(epubDirectory?.toURI()?.toString(), "<html><head><meta charset='utf-8'>$css</head><body>${chapter.html}</body></html>", "text/html", "UTF-8", null)
+                    },
+                    modifier=Modifier.weight(1f).fillMaxWidth()
+                )
+                Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.SpaceBetween) {
+                    TextButton(onClick={ if(pageIndex>0) pageIndex-- }, enabled=pageIndex>0) { Text("‹ Kapitel") }
+                    Text("${pageIndex+1} / ${chapters.size}", color=Color.White)
+                    TextButton(onClick={ if(pageIndex<chapters.lastIndex) pageIndex++ }, enabled=pageIndex<chapters.lastIndex) { Text("Kapitel ›") }
+                }
+            }
+        }
     }
 }
