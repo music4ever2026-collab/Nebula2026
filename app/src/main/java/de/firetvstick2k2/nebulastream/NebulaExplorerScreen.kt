@@ -358,11 +358,7 @@ fun NebulaExplorerScreen() {
         } else {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.explorer_title), color = ExplorerBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                    Text(stringResource(R.string.explorer_file_management), color = Color.White, fontSize = 21.sp,
-                        fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                Spacer(Modifier.weight(1f))
                 Box {
                     IconButton(onClick = { showSortMenu = true }) {
                         Icon(Icons.Default.MoreVert, stringResource(R.string.explorer_action_sort_options), tint = ExplorerMuted)
