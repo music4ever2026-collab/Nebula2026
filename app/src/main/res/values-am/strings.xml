@@ -639,4 +639,14 @@
     <string name="live_filter_radio">ሬዲዮ</string>
     <string name="tv_live_empty_tv">በዚህ ምርጫ ውስጥ የቲቪ ቻናሎች የሉም።</string>
     <string name="tv_live_empty_radio">በዚህ ምርጫ ውስጥ የሬዲዮ ጣቢያዎች የሉም።</string>
+    <string name="reader_settings_title">የኢ-መጽሐፍ አንባቢ</string>
+    <string name="reader_settings_description">ኢ-መጻሕፍትን እዚህ ያስገቡና ያስተዳድሩ። አንባቢው ከግል ማከማቻ የተለየ ነው።</string>
+    <string name="reader_add_books">መጻሕፍት አክል</string>
+    <string name="reader_bookshelf_title">የመጻሕፍት መደርደሪያ</string>
+    <string name="reader_empty_title">ቤተ መጻሕፍትዎ ባዶ ነው።</string>
+    <string name="reader_empty_hint">በNebula ቅንብሮች ውስጥ EPUB፣ PDF ወይም TXT ፋይሎችን ያክሉ።</string>
+    <string name="reader_import_success">“%1$s” ወደ ቤተ መጻሕፍትዎ ታክሏል።</string>
+    <string name="reader_import_invalid">ይህ የፋይል አይነት አይደገፍም። EPUB፣ PDF ወይም TXT ይምረጡ።</string>
+    <string name="reader_import_failed">መጽሐፉን ማስገባት አልተቻለም።</string>
+    <string name="reader_book_count">በቤተ መጻሕፍትዎ %1$d መጻሕፍት አሉ</string>
 </resources>

@@ -639,4 +639,14 @@
     <string name="live_filter_radio">Радио</string>
     <string name="tv_live_empty_tv">В этой выборке нет телеканалов.</string>
     <string name="tv_live_empty_radio">В этой выборке нет радиостанций.</string>
+    <string name="reader_settings_title">Читалка электронных книг</string>
+    <string name="reader_settings_description">Импортируйте книги и управляйте ими здесь. Читалка отделена от личного хранилища.</string>
+    <string name="reader_add_books">Добавить книги</string>
+    <string name="reader_bookshelf_title">Книжная полка</string>
+    <string name="reader_empty_title">Ваша библиотека пока пуста.</string>
+    <string name="reader_empty_hint">Добавьте файлы EPUB, PDF или TXT через настройки Nebula.</string>
+    <string name="reader_import_success">«%1$s» добавлена в библиотеку.</string>
+    <string name="reader_import_invalid">Этот тип файла не поддерживается. Выберите EPUB, PDF или TXT.</string>
+    <string name="reader_import_failed">Не удалось импортировать книгу.</string>
+    <string name="reader_book_count">Книг в библиотеке: %1$d</string>
 </resources>

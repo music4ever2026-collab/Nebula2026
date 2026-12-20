@@ -663,4 +663,14 @@
     <string name="live_filter_radio">رادیو</string>
     <string name="tv_live_empty_tv">در این انتخاب کانال تلویزیونی وجود ندارد.</string>
     <string name="tv_live_empty_radio">در این انتخاب ایستگاه رادیویی وجود ندارد.</string>
+    <string name="reader_settings_title">کتاب‌خوان الکترونیکی</string>
+    <string name="reader_settings_description">کتاب‌ها را اینجا وارد و مدیریت کنید. کتاب‌خوان از گاوصندوق خصوصی جداست.</string>
+    <string name="reader_add_books">افزودن کتاب</string>
+    <string name="reader_bookshelf_title">قفسه کتاب</string>
+    <string name="reader_empty_title">کتابخانه شما هنوز خالی است.</string>
+    <string name="reader_empty_hint">فایل‌های EPUB، PDF یا TXT را از تنظیمات Nebula اضافه کنید.</string>
+    <string name="reader_import_success">«%1$s» به کتابخانه شما اضافه شد.</string>
+    <string name="reader_import_invalid">این نوع فایل پشتیبانی نمی‌شود. EPUB، PDF یا TXT را انتخاب کنید.</string>
+    <string name="reader_import_failed">وارد کردن کتاب انجام نشد.</string>
+    <string name="reader_book_count">%1$d کتاب در کتابخانه شما</string>
 </resources>

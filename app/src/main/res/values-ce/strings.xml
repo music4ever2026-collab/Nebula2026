@@ -639,4 +639,14 @@
     <string name="live_filter_radio">Радио</string>
     <string name="tv_live_empty_tv">ХӀокху талламехь ТВ-каналш яц.</string>
     <string name="tv_live_empty_radio">ХӀокху талламехь радио-станцеш яц.</string>
+    <string name="reader_settings_title">Электроннийн книжанан декъашхо</string>
+    <string name="reader_settings_description">Книжнаш тIе а ло, цуьнан декъашхо хьажа. Цуьнан приватнийн хьалха йоцу.</string>
+    <string name="reader_add_books">Книжнаш тIе яккха</string>
+    <string name="reader_bookshelf_title">Тера книжийн</string>
+    <string name="reader_empty_title">Хьан библиотека юьйца ю.</string>
+    <string name="reader_empty_hint">Nebula хьакъехь EPUB, PDF я TXT файлаш тIе а ло.</string>
+    <string name="reader_import_success">«%1$s» библиотека чу яккхина.</string>
+    <string name="reader_import_invalid">Хьан файл тайпа таллар доцуш ду. EPUB, PDF я TXT хьажа.</string>
+    <string name="reader_import_failed">Книга тIе яккха ца ло.</string>
+    <string name="reader_book_count">Библиотека чу %1$d книга ю</string>
 </resources>

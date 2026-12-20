@@ -663,4 +663,14 @@
     <string name="live_filter_radio">Radio</string>
     <string name="tv_live_empty_tv">Šajā atlasē nav TV kanālu.</string>
     <string name="tv_live_empty_radio">Šajā atlasē nav radio staciju.</string>
+    <string name="reader_settings_title">E-grāmatu lasītājs</string>
+    <string name="reader_settings_description">Importējiet un pārvaldiet e-grāmatas šeit. Lasītājs ir atdalīts no privātā seifa.</string>
+    <string name="reader_add_books">Pievienot grāmatas</string>
+    <string name="reader_bookshelf_title">Grāmatu plaukts</string>
+    <string name="reader_empty_title">Jūsu bibliotēka vēl ir tukša.</string>
+    <string name="reader_empty_hint">Pievienojiet EPUB, PDF vai TXT failus, izmantojot Nebula iestatījumus.</string>
+    <string name="reader_import_success">“%1$s” pievienota jūsu bibliotēkai.</string>
+    <string name="reader_import_invalid">Šis faila tips netiek atbalstīts. Izvēlieties EPUB, PDF vai TXT.</string>
+    <string name="reader_import_failed">Grāmatu neizdevās importēt.</string>
+    <string name="reader_book_count">Jūsu bibliotēkā ir %1$d grāmatas</string>
 </resources>
