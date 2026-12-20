@@ -207,12 +207,7 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
             } else onBack) {
                 Icon(Icons.Default.ArrowBack, null, tint = LibraryBlue)
             }
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.music_library_title), color = LibraryBlue, fontSize = 11.sp,
-                    fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                Text(selectedPlaylist ?: folderFilter ?: "Bibliothek", color = Color.White,
-                    fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            }
+            Spacer(Modifier.weight(1f))
             IconButton(onClick = { showPlaylistManager = true }) {
                 Icon(Icons.Default.PlaylistAdd, stringResource(R.string.music_tab_playlists), tint = LibraryBlue)
             }
