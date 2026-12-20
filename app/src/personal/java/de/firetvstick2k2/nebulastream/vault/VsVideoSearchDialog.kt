@@ -296,20 +296,20 @@ private object VsSearchEngine {
         // Titles may be omitted from the server-rendered card, so retain the
         // video ID as a usable fallback instead of discarding valid results.
         val cards = Regex(
-            """(?is)<article\\b(?=[^>]*data-testid\\s*=\\s*["']video-box["'])[^>]*>.*?</article>"""
+            """(?is)<article\b(?=[^>]*data-testid\s*=\s*["']video-box["'])[^>]*>.*?</article>"""
         )
         for (match in cards.findAll(html)) {
             val card = match.value
             val opening = card.substringBefore('>') + ">"
             val videoId = htmlAttribute(opening, "data-video-id").orEmpty()
             val anchor = Regex(
-                """(?is)<a\\b(?=[^>]*data-testid\\s*=\\s*["']plw_video_thumbnail_link["'])[^>]*>"""
+                """(?is)<a\b(?=[^>]*data-testid\s*=\s*["']plw_video_thumbnail_link["'])[^>]*>"""
             ).find(card)?.value
-                ?: Regex("""(?is)<a\\b[^>]*href=["']([^"']*/porn-video/[^"']+)["'][^>]*>""")
+                ?: Regex("""(?is)<a\b[^>]*href=["']([^"']*/porn-video/[^"']+)["'][^>]*>""")
                     .find(card)?.value
                 ?: continue
             val href = htmlAttribute(anchor, "href")?.let(::decodeEntities) ?: continue
-            val image = Regex("""(?is)<img\\b[^>]*>""").find(card)?.value.orEmpty()
+            val image = Regex("""(?is)<img\b[^>]*>""").find(card)?.value.orEmpty()
             val thumb = sequenceOf(
                 htmlAttribute(image, "data-src"),
                 htmlAttribute(image, "data-poster"),
