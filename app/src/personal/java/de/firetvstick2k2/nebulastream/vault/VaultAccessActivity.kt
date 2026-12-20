@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import android.media.AudioManager
+import android.media.MediaMetadataRetriever
+import android.graphics.Bitmap
 import android.provider.OpenableColumns
 import android.provider.DocumentsContract
 import java.security.MessageDigest
@@ -34,6 +36,11 @@ import androidx.media3.ui.PlayerView
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -82,6 +89,9 @@ class VaultAccessActivity : FragmentActivity() {
     private var imageFullscreen by mutableStateOf(false)
     private var imageScale by mutableFloatStateOf(1f)
     private var imageOffset by mutableStateOf(Offset.Zero)
+    private var videoScale by mutableFloatStateOf(1f)
+    private var videoOffset by mutableStateOf(Offset.Zero)
+    private val videoThumbnails = mutableStateMapOf<String, Bitmap>()
     private var previousSystemMusicVolume: Int? = null
     private var showBackupPasswordDialog by mutableStateOf(false)
     private var showRestorePasswordDialog by mutableStateOf(false)
@@ -181,8 +191,13 @@ class VaultAccessActivity : FragmentActivity() {
     @Composable
     private fun PrivateScreen() {
         BackHandler(enabled = selectedCategory != null) { selectedCategory = null; refreshStorage() }
+        val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         Surface(Modifier.fillMaxSize(), color = PrivateBlack) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(
+                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                    .padding(horizontal = if (isLandscape) 12.dp else 18.dp, vertical = if (isLandscape) 4.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (isLandscape) 4.dp else 14.dp)
+            ) {
                 Column(
                     modifier = Modifier.clickable {
                         val now = System.currentTimeMillis()
@@ -193,11 +208,13 @@ class VaultAccessActivity : FragmentActivity() {
                             showCbInfo = true
                         }
                     },
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                    verticalArrangement = Arrangement.spacedBy(if (isLandscape) 0.dp else 3.dp)
                 ) {
-                    Text("NEBULA", color = PrivateBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 7.sp)
-                    Text("PRIVATER BEREICH", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                    Text("DEINE DATEIEN – NUR IN NEBULA", color = Color(0xFF79CFFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    if (!isLandscape) {
+                        Text("NEBULA", color = PrivateBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 7.sp)
+                        Text("PRIVATER BEREICH", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                        Text("DEINE DATEIEN – NUR IN NEBULA", color = Color(0xFF79CFFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    } else Text("NEBULA · PRIVATER BEREICH", color = PrivateBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
 
                 if (selectedCategory == null) {
@@ -269,7 +286,7 @@ class VaultAccessActivity : FragmentActivity() {
                             Text(if (selectedForExport.size == entries.size) "Auswahl aufheben" else "Alle markieren", color = PrivateBlue)
                         }
                     }
-                    Text(category.uppercase(Locale.ROOT), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    if (!isLandscape) Text(category.uppercase(Locale.ROOT), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                     if (selectedForExport.isNotEmpty()) {
                         Button(onClick = {
                             pendingExportFiles = entries.filter { it.absolutePath in selectedForExport }
@@ -292,7 +309,30 @@ class VaultAccessActivity : FragmentActivity() {
                             Text("Noch keine Dateien in diesem Bereich.", color = Color(0xFF9EADBC))
                         }
                     } else {
-                        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (isLandscape && category in listOf("Bilder", "Videos")) {
+                            LazyVerticalGrid(
+                                columns = GridCells.Adaptive(minSize = 150.dp),
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                gridItems(entries, key = { it.absolutePath }) { file ->
+                                    Column(Modifier.fillMaxWidth().clickable { previewFile = file }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        val thumbnail = videoThumbnails[file.absolutePath]
+                                        if (category == "Bilder") {
+                                            AsyncImage(model = file, contentDescription = file.name, modifier = Modifier.fillMaxWidth().height(104.dp), contentScale = ContentScale.Crop)
+                                        } else if (thumbnail != null) {
+                                            Image(bitmap = thumbnail.asImageBitmap(), contentDescription = file.name, modifier = Modifier.fillMaxWidth().height(104.dp), contentScale = ContentScale.Crop)
+                                        } else {
+                                            Box(Modifier.fillMaxWidth().height(104.dp).background(PrivatePanel), contentAlignment = Alignment.Center) {
+                                                Text("▶", color = PrivateBlue, fontSize = 30.sp)
+                                            }
+                                        }
+                                        Text(file.name, color = Color.White, fontWeight = FontWeight.Medium, maxLines = 1, fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                        } else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(entries, key = { it.absolutePath }) { file ->
                                 Surface(color = PrivatePanel, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                                     Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -352,6 +392,8 @@ class VaultAccessActivity : FragmentActivity() {
             LaunchedEffect(file.absolutePath) {
                 imageScale = 1f
                 imageOffset = Offset.Zero
+                videoScale = 1f
+                videoOffset = Offset.Zero
                 videoToolsVisible = true
             }
 
@@ -421,7 +463,19 @@ class VaultAccessActivity : FragmentActivity() {
                             )
                         } else if (isVideoPreview) {
                             AndroidView(
-                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                modifier = Modifier.weight(1f).fillMaxWidth()
+                                    .graphicsLayer {
+                                        scaleX = videoScale
+                                        scaleY = videoScale
+                                        translationX = videoOffset.x
+                                        translationY = videoOffset.y
+                                    }
+                                    .pointerInput(file.absolutePath) {
+                                        detectTransformGestures { _, pan, zoom, _ ->
+                                            videoScale = (videoScale * zoom).coerceIn(1f, 4f)
+                                            videoOffset = if (videoScale > 1f) videoOffset + pan else Offset.Zero
+                                        }
+                                    },
                                 factory = { context ->
                                     PlayerView(context).apply {
                                         this.player = videoPlayer
@@ -464,9 +518,9 @@ class VaultAccessActivity : FragmentActivity() {
                                     )
                                 }
                             )
-                            if (videoToolsVisible || !videoPlaying) Column(
-                                Modifier.fillMaxWidth().background(Color(0xE6101722)).padding(horizontal = 10.dp, vertical = 7.dp),
-                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                            if ((videoToolsVisible || !videoPlaying) && !videoFullscreen) Column(
+                                Modifier.fillMaxWidth().background(Color(0xE6101722)).padding(horizontal = 8.dp, vertical = 3.dp),
+                                verticalArrangement = Arrangement.spacedBy(1.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Text(file.name, color = PrivateBlue, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f))
