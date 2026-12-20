@@ -107,6 +107,7 @@ private object VsSearchEngine {
         val html = request(context, searchUrl, source.baseUrl + "/")
         val parsed = when (source.id) {
             "XNXX" -> parseXnxxSearchResults(context, source, html)
+            "Tube8" -> parseTube8SearchResults(context, source, html)
             "YouPorn" -> parseYouPornSearchResults(source, html)
             else -> parseGenericSearchResults(source, html)
         }
@@ -281,6 +282,63 @@ private object VsSearchEngine {
         }
 
         vsLog(context, "XNXX_SEARCH_CARDS cards=" + results.size + " candidates=" + candidates.size)
+        return results
+    }
+
+    private fun parseTube8SearchResults(
+        context: android.content.Context,
+        source: VsSource,
+        html: String
+    ): List<VsResult> {
+        val results = mutableListOf<VsResult>()
+        val seen = hashSetOf<String>()
+        // Tube8 search pages use article[data-testid="video-box"] cards.
+        // Titles may be omitted from the server-rendered card, so retain the
+        // video ID as a usable fallback instead of discarding valid results.
+        val cards = Regex(
+            """(?is)<article\\b(?=[^>]*data-testid\\s*=\\s*["']video-box["'])[^>]*>.*?</article>"""
+        )
+        for (match in cards.findAll(html)) {
+            val card = match.value
+            val opening = card.substringBefore('>') + ">"
+            val videoId = htmlAttribute(opening, "data-video-id").orEmpty()
+            val anchor = Regex(
+                """(?is)<a\\b(?=[^>]*data-testid\\s*=\\s*["']plw_video_thumbnail_link["'])[^>]*>"""
+            ).find(card)?.value
+                ?: Regex("""(?is)<a\\b[^>]*href=["']([^"']*/porn-video/[^"']+)["'][^>]*>""")
+                    .find(card)?.value
+                ?: continue
+            val href = htmlAttribute(anchor, "href")?.let(::decodeEntities) ?: continue
+            val image = Regex("""(?is)<img\\b[^>]*>""").find(card)?.value.orEmpty()
+            val thumb = sequenceOf(
+                htmlAttribute(image, "data-src"),
+                htmlAttribute(image, "data-poster"),
+                htmlAttribute(image, "data-lazy-src"),
+                htmlAttribute(image, "data-original"),
+                htmlAttribute(image, "src")
+            ).filterNotNull().firstOrNull {
+                it.isNotBlank() && !it.startsWith("data:", true) &&
+                    !it.contains("placeholder", true)
+            } ?: continue
+            val title = sequenceOf(
+                htmlAttribute(opening, "aria-label"),
+                htmlAttribute(opening, "title"),
+                htmlAttribute(anchor, "aria-label"),
+                htmlAttribute(anchor, "title"),
+                htmlAttribute(image, "alt"),
+                htmlAttribute(image, "title")
+            ).filterNotNull().firstOrNull { it.isNotBlank() }
+                ?: videoId.takeIf { it.isNotBlank() }?.let { "Tube8-Video $it" }
+                ?: "Tube8-Video"
+            val pageUrl = absoluteUrl(source.baseUrl, href)
+            val thumbUrl = absoluteUrl(source.baseUrl, thumb)
+            val host = runCatching { URL(pageUrl).host.lowercase() }.getOrDefault("")
+            if (!(host == "tube8.com" || host.endsWith(".tube8.com"))) continue
+            if (!thumbUrl.startsWith("http") || !seen.add(pageUrl)) continue
+            results += VsResult(decodeEntities(title), thumbUrl, pageUrl, source.id)
+            if (results.size >= 100) break
+        }
+        vsLog(context, "TUBE8_SEARCH_CARDS cards=" + results.size)
         return results
     }
 
