@@ -171,3 +171,19 @@ Die folgenden Dateien wurden am Baseline-Branch-Head identifiziert; vor jeder Ä
 - `NebulaExplorerScreen.kt`
 
 Keine Änderungen an Lizenz-/TSL1-/Product-Claim-/Ephemeriden-Komponenten im Rahmen dieses Arbeitsblocks.
+
+## Nutzerfeedback nach erfolgreichem Run – Korrekturrunde 2
+
+Screenshots vom Nutzer zeigen, dass die erste UI-Runde zwar redundante Überschriften entfernt hat, die zugehörigen Aktionszeilen aber weiterhin in den Modulen stehen. Dadurch entstand kaum nutzbarer Platz. Folgende Punkte sind deshalb weiterhin offen und ausdrücklich **nicht** als erledigt zu markieren:
+
+- [ ] **Browser:** Unterlängen von „g“, „p“ sowie vermutlich „q“ und „y“ im Adressfeld werden abgeschnitten. Ursache im aktuellen Code: das `OutlinedTextField` ist fest auf `48.dp` begrenzt. Erste gezielte Korrektur: Mindesthöhe auf `56.dp`, vertikales Innenpadding und explizite Zeilenhöhe setzen. Auf dem Gerät prüfen, ob der interne Textcontainer weiterhin clippt.
+- [ ] **DivX:** Die Zeile „VIDEOORDNER“ ist weiterhin sichtbar; Info- und Aktualisieren-Aktionen sitzen noch im eigenen Modul-Header. Gewünschtes Ziel: Titelzeile entfernen und Aktionen rechts in die gemeinsame NEBULA-Kopfzeile verlagern. Bei geöffnetem Unterordner muss die Zurück-Navigation erhalten bleiben.
+- [ ] **MP3:** Cover-/Skin-Umschaltung und Bibliotheksaktion stehen weiterhin in einer eigenen oberen Zeile. In die globale NEBULA-Kopfzeile verschieben, ohne Player-Funktionen zu verlieren.
+- [ ] **Explorer:** Speicher, iAdb, Kacheln und Sortier-/Drei-Punkte-Menü sind noch im Modul angeordnet (Hoch- und Querformat mit getrennten Layoutzweigen). In die globale Kopfzeile integrieren; Fenster-spezifische Navigation und Dateibefehle bleiben beim jeweiligen Dateifenster.
+
+### Umsetzung dieser Korrekturrunde
+
+- [x] Browser-Adressfeld: feste 48-dp-Höhe entfernt; Mindesthöhe, vertikales Innenpadding und Zeilenhöhe ergänzt.
+- [ ] Browser-Unterlängen auf realem Gerät verifizieren.
+- [ ] DivX-, MP3- und Explorer-Aktionen tatsächlich in die globale Kopfzeile verschieben.
+- [ ] Nach Nutzerprüfung die vier Punkte einzeln abhaken; keine optische Änderung allein als erledigt werten.
