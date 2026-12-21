@@ -183,3 +183,15 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [ ] Automatischen Actions-Lauf des Code-Commits beobachten; keine manuelle Auslösung.
 
 Änderung auf `development`: Code-Commit `56d3c38f74dffe187d1bda4b7afc7e341d7f0174` (`fix(explorer): clarify active Commander pane and touch targets`).
+
+
+### Oberer Commander-Abstand und Zurück-Zeile – 21.12.2026
+
+- [x] Im Querformat den zusätzlichen oberen Abstand entfernen: keine vertikale Außenpolsterung und kein zusätzlicher Spacer oberhalb der beiden Commander-Fenster.
+- [x] Horizontale Außenpolsterung im Commander auf 6 dp reduzieren, damit mehr nutzbare Fensterbreite bleibt.
+- [x] Die funktionalen Fensterköpfe mit Quelle/Ziel sowie Zurück, Aktualisieren und Speicherwahl bleiben bestehen.
+- [x] Wichtig: Der erste Dateilisteneintrag „..“/„…“ für den übergeordneten Ordner bleibt erhalten und ist weiterhin die oberste Zeile der Dateiliste.
+- [x] Hochformat unverändert: bisherige Außenabstände und Spacer bleiben dort bestehen.
+- [ ] Auf dem S22 Ultra prüfen, ob „..“ in beiden Fenstern direkt sichtbar ist und die Commander-Fläche wie gewünscht am oberen Rand beginnt.
+
+Änderung auf `development`: Code-Commit `601aff8929676d43c48584fc84d495ed85119d77` (`fix(explorer): remove extra top gap in Commander landscape`).
