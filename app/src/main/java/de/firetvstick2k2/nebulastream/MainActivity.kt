@@ -708,6 +708,9 @@ private fun NebulaHome(
                     Text(selectedSection, color = Color.White, fontSize = 19.sp,
                         fontWeight = FontWeight.Bold, maxLines = 1)
                 }
+                NebulaHeaderActionRegistry.actions.forEach { action ->
+                    key(action.id) { action.content() }
+                }
                 if (BuildConfig.PERSONAL_EDITION && selectedSection == "Explorer") {
                     Box(
                         Modifier.size(40.dp).clickable {

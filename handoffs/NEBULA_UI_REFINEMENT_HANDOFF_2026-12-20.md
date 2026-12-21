@@ -187,3 +187,23 @@ Screenshots vom Nutzer zeigen, dass die erste UI-Runde zwar redundante Überschr
 - [ ] Browser-Unterlängen auf realem Gerät verifizieren.
 - [ ] DivX-, MP3- und Explorer-Aktionen tatsächlich in die globale Kopfzeile verschieben.
 - [ ] Nach Nutzerprüfung die vier Punkte einzeln abhaken; keine optische Änderung allein als erledigt werten.
+
+
+## Globale Modul-Kopfzeile – Umsetzung in Etappen (21.12.2026)
+
+Ziel: Die bisherigen Modul-Aktionszeilen werden in die globale NEBULA-Kopfzeile verlagert. Die vorhandenen Aktionen und ihr Verhalten müssen erhalten bleiben; Hoch- und Querformat werden gemeinsam berücksichtigt.
+
+- [x] Aktuellen Stand auf `development` und Blob-SHAs der betroffenen Dateien geprüft.
+- [x] Gemeinsame Registry für modulgebundene Kopfzeilenaktionen angelegt.
+- [x] Globale NEBULA-Kopfzeile so erweitert, dass sie Aktionen des aktiven Moduls anzeigen kann.
+- [ ] DivX: Ordner-Zurück, Info und Aktualisieren anbinden; „VIDEOORDNER“ entfernen.
+- [ ] MP3: Cover-/Skin-Umschaltung und Bibliothek öffnen in die globale Kopfzeile verlagern.
+- [ ] Musikbibliothek: kontextabhängiges Zurück und Playlist-Verwaltung global anbinden.
+- [ ] Explorer: Speicherzugriff, iADB/Root-Auswahl, Kachel-/Listenansicht und vollständiges Sortiermenü global anbinden.
+- [ ] Alte lokale Aktionszeilen in allen betroffenen Modulen entfernen.
+- [ ] Hoch- und Querformat sowie Modulwechsel auf korrekte Aktionen und Menüverankerung prüfen.
+- [ ] Automatische GitHub-Runs nach den Code-Etappen beobachten; Zwischenabbrüche/Fehler beheben.
+- [ ] Abschließenden automatischen Run nach Fertigstellung prüfen und Ergebnis dokumentieren.
+- [ ] Nutzerseitiger Geräte-/Orientierungstest steht nach Bereitstellung noch aus.
+
+**Arbeitsregel für diese Etappe:** Commits erfolgen ausschließlich auf `development`. Automatische Actions dürfen durch Commits anlaufen und bei Zwischenständen fehlschlagen; es werden keine manuellen Builds oder Workflow-Starts ausgelöst.
