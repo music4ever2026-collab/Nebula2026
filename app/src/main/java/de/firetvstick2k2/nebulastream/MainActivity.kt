@@ -176,7 +176,7 @@ private fun extractEpubCoverToInternalStorage(epubFile: File, filesDir: File): S
             ?: return@use null
         val opfDirectory = opfPath.substringBeforeLast('/', "")
         val decodedHref = URLDecoder.decode(href.substringBefore('#').substringBefore('?'), "UTF-8")
-        val normalized = java.io.File(opfDirectory, decodedHref).toPath().normalize().toString().replace('\\\\', '/')
+        val normalized = java.io.File(opfDirectory, decodedHref).toPath().normalize().toString().replace(File.separatorChar, '/')
         if (normalized.startsWith("../") || normalized.startsWith("/")) return@use null
         val coverEntry = zip.getEntry(normalized) ?: return@use null
         if (coverEntry.size <= 0L || coverEntry.size > 15L * 1024L * 1024L) return@use null
@@ -1163,7 +1163,8 @@ private fun NebulaHome(
                     NebulaEbookReaderScreen(
                         books = ebookLibrary,
                         onBookDownloaded = { title, file ->
-                            val imported = EbookLibraryItem(Uri.fromFile(file).toString(), title, "EPUB")
+                            val importedCover = extractEpubCoverToInternalStorage(file, context.filesDir)
+                            val imported = EbookLibraryItem(Uri.fromFile(file).toString(), title, "EPUB", coverPath = importedCover)
                             val updated = ebookLibrary.filterNot { it.title.equals(title, ignoreCase = true) } + imported
                             persistEbookLibrary(context, updated)
                             ebookLibrary = updated
