@@ -443,3 +443,37 @@ Der Nutzer bestätigt ausdrücklich, dass ALLE importierten Bücher unabhängig 
 - [ ] Bestehende interne MobileRead-Downloads nicht erneut kopieren; ihre lokale Datei-Zuordnung übernehmen.
 
 **Wichtiger Ist-Zustand aus Codeprüfung:** `MainActivity.kt` speichert beim manuellen Import derzeit noch `uri.toString()` als `EbookLibraryItem.uri` und ruft `takePersistableUriPermission()` auf. Der aktuelle Code kopiert die ausgewählte Datei an dieser Stelle NICHT in den App-Speicher. Diese Lücke muss vor dem einheitlichen Löschverhalten geschlossen werden.
+
+### Neue Nutzerentscheidung – Cover nachträglich hinzufügen und lokal speichern (21.12.2026)
+
+Der Nutzer hat bestätigt: **Fehlt einem Buch ein Cover, soll es nachträglich manuell hinzugefügt werden können.** Die Bedienung erfolgt über einen langen Druck auf das Buch im Regal. Ein normaler kurzer Tipp öffnet weiterhin ausschließlich das Buch zum Lesen.
+
+- [ ] Langer Druck auf einen Bucheintrag öffnet ein Buch-Aktionsmenü mit **„Cover hinzufügen/ändern“**.
+- [ ] Zusätzlich dieselbe Funktion in der Buchverwaltung anbieten, damit sie auch auffindbar ist.
+- [ ] Android-Dateiauswahl für ein Bild öffnen; Bildauswahl aus Galerie/Dateien unterstützen, soweit über den Android Photo Picker bzw. SAF verfügbar.
+- [ ] Vorhandenes EPUB-Cover automatisch bevorzugen, wenn eines gültig extrahiert werden kann.
+- [ ] Wenn kein Cover vorhanden ist, NEBULA-Ersatzcover anzeigen und die manuelle Cover-Auswahl anbieten.
+- [ ] Ausgewähltes Bild in NEBULAs internem App-Speicher ablegen (eigener Cover-Ordner unter `filesDir`, z. B. `filesDir/ebook_covers`); nicht dauerhaft auf externe Bild-URIs verweisen.
+- [ ] Cover-Datei eindeutig und stabil dem jeweiligen Buch zuordnen (Buch-ID/Hash statt nur Titel; gleiche Titel dürfen sich nicht gegenseitig überschreiben).
+- [ ] Cover-Metadaten rückwärtskompatibel im Bibliotheksmodell persistieren; bestehende Einträge ohne Coverpfad bleiben gültig.
+- [ ] Regal lädt das lokal gespeicherte Cover; bei fehlender/defekter Datei sauber auf EPUB-Cover bzw. NEBULA-Ersatzcover zurückfallen.
+- [ ] Vorhandenes Cover austauschen oder entfernen können; Entfernen stellt die automatische EPUB-/NEBULA-Cover-Ermittlung wieder her.
+- [ ] Beim Entfernen eines Buches auch dessen NEBULA-eigene Coverdatei löschen. Beim Ersetzen das alte Cover erst nach erfolgreichem Speichern des neuen Bildes entfernen.
+- [ ] Originalbild außerhalb von NEBULA niemals verändern oder löschen.
+- [ ] Bildformat und Dateigröße validieren, Bild bei Bedarf für die Regalansicht skalieren/komprimieren und Speicherfehler verständlich melden.
+- [ ] Coverauswahl abbrechen können, ohne Buchmetadaten oder bisheriges Cover zu verändern.
+
+**Verbindlicher Speichergrundsatz:** Nicht nur EPUB-/PDF-Bücher, sondern auch alle manuell ausgewählten Coverbilder werden in NEBULAs internen App-Speicher kopiert. Externe Originaldateien bleiben unverändert. Das Regal verwendet anschließend ausschließlich die NEBULA-eigene lokale Coverkopie.
+
+### Aktualisierte Umsetzungsreihenfolge
+
+1. [ ] Gemeinsames Buchmodell und interne Speicherverwaltung für Buchdateien und Coverdateien festlegen.
+2. [ ] Einheitlichen Import inkl. sicherer Migration vorhandener SAF-Buch-URIs implementieren.
+3. [ ] EPUB-interne Cover extrahieren und MobileRead-Cover zuverlässig erkennen.
+4. [ ] Cover lokal speichern und in der Regalansicht darstellen; Ersatzcover als Fallback.
+5. [ ] Manuelles Cover-Hinzufügen über langen Druck und Buchverwaltung integrieren.
+6. [ ] Cover austauschen/entfernen und Bereinigung beim Löschen eines Buches ergänzen.
+7. [ ] Regalreihen zentrieren sowie Header-Aktionen und Buchverwaltung integrieren.
+8. [ ] Fehlerfälle, Migration, Speicherbereinigung und bestehende Lesefortschritte prüfen.
+9. [ ] Änderungen und Testergebnisse dokumentieren; Nutzer führt Geräte-/Buildtest durch.
+
