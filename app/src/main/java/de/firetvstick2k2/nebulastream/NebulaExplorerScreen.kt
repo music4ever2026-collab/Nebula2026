@@ -882,7 +882,12 @@ private fun ExplorerEntryCard(entry: ExplorerEntry, selected: Boolean, grid: Boo
     } else {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
-                .background(if (selected) Color(0xFF10263A) else ExplorerCard)
+                .background(if (selected) Color(0xFF153653) else ExplorerCard)
+                .border(
+                    BorderStroke(if (selected) 2.dp else 1.dp,
+                        if (selected) ExplorerBlue else Color.Transparent),
+                    RoundedCornerShape(9.dp)
+                )
                 .clickable(onClick = onOpen).padding(horizontal = 9.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
