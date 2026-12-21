@@ -342,3 +342,15 @@ Code-Commit: c2bf4eb52232f3a2f5d5b04c9f05ac8671c63eb9 (fix(explorer): treat miss
 - `13d81788da96e3b0dd5772f63008fb8b3bfa8753` – Android- und iADB-Lesefehler im Explorer unterscheiden
 - `ca6efe0e867cc98cdc6414921763ccadf7cc8c79` – leere iADB-Pfade als Fehler zurückweisen
 
+
+
+### Architekturentscheidung: iADB bleibt optional, kein Standardzugriff – 21.12.2026
+
+- [x] Nutzer hat bestätigt, iADB bislang nicht verwendet zu haben.
+- [x] Primärer Explorer-Zugriff bleibt `MANAGE_EXTERNAL_STORAGE` mit direkter Datei-API, sofern Android den jeweiligen Pfad zulässt.
+- [x] iADB wird nicht automatisch gestartet, nicht vorausgesetzt und nicht als notwendiger Schritt für den Explorer dargestellt.
+- [ ] Vorläufige Entscheidung: iADB als optionale Zusatzfunktion behalten, bis ein konkreter, reproduzierbarer Mehrwert gegenüber dem regulären Zugriff nachgewiesen ist.
+- [ ] Später gezielt vergleichen, ob iADB auf dem Zielgerät zusätzliche legitime Pfade oder Funktionen bereitstellt, die `MANAGE_EXTERNAL_STORAGE` nicht bietet.
+- [ ] Falls kein belastbarer Mehrwert entsteht, iADB-Integration und zugehörige UI/Abhängigkeiten in einem separaten, dokumentierten Schritt zur Entfernung vorschlagen.
+- [x] Keine Root- oder Android-Sicherheitsgrenzen umgehen; keine Aussage, dass iADB garantiert Zugriff auf private App-Verzeichnisse ermöglicht.
+
