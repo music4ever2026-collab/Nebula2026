@@ -780,22 +780,44 @@ private fun ExplorerPane(
         val grouped = if (foldersFirst) sorted.sortedBy { !it.isDirectory } else sorted
         if (descending) grouped.reversed() else grouped
     }
-    Column(modifier.clip(RoundedCornerShape(12.dp)).background(ExplorerPanel)
-        .border(BorderStroke(if (active) 1.5.dp else 1.dp, if (active) ExplorerBlue else ExplorerBlue.copy(alpha = .22f)), RoundedCornerShape(12.dp))
+    Column(modifier.clip(RoundedCornerShape(7.dp)).background(ExplorerPanel)
+        .border(BorderStroke(if (active) 2.dp else 1.dp, if (active) ExplorerBlue else ExplorerBlue.copy(alpha = .28f)), RoundedCornerShape(7.dp))
     ) {
-        Row(Modifier.fillMaxWidth().background(ExplorerCard).clickable { onActivate() }.padding(horizontal = 9.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = ExplorerBlue, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+        Row(
+            Modifier.fillMaxWidth()
+                .background(if (active) Color(0xFF12314A) else ExplorerCard)
+                .clickable { onActivate() }
+                .padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                if (title.contains("1") || title.contains("Eins", true)) "L  QUELLE" else "R  ZIEL",
+                color = if (active) Color.White else ExplorerMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 1.3.sp
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(title, color = if (active) ExplorerBlue else ExplorerMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onBack, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.ArrowBack, stringResource(R.string.explorer_action_back), tint = ExplorerMuted, modifier = Modifier.size(17.dp)) }
             IconButton(onClick = onRefresh, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Refresh, stringResource(R.string.explorer_action_refresh), tint = ExplorerMuted, modifier = Modifier.size(17.dp)) }
             IconButton(onClick = onPickRoot, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Storage, stringResource(R.string.explorer_action_choose_storage), tint = ExplorerBlue, modifier = Modifier.size(17.dp)) }
         }
-        Text(
-            if (!pane.ready) stringResource(R.string.explorer_status_no_storage_selected) else listOf(pane.rootName).plus(pane.pathNames).filter { it.isNotBlank() }.joinToString("  ›  "),
-            color = ExplorerMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 7.dp)
-        )
+        Row(
+            Modifier.fillMaxWidth().background(Color(0xFF070E16)).padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                if (!pane.ready) stringResource(R.string.explorer_status_no_storage_selected) else listOf(pane.rootName).plus(pane.pathNames).filter { it.isNotBlank() }.joinToString("  ›  "),
+                color = if (active) Color(0xFFB8DFFF) else ExplorerMuted,
+                fontSize = 11.sp,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+        }
         when {
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ExplorerBlue) }
             !pane.ready -> Box(Modifier.fillMaxSize().clickable(onClick = onPickRoot), contentAlignment = Alignment.Center) {
