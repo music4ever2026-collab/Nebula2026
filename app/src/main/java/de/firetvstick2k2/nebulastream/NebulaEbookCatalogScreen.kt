@@ -33,7 +33,7 @@ private data class MobileReadEntry(val title: String, val author: String, val ge
 private const val MOBILE_READ_WIKI = "https://wiki.mobileread.com/wiki/Free_eBooks-de/de"
 
 @Composable
-fun NebulaEbookCatalogScreen(existingTitles: List<String>, onBack: () -> Unit, onBookDownloaded: (String, File) -> Unit) {
+fun NebulaEbookCatalogScreen(existingTitles: List<String>, onBack: () -> Unit, onBookDownloaded: (String, File, String?) -> Unit) {
     var entries by remember { mutableStateOf<List<MobileReadEntry>>(emptyList()) }
     var selected by remember { mutableStateOf<MobileReadEntry?>(null) }
     var genre by remember { mutableStateOf("Alle Genres") }
@@ -146,8 +146,8 @@ fun NebulaEbookCatalogScreen(existingTitles: List<String>, onBack: () -> Unit, o
                     status = "Prüfe Beitrag und lade EPUB …"
                     scope.launch {
                         val result = withContext(Dispatchers.IO) { downloadMobileReadEpub(entry, context.filesDir) }
-                        result.onSuccess { file ->
-                            onBookDownloaded(entry.title, file)
+                        result.onSuccess { (file, coverPath) ->
+                            onBookDownloaded(entry.title, file, coverPath)
                             selected = null
                             status = "Buch wurde hinzugefügt."
                         }.onFailure { status = "Download nicht möglich: " + (it.message ?: "Unbekannter Fehler") }
@@ -192,7 +192,7 @@ private fun loadMobileReadCover(threadUrl: String): String? = runCatching {
     candidate?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
 }.getOrNull()
 
-private fun downloadMobileReadEpub(entry: MobileReadEntry, filesDir: File): Result<File> = runCatching {
+private fun downloadMobileReadEpub(entry: MobileReadEntry, filesDir: File): Result<Pair<File, String?>> = runCatching {
     val page = Jsoup.connect(entry.threadUrl).userAgent("NEBULA-Reader/1.0").timeout(30000).get()
     val pageText = page.text()
     val rightsMentioned = pageText.contains("public domain", true) ||
@@ -224,10 +224,70 @@ private fun downloadMobileReadEpub(entry: MobileReadEntry, filesDir: File): Resu
         temporary.writeBytes(bytes)
         check(temporary.length() == bytes.size.toLong()) { "Das EPUB konnte nicht vollständig gespeichert werden." }
         check(temporary.renameTo(target)) { "Das EPUB konnte nicht final gespeichert werden." }
-        target
+        val coverPath = saveMobileReadCover(page, entry.threadUrl, filesDir)
+        target to coverPath
     } catch (error: Throwable) {
         temporary.delete()
         target.delete()
         throw error
     }
 }
+
+
+private fun saveMobileReadCover(page: org.jsoup.nodes.Document, threadUrl: String, filesDir: File): String? = runCatching {
+    val fieldset = page.select("fieldset.fieldset").firstOrNull {
+        it.selectFirst("legend")?.text()?.contains("Attached Thumbnails", true) == true
+    } ?: return@runCatching null
+    val thumbnail = fieldset.selectFirst("img.thumbnail[src], img.thumbnail[data-src], img.thumbnail[data-original]")
+        ?: return@runCatching null
+    val anchor = thumbnail.parent()?.takeIf { it.tagName().equals("a", true) }
+        ?: thumbnail.parents().firstOrNull { it.tagName().equals("a", true) }
+    val imageUrl = anchor?.absUrl("href")?.takeIf { it.isNotBlank() }
+        ?: sequenceOf("data-src", "data-original", "src").mapNotNull { attr ->
+            thumbnail.attr(attr).takeIf { it.isNotBlank() }?.let { URL(URL(threadUrl), it).toString() }
+        }.firstOrNull()
+        ?: return@runCatching null
+    require(imageUrl.startsWith("https://") || imageUrl.startsWith("http://"))
+    val connection = (URL(imageUrl).openConnection() as HttpURLConnection).apply {
+        connectTimeout = 15000
+        readTimeout = 20000
+        instanceFollowRedirects = true
+        setRequestProperty("User-Agent", "NEBULA-Reader/1.0")
+    }
+    val bytes = connection.inputStream.use { input ->
+        val output = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        var total = 0
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            total += count
+            require(total <= 12 * 1024 * 1024) { "Das MobileRead-Cover ist größer als 12 MB." }
+            output.write(buffer, 0, count)
+        }
+        output.toByteArray()
+    }
+    val mime = connection.contentType.orEmpty().lowercase()
+    require(mime.startsWith("image/") || bytes.take(8).toByteArray().let { signature ->
+        signature.size >= 3 && signature[0] == 0xFF.toByte() && signature[1] == 0xD8.toByte() && signature[2] == 0xFF.toByte()
+    }) { "Der MobileRead-Anhang ist kein Bild." }
+    require(bytes.isNotEmpty())
+    val directory = File(filesDir, "ebook_covers").apply { mkdirs() }
+    val extension = when {
+        mime.contains("png") -> ".png"
+        mime.contains("webp") -> ".webp"
+        else -> ".jpg"
+    }
+    val target = File(directory, "mobileread_cover_" + java.util.UUID.randomUUID().toString() + extension)
+    val temporary = File(directory, target.name + ".part")
+    try {
+        temporary.writeBytes(bytes)
+        check(temporary.length() == bytes.size.toLong())
+        check(temporary.renameTo(target))
+        target.absolutePath
+    } catch (error: Throwable) {
+        temporary.delete()
+        target.delete()
+        throw error
+    }
+}.getOrNull()
