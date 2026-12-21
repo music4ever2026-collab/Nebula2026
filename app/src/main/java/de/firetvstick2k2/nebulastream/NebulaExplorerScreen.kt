@@ -1507,12 +1507,37 @@ private fun createExplorerChildFolder(context: Context, parent: ExplorerPaneStat
     }
 }
 
+private fun isExplorerPathSameOrDescendant(candidatePath: String, sourcePath: String): Boolean {
+    val candidate = runCatching { File(candidatePath).canonicalFile.toPath().normalize() }
+        .getOrElse { File(candidatePath).absoluteFile.toPath().normalize() }
+    val source = runCatching { File(sourcePath).canonicalFile.toPath().normalize() }
+        .getOrElse { File(sourcePath).absoluteFile.toPath().normalize() }
+    return candidate == source || candidate.startsWith(source)
+}
+
 private fun copyExplorerEntryBetween(
     context: Context,
     sourcePane: ExplorerPaneState,
     entry: ExplorerEntry,
     targetPane: ExplorerPaneState
 ) {
+    if (entry.isDirectory) {
+        val targetWouldBeInsideSource = when {
+            sourcePane.filePath.isNotBlank() && targetPane.filePath.isNotBlank() ->
+                isExplorerPathSameOrDescendant(targetPane.filePath, entry.id)
+            sourcePane.adbPath.isNotBlank() && targetPane.adbPath.isNotBlank() ->
+                isExplorerPathSameOrDescendant(targetPane.adbPath, entry.id)
+            sourcePane.tree.isNotBlank() && sourcePane.tree == targetPane.tree -> {
+                val sourceId = entry.id.trimEnd('/')
+                val targetId = targetPane.documentId.trimEnd('/')
+                targetId == sourceId || targetId.startsWith("$sourceId/")
+            }
+            else -> false
+        }
+        require(!targetWouldBeInsideSource) {
+            "Kopieren oder Verschieben in den eigenen Ordner bzw. einen Unterordner ist nicht möglich."
+        }
+    }
     val sameBackendFile = sourcePane.filePath.isNotBlank() && targetPane.filePath.isNotBlank()
     val sameBackendAdb = sourcePane.adbPath.isNotBlank() && targetPane.adbPath.isNotBlank()
     if (sameBackendFile) {
