@@ -70,6 +70,7 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 
 - [ ] Tastaturbedienung mit F-Tasten und Pfeiltasten für Geräte mit Hardwaretastatur.
 - [ ] Schnellwechsel zwischen internem Speicher, SD/USB und iADB-Roots.
+- [x] Änderungsdatum und Dateigröße als kompakte Metadatenzeile in der Commander-Listenansicht ergänzt (21.12.2026); Raster-/Hochformatdarstellung bleibt unverändert.
 - [ ] Größen-/Datumsspalten und optionaler kompakter Detailmodus.
 - [ ] Drag-and-drop zwischen den beiden Fenstern nur prüfen, wenn Touch-Bedienung dadurch nicht komplizierter wird.
 
@@ -78,6 +79,7 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - 21.12.2026: Erste Implementierung auf development: Explorer-Querformat blendet globale App-Kopfzeile und untere Modulnavigation aus. Die untere Aktionsleiste zeigt im Querformat F3–F8 im Commander-Stil; Kopieren und Verschieben laufen direkt vom aktiven ins gegenüberliegende Fenster. Portrait-Aktionsleiste bleibt unverändert. Android-Systemleisten werden im Commander-Landscape-Modus ausgeblendet (temporär per Wischgeste einblendbar) und beim Verlassen wieder eingeblendet.
 - 21.12.2026: Commander-Fensterköpfe überarbeitet: linkes Fenster wird als „L QUELLE“, rechtes als „R ZIEL“ gekennzeichnet; aktives Fenster erhält stärkere Umrandung und hervorgehobenen Kopf, Pfadzeile erhält eigenen dunklen Streifen und größere Schrift. Dateioperationen unverändert gelassen.
 - 21.12.2026: Bestandsaufnahme abgeschlossen. Die bestehende Explorer-Komponente hat bereits zwei getrennte Fenster im Querformat; der Schwerpunkt liegt daher auf dediziertem Commander-Vollbild, Bedienlogik und visueller Überarbeitung statt auf einem vollständigen Neuaufbau.
+- 21.12.2026: Commander-Listenansicht um eine kompakte Metadatenzeile ergänzt. Dateien zeigen formatierte Größe plus lokalisiertes Kurzdatum; Ordner zeigen „Ordner · Datum“. Unbekannte Änderungszeit wird über die vorhandene lokalisierte Ressource dargestellt. Zeile bleibt einzeilig mit Ellipsize; Grid und Portrait wurden nicht verändert.
 
 
 ### Vollbild-Ergänzung
@@ -114,5 +116,7 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [x] Markierte Dateizeile im Listenmodus mit stärkerem Kontrast-Hintergrund hervorheben.
 - [x] Markierte Dateizeile mit gut sichtbarem 2-dp-Akzentrahmen kennzeichnen; nicht markierte Zeilen bleiben optisch ruhig.
 - [ ] Auswahl links/rechts und Sichtbarkeit auf dem Zielgerät prüfen.
-- [ ] Weitere Dateimetadaten (z. B. Änderungsdatum) erst nach Sichtprüfung der verfügbaren Breite ergänzen.
+- [x] In der Commander-Listenansicht zweite Metadatenzeile ergänzt: Dateien zeigen Größe und lokalisiertes Datum; Ordner zeigen „Ordner · Datum“. Fehlendes Datum verwendet die vorhandene lokalisierte Beschriftung „unbekannt“.
+- [x] Darstellung auf eine einzelne, abgeschnittene Zeile begrenzt, damit schmale Pane-Fenster nicht überladen werden. Änderung ist auf den Listenmodus beschränkt; Rastermodus und Hochformat bleiben unverändert.
+- [ ] Platzbedarf und Lesbarkeit auf dem Gerät in beiden Commander-Fenstern prüfen.
 - [ ] Automatischen Actions-Lauf des Commits prüfen; keine manuelle Auslösung.
