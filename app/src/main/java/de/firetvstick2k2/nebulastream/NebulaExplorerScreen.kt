@@ -373,7 +373,7 @@ fun NebulaExplorerScreen() {
                     title = stringResource(R.string.explorer_window_one), pane = left, items = leftItems, loading = leftLoading,
                     active = activePane == 0, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                     onActivate = { activePane = 0; selectedIds = emptySet() },
-                    onOpen = { entry -> if (entry.isDirectory) {
+                    onOpen = { entry -> activePane = 0; selectedIds = emptySet(); if (entry.isDirectory) {
                         val next = openExplorerFolder(left, entry)
                         setPane(0, next); refreshPane(0, next)
                     } else openEntry(entry, left) },
@@ -381,7 +381,7 @@ fun NebulaExplorerScreen() {
                         val next = parentExplorerFolder(left)
                         if (next != left) { setPane(0, next); refreshPane(0, next) }
                     },
-                    onSelect = { id -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
+                    onSelect = { id -> activePane = 0; selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
                     onRefresh = { refreshPane(0, left) },
                     onPickRoot = { activePane = 0; treePicker.launch(left.treeUri) }
                 )
@@ -390,7 +390,7 @@ fun NebulaExplorerScreen() {
                     title = stringResource(R.string.explorer_window_two), pane = right, items = rightItems, loading = rightLoading,
                     active = activePane == 1, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                     onActivate = { activePane = 1; selectedIds = emptySet() },
-                    onOpen = { entry -> if (entry.isDirectory) {
+                    onOpen = { entry -> activePane = 1; selectedIds = emptySet(); if (entry.isDirectory) {
                         val next = openExplorerFolder(right, entry)
                         setPane(1, next); refreshPane(1, next)
                     } else openEntry(entry, right) },
@@ -398,7 +398,7 @@ fun NebulaExplorerScreen() {
                         val next = parentExplorerFolder(right)
                         if (next != right) { setPane(1, next); refreshPane(1, next) }
                     },
-                    onSelect = { id -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
+                    onSelect = { id -> activePane = 1; selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
                     onRefresh = { refreshPane(1, right) },
                     onPickRoot = { activePane = 1; treePicker.launch(right.treeUri) }
                 )
