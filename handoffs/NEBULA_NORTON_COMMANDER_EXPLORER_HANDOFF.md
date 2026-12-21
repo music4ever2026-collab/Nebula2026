@@ -153,3 +153,12 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - 21.12.2026: Umsetzung auf development: Commander-Aktionsleiste wird nur bei aktiver Auswahl gerendert; Aktionen bleiben an die bestehende Auswahl-/Quelle-Ziel-Logik gebunden.
 
 - 21.12.2026: Commander-Auswahl korrigiert und Statuszeile ergänzt. Markierungen sind jetzt auf das aktive Fenster begrenzt; beim Wechsel ins andere Fenster startet die Auswahl dort neu. Die Statuszeile zeigt die Anzahl und Gesamtgröße der markierten Einträge.
+
+### Mehrfachaktionen – Sicherheit beim Verschieben (21.12.2026)
+- [x] Auswahl für Kopieren/Verschieben beim Antippen der Aktion als feste Momentaufnahme erfassen; spätere UI-Auswahländerungen beeinflussen den laufenden Auftrag nicht.
+- [x] Beim Verschieben zuerst alle markierten Einträge ins Zielfenster kopieren und erst nach erfolgreichem Abschluss aller Kopiervorgänge die Quellen löschen.
+- [x] Dadurch bleiben bei einem Kopierfehler alle Quelldateien erhalten; bereits angelegte Teildateien im Ziel können bei einem Fehler weiterhin manuell geprüft/entfernt werden.
+- [ ] Automatischen Actions-Lauf des Code-Commits prüfen; keine manuelle Auslösung.
+- [ ] Mehrfach-Kopieren und Mehrfach-Verschieben mit unterschiedlichen Dateitypen/Ordnern auf dem Gerät testen.
+
+Änderung auf `development`: Code-Commit `6f94f52e22b8c5679dca66226c559edbc1f7acbf` (`fix(explorer): make Commander batch moves safer`).
