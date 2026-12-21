@@ -58,9 +58,14 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (St
             TextButton(onClick = { showCatalog = false }) { Text("‹ Regal", color = Color(0xFF00A8FF)) }
         })
         else -> listOf(NebulaHeaderAction("ebook-free-library") {
-            Button(onClick = { showCatalog = true }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A8FF))) {
-                Text("Kostenlose Bibliothek", color = Color(0xFF00111D), fontWeight = FontWeight.Bold)
-            }
+            Text(
+                "Kostenlose Bibliothek",
+                modifier = Modifier.clickable { showCatalog = true }.padding(horizontal = 8.dp, vertical = 6.dp),
+                color = Color(0xFF69C9FF),
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 14.sp,
+                maxLines = 1
+            )
         })
     }
     PublishNebulaHeaderActions("ebook-reader", headerActions)
