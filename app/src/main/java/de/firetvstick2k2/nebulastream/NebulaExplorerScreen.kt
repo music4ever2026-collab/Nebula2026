@@ -76,6 +76,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 
 private val ExplorerBlack = Color(0xFF000000)
 private val ExplorerPanel = Color(0xFF080B12)
@@ -186,7 +187,13 @@ fun NebulaExplorerScreen() {
             val result = withContext(Dispatchers.IO) {
                 runCatching { listExplorerChildren(context, pane) }
             }
-            val error = result.exceptionOrNull()?.let { it.message?.takeIf(String::isNotBlank) ?: context.getString(R.string.explorer_status_folder_read_failed) }
+            val error = result.exceptionOrNull()?.let { failure ->
+                when (failure) {
+                    is SecurityException -> "Android verweigert den Zugriff auf diesen Ordner."
+                    else -> failure.message?.takeIf { it.isNotBlank() }
+                        ?: context.getString(R.string.explorer_status_folder_read_failed)
+                }
+            }
             if (index == 0) {
                 leftItems = result.getOrDefault(emptyList())
                 leftReadError = error
@@ -1171,7 +1178,16 @@ private fun listExplorerChildren(context: Context, pane: ExplorerPaneState): Lis
         }
     }
     if (pane.adbPath.isNotBlank()) {
-        val array = JSONArray(NebulaIadbBridge.listFilesJson(pane.adbPath))
+        val json = try {
+            NebulaIadbBridge.listFilesJson(pane.adbPath)
+        } catch (failure: Throwable) {
+            throw IOException("iADB-Dateizugriff fehlgeschlagen: ${failure.message ?: "Verbindung oder Berechtigung prüfen"}", failure)
+        }
+        val array = try {
+            JSONArray(json)
+        } catch (failure: Throwable) {
+            throw IOException("iADB hat eine ungültige Ordnerantwort geliefert.", failure)
+        }
         return (0 until array.length()).mapNotNull { index ->
             val item = array.optJSONObject(index) ?: return@mapNotNull null
             val path = item.optString("path")
