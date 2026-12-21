@@ -94,7 +94,8 @@ data class EbookLibraryItem(
     val title: String,
     val format: String,
     val coverPath: String? = null,
-    val sourceUri: String? = null
+    val sourceUri: String? = null,
+    val embeddedCoverPath: String? = null
 )
 
 private fun persistEbookLibrary(context: Context, books: List<EbookLibraryItem>) {
@@ -106,6 +107,7 @@ private fun persistEbookLibrary(context: Context, books: List<EbookLibraryItem>)
             put("format", book.format)
             put("coverPath", book.coverPath ?: "")
             put("sourceUri", book.sourceUri ?: "")
+            put("embeddedCoverPath", book.embeddedCoverPath ?: "")
         })
     }
     context.getSharedPreferences("nebula_ebook_library", Context.MODE_PRIVATE)
@@ -702,7 +704,7 @@ private fun NebulaHome(
         mutableStateOf(runCatching {
             val saved = context.getSharedPreferences("nebula_ebook_library", Context.MODE_PRIVATE).getString("books", "[]") ?: "[]"
             val array = JSONArray(saved)
-            (0 until array.length()).map { i -> val item = array.getJSONObject(i); EbookLibraryItem(item.getString("uri"), item.getString("title"), item.getString("format"), item.optString("coverPath").takeIf { it.isNotBlank() }, item.optString("sourceUri").takeIf { it.isNotBlank() }) }
+            (0 until array.length()).map { i -> val item = array.getJSONObject(i); EbookLibraryItem(item.getString("uri"), item.getString("title"), item.getString("format"), item.optString("coverPath").takeIf { it.isNotBlank() }, item.optString("sourceUri").takeIf { it.isNotBlank() }, item.optString("embeddedCoverPath").takeIf { it.isNotBlank() }) }
         }.getOrDefault(emptyList()))
     }
     LaunchedEffect(Unit) {
@@ -833,7 +835,7 @@ private fun NebulaHome(
             val format = when { ext=="epub" || mime=="application/epub+zip" -> "EPUB"; ext=="pdf" || mime=="application/pdf" -> "PDF"; ext=="txt" || mime.startsWith("text/") -> "TXT"; else -> error(context.getString(R.string.reader_import_invalid)) }
             val localFile = copyEbookToInternalStorage(context, uri, name, format)
             val importedCover = if (format == "EPUB") extractEpubCoverToInternalStorage(localFile, context.filesDir) else null
-            val book = EbookLibraryItem(Uri.fromFile(localFile).toString(), name.substringBeforeLast('.', name), format, coverPath = importedCover, sourceUri = uri.toString())
+            val book = EbookLibraryItem(Uri.fromFile(localFile).toString(), name.substringBeforeLast('.', name), format, sourceUri = uri.toString(), embeddedCoverPath = importedCover)
             val updated = ebookLibrary.filterNot { it.sourceUri == book.sourceUri || it.uri == book.uri } + book
             persistEbookLibrary(context, updated)
             ebookLibrary=updated
@@ -1164,7 +1166,7 @@ private fun NebulaHome(
                         books = ebookLibrary,
                         onBookDownloaded = { title, file ->
                             val importedCover = extractEpubCoverToInternalStorage(file, context.filesDir)
-                            val imported = EbookLibraryItem(Uri.fromFile(file).toString(), title, "EPUB", coverPath = importedCover)
+                            val imported = EbookLibraryItem(Uri.fromFile(file).toString(), title, "EPUB", embeddedCoverPath = importedCover)
                             val updated = ebookLibrary.filterNot { it.title.equals(title, ignoreCase = true) } + imported
                             persistEbookLibrary(context, updated)
                             ebookLibrary = updated
@@ -1178,7 +1180,7 @@ private fun NebulaHome(
                             val localFile = runCatching { File(Uri.parse(book.uri).path.orEmpty()) }.getOrNull()
                             val ebookRoot = File(context.filesDir, "ebooks").canonicalFile
                             if (localFile != null && runCatching { localFile.canonicalFile.parentFile == ebookRoot }.getOrDefault(false)) localFile.delete()
-                            book.coverPath?.let { cover ->
+                            listOfNotNull(book.coverPath, book.embeddedCoverPath).forEach { cover ->
                                 val coverFile = File(cover)
                                 val coverRoot = File(context.filesDir, "ebook_covers").canonicalFile
                                 if (runCatching { coverFile.canonicalFile.parentFile == coverRoot }.getOrDefault(false)) coverFile.delete()
