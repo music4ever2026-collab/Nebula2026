@@ -96,7 +96,8 @@ data class EbookLibraryItem(
     val format: String,
     val coverPath: String? = null,
     val sourceUri: String? = null,
-    val embeddedCoverPath: String? = null
+    val embeddedCoverPath: String? = null,
+    val catalogCoverPath: String? = null
 )
 
 private fun persistEbookLibrary(context: Context, books: List<EbookLibraryItem>) {
@@ -109,6 +110,7 @@ private fun persistEbookLibrary(context: Context, books: List<EbookLibraryItem>)
             put("coverPath", book.coverPath ?: "")
             put("sourceUri", book.sourceUri ?: "")
             put("embeddedCoverPath", book.embeddedCoverPath ?: "")
+            put("catalogCoverPath", book.catalogCoverPath ?: "")
         })
     }
     context.getSharedPreferences("nebula_ebook_library", Context.MODE_PRIVATE)
@@ -705,7 +707,7 @@ private fun NebulaHome(
         mutableStateOf(runCatching {
             val saved = context.getSharedPreferences("nebula_ebook_library", Context.MODE_PRIVATE).getString("books", "[]") ?: "[]"
             val array = JSONArray(saved)
-            (0 until array.length()).map { i -> val item = array.getJSONObject(i); EbookLibraryItem(item.getString("uri"), item.getString("title"), item.getString("format"), item.optString("coverPath").takeIf { it.isNotBlank() }, item.optString("sourceUri").takeIf { it.isNotBlank() }, item.optString("embeddedCoverPath").takeIf { it.isNotBlank() }) }
+            (0 until array.length()).map { i -> val item = array.getJSONObject(i); EbookLibraryItem(item.getString("uri"), item.getString("title"), item.getString("format"), item.optString("coverPath").takeIf { it.isNotBlank() }, item.optString("sourceUri").takeIf { it.isNotBlank() }, item.optString("embeddedCoverPath").takeIf { it.isNotBlank() }, item.optString("catalogCoverPath").takeIf { it.isNotBlank() }) }
         }.getOrDefault(emptyList()))
     }
     LaunchedEffect(Unit) {
