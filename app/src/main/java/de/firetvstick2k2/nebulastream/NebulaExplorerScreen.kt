@@ -406,10 +406,14 @@ fun NebulaExplorerScreen() {
                     title = stringResource(R.string.explorer_window_one), pane = left, items = leftItems, loading = leftLoading,
                     active = activePane == 0, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                     onActivate = { activePane = 0; selectedIds = emptySet() },
-                    onOpen = { entry -> activePane = 0; selectedIds = emptySet(); if (entry.isDirectory) {
+                    onOpen = { entry -> activePane = 0; selectedIds = emptySet(); if (entry.id == ExplorerParentEntryId) {
+                        val next = parentExplorerFolder(left)
+                        if (next != left) { setPane(0, next); refreshPane(0, next) }
+                    } else if (entry.isDirectory) {
                         val next = openExplorerFolder(left, entry)
                         setPane(0, next); refreshPane(0, next)
                     } else openEntry(entry, left) },
+                    showParentEntry = true,
                     onBack = {
                         val next = parentExplorerFolder(left)
                         if (next != left) { setPane(0, next); refreshPane(0, next) }
@@ -423,10 +427,14 @@ fun NebulaExplorerScreen() {
                     title = stringResource(R.string.explorer_window_two), pane = right, items = rightItems, loading = rightLoading,
                     active = activePane == 1, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                     onActivate = { activePane = 1; selectedIds = emptySet() },
-                    onOpen = { entry -> activePane = 1; selectedIds = emptySet(); if (entry.isDirectory) {
+                    onOpen = { entry -> activePane = 1; selectedIds = emptySet(); if (entry.id == ExplorerParentEntryId) {
+                        val next = parentExplorerFolder(right)
+                        if (next != right) { setPane(1, next); refreshPane(1, next) }
+                    } else if (entry.isDirectory) {
                         val next = openExplorerFolder(right, entry)
                         setPane(1, next); refreshPane(1, next)
                     } else openEntry(entry, right) },
+                    showParentEntry = true,
                     onBack = {
                         val next = parentExplorerFolder(right)
                         if (next != right) { setPane(1, next); refreshPane(1, next) }
