@@ -23,6 +23,7 @@ Den vorhandenen Nebula Explorer als vollständigen Commander mit zwei Dateifenst
 - [x] Kopier-/Verschiebeoperationen im Querformat halten Quelle und Ziel während des Vorgangs fest; beim Verschieben werden Quellen erst nach dem Kopieren aller ausgewählten Einträge entfernt.
 - [x] Statusmeldungen und Aktualisierung der beteiligten Fenster nach Dateioperationen.
 - [x] Fehlerrückmeldung für bekannte geschützte Android-Verzeichnisse ergänzt: Schloss-Symbol und Hinweis **SYSTEMGESCHÜTZT** für Android/data, Android/obb und Android/sandbox, wenn ein Zugriffsfehler erkannt wurde.
+- [x] Schutz gegen rekursives Kopieren/Verschieben eines Ordners in sich selbst oder in einen eigenen Unterordner ergänzt (direkter Dateipfad, iADB-Pfad und erkennbare SAF-Dokumentpfade).
 - [x] Geschützte Verzeichnisse werden nicht pauschal anhand ihres Namens als gesperrt dargestellt: Ohne konkreten Lesefehler erscheint weiterhin der normale Ordnerzustand; leere Ordner bleiben leer.
 
 ## Änderung vom 21.12.2026
@@ -35,6 +36,18 @@ Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt
 - [x] Bekannte Android-Schutzbereiche werden nur zusammen mit einer erkannten Zugriffs-/Lesefehler-Rückmeldung als SYSTEMGESCHÜTZT angezeigt.
 - [x] Normale Fehlerdarstellung für alle anderen nicht erreichbaren Ordner bleibt bestehen.
 - [x] Keine Umgehung von Android-Schutzmechanismen, kein Root-Zugriff und keine Änderung an VaultGate, Paket-ID oder Lizenzierung.
+
+## Ergänzung vom 21.12.2026 – Schutz vor Ordner-Selbstkopie
+
+Commit: `a3cc0210dde0f73bb51099c00822bcda563dfc37`
+
+Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt`
+
+- [x] Vor rekursivem Kopieren wird geprüft, ob das Zielverzeichnis mit dem Quellordner identisch ist oder innerhalb davon liegt.
+- [x] Prüfung für direkte Dateipfade und iADB-Pfade über normalisierte kanonische Pfade.
+- [x] Prüfung für SAF, soweit die Dokument-ID eine erkennbare hierarchische Beziehung abbildet.
+- [x] Unsichere Operation wird mit verständlicher Fehlermeldung abgebrochen, bevor Dateien angelegt oder Quellen gelöscht werden.
+- [ ] Im integrierten Live-Test mit zwei Fenstern gezielt testen: Ordner in sich selbst, in Unterordner und in ein unabhängiges Ziel kopieren/verschieben.
 
 ## Noch offen – Commander vor dem Live-Test
 
