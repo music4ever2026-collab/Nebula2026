@@ -10,6 +10,7 @@ import android.widget.ImageView
 import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
@@ -43,7 +44,7 @@ private val ReaderWoodLight = Color(0xFFC28A50)
 private val ReaderShelfBack = Color(0xFF17110E)
 
 @Composable
-fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (String, File) -> Unit) {
+fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (String, File) -> Unit, onRemoveBook: (EbookLibraryItem) -> Unit) {
     var showCatalog by remember { mutableStateOf(false) }
     if (showCatalog) {
         NebulaEbookCatalogScreen(
@@ -54,16 +55,13 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (St
         return
     }
     var openedBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
+    var actionBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
+    var confirmDeleteBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
     if (openedBook != null) {
         NebulaBookReadingScreen(book = openedBook!!, onBack = { openedBook = null })
         return
     }
     Column(Modifier.fillMaxSize().background(Color(0xFF05070B)).padding(horizontal=12.dp, vertical=7.dp), verticalArrangement=Arrangement.spacedBy(7.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Button(onClick = { showCatalog = true }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A8FF))) {
-                Text("Kostenlose Bibliothek", color = Color(0xFF00111D), fontWeight = FontWeight.Bold)
-            }
-        }
         Column(Modifier.fillMaxWidth().weight(1f).background(ReaderShelfBack,RoundedCornerShape(5.dp)).padding(horizontal=7.dp,vertical=8.dp)) {
             repeat(5) { shelfIndex ->
                 val shelfBooks=books.drop(shelfIndex*4).take(4)
@@ -74,9 +72,9 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (St
                             Spacer(Modifier.height(5.dp))
                             Text(androidx.compose.ui.res.stringResource(R.string.reader_empty_hint),color=Color(0xFF9D8A78),fontSize=11.sp,textAlign=TextAlign.Center)
                         }
-                    } else Row(Modifier.fillMaxWidth().padding(horizontal=5.dp).padding(bottom=13.dp),horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=Alignment.Bottom) {
+                    } else Row(Modifier.fillMaxWidth().padding(horizontal=5.dp).padding(bottom=13.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.Bottom) {
                         shelfBooks.forEachIndexed { index,book ->
-                            Column(Modifier.width(72.dp).height(120.dp).background(Brush.horizontalGradient(listOf(Color(0xFF24445A),Color(0xFF102536),Color(0xFF31566A))),RoundedCornerShape(topStart=3.dp,topEnd=3.dp)).clickable { openedBook = book }.padding(horizontal=3.dp,vertical=6.dp),verticalArrangement=Arrangement.SpaceBetween,horizontalAlignment=Alignment.CenterHorizontally) {
+                            Column(Modifier.width(72.dp).height(120.dp).background(Brush.horizontalGradient(listOf(Color(0xFF24445A),Color(0xFF102536),Color(0xFF31566A))),RoundedCornerShape(topStart=3.dp,topEnd=3.dp)).combinedClickable(onClick = { openedBook = book }, onLongClick = { actionBook = book }).padding(horizontal=3.dp,vertical=6.dp),verticalArrangement=Arrangement.SpaceBetween,horizontalAlignment=Alignment.CenterHorizontally) {
                                 Text(book.format,color=Color(0xFFD7C5A5),fontSize=8.sp,fontWeight=FontWeight.Bold)
                                 Text(book.title,color=Color.White,fontSize=8.sp,fontWeight=FontWeight.SemiBold,maxLines=7,textAlign=TextAlign.Center)
                             }
@@ -87,6 +85,30 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (St
             }
         }
         Text(androidx.compose.ui.res.stringResource(R.string.reader_book_count,books.size),Modifier.fillMaxWidth(),color=Color(0xFF718092),fontSize=11.sp,textAlign=TextAlign.Center)
+    }
+    actionBook?.let { book ->
+        AlertDialog(
+            onDismissRequest = { actionBook = null },
+            title = { Text(book.title) },
+            text = { Text("Buchaktionen") },
+            confirmButton = {
+                TextButton(onClick = { confirmDeleteBook = book; actionBook = null }) { Text("Aus Regal entfernen") }
+            },
+            dismissButton = {
+                TextButton(onClick = { actionBook = null }) { Text("Schließen") }
+            }
+        )
+    }
+    confirmDeleteBook?.let { book ->
+        AlertDialog(
+            onDismissRequest = { confirmDeleteBook = null },
+            title = { Text("Buch löschen?") },
+            text = { Text("„${book.title}“ und die NEBULA-interne Kopie werden entfernt. Die ursprüngliche Datei außerhalb von NEBULA bleibt erhalten.") },
+            confirmButton = {
+                TextButton(onClick = { onRemoveBook(book); confirmDeleteBook = null }) { Text("Löschen") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDeleteBook = null }) { Text("Abbrechen") } }
+        )
     }
 }
 
