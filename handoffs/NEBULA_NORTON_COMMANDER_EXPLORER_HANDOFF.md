@@ -1,0 +1,76 @@
+# NEBULA Commander – Explorer im Norton-Commander-Stil
+
+Stand: 21.12.2026  
+Repository: https://github.com/music4ever2026-collab/Nebula2026  
+Arbeitsbranch: `development` ausschließlich.
+
+## Ziel
+
+Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fenster-Modus im Stil klassischer Dateimanager wie Norton Commander. Die bestehende Explorer-Logik bleibt die technische Grundlage; kein zweiter Dateimanager und keine parallele Speicherimplementierung.
+
+## Verbindliche Arbeitsregeln
+
+- [x] Ausschließlich `development`; `main` bleibt unangetastet.
+- [x] Vor jeder Änderung aktuelle Datei und Blob-SHA abrufen.
+- [x] Bestehende Storage-/SAF-/iADB-/Archivfunktionen erhalten.
+- [x] Keine manuellen Builds oder Actions-Starts. Commits lösen Actions automatisch aus.
+- [ ] Nach Änderungen automatischen Actions-Lauf und Jobs prüfen.
+- [ ] Geräteprüfung durch den Nutzer dokumentieren.
+- Package Name/Application ID, Lizenzsystem, VaultGate und bestehende Sicherheitslogik bleiben unverändert.
+
+## Zielbild und Bedienung
+
+### Querformat – NEBULA Commander
+- [ ] Explorer nutzt die verfügbare Fläche ohne globale NEBULA-Kopfzeile und ohne untere Modulnavigation.
+- [ ] Android-Status- und Navigationsleisten im Commander-Modus ausblenden; beim Verlassen zuverlässig wiederherstellen.
+- [x] Zwei unabhängige Dateifenster nebeneinander (bestehende linke/rechte Pane-Zustände und Speicherorte weiterverwenden).
+- [ ] Klassische dunkle Commander-Oberfläche mit klarer aktiver Fenster-Markierung.
+- [ ] Jedes Fenster zeigt Speicher/Root und aktuellen Pfad gut lesbar.
+- [ ] Ordner und Dateien kompakt und gut unterscheidbar; Auswahl gut sichtbar.
+- [ ] Klick auf ein Fenster aktiviert es; Öffnen eines Ordners navigiert nur in diesem Fenster.
+- [ ] Linkes Fenster = Quelle, rechtes Fenster = Ziel als Standard; Quelle/Ziel bleibt über aktive Fensterbedienung umschaltbar.
+- [ ] Funktionsleiste im unteren Bereich mit klassischen Aktionen/Funktionstasten:
+  - F3 Anzeigen/Info
+  - F4 Bearbeiten/Umbenennen (kontextabhängig)
+  - F5 Kopieren (aktives Fenster → Gegenfenster)
+  - F6 Verschieben (aktives Fenster → Gegenfenster)
+  - F7 Neuer Ordner
+  - F8 Löschen (mit Bestätigung)
+  - Archiv/Mehr über Zusatzaktion.
+- [ ] Statuszeile zeigt Auswahl, Anzahl/Größe und Operationsstatus.
+- [ ] Kopieren/Verschieben mehrerer ausgewählter Einträge unterstützen; bestehende Fehlerbehandlung und Refresh beider Fenster erhalten.
+
+### Hochformat
+- [ ] Bestehende Explorer-Einzelfensterbedienung bleibt erhalten und wird nicht durch Commander-Vollbild erzwungen.
+
+## Vorhandene technische Basis (Bestandsaufnahme 21.12.2026)
+
+- Hauptdatei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt`
+- Einstieg: `MainActivity.kt`, Modul `Explorer`.
+- `NebulaExplorerScreen` besitzt bereits unabhängige linke/rechte Pane-Zustände, persistierte Speicherorte, aktive Fensterwahl und bei erkannter Landscape-Konfiguration zwei nebeneinanderliegende `ExplorerPane`-Ansichten.
+- Vorhandene Funktionen: SAF-Verzeichniswahl, direkter Speicherzugriff, iADB-Roots, Liste/Grid, Sortierung, Suche, Mehrfachauswahl, Kopieren, Einfügen, Verschieben, Löschen, Umbenennen, Info, ZIP/7Z/RAR-Archivaktionen sowie Datei-/Bildvorschau.
+- Die aktuelle globale App-Kopfzeile und untere Modulnavigation werden in `MainActivity.kt` unabhängig vom Explorer weiterhin gerendert. Diese Hülle muss für Commander-Landscape ausgeblendet werden.
+- Die aktuelle Explorer-Aktionsleiste ist eine generische Symbol-/Textleiste und noch keine Norton-Commander-Funktionsleiste.
+
+## Umsetzungsschritte
+
+1. [x] Bestehende Explorer-Architektur und vorhandene Funktionen untersuchen.
+2. [x] Diese Spezifikation im Repository anlegen.
+3. [ ] Commander-Landscape-Modus in der App-Hülle freistellen (globale Kopfzeile/Navigation ausblenden; Insets sauber behandeln).
+4. [ ] Zwei Pane-Ansichten optisch als Commander-Fenster ausarbeiten (Pfad-/Fensterkopf, aktive Seite, Auswahl).
+5. [ ] Funktionstastenleiste ergänzen und vorhandene Aktionen korrekt auf Quell-/Zielfenster abbilden.
+6. [ ] Android-Systemleisten im Commander-Modus kontrolliert ausblenden und beim Verlassen wiederherstellen.
+7. [ ] Portrait-Regressionsprüfung und statische Quelltextprüfung.
+8. [ ] Automatischen Actions-Lauf beobachten; keine manuelle Workflow-Auslösung.
+9. [ ] Nutzer-Gerätetest: Hochformat, Querformat, zwei Speicherorte, Mehrfachauswahl, Kopieren, Verschieben, Löschen, SAF/iADB und Zurücknavigation.
+
+## Neue Ideen / spätere Erweiterungen
+
+- [ ] Tastaturbedienung mit F-Tasten und Pfeiltasten für Geräte mit Hardwaretastatur.
+- [ ] Schnellwechsel zwischen internem Speicher, SD/USB und iADB-Roots.
+- [ ] Größen-/Datumsspalten und optionaler kompakter Detailmodus.
+- [ ] Drag-and-drop zwischen den beiden Fenstern nur prüfen, wenn Touch-Bedienung dadurch nicht komplizierter wird.
+
+## Änderungsprotokoll
+
+- 21.12.2026: Bestandsaufnahme abgeschlossen. Die bestehende Explorer-Komponente hat bereits zwei getrennte Fenster im Querformat; der Schwerpunkt liegt daher auf dediziertem Commander-Vollbild, Bedienlogik und visueller Überarbeitung statt auf einem vollständigen Neuaufbau.
