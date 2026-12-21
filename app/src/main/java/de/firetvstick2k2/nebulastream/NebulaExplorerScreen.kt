@@ -435,36 +435,38 @@ fun NebulaExplorerScreen() {
         }
         Spacer(Modifier.height(7.dp))
         if (isLandscape) {
-            // Norton Commander-style function row: actions operate from the active (source) pane to the opposite (target) pane.
-            Row(Modifier.fillMaxWidth().background(ExplorerCard).padding(horizontal = 4.dp, vertical = 3.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                ExplorerAction("F3 Info", Icons.Default.InsertDriveFile, enabled = selectedIds.size == 1) {
-                    infoPane = active
-                    infoDirectorySize = null
-                    infoEntry = activeItems.firstOrNull { it.id in selectedIds }
-                }
-                ExplorerAction("F4 Umbenennen", Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
-                    nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
-                }
-                ExplorerAction("F5 Kopieren", Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
-                    runOperation("Kopieren") {
-                        activeItems.filter { it.id in selectedIds }.forEach {
-                            copyExplorerEntryBetween(context, active, it, destination)
+            // Die Touch-Aktionsleiste erscheint nur bei einer aktiven Dateiauswahl.
+            if (selectedIds.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth().background(ExplorerCard).padding(horizontal = 4.dp, vertical = 3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ExplorerAction("Info", Icons.Default.InsertDriveFile, enabled = selectedIds.size == 1) {
+                        infoPane = active
+                        infoDirectorySize = null
+                        infoEntry = activeItems.firstOrNull { it.id in selectedIds }
+                    }
+                    ExplorerAction("Name", Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
+                        nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
+                    }
+                    ExplorerAction("Kop.", Icons.Default.ContentCopy, enabled = destination.ready && !busy) {
+                        runOperation("Kopieren") {
+                            activeItems.filter { it.id in selectedIds }.forEach {
+                                copyExplorerEntryBetween(context, active, it, destination)
+                            }
                         }
                     }
-                }
-                ExplorerAction("F6 Verschieben", Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
-                    runOperation("Verschieben") {
-                        activeItems.filter { it.id in selectedIds }.forEach {
-                            copyExplorerEntryBetween(context, active, it, destination)
-                            deleteExplorerEntryFromPane(context, active, it)
+                    ExplorerAction("Vers.", Icons.Default.DriveFileMove, enabled = destination.ready && !busy) {
+                        runOperation("Verschieben") {
+                            activeItems.filter { it.id in selectedIds }.forEach {
+                                copyExplorerEntryBetween(context, active, it, destination)
+                                deleteExplorerEntryFromPane(context, active, it)
+                            }
                         }
                     }
+                    ExplorerAction("Neu", Icons.Default.CreateNewFolder, enabled = active.ready && !busy) {
+                        nameValue = ""; dialog = "new"
+                    }
+                    ExplorerAction("Lösch.", Icons.Default.Delete, enabled = !busy) { dialog = "delete" }
                 }
-                ExplorerAction("F7 Neuer Ordner", Icons.Default.CreateNewFolder, enabled = active.ready && !busy) {
-                    nameValue = ""; dialog = "new"
-                }
-                ExplorerAction("F8 Löschen", Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
             }
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
