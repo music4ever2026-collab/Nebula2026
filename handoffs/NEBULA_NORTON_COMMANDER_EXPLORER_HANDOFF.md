@@ -210,3 +210,21 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 Code-Commits auf `development`:
 - `1e9e1970df6efb763f9fd227551c57c7fc063ec2` – synthetischen Parent-Eintrag ergänzt.
 - `053264cd65830a3928d9f3ce073c035f4bac9f18` – Antippen mit der jeweiligen Fenster-Zurücknavigation verbunden.
+
+### Zielbild: maximaler Android-Dateizugriff ohne Root und ohne iADB – 21.12.2026
+
+Nutzerentscheidung / neue Produktanforderung:
+- [x] Zielrichtung festgehalten: Nebula Commander soll so weit wie Android ohne Root technisch und regulär möglich in die Verzeichnishierarchie navigieren können – einschließlich erreichbarer System-/Speicherwurzeln und möglichst vieler zugänglicher App-Verzeichnisse.
+- [x] iADB darf keine Voraussetzung sein. Der Commander soll im normalen Betrieb ohne iADB nutzbar sein.
+- [x] SAF soll nicht pauschal als Startverzeichnis oder zwingender Einstieg vorgeschaltet werden. Direkter Zugriff soll dort Standard sein, wo Android und die erteilten Berechtigungen ihn erlauben.
+- [x] SAF und andere zulässige Android-Zugriffswege bleiben als optionale Ergänzung/Fallback erhalten, wenn ein Bereich ohne sie nicht zugänglich ist.
+- [x] Kein Root-Zwang und keine Umgehung von Android-Sicherheitsgrenzen. Nicht zugängliche Bereiche müssen klar als geschützt/nicht verfügbar angezeigt werden, statt leere Inhalte oder falsche Zugriffserfolge vorzutäuschen.
+- [ ] Bestehende Explorer-Zugriffsschicht vollständig inventarisieren: direkte File-API, Storage Access Framework, App-spezifische Verzeichnisse, iADB-Anbindung und Berechtigungsprüfung.
+- [ ] Für Android-Versionen und Speicherbereiche eine Zugriffsmatrix erstellen (z. B. gemeinsamer Speicher, Android/data, Android/obb, /data, app-interner Speicher, Wechselmedien): technisch erreichbar, erforderliche Berechtigung, Einschränkungen.
+- [ ] FV File Explorer nur als Vergleichsreferenz untersuchen; keine Annahme über dessen interne Implementierung ohne belastbaren Nachweis.
+- [ ] Architekturvorschlag erstellen, der direkten Zugriff priorisiert und SAF/iADB nur bei tatsächlichem Bedarf nutzt.
+- [ ] VaultGate, Tresor-Speicherort, bestehende Sicherheitslogik und vorhandene Datenmigration unangetastet lassen, bis eine separate Prüfung und ausdrückliche Freigabe vorliegt.
+- [ ] Umsetzung erst nach Prüfung der Android-Rechte, Play-Store-Richtlinien und Kompatibilität planen; keine geschützten Verzeichnisse durch Tricks oder nicht autorisierte Methoden öffnen.
+
+Wichtige Beobachtung aus den Nutzer-Screenshots: FV File Explorer kann auf dem nicht gerooteten Gerät normale erreichbare Speicherbereiche einschließlich sichtbarer Einträge unter `Android/data` darstellen. Beim Aufruf von `/data` zeigt die App selbst einen Hinweis, dass dieser Bereich auf nicht gerooteten Geräten geschützt ist und Root Explorer erfordert. Das ist ein Hinweis auf die Grenze zwischen normalem Dateizugriff und Root-Zugriff – kein Beleg für die konkrete interne Implementierung von FV.
+
