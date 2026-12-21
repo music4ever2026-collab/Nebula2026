@@ -108,3 +108,11 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [x] Auswahl-/Aktivierungs-Callbacks in `NebulaExplorerScreen.kt` angepasst.
 - [ ] Automatischen Actions-Lauf des Commits prüfen; keine manuelle Auslösung.
 - [ ] Bedienung auf Gerät mit Markierung links/rechts sowie Kopieren/Verschieben testen.
+
+
+### Dateiauswahl – 21.12.2026
+- [x] Markierte Dateizeile im Listenmodus mit stärkerem Kontrast-Hintergrund hervorheben.
+- [x] Markierte Dateizeile mit gut sichtbarem 2-dp-Akzentrahmen kennzeichnen; nicht markierte Zeilen bleiben optisch ruhig.
+- [ ] Auswahl links/rechts und Sichtbarkeit auf dem Zielgerät prüfen.
+- [ ] Weitere Dateimetadaten (z. B. Änderungsdatum) erst nach Sichtprüfung der verfügbaren Breite ergänzen.
+- [ ] Automatischen Actions-Lauf des Commits prüfen; keine manuelle Auslösung.
