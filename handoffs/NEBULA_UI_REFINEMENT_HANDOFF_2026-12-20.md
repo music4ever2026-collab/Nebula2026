@@ -598,3 +598,10 @@ Hinweis: Diese Etappe erledigt nur den manuellen Dateiimport in NEBULAs internen
 - [x] Damit wird verhindert, dass das Verlassen der Compose-Ansicht den Coroutine-Scope und damit den noch laufenden Coverabruf abbricht.
 - [x] Der zweite Callback wird auch dann ausgelöst, wenn kein Cover gefunden wurde. Das EPUB bleibt bereits vorher gespeichert und der Nutzer kehrt danach regulär zum Regal zurück.
 - [ ] Abschließende statische/CI-Prüfung und Gerätetest stehen weiterhin aus.
+
+
+### Reader-Header – Bibliotheksaktion als kompakter Text (21.12.2026)
+- [x] Große blaue Pillen-Schaltfläche „Kostenlose Bibliothek“ entfernt.
+- [x] Durch direkt anklickbaren Text ersetzt; kompaktere Schrift (14sp), dezente hellblaue Hervorhebung und kleine Touch-Fläche.
+- [x] Funktion und Zielaktion bleiben unverändert: Öffnet weiterhin den kostenlosen Bibliothekskatalog.
+- [ ] Darstellung auf dem Gerät prüfen (Header-Breite, Zeilenumbruch und Touch-Bedienbarkeit).
