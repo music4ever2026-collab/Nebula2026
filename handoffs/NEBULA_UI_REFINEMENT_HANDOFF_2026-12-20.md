@@ -511,3 +511,31 @@ Hinweis: Diese Etappe erledigt nur den manuellen Dateiimport in NEBULAs internen
 - [x] Zweiter Code-Commit: d81c3bba0a097d0956538e517e1585dc065865ef (MainActivity.kt, development).
 - [x] Automatischen Actions-Run #1318 geprüft: Run wurde nach dem Start abgebrochen/cancelled; es liegt damit kein erfolgreicher Buildnachweis vor.
 - [ ] Nächster Push kann den automatischen Run erneut anstoßen; keine manuelle Wiederholung auslösen.
+
+
+## Umsetzungsetappe 2 – Regal, Cover und Migration (21.12.2026)
+
+### Erledigt
+- [x] Bestehende externe SAF-/Datei-Referenzen werden beim Öffnen der Reader-Ansicht copy-first in filesDir/ebooks migriert; Metadaten werden erst nach erfolgreicher Kopie aktualisiert. Originale bleiben unangetastet.
+- [x] EPUB-Coverextraktion ergänzt: Container/OPF wird ausgewertet; `cover-image`-Property, ältere `meta name=cover`-Referenz und Cover-ID-Fallback werden unterstützt. Extrahierte Bilder landen lokal in filesDir/ebook_covers.
+- [x] Covermodell rückwärtskompatibel erweitert: separates manuelles Cover (`coverPath`) und automatisches EPUB-Cover (`embeddedCoverPath`).
+- [x] Manuelle Coverauswahl per langem Druck ergänzt. Bild wird mit Größenlimit in den internen Coverordner kopiert; externe Bilddatei bleibt unverändert.
+- [x] Manuelles Cover kann zurückgesetzt werden; danach wird wieder das EPUB-Cover verwendet.
+- [x] Regal zeigt manuelle Cover bevorzugt, danach das extrahierte EPUB-Cover; ohne Cover bleibt die NEBULA-Buchdarstellung als Fallback.
+- [x] Regalreihen horizontal zentriert.
+- [x] Langer Druck auf ein Buch öffnet Aktionen; normales Tippen öffnet weiterhin das Buch.
+- [x] Buchentfernung mit Bestätigungsdialog ergänzt. Gelöscht werden nur Dateien, deren kanonischer Elternordner exakt filesDir/ebooks bzw. filesDir/ebook_covers ist. Lesefortschritt für den Buchschlüssel wird entfernt; externe Originaldateien bleiben erhalten.
+- [x] MobileRead-Coverparser auf die reale `fieldset.fieldset`-/`legend Attached Thumbnails`-/`img.thumbnail`-Struktur umgestellt; Original-Link wird gegenüber Thumbnail bevorzugt.
+- [x] MobileRead-Downloads erhalten eindeutige Dateinamen und atomisches Schreiben über temporäre Datei.
+- [x] MobileRead-EPUB-Downloads werden ebenfalls auf die EPUB-Coverextraktion geführt.
+
+### Noch offen / nächste Etappe
+- [ ] MobileRead-Thumbnail/Originalcover beim Download zusätzlich lokal in filesDir/ebook_covers kopieren und als Quelle vor dem EPUB-Cover priorisieren.
+- [ ] Header-Integration abschließen: „Kostenlose Bibliothek“ rechts neben „NEBULA Reader“; im Katalog „‹ Regal“ global oben rechts. Lokale Katalog-Doppelüberschrift wurde entfernt; die Rücknavigation ist vorerst als lokale Übergangslösung erhalten, bis die Registry-Aktion integriert ist.
+- [ ] Buchverwaltung zusätzlich über Reader-Einstellungen erreichbar machen (neben langem Druck).
+- [ ] Prüfen, ob Bilddateien vor dem Speichern dekodierbar sind; optional skalieren/komprimieren und ungültige Bilddateien ablehnen.
+- [ ] Speicherplatz-/I/O-Fehler, fehlende EPUB-Dateien, doppelte Imports und Coverwechsel nach erfolgreichem Commit der neuen Metadaten nochmals gezielt absichern.
+- [ ] Code-Review auf Kotlin-/Android-Kompatibilität und Datenmigration; erst nach vollständiger Implementierung den automatischen abschließenden Actions-Run beobachten.
+- [ ] Nutzergerätetest nach dem finalen grünen Run.
+
+**Hinweis zum CI:** Auf ausdrücklichen Wunsch des Nutzers werden während dieser zusammenhängenden Implementierungsphase keine Builds oder Actions manuell gestartet. Der abschließende automatische Run soll erst nach Abschluss aller Punkte bewertet werden.
