@@ -310,3 +310,35 @@ Nutzeridee anhand der Explorer- und Referenz-Screenshots:
 
 Code-Commit: c2bf4eb52232f3a2f5d5b04c9f05ac8671c63eb9 (fix(explorer): treat missing SAF cursor as read failure)
 
+
+
+### Zugriffsaudit 4: iADB-Fehler und Android-Zugriffsgrenzen – 21.12.2026
+
+- [x] iADB-Dateilisting im Explorer separat umschlossen: Verbindungs-/Berechtigungsfehler erhalten nun den Präfix „iADB-Dateizugriff fehlgeschlagen“.
+- [x] Ungültige JSON-Antworten des iADB-Dienstes werden als Provider-/Antwortfehler gemeldet und nicht als leerer Ordner interpretiert.
+- [x] Leere oder fehlende iADB-Pfade werden im User-Service nicht mehr als gültige leere Liste akzeptiert.
+- [x] Eine echte `SecurityException` aus Android-Zugriffen wird in der Pane-Fehleranzeige als verweigerter Android-Zugriff kenntlich gemacht.
+- [ ] iADB-Verbindungsabbruch, fehlende Freigabe und ungültige Antwort auf einem Gerät gezielt prüfen.
+
+#### Android-Zugriffsmatrix – technische Leitplanken
+
+| Bereich | Erwartung / Leitplanke |
+| --- | --- |
+| Gemeinsamer interner Speicher (`/storage/emulated/0`) | Mit erteilter All-Files-Berechtigung weitreichender direkter Zugriff auf gemeinsam genutzte Dateien. |
+| Tatsächliche Dateisystemwurzel (`/`) | Nur verwenden, wenn normales Listing nachweislich gelingt; sonst höchsten lesbaren Elternpfad verwenden. |
+| `Android/data` und `Android/obb` anderer Apps | Android schränkt den Zugriff auch mit All-Files-Berechtigung ein; nicht als pauschal zugänglich versprechen. |
+| Eigene App-spezifische Verzeichnisse | Im Rahmen der Android-Sandbox und der jeweiligen App-Berechtigungen; nicht mit fremden privaten Daten verwechseln. |
+| `/data`, `/data/user/0/...` anderer Apps | Private App-Sandbox; ohne Root bzw. ausdrücklich gewährten Systemzugriff nicht zugänglich. Nicht umgehen. |
+| SAF-Ordner | Nur innerhalb der vom Nutzer ausdrücklich erteilten URI-Freigabe; Providerfehler getrennt von leerem Inhalt anzeigen. |
+| iADB | Separater, vom Nutzer freizugebender Zugriffspfad; kein Root-Versprechen und kein Ersatz für Android-Sicherheitsgrenzen. Fehler getrennt ausweisen. |
+| SD-/USB-/eingebundene Medien | Nur anzeigen/verwenden, wenn Android bzw. der jeweilige Provider oder iADB den Pfad tatsächlich erreichbar macht. |
+
+- [x] Produktziel bestätigt: maximaler legitimer Android-Zugriff ohne Root und ohne iADB-Pflicht.
+- [x] Android-Schutzgrenzen werden akzeptiert; keine Umgehung, kein Root-Zwang und keine Änderung an VaultGate oder Tresorpfaden.
+- [ ] Offizielle Android-Dokumentation und mögliche Google-Play-Verteilungsanforderungen für `MANAGE_EXTERNAL_STORAGE` vor einer Store-Entscheidung separat verifizieren.
+- [ ] Auf dem Samsung S22 Ultra die tatsächlich erreichbaren Pfade erfassen; die Matrix beschreibt Systemleitplanken, keine Garantie für jedes Herstellergerät.
+
+**Code-Commits:**
+- `13d81788da96e3b0dd5772f63008fb8b3bfa8753` – Android- und iADB-Lesefehler im Explorer unterscheiden
+- `ca6efe0e867cc98cdc6414921763ccadf7cc8c79` – leere iADB-Pfade als Fehler zurückweisen
+
