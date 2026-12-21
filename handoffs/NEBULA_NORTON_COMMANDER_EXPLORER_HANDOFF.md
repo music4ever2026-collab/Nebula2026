@@ -36,7 +36,7 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [x] Bedienung ist auf Touch-Geräte wie das Samsung S22 Ultra ausgelegt; keine Hardware-F-Tasten voraussetzen.
 - [ ] Archiv-Aktion und weitere kontextabhängige Aktionen bei Bedarf ergänzen.
 - [x] Commander-Auswahlzeile zeigt Anzahl und Gesamtgröße der aktuell markierten Einträge; Operationsstatus/Progress bleiben sichtbar.
-- [ ] Kopieren/Verschieben mehrerer ausgewählter Einträge unterstützen; bestehende Fehlerbehandlung und Refresh beider Fenster erhalten.
+- [x] Mehrfach-Kopieren und Mehrfach-Verschieben im Commander; Quell-/Zielfenster beim Start fixieren und Verschieben erst nach vollständigem Kopieren löschen.
 
 ### Hochformat
 - [ ] Bestehende Explorer-Einzelfensterbedienung bleibt erhalten und wird nicht durch Commander-Vollbild erzwungen.
@@ -162,3 +162,13 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [ ] Mehrfach-Kopieren und Mehrfach-Verschieben mit unterschiedlichen Dateitypen/Ordnern auf dem Gerät testen.
 
 Änderung auf `development`: Code-Commit `6f94f52e22b8c5679dca66226c559edbc1f7acbf` (`fix(explorer): make Commander batch moves safer`).
+
+### Operationsstatus und Fenster-Refresh – 21.12.2026
+- [x] Quelle und Ziel einer laufenden Dateioperation anhand der beim Start aktiven Fensterseite festhalten.
+- [x] Nach Abschluss gezielt beide beteiligten Fenster aktualisieren – unabhängig davon, ob währenddessen die aktive Seite gewechselt wurde.
+- [x] Fehlermeldungen zeigen zusätzlich zur allgemeinen Aktionsmeldung, soweit verfügbar, den konkreten Fehlertext (z. B. Namenskonflikt oder fehlender Zugriff).
+- [x] Mehrfach-Kopieren/-Verschieben bleibt auf die beim Start markierte Auswahl begrenzt.
+- [ ] Prüfen, ob Android-/SAF-/iADB-Anbieter konkrete Fehlermeldungen liefern und ob diese auf dem Gerät lesbar bleiben.
+- [ ] Automatischen Actions-Lauf des Code-Commits prüfen; keine manuelle Auslösung.
+
+Änderung auf `development`: Code-Commit `074d03c2e49635ae019037a061f3de8709a02ff3` (`fix(explorer): report operation errors and refresh stable panes`).
