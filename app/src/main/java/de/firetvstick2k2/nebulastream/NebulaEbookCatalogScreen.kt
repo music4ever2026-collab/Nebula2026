@@ -61,11 +61,6 @@ fun NebulaEbookCatalogScreen(existingTitles: List<String>, onBack: () -> Unit, o
     }
 
     Column(Modifier.fillMaxSize().background(Color(0xFF05070B)).padding(horizontal = 10.dp, vertical = 7.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("‹ Regal", color = Color(0xFF00A8FF)) }
-            Spacer(Modifier.weight(1f))
-            Text("NEBULA BIBLIOTHEK", color = Color(0xFF00A8FF), fontWeight = FontWeight.Bold, fontSize = 14.sp)
-        }
         Text("Kostenlose deutschsprachige eBooks · MobileRead", color = Color(0xFF9AA9B8), fontSize = 11.sp)
         Spacer(Modifier.height(7.dp))
         var genreExpanded by remember { mutableStateOf(false) }
@@ -183,13 +178,18 @@ private fun loadMobileReadEntries(): Result<List<MobileReadEntry>> = runCatching
 
 private fun loadMobileReadCover(threadUrl: String): String? = runCatching {
     val page = Jsoup.connect(threadUrl).userAgent("NEBULA-Reader/1.0").timeout(20000).get()
-    page.select("img[src]").firstOrNull { image ->
-        val source = image.absUrl("src")
-        source.contains("/attachments/", true) &&
-            !source.contains("avatar", true) &&
-            !source.contains("smilies", true) &&
-            !source.contains("icons/", true)
-    }?.absUrl("src")?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+    val thumbnailFieldset = page.select("fieldset.fieldset").firstOrNull { fieldset ->
+        fieldset.selectFirst("legend")?.text()?.contains("Attached Thumbnails", true) == true
+    } ?: return@runCatching null
+    val thumbnail = thumbnailFieldset.selectFirst("img.thumbnail[src], img.thumbnail[data-src], img.thumbnail[data-original]")
+        ?: return@runCatching null
+    val originalLink = thumbnail.parent()?.takeIf { it.tagName().equals("a", true) }
+        ?: thumbnail.parents().firstOrNull { it.tagName().equals("a", true) }
+    val candidate = originalLink?.absUrl("href")?.takeIf { it.isNotBlank() }
+        ?: sequenceOf("data-src", "data-original", "src").map { attribute ->
+            thumbnail.attr(attribute).takeIf { it.isNotBlank() }?.let { URL(URL(threadUrl), it).toString() }
+        }.firstOrNull { !it.isNullOrBlank() }
+    candidate?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
 }.getOrNull()
 
 private fun downloadMobileReadEpub(entry: MobileReadEntry, filesDir: File): Result<File> = runCatching {
