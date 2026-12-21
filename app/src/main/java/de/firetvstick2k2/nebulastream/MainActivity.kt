@@ -54,6 +54,8 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
+import java.util.zip.ZipFile
+import java.net.URLDecoder
 
 private val NebulaBlack = Color(0xFF000000)
 private val NebulaPanel = Color(0xFF080B12)
@@ -147,6 +149,51 @@ private fun copyEbookToInternalStorage(context: Context, source: Uri, displayNam
         throw error
     }
 }
+
+
+
+private fun extractEpubCoverToInternalStorage(epubFile: File, filesDir: File): String? = runCatching {
+    val directory = File(filesDir, "ebook_covers").apply { mkdirs() }
+    ZipFile(epubFile).use { zip ->
+        val containerEntry = zip.getEntry("META-INF/container.xml") ?: return@use null
+        val containerText = zip.getInputStream(containerEntry).bufferedReader(Charsets.UTF_8).use { it.readText() }
+        val opfPath = Regex("full-path=[\\\"']([^\\\"']+)[\\\"']", RegexOption.IGNORE_CASE)
+            .find(containerText)?.groupValues?.get(1) ?: return@use null
+        val opfEntry = zip.getEntry(opfPath) ?: return@use null
+        val opfText = zip.getInputStream(opfEntry).bufferedReader(Charsets.UTF_8).use { it.readText() }
+        val itemTags = Regex("<item\\b[^>]*>", RegexOption.IGNORE_CASE).findAll(opfText).map { it.value }.toList()
+        val coverId = Regex("<meta\\b[^>]*name=[\\\"']cover[\\\"'][^>]*content=[\\\"']([^\\\"']+)", RegexOption.IGNORE_CASE)
+            .find(opfText)?.groupValues?.get(1)
+        val selected = itemTags.firstOrNull { tag ->
+            Regex("properties=[\\\"'][^\\\"']*cover-image", RegexOption.IGNORE_CASE).containsMatchIn(tag)
+        } ?: coverId?.let { id ->
+            itemTags.firstOrNull { tag -> Regex("id=[\\\"']${Regex.escape(id)}[\\\"']", RegexOption.IGNORE_CASE).containsMatchIn(tag) }
+        } ?: itemTags.firstOrNull { tag ->
+            Regex("id=[\\\"'][^\\\"']*cover", RegexOption.IGNORE_CASE).containsMatchIn(tag) &&
+                Regex("media-type=[\\\"']image/", RegexOption.IGNORE_CASE).containsMatchIn(tag)
+        }
+        val href = selected?.let { Regex("href=[\\\"']([^\\\"']+)", RegexOption.IGNORE_CASE).find(it)?.groupValues?.get(1) }
+            ?: return@use null
+        val opfDirectory = opfPath.substringBeforeLast('/', "")
+        val decodedHref = URLDecoder.decode(href.substringBefore('#').substringBefore('?'), "UTF-8")
+        val normalized = java.io.File(opfDirectory, decodedHref).toPath().normalize().toString().replace('\\\\', '/')
+        if (normalized.startsWith("../") || normalized.startsWith("/")) return@use null
+        val coverEntry = zip.getEntry(normalized) ?: return@use null
+        if (coverEntry.size <= 0L || coverEntry.size > 15L * 1024L * 1024L) return@use null
+        val bytes = zip.getInputStream(coverEntry).use { it.readBytes() }
+        if (bytes.size !in 1..(15 * 1024 * 1024)) return@use null
+        val extension = when {
+            coverEntry.name.endsWith(".png", true) -> ".png"
+            coverEntry.name.endsWith(".webp", true) -> ".webp"
+            else -> ".jpg"
+        }
+        val target = File(directory, "epub_cover_" + UUID.randomUUID().toString() + extension)
+        val temp = File(directory, target.name + ".part")
+        temp.writeBytes(bytes)
+        check(temp.renameTo(target))
+        target.absolutePath
+    }
+}.getOrNull()
 
 data class TvPlaylist(
     val id: String,
@@ -785,7 +832,8 @@ private fun NebulaHome(
             val ext = name.substringAfterLast('.', "").lowercase()
             val format = when { ext=="epub" || mime=="application/epub+zip" -> "EPUB"; ext=="pdf" || mime=="application/pdf" -> "PDF"; ext=="txt" || mime.startsWith("text/") -> "TXT"; else -> error(context.getString(R.string.reader_import_invalid)) }
             val localFile = copyEbookToInternalStorage(context, uri, name, format)
-            val book = EbookLibraryItem(Uri.fromFile(localFile).toString(), name.substringBeforeLast('.', name), format, sourceUri = uri.toString())
+            val importedCover = if (format == "EPUB") extractEpubCoverToInternalStorage(localFile, context.filesDir) else null
+            val book = EbookLibraryItem(Uri.fromFile(localFile).toString(), name.substringBeforeLast('.', name), format, coverPath = importedCover, sourceUri = uri.toString())
             val updated = ebookLibrary.filterNot { it.sourceUri == book.sourceUri || it.uri == book.uri } + book
             persistEbookLibrary(context, updated)
             ebookLibrary=updated
