@@ -281,8 +281,22 @@ Ziel: Die bisherigen Modul-Aktionszeilen werden in die globale NEBULA-Kopfzeile 
 
 ### Noch zu entscheiden / nächste Schritte
 
-- [ ] MobileRead-Quelle und mögliche weitere deutschsprachige Quellen technisch und rechtlich prüfen.
-- [ ] Festlegen, ob die Bibliothek zunächst nur MobileRead nutzt oder mehrere kuratierte Quellen unterstützt.
+- [x] Nutzer hat am 21.12.2026 anhand eines realen MobileRead-Forenbeitrags bestätigt: EPUB-Anhang lässt sich ohne Anmeldung/Registrierung herunterladen.
+- [x] Screenshot bestätigt: Forenbeitrag enthält Buchmetadaten, ein angehängtes Cover/Vorschaubild und eine angehängte EPUB-Datei.
+- [ ] MobileRead-Seitenstruktur und Nutzungsbedingungen technisch und rechtlich prüfen; Download nur bei passender Lizenz/Gemeinfreiheit anbieten.
+- [ ] MobileRead zunächst als erste Quelle integrieren; spätere weitere deutschsprachige Quellen bleiben möglich.
+- [ ] Parser muss vom Katalogeintrag zum Forenbeitrag navigieren und dort den EPUB-Dateianhang sowie das Vorschaubild erkennen; nicht voraussetzen, dass der Wiki-Link selbst direkt auf die EPUB-Datei zeigt.
+- [x] UI-Richtung mit Nutzer abgestimmt: vier Buchcover nebeneinander, vertikal scrollbar, Genre-Dropdown und A–Z-Sortierung; bei fehlendem Cover ein NEBULA-Ersatzcover.
 - [ ] UI-Entwurf für Quellenübersicht, Filter und Buchdetail-/Hinzufügen-Aktion erstellen.
 - [ ] Vorhandene Importfunktion und Bücherregal-Repository untersuchen und Wiederverwendung planen.
 - [ ] Erst nach Abstimmung mit dem Nutzer mit der Implementierung beginnen.
+
+
+### MobileRead-Beispielablauf bestätigt durch Nutzer-Screenshot
+
+- Wiki-/Katalogeintrag führt zum einzelnen MobileRead-Forenbeitrag.
+- Der Beitrag zeigt Titel/Autor und einen Bereich „Attached Thumbnails“ mit Coverbild.
+- Im Bereich „Attached Files“ ist die EPUB-Datei angehängt.
+- Nutzer bestätigt, dass dieser EPUB-Anhang ohne Anmeldung/Registrierung erfolgreich heruntergeladen werden kann.
+- Implementierungsziel: Beitrag auslesen, Cover übernehmen, EPUB-Anhang ermitteln und beim Klick auf **„Ins Regal hinzufügen“** herunterladen und in die vorhandene Reader-Bibliothek importieren.
+- Technisch prüfen, ob Anhänge per stabiler URL erreichbar sind und ob ein automatischer Abruf mit den MobileRead-Regeln vereinbar ist. Bei fehlendem Cover NEBULA-Ersatzcover aus Metadaten rendern.
