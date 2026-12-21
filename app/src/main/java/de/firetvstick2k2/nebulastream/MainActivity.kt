@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import android.net.Uri
+import android.graphics.BitmapFactory
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -811,6 +812,9 @@ private fun NebulaHome(
                 val input = context.contentResolver.openInputStream(uri) ?: error("Das Bild konnte nicht geöffnet werden.")
                 input.use { from -> tempFile.outputStream().use { to -> from.copyTo(to) } }
                 require(tempFile.length() in 1..(12L * 1024L * 1024L)) { "Das Bild ist leer oder größer als 12 MB." }
+                val imageBounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(tempFile.absolutePath, imageBounds)
+                require(imageBounds.outWidth > 0 && imageBounds.outHeight > 0) { "Die ausgewählte Datei enthält kein lesbares Bild." }
                 check(tempFile.renameTo(coverFile)) { "Das Cover konnte nicht gespeichert werden." }
             } catch (error: Throwable) {
                 tempFile.delete()
