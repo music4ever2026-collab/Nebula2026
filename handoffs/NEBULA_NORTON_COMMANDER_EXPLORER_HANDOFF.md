@@ -406,3 +406,31 @@ Ausgehend von der Referenzansicht der Speicherbelegung in FV File Explorer wurde
 - [ ] ACDSee-Funktionen anschließend bzw. im abgestimmten Projektumfang fertigstellen.
 - [ ] Erst danach Speicheranalyse (Ordnergrößen, größte Dateien, Dateitypen, grafische Speicherkarte und gezieltes Aufräumen) umsetzen.
 - [x] Keine vorgezogene Speicheranalyse-Implementierung während der Commander-/ACDSee-Fertigstellung.
+
+
+### Verbindliche Fertigstellungsreihenfolge: Commander → ACDSee/Galerie → MP3-Tag-Editor – 21.12.2026
+
+#### 1. Commander / Explorer
+- [x] Nutzerentscheidung: Erst den Commander/Explorer vollständig fertigstellen.
+- [ ] Danach den Commander als zusammenhängendes Paket auf dem Gerät testen: Oberfläche, Navigation, Quelle/Ziel, Mehrfachauswahl, Kopieren, Verschieben, Löschen, Speicherzugriff, SAF-Fallback, iADB-Notfallpfad und Fehler-/Schutzanzeigen.
+- [ ] Erkannte Fehler beheben und erforderliche Regressionen erneut prüfen.
+- [ ] Erst wenn Funktionen und Gerätetest erfolgreich sind, Commander/Explorer ausdrücklich abschließen.
+
+#### 2. ACDSee – Galerie und Bildbetrachter
+- [x] Nutzerentscheidung: ACDSee wird erst nach erfolgreichem Abschluss des Commander-/Explorer-Tests begonnen.
+- [ ] Danach Galerie und Bildbetrachter als eigenen Arbeitsschwerpunkt integrieren und fertigstellen.
+
+#### 3. MP3-Player – Zukunftsplanung: leistungsfähiger MP3-Tag-Editor
+- [x] Neue Nutzeridee aufgenommen: Ein integrierter, umfangreicher Tag-Editor für den MP3-Player.
+- [ ] Einzelne Audiodateien bearbeiten: Interpret, Titel, Album, Tracknummer, Jahr, Genre und weitere unterstützte Metadaten.
+- [ ] Mehrere Dateien gleichzeitig bearbeiten (Batch-Tagging), insbesondere alle Dateien eines Ordners.
+- [ ] Gemeinsame Werte auf markierte Dateien anwenden, z. B. denselben Interpreten oder Albumtitel.
+- [ ] Cover direkt in die Audiodatei einbetten, soweit das jeweilige Audioformat und Tag-Format dies unterstützen; nicht nur ein loses Bild daneben ablegen.
+- [ ] Vorhandene Cover anzeigen, ersetzen und entfernen können.
+- [ ] Änderungen vor dem Schreiben in einer Vorschau kontrollieren; Mehrfachänderungen gezielt auf ausgewählte Dateien anwenden.
+- [ ] Originaldateien bei Schreibfehlern möglichst schützen; sichere Schreibstrategie und verständliche Fehlermeldungen vorsehen.
+- [ ] Unterstützte Audioformate und deren Tag-Standards vor der Implementierung festlegen (z. B. MP3/ID3 sowie weitere Formate nur nach technischer Prüfung).
+- [ ] Ordner-/Mehrfachauswahl und Bedienkonzept mit dem bestehenden Explorer abstimmen.
+- [ ] Umsetzung erst nach Commander-Abschluss und ACDSee/Galerie gemäß Projektpriorität planen.
+
+**Leitlinie:** Keine parallele Vorziehung der MP3-Tag-Editor- oder Speicheranalyse-Implementierung, solange Commander/Explorer und danach ACDSee/Galerie noch nicht abgeschlossen sind.
