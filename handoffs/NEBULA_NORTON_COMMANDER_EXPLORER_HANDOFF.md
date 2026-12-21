@@ -228,3 +228,20 @@ Nutzerentscheidung / neue Produktanforderung:
 
 Wichtige Beobachtung aus den Nutzer-Screenshots: FV File Explorer kann auf dem nicht gerooteten Gerät normale erreichbare Speicherbereiche einschließlich sichtbarer Einträge unter `Android/data` darstellen. Beim Aufruf von `/data` zeigt die App selbst einen Hinweis, dass dieser Bereich auf nicht gerooteten Geräten geschützt ist und Root Explorer erfordert. Das ist ein Hinweis auf die Grenze zwischen normalem Dateizugriff und Root-Zugriff – kein Beleg für die konkrete interne Implementierung von FV.
 
+### Technische Bestandsaufnahme: direkter Speicherzugriff ohne Root/iADB – 21.12.2026
+
+- [x] Manifest geprüft: `MANAGE_EXTERNAL_STORAGE` ist bereits deklariert; ältere Leseberechtigung ist bis API 32 begrenzt.
+- [x] Explorer-Zugriffscode geprüft: direkter Zugriff über `java.io.File`, `Environment.getExternalStorageDirectory()` und `File.listFiles()` ist bereits vorhanden.
+- [x] Berechtigungsprüfung geprüft: `canUseDirectInternalStorage()` verlangt auf Android 11+ aktuell `Environment.isExternalStorageManager()` und testet anschließend den externen Speicherstamm.
+- [x] Problem im Start-/Fallback-Verhalten identifiziert: Wenn direkter Zugriff nicht verfügbar ist, startet `LaunchedEffect(directStorageUsable, left.ready)` derzeit automatisch den SAF-Ordnerdialog. Das widerspricht dem neuen Produktziel „kein verpflichtender SAF-Start“.
+- [x] Zusätzlicher Fallback identifiziert: Nach abgelehnter/fehlgeschlagener All-Files-Einstellung wird ebenfalls unmittelbar SAF geöffnet.
+- [x] Navigation im direkten Dateipfad ist bereits pfadbasiert; `parentExplorerFolder()` und der synthetische `..`-Eintrag ermöglichen das Hochwandern bis zur tatsächlichen Dateisystemgrenze, sofern der jeweilige Elternpfad erreichbar und lesbar ist.
+- [ ] Berechtigungsstatus beim Wiederaufnehmen der Explorer-Ansicht aktualisieren (Settings-Return/Lifecycle), statt ihn ausschließlich über einmalig gemerkte Werte zu bestimmen.
+- [ ] SAF-Autostart entfernen: ohne All-Files-Zugriff zunächst eine klare, freiwillige Berechtigungsaktion anbieten; SAF nur nach bewusster Auswahl als alternative Zugriffsmethode öffnen.
+- [ ] Direkten Startpfad so gestalten, dass nach gewährtem All-Files-Zugriff automatisch `/` als Navigationsstart geprüft wird; falls `/` nicht lesbar ist, auf den höchsten tatsächlich erreichbaren Elternpfad zurückfallen, ohne Fehlermeldung zu verschlucken.
+- [ ] Fehlerzustände unterscheiden: nicht vorhanden, nicht lesbar/geschützt, Berechtigung fehlt und tatsächlich leer.
+- [ ] Android-API-/Geräteprüfung für `MANAGE_EXTERNAL_STORAGE`, Richtlinien und Store-Distribution dokumentieren.
+- [ ] Bestehende SAF- und iADB-Funktionen als optionale zusätzliche Zugriffswege erhalten.
+- [ ] VaultGate, Tresorpfade und vorhandene Sicherheitslogik nicht verändern.
+
+**Erste technische Schlussfolgerung:** Nebula besitzt die wesentliche direkte Dateisystemtechnik und deklariert bereits `MANAGE_EXTERNAL_STORAGE`. Der erste sinnvolle Umbau ist daher nicht ein kompletter neuer Dateimanager, sondern die Berechtigungs- und Startlogik: SAF darf nicht mehr automatisch erzwungen werden. Danach folgen Root-Navigation und präzise Fehlerdarstellung. Noch keine Codeänderung in diesem Audit-Schritt.
