@@ -1167,9 +1167,9 @@ private fun NebulaHome(
                 "Reader" -> Box(Modifier.weight(1f).fillMaxSize()) {
                     NebulaEbookReaderScreen(
                         books = ebookLibrary,
-                        onBookDownloaded = { title, file ->
+                        onBookDownloaded = { title, file, catalogCoverPath ->
                             val importedCover = extractEpubCoverToInternalStorage(file, context.filesDir)
-                            val imported = EbookLibraryItem(Uri.fromFile(file).toString(), title, "EPUB", embeddedCoverPath = importedCover)
+                            val imported = EbookLibraryItem(Uri.fromFile(file).toString(), title, "EPUB", embeddedCoverPath = importedCover, catalogCoverPath = catalogCoverPath)
                             val updated = ebookLibrary.filterNot { it.title.equals(title, ignoreCase = true) } + imported
                             persistEbookLibrary(context, updated)
                             ebookLibrary = updated
@@ -1196,7 +1196,7 @@ private fun NebulaHome(
                             val localFile = runCatching { File(Uri.parse(book.uri).path.orEmpty()) }.getOrNull()
                             val ebookRoot = File(context.filesDir, "ebooks").canonicalFile
                             if (localFile != null && runCatching { localFile.canonicalFile.parentFile == ebookRoot }.getOrDefault(false)) localFile.delete()
-                            listOfNotNull(book.coverPath, book.embeddedCoverPath).forEach { cover ->
+                            listOfNotNull(book.coverPath, book.catalogCoverPath, book.embeddedCoverPath).forEach { cover ->
                                 val coverFile = File(cover)
                                 val coverRoot = File(context.filesDir, "ebook_covers").canonicalFile
                                 if (runCatching { coverFile.canonicalFile.parentFile == coverRoot }.getOrDefault(false)) coverFile.delete()
