@@ -385,8 +385,17 @@ fun NebulaExplorerScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(ExplorerBlack).padding(horizontal = 10.dp, vertical = 8.dp)) {
-        Spacer(Modifier.height(8.dp))
+    Column(
+        Modifier.fillMaxSize()
+            .background(ExplorerBlack)
+            .padding(
+                horizontal = if (isLandscape) 6.dp else 10.dp,
+                vertical = if (isLandscape) 0.dp else 8.dp
+            )
+    ) {
+        // Im Commander beginnt die Dateiverwaltung ohne zusätzlichen oberen Leerraum.
+        // Der Eintrag „..“ für den übergeordneten Ordner bleibt Teil der Dateiliste.
+        if (!isLandscape) Spacer(Modifier.height(8.dp))
 
         if (isLandscape) {
             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
