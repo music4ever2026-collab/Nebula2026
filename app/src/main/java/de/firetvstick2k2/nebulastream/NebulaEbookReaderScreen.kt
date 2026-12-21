@@ -48,6 +48,21 @@ private val ReaderShelfBack = Color(0xFF17110E)
 @Composable
 fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (String, File) -> Unit, onRemoveBook: (EbookLibraryItem) -> Unit, onChooseCover: (EbookLibraryItem) -> Unit, onRemoveCustomCover: (EbookLibraryItem) -> Unit) {
     var showCatalog by remember { mutableStateOf(false) }
+    var openedBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
+    var actionBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
+    var confirmDeleteBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
+    val headerActions = when {
+        openedBook != null -> emptyList()
+        showCatalog -> listOf(NebulaHeaderAction("ebook-catalog-back") {
+            TextButton(onClick = { showCatalog = false }) { Text("‹ Regal", color = Color(0xFF00A8FF)) }
+        })
+        else -> listOf(NebulaHeaderAction("ebook-free-library") {
+            Button(onClick = { showCatalog = true }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A8FF))) {
+                Text("Kostenlose Bibliothek", color = Color(0xFF00111D), fontWeight = FontWeight.Bold)
+            }
+        })
+    }
+    PublishNebulaHeaderActions("ebook-reader", headerActions)
     if (showCatalog) {
         NebulaEbookCatalogScreen(
             existingTitles = books.map { it.title },
@@ -56,9 +71,6 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (St
         )
         return
     }
-    var openedBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
-    var actionBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
-    var confirmDeleteBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
     if (openedBook != null) {
         NebulaBookReadingScreen(book = openedBook!!, onBack = { openedBook = null })
         return
