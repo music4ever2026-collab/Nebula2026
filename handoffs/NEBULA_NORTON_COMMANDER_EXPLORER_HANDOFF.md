@@ -195,3 +195,18 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [ ] Auf dem S22 Ultra prüfen, ob „..“ in beiden Fenstern direkt sichtbar ist und die Commander-Fläche wie gewünscht am oberen Rand beginnt.
 
 Änderung auf `development`: Code-Commit `601aff8929676d43c48584fc84d495ed85119d77` (`fix(explorer): remove extra top gap in Commander landscape`).
+
+
+### Klassischer Parent-Eintrag „..“ – 21.12.2026
+
+- [x] Im Commander-Landscape wird der Eintrag „..“ als erste Zeile der Dateiliste angezeigt, sobald das jeweilige Fenster eine übergeordnete Ebene erreichen kann.
+- [x] „..“ ist kein separater Button und kein zusätzlicher Fensterkopf, sondern ein normaler Listeneintrag im Norton-Commander-Stil.
+- [x] Antippen navigiert ausschließlich im jeweiligen Fenster eine Ebene nach oben; Quelle/Ziel-Aktivierung und Auswahl werden dabei wie bei der übrigen Ordnernavigation behandelt.
+- [x] Der Parent-Eintrag wird nicht als Datei markiert und nicht in Mehrfachaktionen aufgenommen.
+- [x] Die Änderung ist auf die beiden Commander-Fenster im Querformat begrenzt; Hochformat bleibt unverändert.
+- [ ] Automatischen Actions-Lauf des Code-Commits prüfen; keine manuelle Auslösung.
+- [ ] Auf dem S22 Ultra prüfen: Eintrag steht in beiden Fenstern ganz oben, funktioniert für internen Speicher, SAF und iADB und erscheint nicht am jeweiligen Wurzelverzeichnis.
+
+Code-Commits auf `development`:
+- `1e9e1970df6efb763f9fd227551c57c7fc063ec2` – synthetischen Parent-Eintrag ergänzt.
+- `053264cd65830a3928d9f3ce073c035f4bac9f18` – Antippen mit der jeweiligen Fenster-Zurücknavigation verbunden.
