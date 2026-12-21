@@ -22,6 +22,24 @@ Arbeitsbranch: `development` ausschließlich.
 - [ ] Große Seiten speicherschonend und ohne Blockieren der Browseroberfläche untersuchen.
 - [ ] Klare Fehlermeldungen, wenn Inhalte nicht verfügbar sind (z. B. Cross-Origin-/Frame-Grenzen, geschützte Browser-Kontexte oder nicht geladene Ressourcen).
 
+
+### Ergänzung: Lokaler TXT-Export – 21.12.2026
+
+Nutzerpräzisierung: Die bisher oft verwendeten externen Online-Tools zum Anzeigen bzw. Auslesen von HTML-Code sollen durch eine direkt in Nebula integrierte Funktion ersetzt werden. Der untersuchte Inhalt soll lokal als TXT-Datei exportierbar sein.
+
+- [x] TXT-Export als ausdrücklichen Bestandteil des HTML Viewers aufgenommen.
+- [ ] Vollständigen verfügbaren HTML-Quelltext als `.txt` exportieren können.
+- [ ] Optional den dynamischen Live-DOM separat als `.txt` exportieren können, damit ursprüngliche Quelle und nachträglich veränderte Seite nicht vermischt werden.
+- [ ] Vor dem Export klar anzeigen, welche Ansicht exportiert wird (Quelltext oder Live-DOM) und ob der Inhalt vollständig verfügbar ist.
+- [ ] UTF-8 als Standardkodierung verwenden.
+- [ ] Aussagekräftigen Dateinamen aus Seitentitel und Datum/Uhrzeit erzeugen; ungültige Dateinamenszeichen bereinigen.
+- [ ] Export über den Android-Dateiauswahldialog an einen vom Nutzer gewählten Speicherort ermöglichen; keine automatische Cloud- oder Serverübertragung.
+- [ ] Optional zusätzlich „Teilen“ über die Android-Teilen-Funktion anbieten.
+- [ ] Bei sehr großen Seiten Export speicherschonend umsetzen und Fehler bzw. unvollständige Inhalte kenntlich machen.
+- [ ] Export bleibt auf Inhalte beschränkt, die im Nebula Browser regulär zugänglich sind; keine Umgehung serverseitiger Zugangskontrollen.
+
+**Produktziel:** HTML-Seiten direkt in Nebula untersuchen und den verfügbaren Code lokal als TXT sichern – ohne dafür eine externe Online-HTML-Viewer-Seite aufrufen zu müssen.
+
 ## Technische Leitplanken
 
 - [ ] Bestehende Nebula-Browser-Architektur und WebView-/Engine-Konfiguration vor Implementierung prüfen; keine parallele Browser-Engine ohne Grund einführen.
