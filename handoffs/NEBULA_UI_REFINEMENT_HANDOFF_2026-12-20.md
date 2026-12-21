@@ -217,3 +217,13 @@ Ziel: Die bisherigen Modul-Aktionszeilen werden in die globale NEBULA-Kopfzeile 
 - [x] Musikbibliothek: kontextabhängiges Zurück und Playlist-Verwaltung in globale Kopfzeile verlagert.
 - [x] Lokale Aktionszeilen von DivX, MP3 und Musikbibliothek entfernt.
 - [ ] Nutzerseitige Funktions- und Orientierungskontrolle nach Abschluss.
+
+
+### Etappe 3 – Explorer-Aktionen in der globalen Kopfzeile
+
+- [x] Speicherzugriff / SAF-Fallback in die globale Kopfzeile verlagert.
+- [x] iADB verbinden bzw. erreichbare Root-Verzeichnisse öffnen in die globale Kopfzeile verlagert.
+- [x] Kachel-/Listenansicht in die globale Kopfzeile verlagert.
+- [x] Vollständiges Sortiermenü (Name, Datum, Größe, Typ, absteigend, Ordner zuerst) in der globalen Kopfzeile verankert.
+- [x] Doppelte Werkzeugleisten für Hoch- und Querformat entfernt; die Aktionen verwenden dieselben Zustände und Handler.
+- [ ] Hoch-/Querformat und Menüposition auf dem Gerät prüfen.
