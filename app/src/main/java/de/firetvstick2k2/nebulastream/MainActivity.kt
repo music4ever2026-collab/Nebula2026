@@ -690,19 +690,25 @@ private fun NebulaHome(
     var selectedSection by remember { mutableStateOf("TV") }
     val commanderLandscape = selectedSection == "Explorer" &&
         LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
-    DisposableEffect(commanderLandscape) {
-        val controller = WindowInsetsControllerCompat(this@MainActivity.window, this@MainActivity.window.decorView)
-        if (commanderLandscape) {
-            WindowCompat.setDecorFitsSystemWindows(this@MainActivity.window, false)
-            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            controller.hide(WindowInsetsCompat.Type.systemBars())
-        } else {
-            controller.show(WindowInsetsCompat.Type.systemBars())
-            WindowCompat.setDecorFitsSystemWindows(this@MainActivity.window, true)
+    val hostActivity = context as? ComponentActivity
+    DisposableEffect(commanderLandscape, hostActivity) {
+        val activityWindow = hostActivity?.window
+        val controller = activityWindow?.let { WindowInsetsControllerCompat(it, hostActivity.window.decorView) }
+        if (activityWindow != null && controller != null) {
+            if (commanderLandscape) {
+                WindowCompat.setDecorFitsSystemWindows(activityWindow, false)
+                controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                controller.hide(WindowInsetsCompat.Type.systemBars())
+            } else {
+                controller.show(WindowInsetsCompat.Type.systemBars())
+                WindowCompat.setDecorFitsSystemWindows(activityWindow, true)
+            }
         }
         onDispose {
-            controller.show(WindowInsetsCompat.Type.systemBars())
-            WindowCompat.setDecorFitsSystemWindows(this@MainActivity.window, true)
+            if (activityWindow != null && controller != null) {
+                controller.show(WindowInsetsCompat.Type.systemBars())
+                WindowCompat.setDecorFitsSystemWindows(activityWindow, true)
+            }
         }
     }
     var vaultHeaderTapCount by remember { mutableIntStateOf(0) }
