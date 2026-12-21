@@ -343,3 +343,35 @@ Ziel: Die bisherigen Modul-Aktionszeilen werden in die globale NEBULA-Kopfzeile 
 - [ ] Ausschließlich den Bibliothekseintrag entfernen: Die heruntergeladene EPUB-Datei bleibt im App-Speicher erhalten.
 - [ ] Vorhandene Bücher-/Fortschrittsdaten anderer Titel unverändert lassen.
 - [ ] Nach Umsetzung prüfen, dass das entfernte Buch nicht mehr im Regal erscheint und die Datei weiterhin vorhanden ist.
+
+
+## Nutzerfeedback – MobileRead-Cover und zentriertes Reader-Regal (21.12.2026)
+
+**Gerätetest des Nutzers:** Die MobileRead-Katalogseite lädt, zeigt die Titel, und das Hinzufügen von EPUB-Büchern ins persönliche Regal funktioniert. Der Nutzer hat zwei Screenshots geliefert und bestätigt, dass dieser Ablauf „wunderbar“ funktioniert.
+
+### Optische Korrektur des Regals
+
+- [ ] Bücher je Regalreihe als zusammenhängende Gruppe horizontal zentrieren.
+- [ ] Vier Bücher gleichmäßig über die Regalmitte ausrichten; bei weniger Büchern ebenfalls zentrieren und keine linksbündige Darstellung erzwingen.
+- [ ] Abstände links/rechts optisch ausbalancieren; Buchbreite und Regalbreite auf kleinen Displays berücksichtigen.
+- [ ] Screenshot-/Gerätetest mit 1, 2, 3 und 4 Büchern pro Reihe.
+
+### Cover-Problem – Diagnose und Umsetzung
+
+- [ ] MobileRead-Katalogvorschau: Cover-Erkennung reparieren. Aktueller Code sucht ausschließlich nach `img[src]` mit `/attachments/`; das ist zu restriktiv und berücksichtigt weder Lazy-Load-Attribute noch Bildlinks/Thumbnail-Markup.
+- [ ] Forenbeiträge können tatsächlich ohne eingebettetes Cover vorliegen. Beispiel „100 Anekdoten“ (Thread `t=290496`) zeigt einen EPUB-Anhang, aber im ausgelesenen Beitrag keinen eigenständigen Buchcover-Anhang. In solchen Fällen muss ein sauberer NEBULA-Ersatzumschlag bleiben.
+- [ ] EPUB-Import: Cover-Metadaten und Cover-Bild aus dem EPUB-Container auslesen (OPF package metadata/manifest, cover-image property bzw. legacy cover metadata); Cover-Ressource anhand des ZIP-Pfads auflösen.
+- [ ] Cover-Bild lokal neben bzw. mit einer stabilen Zuordnung zum EPUB speichern und in den Regal-Metadaten referenzieren, ohne das EPUB selbst zu verändern oder zu löschen.
+- [ ] Regalansicht: vorhandenes Cover als Bild darstellen; bei fehlendem/ungültigem Cover die bisherige NEBULA-Rücken-/Ersatzdarstellung anzeigen.
+- [ ] Bestehende manuell importierte EPUB-/PDF-Bücher ohne Cover-Metadaten weiterhin fehlerfrei anzeigen.
+- [ ] Vorschau und Regal mit mindestens einem Beitrag mit Cover und einem Beitrag ohne Cover testen; Netzwerkfehler und defekte Bilddateien abfangen.
+
+### Technische Hinweise aus der aktuellen Codeprüfung
+
+- `NebulaEbookCatalogScreen.kt`: `loadMobileReadCover()` sucht aktuell nur ein `img[src]` mit `/attachments/`; Cover wird nicht lokal gespeichert.
+- `downloadMobileReadEpub()` speichert ausschließlich die EPUB-Datei. Ein separater Cover-Extraktionsschritt fehlt.
+- `EbookLibraryItem` enthält aktuell nur `uri`, `title` und `format`; für ein Cover wird eine rückwärtskompatible Erweiterung bzw. eine stabile lokale Cover-Zuordnung benötigt.
+- Regalansicht in `NebulaEbookReaderScreen.kt` zeichnet derzeit ausschließlich farbige Buchrücken mit Text; es wird kein Cover-Bild geladen.
+- MobileRead-Beispielprüfung: Thread „Roda Roda, Alexander: 100 Anekdoten“ enthält einen EPUB-Anhang und den Rechtehinweis, aber keinen eigenständigen Cover-Anhang. Nicht jedes Buch kann daher ein Quellcover liefern.
+
+**Reihenfolge:** Zuerst Datenmodell und EPUB-Cover-Extraktion rückwärtskompatibel planen, dann Katalog-Cover-Erkennung verbreitern, danach Regal-Cover und Zentrierung umsetzen. Vor jeder Codeänderung aktuelle Dateien und Blob-SHAs auf `development` erneut abrufen. Keine manuellen Builds/Workflow-Starts; automatische Actions nach Commits beobachten.
