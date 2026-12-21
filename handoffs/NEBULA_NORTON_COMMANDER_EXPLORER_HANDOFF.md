@@ -28,7 +28,9 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [x] Jedes Fenster zeigt Speicher/Root und aktuellen Pfad in einer kontrastreicheren, besser lesbaren Pfadleiste.
 - [ ] Ordner und Dateien kompakt und gut unterscheidbar; Auswahl gut sichtbar.
 - [ ] Klick auf ein Fenster aktiviert es; Öffnen eines Ordners navigiert nur in diesem Fenster.
-- [ ] Linkes Fenster = Quelle, rechtes Fenster = Ziel als Standard; Quelle/Ziel bleibt über aktive Fensterbedienung umschaltbar.
+- [x] Quelle ist immer das Fenster, in dem zuletzt eine Datei/Ordner markiert oder geöffnet wurde; das gegenüberliegende Fenster ist automatisch das Ziel. Es gibt keine manuelle Quelle/Ziel-Auswahl.
+- [x] Markieren/Öffnen im linken oder rechten Fenster aktiviert dieses Fenster unmittelbar und setzt die Auswahl für die zugehörigen Dateiaktionen.
+- [x] F5/F6 arbeiten von der aktiven Markierung zum gegenüberliegenden Fenster.
 - [ ] Funktionsleiste im unteren Bereich mit klassischen Aktionen/Funktionstasten:
   - F3 Anzeigen/Info
   - F4 Bearbeiten/Umbenennen (kontextabhängig)
@@ -96,3 +98,13 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [x] Ursache: Die Vollbildsteuerung liegt in einer eigenständigen Composable-Funktion und nicht im Scope der Activity-Klasse; der Activity-Label-Verweis ist dort ungültig.
 - [x] Korrektur: Host-`ComponentActivity` aus `LocalContext` ermitteln und das `Window` innerhalb des Effects null-sicher verwenden. Beim Verlassen weiterhin Systemleisten einblenden und normales Insets-Verhalten wiederherstellen.
 - [ ] Neuen automatischen Actions-Lauf abwarten; beide Varianten müssen die Kotlin-Kompilierung passieren.
+
+
+### Bedienlogik Quelle/Ziel – 21.12.2026
+- [x] Nutzerentscheidung festgehalten: keine manuelle Auswahl von Quelle und Ziel.
+- [x] Markierung/Auswahl in einem Fenster aktiviert dieses Fenster automatisch als Quelle.
+- [x] Das gegenüberliegende Fenster ist automatisch das Ziel für F5 Kopieren und F6 Verschieben.
+- [x] Öffnen eines Eintrags aktiviert ebenfalls das betreffende Fenster; Ordnernavigation bleibt auf dieses Fenster begrenzt.
+- [x] Auswahl-/Aktivierungs-Callbacks in `NebulaExplorerScreen.kt` angepasst.
+- [ ] Automatischen Actions-Lauf des Commits prüfen; keine manuelle Auslösung.
+- [ ] Bedienung auf Gerät mit Markierung links/rechts sowie Kopieren/Verschieben testen.
