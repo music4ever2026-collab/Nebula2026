@@ -296,3 +296,17 @@ Nutzeridee anhand der Explorer- und Referenz-Screenshots:
 - [ ] Keine Root-/iADB-Umgehung und keine Änderung an Android-Sicherheitsgrenzen; die Anzeige erklärt nur die vorhandene Systemgrenze.
 - [ ] Darstellung für Commander und Portrait konsistent prüfen; zunächst als UI-Konzept vormerken, Umsetzung nach Abschluss der Zugriffsschicht.
 
+
+
+### Zugriffsaudit 3: SAF-Provider darf „keine Antwort“ nicht als leeren Ordner ausgeben – 21.12.2026
+
+- [x] Direkte Datei-API geprüft: File.listFiles() == null wird bereits als Lesefehler behandelt.
+- [x] SAF-Abfrage geprüft: Ein null-Cursor wurde bisher stillschweigend wie eine erfolgreiche, aber leere Ordnerliste behandelt.
+- [x] SAF-Abfrage korrigiert: Gibt der DocumentsProvider keinen Cursor zurück, wird jetzt ein konkreter Lesefehler ausgelöst und von der vorhandenen Pane-Fehleranzeige dargestellt.
+- [x] Damit bleiben ein tatsächlich leerer SAF-Ordner und eine fehlgeschlagene Provider-Abfrage unterscheidbar.
+- [ ] Automatischen Actions-Lauf des Code-Commits beobachten; keine manuelle Auslösung.
+- [ ] Auf dem Gerät mit internem Speicher und mindestens einem SAF-Anbieter prüfen: leerer Ordner bleibt leer, Provider-/Zugriffsfehler werden als Fehler angezeigt.
+- [ ] iADB-Antwortverhalten separat prüfen; dessen JSON-Schnittstelle muss ebenfalls Fehler und leere Listen eindeutig unterscheiden.
+
+Code-Commit: c2bf4eb52232f3a2f5d5b04c9f05ac8671c63eb9 (fix(explorer): treat missing SAF cursor as read failure)
+
