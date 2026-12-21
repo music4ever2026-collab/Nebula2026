@@ -87,7 +87,66 @@ private fun isRadioStream(channel: TvChannel): Boolean {
     return listOf(".mp3", ".aac", ".m4a", ".ogg", ".oga", ".opus", ".flac", ".wav", ".wma", ".pls").any(path::endsWith)
 }
 
-data class EbookLibraryItem(val uri: String, val title: String, val format: String)
+data class EbookLibraryItem(
+    val uri: String,
+    val title: String,
+    val format: String,
+    val coverPath: String? = null,
+    val sourceUri: String? = null
+)
+
+private fun persistEbookLibrary(context: Context, books: List<EbookLibraryItem>) {
+    val json = JSONArray()
+    books.forEach { book ->
+        json.put(JSONObject().apply {
+            put("uri", book.uri)
+            put("title", book.title)
+            put("format", book.format)
+            put("coverPath", book.coverPath ?: "")
+            put("sourceUri", book.sourceUri ?: "")
+        })
+    }
+    context.getSharedPreferences("nebula_ebook_library", Context.MODE_PRIVATE)
+        .edit().putString("books", json.toString()).apply()
+}
+
+private fun copyEbookToInternalStorage(context: Context, source: Uri, displayName: String, format: String): File {
+    val directory = File(context.filesDir, "ebooks").apply { mkdirs() }
+    require(directory.isDirectory) { "Der interne Bücherordner konnte nicht angelegt werden." }
+    val extension = when (format) { "EPUB" -> "epub"; "PDF" -> "pdf"; else -> "txt" }
+    val safeBase = displayName.substringBeforeLast('.', displayName)
+        .replace(Regex("[^A-Za-z0-9ÄÖÜäöüß _-]"), "_").trim()
+        .take(70).ifBlank { "Buch" }
+    val target = File(directory, safeBase + "_" + UUID.randomUUID().toString().take(8) + "." + extension)
+    val temporary = File(directory, target.name + ".part")
+    try {
+        val input = context.contentResolver.openInputStream(source)
+            ?: error("Die ausgewählte Datei konnte nicht geöffnet werden.")
+        input.use { from -> temporary.outputStream().use { to -> from.copyTo(to) } }
+        require(temporary.length() > 0L) { "Die ausgewählte Buchdatei ist leer." }
+        if (format == "EPUB") {
+            temporary.inputStream().use { stream ->
+                val signature = ByteArray(2)
+                require(stream.read(signature) == 2 && signature[0] == 0x50.toByte() && signature[1] == 0x4B.toByte()) {
+                    "Die Datei enthält kein gültiges EPUB/ZIP-Format."
+                }
+            }
+        } else if (format == "PDF") {
+            temporary.inputStream().use { stream ->
+                val signature = ByteArray(5)
+                require(stream.read(signature) == 5 && String(signature, Charsets.US_ASCII) == "%PDF-") {
+                    "Die Datei enthält kein gültiges PDF-Format."
+                }
+            }
+        }
+        check(temporary.renameTo(target)) { "Die Buchdatei konnte nicht vollständig gespeichert werden." }
+        return target
+    } catch (error: Throwable) {
+        temporary.delete()
+        target.delete()
+        throw error
+    }
+}
 
 data class TvPlaylist(
     val id: String,
@@ -596,7 +655,7 @@ private fun NebulaHome(
         mutableStateOf(runCatching {
             val saved = context.getSharedPreferences("nebula_ebook_library", Context.MODE_PRIVATE).getString("books", "[]") ?: "[]"
             val array = JSONArray(saved)
-            (0 until array.length()).map { i -> val item = array.getJSONObject(i); EbookLibraryItem(item.getString("uri"), item.getString("title"), item.getString("format")) }
+            (0 until array.length()).map { i -> val item = array.getJSONObject(i); EbookLibraryItem(item.getString("uri"), item.getString("title"), item.getString("format"), item.optString("coverPath").takeIf { it.isNotBlank() }, item.optString("sourceUri").takeIf { it.isNotBlank() }) }
         }.getOrDefault(emptyList()))
     }
     var selectedGroup by remember { mutableStateOf("Alle") }
@@ -659,16 +718,14 @@ private fun NebulaHome(
     }
     val ebookPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) runCatching {
-            context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             val name = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if(c.moveToFirst()) c.getString(0) else null }.orEmpty().ifBlank { "Book" }
             val mime = context.contentResolver.getType(uri).orEmpty().lowercase()
             val ext = name.substringAfterLast('.', "").lowercase()
             val format = when { ext=="epub" || mime=="application/epub+zip" -> "EPUB"; ext=="pdf" || mime=="application/pdf" -> "PDF"; ext=="txt" || mime.startsWith("text/") -> "TXT"; else -> error(context.getString(R.string.reader_import_invalid)) }
-            val book = EbookLibraryItem(uri.toString(), name.substringBeforeLast('.', name), format)
-            val updated = ebookLibrary.filterNot { it.uri==book.uri } + book
-            val json = JSONArray()
-            updated.forEach { b -> json.put(JSONObject().apply { put("uri",b.uri); put("title",b.title); put("format",b.format) }) }
-            context.getSharedPreferences("nebula_ebook_library", Context.MODE_PRIVATE).edit().putString("books",json.toString()).apply()
+            val localFile = copyEbookToInternalStorage(context, uri, name, format)
+            val book = EbookLibraryItem(Uri.fromFile(localFile).toString(), name.substringBeforeLast('.', name), format, sourceUri = uri.toString())
+            val updated = ebookLibrary.filterNot { it.sourceUri == book.sourceUri || it.uri == book.uri } + book
+            persistEbookLibrary(context, updated)
             ebookLibrary=updated
             message=context.getString(R.string.reader_import_success,book.title)
         }.onFailure { message=it.message ?: context.getString(R.string.reader_import_failed) }
