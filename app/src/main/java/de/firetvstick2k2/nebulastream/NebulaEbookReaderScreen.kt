@@ -46,7 +46,7 @@ private val ReaderWoodLight = Color(0xFFC28A50)
 private val ReaderShelfBack = Color(0xFF17110E)
 
 @Composable
-fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (String, File) -> Unit, onRemoveBook: (EbookLibraryItem) -> Unit, onChooseCover: (EbookLibraryItem) -> Unit) {
+fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (String, File) -> Unit, onRemoveBook: (EbookLibraryItem) -> Unit, onChooseCover: (EbookLibraryItem) -> Unit, onRemoveCustomCover: (EbookLibraryItem) -> Unit) {
     var showCatalog by remember { mutableStateOf(false) }
     if (showCatalog) {
         NebulaEbookCatalogScreen(
@@ -78,8 +78,9 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (St
                         shelfBooks.forEachIndexed { index,book ->
                             Column(Modifier.width(72.dp).height(120.dp).background(Brush.horizontalGradient(listOf(Color(0xFF24445A),Color(0xFF102536),Color(0xFF31566A))),RoundedCornerShape(topStart=3.dp,topEnd=3.dp)).combinedClickable(onClick = { openedBook = book }, onLongClick = { actionBook = book }).padding(horizontal=3.dp,vertical=6.dp),verticalArrangement=Arrangement.SpaceBetween,horizontalAlignment=Alignment.CenterHorizontally) {
                                 Text(book.format,color=Color(0xFFD7C5A5),fontSize=8.sp,fontWeight=FontWeight.Bold)
-                                if (!book.coverPath.isNullOrBlank() && File(book.coverPath).isFile) {
-                                    AsyncImage(model = File(book.coverPath), contentDescription = "Cover von ${book.title}", modifier = Modifier.fillMaxWidth().weight(1f), contentScale = ContentScale.Crop)
+                                val shelfCoverPath = book.coverPath ?: book.embeddedCoverPath
+                                if (!shelfCoverPath.isNullOrBlank() && File(shelfCoverPath).isFile) {
+                                    AsyncImage(model = File(shelfCoverPath), contentDescription = "Cover von ${book.title}", modifier = Modifier.fillMaxWidth().weight(1f), contentScale = ContentScale.Crop)
                                 } else {
                                     Text(book.title,color=Color.White,fontSize=8.sp,fontWeight=FontWeight.SemiBold,maxLines=7,textAlign=TextAlign.Center)
                                 }
@@ -102,6 +103,9 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (St
             },
             dismissButton = {
                 Row {
+                    if (!book.coverPath.isNullOrBlank()) {
+                        TextButton(onClick = { onRemoveCustomCover(book); actionBook = null }) { Text("Auto-Cover") }
+                    }
                     TextButton(onClick = { confirmDeleteBook = book; actionBook = null }) { Text("Entfernen") }
                     TextButton(onClick = { actionBook = null }) { Text("Schließen") }
                 }
