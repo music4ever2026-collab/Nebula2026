@@ -369,3 +369,24 @@ Code-Commit: c2bf4eb52232f3a2f5d5b04c9f05ac8671c63eb9 (fix(explorer): treat miss
 
 **Code-Commit:** `9af10810c76ed2a2610a867764790b16071643f1` (`refactor(explorer): keep iADB as last-resort fallback`)
 
+
+
+### Neue Funktionsidee: Speicheranalyse und Aufräumhilfe – 21.12.2026
+
+Ausgehend von der Referenzansicht der Speicherbelegung in FV File Explorer wurde folgende Erweiterung für Nebula Commander aufgenommen. Ziel ist nicht nur die Anzeige des freien Gesamtspeichers, sondern das Auffinden großer Speicherverbraucher und ihrer Speicherorte.
+
+- [ ] Eigener Einstieg „Speicheranalyse“ im Explorer/Commander.
+- [ ] Gesamtspeicher, belegter Speicher und freier Speicher übersichtlich und grafisch darstellen.
+- [ ] Ordner rekursiv analysieren und nach belegter Größe sortieren; Größe und Pfad jedes Ordners anzeigen.
+- [ ] Größte Einzeldateien finden und nach Größe sortieren.
+- [ ] Speicherverbrauch nach Dateitypen/Kategorien aufschlüsseln (z. B. Bilder, Videos, Audio, Dokumente, Archive und Sonstiges), soweit die zugänglichen Dateien zuverlässig klassifiziert werden können.
+- [ ] Von einem Analyseergebnis direkt zum jeweiligen Ordner bzw. zur Datei im Commander springen.
+- [ ] Mehrfachauswahl und vorhandene Dateiaktionen zum gezielten Aufräumen wiederverwenden.
+- [ ] Keine automatische Löschung: Analyse ist zunächst ausschließlich lesend; jede Löschaktion braucht eine bewusste Nutzerentscheidung und die vorhandene Bestätigung.
+- [ ] Zugriffsfehler und geschützte Verzeichnisse ausdrücklich kennzeichnen; unzugängliche Bereiche dürfen nicht als leer oder vollständig analysiert erscheinen.
+- [ ] Scanfortschritt, Abbruchmöglichkeit und verständliche Fehler-/Teil-Ergebnisanzeige vorsehen.
+- [ ] Große Speicheranalysen effizient und möglichst ohne UI-Blockade durchführen; Ergebnisse bei Bedarf zwischenspeichern und nach Dateiänderungen aktualisieren.
+- [ ] Datenschutz beachten: Analyse bleibt lokal auf dem Gerät; keine Datei-Inhalte hochladen oder übertragen.
+- [ ] Umsetzung nach Abschluss der aktuellen Commander-Zugriffsschicht planen; zunächst Architektur und Datenmodell prüfen, bevor UI/Scan-Code ergänzt wird.
+
+**Produktgedanke:** „Finden, was Speicher frisst – sehen, wo es liegt – selbst entscheiden, was weg kann.“
