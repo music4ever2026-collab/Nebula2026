@@ -1,6 +1,7 @@
 package de.firetvstick2k2.nebulastream
 
 import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.ui.res.stringResource
 import android.os.Environment
 import android.Manifest
@@ -53,6 +54,9 @@ import androidx.compose.material3.*
 import coil.compose.AsyncImage
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -108,7 +112,7 @@ private data class ExplorerPaneState(
 fun NebulaExplorerScreen() {
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("nebula_explorer", Context.MODE_PRIVATE) }
-    val directStorageUsable = remember(context) { canUseDirectInternalStorage(context) }
+    var directStorageUsable by remember(context) { mutableStateOf(canUseDirectInternalStorage(context)) }
     val defaultInternalPane = remember(context) {
         if (directStorageUsable) defaultExplorerInternalPane() else ExplorerPaneState()
     }
@@ -123,6 +127,8 @@ fun NebulaExplorerScreen() {
     var rightItems by remember { mutableStateOf<List<ExplorerEntry>>(emptyList()) }
     var leftLoading by remember { mutableStateOf(false) }
     var rightLoading by remember { mutableStateOf(false) }
+    var leftReadError by remember { mutableStateOf<String?>(null) }
+    var rightReadError by remember { mutableStateOf<String?>(null) }
     var selectedIds by rememberSaveable { mutableStateOf(setOf<String>()) }
     var clipboardEntries by remember { mutableStateOf<List<Pair<ExplorerPaneState, ExplorerEntry>>>(emptyList()) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -180,15 +186,39 @@ fun NebulaExplorerScreen() {
             val result = withContext(Dispatchers.IO) {
                 runCatching { listExplorerChildren(context, pane) }
             }
+            val error = result.exceptionOrNull()?.let { it.message?.takeIf(String::isNotBlank) ?: context.getString(R.string.explorer_status_folder_read_failed) }
             if (index == 0) {
                 leftItems = result.getOrDefault(emptyList())
+                leftReadError = error
                 leftLoading = false
             } else {
                 rightItems = result.getOrDefault(emptyList())
+                rightReadError = error
                 rightLoading = false
             }
-            result.exceptionOrNull()?.let { status = context.getString(R.string.explorer_status_folder_read_failed) }
+            error?.let { status = context.getString(R.string.explorer_status_folder_read_failed) + ": " + it }
         }
+    }
+
+    val lifecycleOwner = remember(context) { context.findExplorerLifecycleOwner() }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val hasDirectAccess = canUseDirectInternalStorage(context)
+                directStorageUsable = hasDirectAccess
+                storagePermissionGranted = hasExplorerStorageAccess(context)
+                if (hasDirectAccess && left.filePath.isBlank() && left.tree.isBlank() && left.adbPath.isBlank()) {
+                    val root = defaultExplorerInternalPane()
+                    setPane(0, root)
+                    refreshPane(0, root)
+                } else {
+                    if (left.filePath.isNotBlank()) refreshPane(0, left)
+                    if (right.filePath.isNotBlank()) refreshPane(1, right)
+                }
+            }
+        }
+        lifecycleOwner?.lifecycle?.addObserver(observer)
+        onDispose { lifecycleOwner?.lifecycle?.removeObserver(observer) }
     }
 
     val treePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -402,6 +432,7 @@ fun NebulaExplorerScreen() {
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                     title = stringResource(R.string.explorer_window_one), pane = left, items = leftItems, loading = leftLoading,
                     active = activePane == 0, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
+                    readError = leftReadError,
                     onActivate = { activePane = 0; selectedIds = emptySet() },
                     onOpen = { entry -> activePane = 0; selectedIds = emptySet(); if (entry.id == ExplorerParentEntryId) {
                         val next = parentExplorerFolder(left)
@@ -423,6 +454,7 @@ fun NebulaExplorerScreen() {
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                     title = stringResource(R.string.explorer_window_two), pane = right, items = rightItems, loading = rightLoading,
                     active = activePane == 1, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
+                    readError = rightReadError,
                     onActivate = { activePane = 1; selectedIds = emptySet() },
                     onOpen = { entry -> activePane = 1; selectedIds = emptySet(); if (entry.id == ExplorerParentEntryId) {
                         val next = parentExplorerFolder(right)
@@ -835,6 +867,7 @@ private fun ExplorerPane(
     onSelect: (String) -> Unit,
     onRefresh: () -> Unit,
     onPickRoot: () -> Unit,
+    readError: String? = null,
     showParentEntry: Boolean = false
 ) {
     val parentEntry = ExplorerEntry(
@@ -898,6 +931,18 @@ private fun ExplorerPane(
         }
         when {
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ExplorerBlue) }
+            readError != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.Storage, null, tint = Color(0xFFFFB74D), modifier = Modifier.size(36.dp))
+                    Spacer(Modifier.height(8.dp))
+                    Text("Ordner nicht erreichbar", color = Color(0xFFFFCC80), fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(5.dp))
+                    Text(readError, color = ExplorerMuted, fontSize = 11.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Spacer(Modifier.height(10.dp))
+                    TextButton(onClick = onRefresh) { Text("Erneut versuchen", color = ExplorerBlue) }
+                    TextButton(onClick = onPickRoot) { Text("Anderen Speicher wählen", color = ExplorerMuted) }
+                }
+            }
             !pane.ready -> Box(Modifier.fillMaxSize().clickable(onClick = onPickRoot), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Default.Storage, null, tint = ExplorerBlue, modifier = Modifier.size(42.dp))
@@ -1048,6 +1093,13 @@ private fun RowScope.ExplorerAction(label: String, icon: androidx.compose.ui.gra
         Icon(icon, null, tint = if (enabled) ExplorerBlue else ExplorerMuted.copy(alpha = .4f), modifier = Modifier.size(18.dp))
         Text(label, color = if (enabled) Color.White else ExplorerMuted.copy(alpha = .4f), fontSize = 7.sp, lineHeight = 8.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
+}
+
+
+private tailrec fun Context.findExplorerLifecycleOwner(): LifecycleOwner? = when (this) {
+    is LifecycleOwner -> this
+    is ContextWrapper -> baseContext.findExplorerLifecycleOwner()
+    else -> null
 }
 
 private fun canUseDirectInternalStorage(context: Context): Boolean {
