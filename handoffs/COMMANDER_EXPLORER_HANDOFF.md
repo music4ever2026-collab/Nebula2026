@@ -60,6 +60,13 @@ Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt
 - [ ] Danach genau einen integrierten Live-Test mit allen Kernfunktionen durchführen.
 - [ ] Gefundene Fehler gesammelt beheben und erst dann Commander als abgeschlossen markieren.
 
+## CI-Hinweis zu den aktuellen Änderungen
+
+- Android Build Run [#1419](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50908582110): abgebrochen während der JDK-Einrichtung; Tests und Release-Build wurden nicht ausgeführt.
+- Android Build Run [#1421](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50908711624): als `cancelled` beendet, bevor die Build-/Testschritte liefen.
+- [ ] Codeänderungen durch einen späteren vollständigen CI-Lauf verifizieren; bis dahin kein grüner Build behauptet.
+- Es wurde kein Workflow manuell gestartet.
+
 ## Regeln für die weitere Arbeit
 
 - Ausschließlich Branch `development`; `main` bleibt unangetastet, solange nicht ausdrücklich „Please Main überschreiben“ gesagt wird.
