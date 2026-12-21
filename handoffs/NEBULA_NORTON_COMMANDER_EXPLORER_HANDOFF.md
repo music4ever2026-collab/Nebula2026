@@ -24,8 +24,8 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [ ] Explorer nutzt die verfügbare Fläche ohne globale NEBULA-Kopfzeile und ohne untere Modulnavigation.
 - [x] Android-Status- und Navigationsleisten im Commander-Modus per WindowInsetsController ausblenden (temporär per Wischgeste einblendbar) und beim Verlassen zuverlässig wiederherstellen.
 - [x] Zwei unabhängige Dateifenster nebeneinander (bestehende linke/rechte Pane-Zustände und Speicherorte weiterverwenden).
-- [ ] Klassische dunkle Commander-Oberfläche mit klarer aktiver Fenster-Markierung.
-- [ ] Jedes Fenster zeigt Speicher/Root und aktuellen Pfad gut lesbar.
+- [x] Erste klassische dunkle Commander-Oberfläche mit klarer aktiver Fenster-Markierung umgesetzt.
+- [x] Jedes Fenster zeigt Speicher/Root und aktuellen Pfad in einer kontrastreicheren, besser lesbaren Pfadleiste.
 - [ ] Ordner und Dateien kompakt und gut unterscheidbar; Auswahl gut sichtbar.
 - [ ] Klick auf ein Fenster aktiviert es; Öffnen eines Ordners navigiert nur in diesem Fenster.
 - [ ] Linkes Fenster = Quelle, rechtes Fenster = Ziel als Standard; Quelle/Ziel bleibt über aktive Fensterbedienung umschaltbar.
@@ -74,6 +74,7 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 ## Änderungsprotokoll
 
 - 21.12.2026: Erste Implementierung auf development: Explorer-Querformat blendet globale App-Kopfzeile und untere Modulnavigation aus. Die untere Aktionsleiste zeigt im Querformat F3–F8 im Commander-Stil; Kopieren und Verschieben laufen direkt vom aktiven ins gegenüberliegende Fenster. Portrait-Aktionsleiste bleibt unverändert. Android-Systemleisten werden im Commander-Landscape-Modus ausgeblendet (temporär per Wischgeste einblendbar) und beim Verlassen wieder eingeblendet.
+- 21.12.2026: Commander-Fensterköpfe überarbeitet: linkes Fenster wird als „L QUELLE“, rechtes als „R ZIEL“ gekennzeichnet; aktives Fenster erhält stärkere Umrandung und hervorgehobenen Kopf, Pfadzeile erhält eigenen dunklen Streifen und größere Schrift. Dateioperationen unverändert gelassen.
 - 21.12.2026: Bestandsaufnahme abgeschlossen. Die bestehende Explorer-Komponente hat bereits zwei getrennte Fenster im Querformat; der Schwerpunkt liegt daher auf dediziertem Commander-Vollbild, Bedienlogik und visueller Überarbeitung statt auf einem vollständigen Neuaufbau.
 
 
