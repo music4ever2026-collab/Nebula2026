@@ -391,3 +391,24 @@ Das Cover ist im Markup unter `fieldset.fieldset` mit `legend` „Attached Thumb
 **Wichtig:** Dieses Beispiel beweist, dass mindestens ein Teil der MobileRead-Cover als separater Thumbnail-Anhang und nicht als `/attachments/`-Pfad eingebunden ist. Es belegt nicht, dass jeder Beitrag ein Cover besitzt. EPUB-interne Cover-Extraktion bleibt deshalb als zweiter, unabhängiger Weg erforderlich.
 
 **Nutzerwunsch bestätigt:** In denselben Umsetzungsschritt aufnehmen: Bücher einzeln aus dem Regal entfernen (mit Bestätigung), dabei ausschließlich den Bibliothekseintrag entfernen und EPUB-/PDF-Dateien auf dem Speicher unangetastet lassen; außerdem Regalreihen horizontal zentrieren.
+
+## Ergänzende Reader-Kopfzeile und Regalverwaltung – Screenshot-Feedback (21.12.2026)
+
+Der Nutzer hat zwei aktuelle Geräte-Screenshots geliefert und folgende UI-Anpassungen bestätigt:
+
+- [ ] Reader-Hauptansicht: Aktion „Kostenlose Bibliothek“ aus dem Inhaltsbereich in die globale Kopfzeile rechts neben „NEBULA Reader“ verschieben.
+- [ ] MobileRead-Katalog: die zweite Zeile „NEBULA BIBLIOTHEK“ entfernen; die Navigation „‹ Regal“ in der globalen Kopfzeile rechts platzieren.
+- [ ] Reader-Hauptansicht und Katalog sollen das bestehende `NebulaHeaderActionRegistry`-Muster verwenden; keine zusätzliche lokale Ersatz-Kopfzeile aufbauen.
+- [ ] Regal: Buchgruppe je Regalreihe horizontal zentrieren; bei 1–4 Büchern zentrierte Darstellung und bei vier Büchern gleichmäßige Abstände.
+- [ ] Regalverwaltung in den Reader-Einstellungen zugänglich machen: einzelne Bücher auswählen/entfernen, Sicherheitsabfrage anzeigen.
+- [ ] Beim Entfernen nur den JSON-Bibliothekseintrag löschen. EPUB-/PDF-Dateien, persistierte Dokument-URIs und Lesefortschritt anderer Bücher bleiben unverändert.
+- [ ] Cover-Fix wie oben beschrieben: MobileRead-`fieldset`/`img.thumbnail` samt äußerem Original-Link auswerten; EPUB-internes Cover aus OPF/Manifest extrahieren und in der Regalansicht anzeigen; NEBULA-Ersatzcover nur bei fehlendem/ungültigem Cover.
+
+### Aktueller Integrationspunkt
+
+- Globale Kopfzeile in `MainActivity.kt` rendert `NebulaHeaderActionRegistry.actions` rechts neben dem Modultitel.
+- `NebulaEbookReaderScreen.kt` besitzt derzeit eigene Inhaltszeilen für „Kostenlose Bibliothek“ und „NEBULA BIBLIOTHEK / ‹ Regal“; diese sollen durch registrierte Header-Aktionen ersetzt werden.
+- `EbookLibraryItem` und SharedPreferences `nebula_ebook_library` sind die zentrale Bücherliste. Aktuell persistiert das Modell `uri`, `title`, `format`; beim Entfernen muss derselbe Speicherpfad aktualisiert werden.
+- Regal verwendet aktuell feste Buchbreite 72 dp und `Arrangement.spacedBy(4.dp)` ohne Zentrierung.
+
+**Nutzer hat die bestehende MobileRead-Katalogfunktion und das Hinzufügen auf dem Gerät erfolgreich getestet.** Neue Änderungen benötigen nach dem Commit einen automatischen Actions-Lauf und anschließend erneuten Gerätetest durch den Nutzer. Keine manuellen Builds oder Workflow-Dispatches.
