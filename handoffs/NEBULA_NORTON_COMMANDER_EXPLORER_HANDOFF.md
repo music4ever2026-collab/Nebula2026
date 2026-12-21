@@ -354,3 +354,18 @@ Code-Commit: c2bf4eb52232f3a2f5d5b04c9f05ac8671c63eb9 (fix(explorer): treat miss
 - [ ] Falls kein belastbarer Mehrwert entsteht, iADB-Integration und zugehörige UI/Abhängigkeiten in einem separaten, dokumentierten Schritt zur Entfernung vorschlagen.
 - [x] Keine Root- oder Android-Sicherheitsgrenzen umgehen; keine Aussage, dass iADB garantiert Zugriff auf private App-Verzeichnisse ermöglicht.
 
+
+
+### Umsetzung: iADB nur noch als letzte Ausweichmöglichkeit – 21.12.2026
+
+- [x] iADB-Schaltfläche aus der regulären Explorer-Kopfzeile entfernt; iADB wird nicht mehr als gleichrangiger Standardzugriff angeboten.
+- [x] Primärer Zugriff bleibt direkte Datei-API mit `MANAGE_EXTERNAL_STORAGE`, sofern Android den jeweiligen Pfad zulässt.
+- [x] Nutzer kann bei Bedarf zunächst den regulären Speicherzugriff bzw. SAF ausdrücklich auswählen.
+- [x] iADB-Ausweichaktion erscheint erst in der Fehleransicht eines nicht lesbaren Ordners („iADB als letzte Alternative“).
+- [x] Commander links/rechts und Portrait erhalten denselben Fallback-Pfad; die betroffene Pane wird beim Öffnen der iADB-Root-Auswahl aktiv.
+- [x] iADB wird nicht automatisch verbunden oder gestartet.
+- [ ] Prüfen, ob beim ersten Fallback-Tipp (Verbindungsaufbau) und nach erteilter iADB-Freigabe eine klare Rückmeldung erscheint; gegebenenfalls automatisches Nachladen der Roots nach erfolgreicher Verbindung ergänzen.
+- [ ] Auf Gerät verifizieren: regulärer Explorer funktioniert ohne installierte/gestartete iADB-App; iADB erscheint erst nach einem tatsächlichen Zugriffsfehler.
+
+**Code-Commit:** `9af10810c76ed2a2610a867764790b16071643f1` (`refactor(explorer): keep iADB as last-resort fallback`)
+
