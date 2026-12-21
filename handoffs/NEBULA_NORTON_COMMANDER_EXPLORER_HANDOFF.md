@@ -81,3 +81,10 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [x] Android-Status- und Navigationsleisten werden im Commander-Querformat ausgeblendet.
 - [x] Systemleisten können bei Bedarf temporär per Wischgeste eingeblendet werden.
 - [x] Beim Verlassen des Commander-Modus werden Systemleisten und normales Window-Fit-Verhalten wiederhergestellt.
+
+
+### CI-Korrektur – Window-Referenz (21.12.2026)
+- [x] Roten Actions-Lauf #1363 untersucht: Kotlin-Compilerfehler `Unresolved reference: window` in `MainActivity.kt` bei der neuen Immersive-Mode-Steuerung.
+- [x] Ursache: Die Activity-Window-Referenz war innerhalb des Compose-Scopes nicht explizit qualifiziert.
+- [x] Korrektur: Window-Zugriffe auf `this@MainActivity.window` qualifiziert.
+- [ ] Neuen automatischen Actions-Lauf abwarten und Ergebnis prüfen.
