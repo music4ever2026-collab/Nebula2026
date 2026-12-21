@@ -33,7 +33,7 @@ private data class MobileReadEntry(val title: String, val author: String, val ge
 private const val MOBILE_READ_WIKI = "https://wiki.mobileread.com/wiki/Free_eBooks-de/de"
 
 @Composable
-fun NebulaEbookCatalogScreen(existingTitles: List<String>, onBack: () -> Unit, onBookDownloaded: (String, File) -> Unit, onBookCoverDownloaded: (String, File, String) -> Unit) {
+fun NebulaEbookCatalogScreen(existingTitles: List<String>, onBack: () -> Unit, onBookDownloaded: (String, File) -> Unit, onBookCoverDownloaded: (String, File, String?) -> Unit) {
     var entries by remember { mutableStateOf<List<MobileReadEntry>>(emptyList()) }
     var selected by remember { mutableStateOf<MobileReadEntry?>(null) }
     var genre by remember { mutableStateOf("Alle Genres") }
@@ -159,11 +159,11 @@ fun NebulaEbookCatalogScreen(existingTitles: List<String>, onBack: () -> Unit, o
                                     saveMobileReadCover(page, entry.threadUrl, context.filesDir)
                                 }.getOrNull()
                             }
-                            if (!coverPath.isNullOrBlank()) {
-                                onBookCoverDownloaded(entry.title, file, coverPath)
-                                status = "Buch und Cover wurden übernommen."
+                            onBookCoverDownloaded(entry.title, file, coverPath)
+                            status = if (!coverPath.isNullOrBlank()) {
+                                "Buch und Cover wurden übernommen."
                             } else {
-                                status = "Buch wurde hinzugefügt. Kein zusätzliches Cover verfügbar."
+                                "Buch wurde hinzugefügt. Kein zusätzliches Cover verfügbar."
                             }
                         }.onFailure { status = "Download nicht möglich: " + (it.message ?: "Unbekannter Fehler") }
                         busy = false
