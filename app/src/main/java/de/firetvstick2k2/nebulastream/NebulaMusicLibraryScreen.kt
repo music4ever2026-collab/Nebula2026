@@ -197,22 +197,27 @@ fun NebulaMusicLibraryScreen(onBack: () -> Unit) {
     val playlistFolderTracks = tracks.filter { it.relativePath.trim('/') == playlistFolderPath.trim('/') }
         .filter { query.isBlank() || it.title.contains(query, true) || it.artist.contains(query, true) || it.album.contains(query, true) }
     val activePlaylist = playlists.firstOrNull { it.name == selectedPlaylist }
+    PublishNebulaHeaderActions(
+        owner = "MusicLibrary",
+        actions = listOf(
+            NebulaHeaderAction("music-library-back") {
+                IconButton(onClick = {
+                    if (selectedPlaylist != null || folderFilter != null) {
+                        selectedPlaylist = null; folderFilter = null; selectedIds = emptySet()
+                    } else onBack()
+                }) { Icon(Icons.Default.ArrowBack, contentDescription = "Zurück", tint = LibraryBlue) }
+            },
+            NebulaHeaderAction("music-library-playlists") {
+                IconButton(onClick = { showPlaylistManager = true }) {
+                    Icon(Icons.Default.PlaylistAdd, contentDescription = stringResource(R.string.music_tab_playlists), tint = LibraryBlue)
+                }
+            }
+        )
+    )
     val albumGroups = tracks.filter { it.album.isNotBlank() }.groupBy { it.album }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
     val artistGroups = tracks.filter { it.artist.isNotBlank() }.groupBy { it.artist }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
 
     Column(Modifier.fillMaxSize().background(LibraryBg).padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = if (selectedPlaylist != null || folderFilter != null) {
-                { selectedPlaylist = null; folderFilter = null; selectedIds = emptySet() }
-            } else onBack) {
-                Icon(Icons.Default.ArrowBack, null, tint = LibraryBlue)
-            }
-            Spacer(Modifier.weight(1f))
-            IconButton(onClick = { showPlaylistManager = true }) {
-                Icon(Icons.Default.PlaylistAdd, stringResource(R.string.music_tab_playlists), tint = LibraryBlue)
-            }
-        }
-
         OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
             singleLine = true, placeholder = { Text(stringResource(R.string.music_library_search), fontSize = 12.sp) },
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LibraryBlue,

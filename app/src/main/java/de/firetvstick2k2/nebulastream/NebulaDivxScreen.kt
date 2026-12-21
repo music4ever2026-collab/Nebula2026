@@ -178,6 +178,27 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
         LaunchedEffect(selectedFolderPath, rootFolders) { selectedFolderPath = null }
     }
 
+    PublishNebulaHeaderActions(
+        owner = "DivX",
+        actions = if (selectedVideo == null) buildList {
+            if (selectedFolderPath != null) add(NebulaHeaderAction("divx-back") {
+                IconButton(onClick = { selectedFolderPath = parentPath }) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "Zurück", tint = DivxBlue)
+                }
+            })
+            add(NebulaHeaderAction("divx-info") {
+                IconButton(onClick = { showCodecInfo = true }) {
+                    Icon(Icons.Default.Info, contentDescription = "Codec-Informationen", tint = DivxBlue)
+                }
+            })
+            add(NebulaHeaderAction("divx-refresh") {
+                IconButton(onClick = { refreshToken++ }, enabled = hasPermission && !scanning) {
+                    Icon(Icons.Default.Refresh, contentDescription = "Aktualisieren", tint = DivxBlue)
+                }
+            })
+        } else emptyList()
+    )
+
     if (selectedVideo != null) {
         BackHandler { selectedVideo = null }
         DivxFullscreenPlayer(
@@ -189,26 +210,6 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
         )
     } else {
         Column(Modifier.fillMaxSize().background(Color.Black)) {
-            Row(
-                Modifier.fillMaxWidth().background(DivxPanel).padding(horizontal = 18.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (selectedFolderPath != null) {
-                    IconButton(onClick = { selectedFolderPath = parentPath }) {
-                        Icon(Icons.Default.ArrowBack, "Zurück", tint = DivxBlue)
-                    }
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(currentFolder?.name ?: stringResource(R.string.divx_video_folder), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                }
-                IconButton(onClick = { showCodecInfo = true }) {
-                    Icon(Icons.Default.Info, "Codec-Informationen", tint = DivxBlue)
-                }
-                IconButton(onClick = { refreshToken++ }, enabled = hasPermission && !scanning) {
-                    Icon(Icons.Default.Refresh, "Aktualisieren", tint = DivxBlue)
-                }
-            }
-
             when {
                 !hasPermission -> Column(
                     Modifier.fillMaxSize().padding(24.dp),

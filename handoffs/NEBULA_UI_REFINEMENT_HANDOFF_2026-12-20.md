@@ -207,3 +207,13 @@ Ziel: Die bisherigen Modul-Aktionszeilen werden in die globale NEBULA-Kopfzeile 
 - [ ] Nutzerseitiger Geräte-/Orientierungstest steht nach Bereitstellung noch aus.
 
 **Arbeitsregel für diese Etappe:** Commits erfolgen ausschließlich auf `development`. Automatische Actions dürfen durch Commits anlaufen und bei Zwischenständen fehlschlagen; es werden keine manuellen Builds oder Workflow-Starts ausgelöst.
+
+
+### Etappe 2 – DivX und Musikaktionen in der globalen Kopfzeile
+
+- [x] DivX: Zurück (nur bei geöffnetem Unterordner), Codec-Info und Aktualisieren in globale Kopfzeile verlagert.
+- [x] DivX: lokale Aktions-/Ordnerüberschrift entfernt; „VIDEOORDNER“ wird nicht mehr als Modulzeile angezeigt.
+- [x] MP3: Cover-/Skin-Umschaltung und Bibliothek öffnen in globale Kopfzeile verlagert; persistenter Umschaltzustand bleibt im Player.
+- [x] Musikbibliothek: kontextabhängiges Zurück und Playlist-Verwaltung in globale Kopfzeile verlagert.
+- [x] Lokale Aktionszeilen von DivX, MP3 und Musikbibliothek entfernt.
+- [ ] Nutzerseitige Funktions- und Orientierungskontrolle nach Abschluss.

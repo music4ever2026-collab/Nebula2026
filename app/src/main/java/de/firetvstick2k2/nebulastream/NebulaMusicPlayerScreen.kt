@@ -198,29 +198,30 @@ fun NebulaMusicPlayerScreen(
         return "%02d:%02d".format(total / 60, total % 60)
     }
 
+    PublishNebulaHeaderActions(
+        owner = "MP3",
+        actions = listOf(
+            NebulaHeaderAction("mp3-cover-toggle") {
+                IconButton(onClick = { showSkullBass = !showSkullBass }) {
+                    Icon(Icons.Default.Image, contentDescription = if (showSkullBass) "Cover anzeigen" else "Skin anzeigen",
+                        tint = PlayerCyan)
+                }
+            },
+            NebulaHeaderAction("mp3-library") {
+                IconButton(onClick = onOpenLibrary) {
+                    Icon(Icons.Default.FolderOpen, contentDescription = stringResource(R.string.player_open_library),
+                        tint = PlayerCyan)
+                }
+            }
+        )
+    )
+
     Column(
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(Color(0xFF02050B), Color(0xFF08142B), Color(0xFF080F20)))
         ).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.weight(1f))
-            OutlinedButton(
-                onClick = { showSkullBass = !showSkullBass },
-                modifier = Modifier.height(34.dp),
-                contentPadding = PaddingValues(horizontal = 9.dp, vertical = 0.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, PlayerCyan.copy(alpha = 0.75f)),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = PlayerCyan)
-            ) {
-                Text(if (showSkullBass) stringResource(R.string.player_cover) else stringResource(R.string.player_skull_bass), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            }
-            IconButton(onClick = onOpenLibrary) {
-                Icon(Icons.Default.FolderOpen, contentDescription = stringResource(R.string.player_open_library),
-                    tint = PlayerCyan, modifier = Modifier.size(25.dp))
-            }
-        }
-
         Spacer(Modifier.height(12.dp))
         Box(
             Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(18.dp))
