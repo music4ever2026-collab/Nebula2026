@@ -840,19 +840,20 @@ private fun ExplorerPane(
                 .padding(horizontal = 10.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val paneSide = if (title.contains("1") || title.contains("Eins", true)) "L" else "R"
             Text(
-                if (title.contains("1") || title.contains("Eins", true)) "L  QUELLE" else "R  ZIEL",
+                "$paneSide  ${if (active) "QUELLE" else "ZIEL"}",
                 color = if (active) Color.White else ExplorerMuted,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Black,
-                letterSpacing = 1.3.sp
+                letterSpacing = 1.2.sp
             )
             Spacer(Modifier.width(8.dp))
             Text(title, color = if (active) ExplorerBlue else ExplorerMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = onBack, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.ArrowBack, stringResource(R.string.explorer_action_back), tint = ExplorerMuted, modifier = Modifier.size(17.dp)) }
-            IconButton(onClick = onRefresh, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Refresh, stringResource(R.string.explorer_action_refresh), tint = ExplorerMuted, modifier = Modifier.size(17.dp)) }
-            IconButton(onClick = onPickRoot, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Storage, stringResource(R.string.explorer_action_choose_storage), tint = ExplorerBlue, modifier = Modifier.size(17.dp)) }
+            IconButton(onClick = onBack, modifier = Modifier.size(38.dp)) { Icon(Icons.Default.ArrowBack, stringResource(R.string.explorer_action_back), tint = ExplorerMuted, modifier = Modifier.size(19.dp)) }
+            IconButton(onClick = onRefresh, modifier = Modifier.size(38.dp)) { Icon(Icons.Default.Refresh, stringResource(R.string.explorer_action_refresh), tint = ExplorerMuted, modifier = Modifier.size(19.dp)) }
+            IconButton(onClick = onPickRoot, modifier = Modifier.size(38.dp)) { Icon(Icons.Default.Storage, stringResource(R.string.explorer_action_choose_storage), tint = ExplorerBlue, modifier = Modifier.size(19.dp)) }
         }
         Row(
             Modifier.fillMaxWidth().background(Color(0xFF070E16)).padding(horizontal = 10.dp, vertical = 7.dp),
@@ -861,7 +862,7 @@ private fun ExplorerPane(
             Text(
                 if (!pane.ready) stringResource(R.string.explorer_status_no_storage_selected) else listOf(pane.rootName).plus(pane.pathNames).filter { it.isNotBlank() }.joinToString("  ›  "),
                 color = if (active) Color(0xFFB8DFFF) else ExplorerMuted,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
