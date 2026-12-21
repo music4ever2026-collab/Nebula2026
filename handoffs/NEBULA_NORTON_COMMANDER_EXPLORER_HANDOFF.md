@@ -80,6 +80,14 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [ ] Icon-Größen, Kontrast und Zuordnung auf dem Gerät im Querformat prüfen.
 - [ ] Spätere Erweiterung: zusätzliche Dateiendungen/MIME-Typen und bei Bedarf feinere Office-/E-Book-Kategorien ergänzen.
 
+## CI-Reparatur – Dateityp-Icons (21.12.2026)
+
+- [x] Roten Actions-Lauf #1377 und Job-Logs geprüft.
+- [x] Ursache festgestellt: `ImageFileIcon` war als Icon importiert/verwendet, ist in der eingebundenen Compose-Material-Icons-Version aber nicht verfügbar; beide Varianten (Share und Personal) scheiterten dadurch beim Kotlin-Compile.
+- [x] Fehler auf `development` behoben: nicht unterstützte Referenz entfernt und durch das bereits verfügbare `InsertDriveFile`-Icon als Bilddatei-Fallback ersetzt. Die eigentliche Bildvorschau bleibt in der Listenansicht erhalten.
+- [ ] Neuen automatischen Actions-Lauf abwarten und beide Varianten kontrollieren.
+- [ ] Nach erfolgreichem Build Icon-Darstellung auf dem Gerät prüfen.
+
 ## Änderungsprotokoll
 
 - 21.12.2026: Erste Implementierung auf development: Explorer-Querformat blendet globale App-Kopfzeile und untere Modulnavigation aus. Die untere Aktionsleiste zeigt im Querformat F3–F8 im Commander-Stil; Kopieren und Verschieben laufen direkt vom aktiven ins gegenüberliegende Fenster. Portrait-Aktionsleiste bleibt unverändert. Android-Systemleisten werden im Commander-Landscape-Modus ausgeblendet (temporär per Wischgeste einblendbar) und beim Verlassen wieder eingeblendet.
@@ -128,3 +136,5 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [ ] Automatischen Actions-Lauf des Commits prüfen; keine manuelle Auslösung.
 
 - 21.12.2026: Commander-Listenansicht um farbige Dateityp-Icons ergänzt. Die Zuordnung erfolgt lokal anhand MIME-Typ und Dateiendung; Bilddateien zeigen weiterhin ihre Vorschau. Rasteransicht und Hochformat bleiben unverändert. Geräteprüfung der Symbolgrößen und Farben ist noch offen.
+
+- 21.12.2026: CI-Reparatur der Dateityp-Icons: nicht verfügbares `ImageFileIcon` entfernt und auf unterstütztes `InsertDriveFile`-Fallback umgestellt; Bild-Miniaturvorschau bleibt bestehen. Ursache war ein Kotlin-Compilefehler in ShareDebug und PersonalDebug.
