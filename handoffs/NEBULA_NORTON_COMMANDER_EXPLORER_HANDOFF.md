@@ -74,6 +74,12 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [ ] Größen-/Datumsspalten und optionaler kompakter Detailmodus.
 - [ ] Drag-and-drop zwischen den beiden Fenstern nur prüfen, wenn Touch-Bedienung dadurch nicht komplizierter wird.
 
+## Dateityp-Icons – 21.12.2026
+
+- [x] Commander-Listenansicht um farbige, typabhängige Dateisymbole ergänzt: Ordner gelb, APK grün, PDF rot, Archive blau, Audio violett, Video orange, Quelltext türkis/blau, Office-/Textdokumente blau; unbekannte Dateien neutral. Bilddateien behalten ihre vorhandene Miniaturvorschau. Raster und Hochformat unverändert.
+- [ ] Icon-Größen, Kontrast und Zuordnung auf dem Gerät im Querformat prüfen.
+- [ ] Spätere Erweiterung: zusätzliche Dateiendungen/MIME-Typen und bei Bedarf feinere Office-/E-Book-Kategorien ergänzen.
+
 ## Änderungsprotokoll
 
 - 21.12.2026: Erste Implementierung auf development: Explorer-Querformat blendet globale App-Kopfzeile und untere Modulnavigation aus. Die untere Aktionsleiste zeigt im Querformat F3–F8 im Commander-Stil; Kopieren und Verschieben laufen direkt vom aktiven ins gegenüberliegende Fenster. Portrait-Aktionsleiste bleibt unverändert. Android-Systemleisten werden im Commander-Landscape-Modus ausgeblendet (temporär per Wischgeste einblendbar) und beim Verlassen wieder eingeblendet.
@@ -120,3 +126,5 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [x] Darstellung auf eine einzelne, abgeschnittene Zeile begrenzt, damit schmale Pane-Fenster nicht überladen werden. Änderung ist auf den Listenmodus beschränkt; Rastermodus und Hochformat bleiben unverändert.
 - [ ] Platzbedarf und Lesbarkeit auf dem Gerät in beiden Commander-Fenstern prüfen.
 - [ ] Automatischen Actions-Lauf des Commits prüfen; keine manuelle Auslösung.
+
+- 21.12.2026: Commander-Listenansicht um farbige Dateityp-Icons ergänzt. Die Zuordnung erfolgt lokal anhand MIME-Typ und Dateiendung; Bilddateien zeigen weiterhin ihre Vorschau. Rasteransicht und Hochformat bleiben unverändert. Geräteprüfung der Symbolgrößen und Farben ist noch offen.
