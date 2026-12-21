@@ -14,7 +14,7 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [x] Vor jeder Änderung aktuelle Datei und Blob-SHA abrufen.
 - [x] Bestehende Storage-/SAF-/iADB-/Archivfunktionen erhalten.
 - [x] Keine manuellen Builds oder Actions-Starts. Commits lösen Actions automatisch aus.
-- [ ] Nach Änderungen automatischen Actions-Lauf und Jobs prüfen.
+- [x] Actions-Lauf #1380 nach Nutzerbestätigung als grün dokumentiert; neue Änderungen weiterhin automatisch prüfen.
 - [ ] Geräteprüfung durch den Nutzer dokumentieren.
 - Package Name/Application ID, Lizenzsystem, VaultGate und bestehende Sicherheitslogik bleiben unverändert.
 
@@ -35,7 +35,7 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [x] Kurze Beschriftungen ohne F-Tastennummern: „Info“, „Name“, „Kop.“, „Vers.“, „Neu“, „Lösch.“.
 - [x] Bedienung ist auf Touch-Geräte wie das Samsung S22 Ultra ausgelegt; keine Hardware-F-Tasten voraussetzen.
 - [ ] Archiv-Aktion und weitere kontextabhängige Aktionen bei Bedarf ergänzen.
-- [ ] Statuszeile zeigt Auswahl, Anzahl/Größe und Operationsstatus.
+- [x] Commander-Auswahlzeile zeigt Anzahl und Gesamtgröße der aktuell markierten Einträge; Operationsstatus/Progress bleiben sichtbar.
 - [ ] Kopieren/Verschieben mehrerer ausgewählter Einträge unterstützen; bestehende Fehlerbehandlung und Refresh beider Fenster erhalten.
 
 ### Hochformat
@@ -136,6 +136,14 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - 21.12.2026: CI-Reparatur der Dateityp-Icons: nicht verfügbares `ImageFileIcon` entfernt und auf unterstütztes `InsertDriveFile`-Fallback umgestellt; Bild-Miniaturvorschau bleibt bestehen. Ursache war ein Kotlin-Compilefehler in ShareDebug und PersonalDebug.
 
 
+### Auswahl-Scope und Auswahlstatus – 21.12.2026
+
+- [x] Fehlerquelle behoben: Beim Markieren im jeweils anderen Commander-Fenster werden vorherige Markierungen des anderen Fensters verworfen; Mehrfachauswahl bleibt innerhalb des aktiven Fensters.
+- [x] Auswahlstatus ergänzt: Bei aktiver Markierung werden Anzahl und aufsummierte Dateigröße unter der Aktionsleiste angezeigt.
+- [x] Bestehende Operationsmeldung und Fortschrittsanzeige bleiben erhalten.
+- [ ] Automatischen Actions-Lauf für Commit `7d3aab0` prüfen; keine manuelle Auslösung.
+- [ ] Auswahl links/rechts, Mehrfachauswahl und Statuszeile später auf dem S22 Ultra prüfen.
+
 ### Touch-Funktionsleiste – Nutzerentscheidung (21.12.2026)
 - [x] Nutzerwunsch dokumentiert: Aktionsleiste im Commander-Landscape standardmäßig im Hintergrund/ausgeblendet.
 - [x] Leiste wird erst eingeblendet, wenn mindestens ein Eintrag markiert ist.
@@ -143,3 +151,5 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [x] Keine Hardware-F-Tasten voraussetzen; Bedienung für Smartphone-Touch optimieren.
 - [ ] Sichtbarkeit, Platzbedarf und Bedienbarkeit mit einer und mehreren Markierungen auf dem S22 Ultra prüfen.
 - 21.12.2026: Umsetzung auf development: Commander-Aktionsleiste wird nur bei aktiver Auswahl gerendert; Aktionen bleiben an die bestehende Auswahl-/Quelle-Ziel-Logik gebunden.
+
+- 21.12.2026: Commander-Auswahl korrigiert und Statuszeile ergänzt. Markierungen sind jetzt auf das aktive Fenster begrenzt; beim Wechsel ins andere Fenster startet die Auswahl dort neu. Die Statuszeile zeigt die Anzahl und Gesamtgröße der markierten Einträge.
