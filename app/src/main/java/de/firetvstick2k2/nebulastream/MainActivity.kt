@@ -685,6 +685,8 @@ private fun NebulaHome(
     var showBrowser by remember { mutableStateOf(false) }
     var showDiscovery by remember { mutableStateOf(false) }
     var selectedSection by remember { mutableStateOf("TV") }
+    val commanderLandscape = selectedSection == "Explorer" &&
+        LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     var vaultHeaderTapCount by remember { mutableIntStateOf(0) }
     LaunchedEffect(vaultHeaderTapCount) {
         if (vaultHeaderTapCount > 0) {
@@ -876,10 +878,11 @@ private fun NebulaHome(
         Column(
             Modifier.fillMaxSize()
                 .background(NebulaBlack)
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .windowInsetsPadding(WindowInsets.navigationBars)
+                .then(if (commanderLandscape) Modifier else Modifier
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .windowInsetsPadding(WindowInsets.navigationBars))
         ) {
-            if (!divxFullscreenActive) Row(
+            if (!divxFullscreenActive && !commanderLandscape) Row(
                 Modifier.fillMaxWidth().background(NebulaPanel)
                     .padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -1250,7 +1253,7 @@ private fun NebulaHome(
                 }
             }
 
-            if (!divxFullscreenActive && !playerFullscreen) {
+            if (!divxFullscreenActive && !playerFullscreen && !commanderLandscape) {
                 Row(
                     Modifier.fillMaxWidth()
                         .height(43.dp)
