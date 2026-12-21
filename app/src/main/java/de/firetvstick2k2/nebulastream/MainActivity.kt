@@ -1058,6 +1058,22 @@ private fun NebulaHome(
                             persistEbookLibrary(context, updated)
                             ebookLibrary = updated
                             message = "„$title“ wurde ins Bücherregal übernommen."
+                        },
+                        onRemoveBook = { book ->
+                            val localFile = runCatching { File(Uri.parse(book.uri).path.orEmpty()) }.getOrNull()
+                            val ebookRoot = File(context.filesDir, "ebooks").canonicalFile
+                            if (localFile != null && runCatching { localFile.canonicalFile.parentFile == ebookRoot }.getOrDefault(false)) localFile.delete()
+                            book.coverPath?.let { cover ->
+                                val coverFile = File(cover)
+                                val coverRoot = File(context.filesDir, "ebook_covers").canonicalFile
+                                if (runCatching { coverFile.canonicalFile.parentFile == coverRoot }.getOrDefault(false)) coverFile.delete()
+                            }
+                            val progressKey = "position_" + book.uri.hashCode().toUInt().toString(16)
+                            context.getSharedPreferences("nebula_reader_progress", Context.MODE_PRIVATE).edit().remove(progressKey).apply()
+                            val updated = ebookLibrary.filterNot { it.uri == book.uri }
+                            persistEbookLibrary(context, updated)
+                            ebookLibrary = updated
+                            message = "„${book.title}“ wurde aus NEBULA entfernt."
                         }
                     )
                 }
