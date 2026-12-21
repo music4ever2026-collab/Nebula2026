@@ -22,7 +22,7 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 
 ### Querformat – NEBULA Commander
 - [ ] Explorer nutzt die verfügbare Fläche ohne globale NEBULA-Kopfzeile und ohne untere Modulnavigation.
-- [ ] Android-Status- und Navigationsleisten im Commander-Modus ausblenden; beim Verlassen zuverlässig wiederherstellen.
+- [x] Android-Status- und Navigationsleisten im Commander-Modus per WindowInsetsController ausblenden (temporär per Wischgeste einblendbar) und beim Verlassen zuverlässig wiederherstellen.
 - [x] Zwei unabhängige Dateifenster nebeneinander (bestehende linke/rechte Pane-Zustände und Speicherorte weiterverwenden).
 - [ ] Klassische dunkle Commander-Oberfläche mit klarer aktiver Fenster-Markierung.
 - [ ] Jedes Fenster zeigt Speicher/Root und aktuellen Pfad gut lesbar.
@@ -59,7 +59,7 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 3. [x] Commander-Landscape-Modus in der App-Hülle freistellen (globale Kopfzeile/Navigation ausblenden; Insets sauber behandeln).
 4. [ ] Zwei Pane-Ansichten optisch als Commander-Fenster ausarbeiten (Pfad-/Fensterkopf, aktive Seite, Auswahl).
 5. [x] Erste Funktionstastenleiste ergänzen und Kopieren/Verschieben vom aktiven Fenster ins Gegenfenster abbilden.
-6. [ ] Android-Systemleisten im Commander-Modus kontrolliert ausblenden und beim Verlassen wiederherstellen.
+6. [x] Android-Systemleisten im Commander-Modus kontrolliert ausblenden und beim Verlassen wiederherstellen.
 7. [ ] Portrait-Regressionsprüfung und statische Quelltextprüfung.
 8. [ ] Automatischen Actions-Lauf beobachten; keine manuelle Workflow-Auslösung.
 9. [ ] Nutzer-Gerätetest: Hochformat, Querformat, zwei Speicherorte, Mehrfachauswahl, Kopieren, Verschieben, Löschen, SAF/iADB und Zurücknavigation.
@@ -73,5 +73,11 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 
 ## Änderungsprotokoll
 
-- 21.12.2026: Erste Implementierung auf development: Explorer-Querformat blendet globale App-Kopfzeile und untere Modulnavigation aus. Die untere Aktionsleiste zeigt im Querformat F3–F8 im Commander-Stil; Kopieren und Verschieben laufen direkt vom aktiven ins gegenüberliegende Fenster. Portrait-Aktionsleiste bleibt unverändert. Android-Systemleisten werden in dieser Etappe noch nicht ausgeblendet; das ist als eigener Schritt offen.
+- 21.12.2026: Erste Implementierung auf development: Explorer-Querformat blendet globale App-Kopfzeile und untere Modulnavigation aus. Die untere Aktionsleiste zeigt im Querformat F3–F8 im Commander-Stil; Kopieren und Verschieben laufen direkt vom aktiven ins gegenüberliegende Fenster. Portrait-Aktionsleiste bleibt unverändert. Android-Systemleisten werden im Commander-Landscape-Modus ausgeblendet (temporär per Wischgeste einblendbar) und beim Verlassen wieder eingeblendet.
 - 21.12.2026: Bestandsaufnahme abgeschlossen. Die bestehende Explorer-Komponente hat bereits zwei getrennte Fenster im Querformat; der Schwerpunkt liegt daher auf dediziertem Commander-Vollbild, Bedienlogik und visueller Überarbeitung statt auf einem vollständigen Neuaufbau.
+
+
+### Vollbild-Ergänzung
+- [x] Android-Status- und Navigationsleisten werden im Commander-Querformat ausgeblendet.
+- [x] Systemleisten können bei Bedarf temporär per Wischgeste eingeblendet werden.
+- [x] Beim Verlassen des Commander-Modus werden Systemleisten und normales Window-Fit-Verhalten wiederhergestellt.
