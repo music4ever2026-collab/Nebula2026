@@ -56,9 +56,9 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 
 1. [x] Bestehende Explorer-Architektur und vorhandene Funktionen untersuchen.
 2. [x] Diese Spezifikation im Repository anlegen.
-3. [ ] Commander-Landscape-Modus in der App-Hülle freistellen (globale Kopfzeile/Navigation ausblenden; Insets sauber behandeln).
+3. [x] Commander-Landscape-Modus in der App-Hülle freistellen (globale Kopfzeile/Navigation ausblenden; Insets sauber behandeln).
 4. [ ] Zwei Pane-Ansichten optisch als Commander-Fenster ausarbeiten (Pfad-/Fensterkopf, aktive Seite, Auswahl).
-5. [ ] Funktionstastenleiste ergänzen und vorhandene Aktionen korrekt auf Quell-/Zielfenster abbilden.
+5. [x] Erste Funktionstastenleiste ergänzen und Kopieren/Verschieben vom aktiven Fenster ins Gegenfenster abbilden.
 6. [ ] Android-Systemleisten im Commander-Modus kontrolliert ausblenden und beim Verlassen wiederherstellen.
 7. [ ] Portrait-Regressionsprüfung und statische Quelltextprüfung.
 8. [ ] Automatischen Actions-Lauf beobachten; keine manuelle Workflow-Auslösung.
@@ -73,4 +73,5 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 
 ## Änderungsprotokoll
 
+- 21.12.2026: Erste Implementierung auf development: Explorer-Querformat blendet globale App-Kopfzeile und untere Modulnavigation aus. Die untere Aktionsleiste zeigt im Querformat F3–F8 im Commander-Stil; Kopieren und Verschieben laufen direkt vom aktiven ins gegenüberliegende Fenster. Portrait-Aktionsleiste bleibt unverändert. Android-Systemleisten werden in dieser Etappe noch nicht ausgeblendet; das ist als eigener Schritt offen.
 - 21.12.2026: Bestandsaufnahme abgeschlossen. Die bestehende Explorer-Komponente hat bereits zwei getrennte Fenster im Querformat; der Schwerpunkt liegt daher auf dediziertem Commander-Vollbild, Bedienlogik und visueller Überarbeitung statt auf einem vollständigen Neuaufbau.
