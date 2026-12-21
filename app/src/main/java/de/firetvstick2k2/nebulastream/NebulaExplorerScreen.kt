@@ -79,6 +79,8 @@ private val ExplorerBlue = Color(0xFF00A8FF)
 private val ExplorerMuted = Color(0xFF9AA9B8)
 private val ExplorerCard = Color(0xFF0B1420)
 
+private const val ExplorerParentEntryId = "__nebula_parent__"
+
 private data class ExplorerEntry(
     val id: String,
     val name: String,
@@ -827,8 +829,18 @@ private fun ExplorerPane(
     onBack: () -> Unit,
     onSelect: (String) -> Unit,
     onRefresh: () -> Unit,
-    onPickRoot: () -> Unit
+    onPickRoot: () -> Unit,
+    showParentEntry: Boolean = false
 ) {
+    val parentEntry = ExplorerEntry(
+        id = ExplorerParentEntryId,
+        name = "..",
+        uri = Uri.EMPTY,
+        isDirectory = true,
+        mimeType = DocumentsContract.Document.MIME_TYPE_DIR,
+        size = 0L,
+        modified = 0L
+    )
     val visible = items.filter { it.name.contains(query, true) }.let { list ->
         val sorted = when (sortMode) {
             "Size" -> list.sortedBy { it.size }
@@ -837,7 +849,8 @@ private fun ExplorerPane(
             else -> list.sortedBy { it.name.lowercase() }
         }
         val grouped = if (foldersFirst) sorted.sortedBy { !it.isDirectory } else sorted
-        if (descending) grouped.reversed() else grouped
+        val ordered = if (descending) grouped.reversed() else grouped
+        if (showParentEntry && parentExplorerFolder(pane) != pane) listOf(parentEntry) + ordered else ordered
     }
     Column(modifier.clip(RoundedCornerShape(7.dp)).background(ExplorerPanel)
         .border(BorderStroke(if (active) 2.dp else 1.dp, if (active) ExplorerBlue else ExplorerBlue.copy(alpha = .28f)), RoundedCornerShape(7.dp))
@@ -936,8 +949,10 @@ private fun ExplorerEntryCard(entry: ExplorerEntry, selected: Boolean, grid: Boo
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(if (entry.isDirectory) stringResource(R.string.explorer_folder) else Formatter.formatFileSize(context, entry.size),
                 color = ExplorerMuted, fontSize = 9.sp)
-            Checkbox(checked = selected, onCheckedChange = { onSelect() },
-                colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue, uncheckedColor = ExplorerMuted))
+            if (entry.id != ExplorerParentEntryId) {
+                Checkbox(checked = selected, onCheckedChange = { onSelect() },
+                    colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue, uncheckedColor = ExplorerMuted))
+            }
         }
     } else {
         Row(
@@ -970,8 +985,10 @@ private fun ExplorerEntryCard(entry: ExplorerEntry, selected: Boolean, grid: Boo
                 Text(metadataLabel, color = ExplorerMuted, fontSize = 9.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Checkbox(checked = selected, onCheckedChange = { onSelect() },
-                colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue, uncheckedColor = ExplorerMuted))
+            if (entry.id != ExplorerParentEntryId) {
+                Checkbox(checked = selected, onCheckedChange = { onSelect() },
+                    colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue, uncheckedColor = ExplorerMuted))
+            }
         }
     }
 }
