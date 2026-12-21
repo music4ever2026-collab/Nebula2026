@@ -18,6 +18,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -687,6 +690,21 @@ private fun NebulaHome(
     var selectedSection by remember { mutableStateOf("TV") }
     val commanderLandscape = selectedSection == "Explorer" &&
         LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
+    DisposableEffect(commanderLandscape) {
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        if (commanderLandscape) {
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+            WindowCompat.setDecorFitsSystemWindows(window, true)
+        }
+        onDispose {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+            WindowCompat.setDecorFitsSystemWindows(window, true)
+        }
+    }
     var vaultHeaderTapCount by remember { mutableIntStateOf(0) }
     LaunchedEffect(vaultHeaderTapCount) {
         if (vaultHeaderTapCount > 0) {
