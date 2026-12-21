@@ -427,39 +427,69 @@ fun NebulaExplorerScreen() {
             }
         }
         Spacer(Modifier.height(7.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            ExplorerAction(stringResource(R.string.explorer_action_new), Icons.Default.CreateNewFolder, enabled = active.ready && !busy) { nameValue = ""; dialog = "new" }
-            ExplorerAction(stringResource(R.string.explorer_rename), Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
-                nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
-            }
-            ExplorerAction(stringResource(R.string.explorer_action_copy), Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && !busy) {
-                clipboardEntries = activeItems.filter { it.id in selectedIds }.map { active to it }
-                status = context.getString(R.string.explorer_status_clipboard_copied, clipboardEntries.size)
-            }
-            ExplorerAction(stringResource(R.string.explorer_action_paste), Icons.Default.ContentCopy, enabled = clipboardEntries.isNotEmpty() && active.ready && !busy) {
-                runOperation(context.getString(R.string.explorer_action_paste)) {
-                    clipboardEntries.forEach { (sourcePane, entry) ->
-                        copyExplorerEntryBetween(context, sourcePane, entry, active)
+        if (isLandscape) {
+            // Norton Commander-style function row: actions operate from the active (source) pane to the opposite (target) pane.
+            Row(Modifier.fillMaxWidth().background(ExplorerCard).padding(horizontal = 4.dp, vertical = 3.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                ExplorerAction("F3 Info", Icons.Default.InsertDriveFile, enabled = selectedIds.size == 1) {
+                    infoPane = active
+                    infoDirectorySize = null
+                    infoEntry = activeItems.firstOrNull { it.id in selectedIds }
+                }
+                ExplorerAction("F4 Umbenennen", Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
+                    nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
+                }
+                ExplorerAction("F5 Kopieren", Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
+                    runOperation("Kopieren") {
+                        activeItems.filter { it.id in selectedIds }.forEach {
+                            copyExplorerEntryBetween(context, active, it, destination)
+                        }
                     }
                 }
-            }
-            ExplorerAction(stringResource(R.string.explorer_action_move), Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
-                runOperation(context.getString(R.string.explorer_action_move)) {
-                    activeItems.filter { it.id in selectedIds }.forEach {
-                        copyExplorerEntryBetween(context, active, it, destination)
-                        deleteExplorerEntryFromPane(context, active, it)
+                ExplorerAction("F6 Verschieben", Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
+                    runOperation("Verschieben") {
+                        activeItems.filter { it.id in selectedIds }.forEach {
+                            copyExplorerEntryBetween(context, active, it, destination)
+                            deleteExplorerEntryFromPane(context, active, it)
+                        }
                     }
                 }
+                ExplorerAction("F7 Neuer Ordner", Icons.Default.CreateNewFolder, enabled = active.ready && !busy) {
+                    nameValue = ""; dialog = "new"
+                }
+                ExplorerAction("F8 Löschen", Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
             }
-            ExplorerAction(stringResource(R.string.explorer_action_info), Icons.Default.InsertDriveFile, enabled = selectedIds.size == 1) {
-                infoPane = active
-                infoDirectorySize = null
-                infoEntry = activeItems.firstOrNull { it.id in selectedIds }
-            }
-            ExplorerAction(stringResource(R.string.menu_delete), Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
-            ExplorerAction(stringResource(R.string.explorer_action_archive), Icons.Default.Folder, enabled = selectedIds.isNotEmpty() && !busy) {
-                archiveName = activeItems.firstOrNull { it.id in selectedIds }?.name?.substringBeforeLast('.')?.ifBlank { "NEBULA_Archiv" } ?: "NEBULA_Archiv"
-                dialog = "archive"
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                ExplorerAction(stringResource(R.string.explorer_action_new), Icons.Default.CreateNewFolder, enabled = active.ready && !busy) { nameValue = ""; dialog = "new" }
+                ExplorerAction(stringResource(R.string.explorer_rename), Icons.Default.Edit, enabled = selectedIds.size == 1 && !busy) {
+                    nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
+                }
+                ExplorerAction(stringResource(R.string.explorer_action_copy), Icons.Default.ContentCopy, enabled = selectedIds.isNotEmpty() && !busy) {
+                    clipboardEntries = activeItems.filter { it.id in selectedIds }.map { active to it }
+                    status = context.getString(R.string.explorer_status_clipboard_copied, clipboardEntries.size)
+                }
+                ExplorerAction(stringResource(R.string.explorer_action_paste), Icons.Default.ContentCopy, enabled = clipboardEntries.isNotEmpty() && active.ready && !busy) {
+                    runOperation(context.getString(R.string.explorer_action_paste)) {
+                        clipboardEntries.forEach { (sourcePane, entry) -> copyExplorerEntryBetween(context, sourcePane, entry, active) }
+                    }
+                }
+                ExplorerAction(stringResource(R.string.explorer_action_move), Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
+                    runOperation(context.getString(R.string.explorer_action_move)) {
+                        activeItems.filter { it.id in selectedIds }.forEach {
+                            copyExplorerEntryBetween(context, active, it, destination)
+                            deleteExplorerEntryFromPane(context, active, it)
+                        }
+                    }
+                }
+                ExplorerAction(stringResource(R.string.explorer_action_info), Icons.Default.InsertDriveFile, enabled = selectedIds.size == 1) {
+                    infoPane = active; infoDirectorySize = null; infoEntry = activeItems.firstOrNull { it.id in selectedIds }
+                }
+                ExplorerAction(stringResource(R.string.menu_delete), Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
+                ExplorerAction(stringResource(R.string.explorer_action_archive), Icons.Default.Folder, enabled = selectedIds.isNotEmpty() && !busy) {
+                    archiveName = activeItems.firstOrNull { it.id in selectedIds }?.name?.substringBeforeLast('.')?.ifBlank { "NEBULA_Archiv" } ?: "NEBULA_Archiv"
+                    dialog = "archive"
+                }
             }
         }
         if (busy) {
