@@ -421,9 +421,25 @@ Der Nutzer hat zwei aktuelle Geräte-Screenshots geliefert und folgende UI-Anpas
 Der Nutzer hat ausdrücklich klargestellt, dass heruntergeladene Bücher nicht als verwaiste Dateien im internen NEBULA-App-Speicher verbleiben sollen. Die Löschfunktion muss deshalb bei App-eigenen Downloads die EPUB-Datei tatsächlich löschen und nicht nur den Regal-Link entfernen.
 
 - MobileRead-Downloads: Eigentums-/Herkunftskennzeichen speichern (z. B. `storageType=APP_DOWNLOAD` plus relativer Dateiname unter `filesDir/ebooks`). Bei bestätigter Löschung Regalmetadaten und Datei löschen; außerdem Cover-Cache und eindeutig zugeordneten Lesefortschritt bereinigen.
-- Extern über Android SAF importierte Bücher: `storageType=EXTERNAL_URI`; niemals die Quelldatei des Nutzers löschen. Nur den NEBULA-Eintrag entfernen und persistierte URI-Berechtigung freigeben, sofern keine weitere Bibliotheksreferenz diese URI benötigt.
+- Android SAF-Import: Quelle über `ContentResolver.openInputStream(uri)` in eine eindeutige Datei unter `filesDir/ebooks` kopieren. Erst nach erfolgreichem und validiertem Kopiervorgang den Bibliothekseintrag auf die lokale Datei umstellen. Originaldatei nie löschen.
 - Alte Einträge ohne Herkunftskennzeichen sicherheitshalber als extern behandeln. Keine URI-Pfade heuristisch als app-eigene Dateien einstufen.
 - Sicherheitsdialog muss klar sagen, ob nur der NEBULA-Eintrag entfernt oder zusätzlich eine von NEBULA heruntergeladene Datei gelöscht wird.
 - Nach der Löschung Liste und Persistenz synchron aktualisieren; Datei-Löschfehler sichtbar melden und nicht stillschweigend Erfolg anzeigen.
 
-Diese neue Nutzerentscheidung ersetzt die frühere Vorgabe, EPUB-/PDF-Dateien beim Entfernen grundsätzlich unangetastet zu lassen. Ziel ist eine echte Speicherbereinigung für NEBULA-eigene Downloads bei gleichzeitigem Schutz externer Originaldateien.
+Diese neue Nutzerentscheidung ersetzt die frühere Vorgabe, EPUB-/PDF-Dateien beim Entfernen grundsätzlich unangetastet zu lassen. Ziel ist ein einheitlicher Import- und Speicherablauf: Alle Quellen werden in den App-Speicher kopiert; das Original außerhalb der App bleibt immer erhalten; beim Löschen werden Regalmetadaten und die lokale NEBULA-Kopie entfernt.
+
+### Einheitlicher Speicherablauf für sämtliche Buchimporte – Nutzerentscheidung (21.12.2026)
+
+Der Nutzer bestätigt ausdrücklich, dass ALLE importierten Bücher unabhängig von der Quelle zunächst in NEBULAs App-Speicher kopiert werden sollen. Beispiel: Ein Buch aus dem externen Downloads-Ordner wird in NEBULAs `filesDir/ebooks` kopiert; die Originaldatei bleibt im Downloads-Ordner bestehen.
+
+- [ ] Einheitliches Datenmodell: Regalreferenz zeigt auf lokale App-Datei; keine dauerhafte Abhängigkeit von SAF-URIs für importierte Buchdateien.
+- [ ] SAF-Import: über `ContentResolver.openInputStream(uri)` in temporäre Datei unter `filesDir/ebooks` kopieren, Größe/Format plausibilisieren, anschließend atomar auf finalen Dateinamen verschieben und erst dann Bibliothek aktualisieren.
+- [ ] MobileRead-Download und manuelle Importe verwenden denselben internen Ablage-/Registrierungsmechanismus.
+- [ ] Bei Kopierfehler oder zu wenig Speicher keine unvollständige Datei und keinen Regal-Eintrag hinterlassen; temporäre Datei aufräumen.
+- [ ] Duplikate über stabile Kennung (z. B. normalisierter Titel plus Dateihash oder Quell-URI beim Import) erkennen; nicht versehentlich andere Bücher überschreiben.
+- [ ] Originaldatei außerhalb der App wird niemals verändert oder gelöscht.
+- [ ] Löschen aus dem Regal entfernt nach Bestätigung immer die zugehörige NEBULA-Kopie, Cover-Cache und eindeutig zugeordneten Lesefortschritt; die Originalquelle bleibt unberührt.
+- [ ] Vorhandene Bibliothekseinträge mit SAF-URI rückwärtskompatibel migrieren: zunächst kopieren, dann Regalreferenz atomar umstellen, erst danach persistierte URI-Berechtigung freigeben.
+- [ ] Bestehende interne MobileRead-Downloads nicht erneut kopieren; ihre lokale Datei-Zuordnung übernehmen.
+
+**Wichtiger Ist-Zustand aus Codeprüfung:** `MainActivity.kt` speichert beim manuellen Import derzeit noch `uri.toString()` als `EbookLibraryItem.uri` und ruft `takePersistableUriPermission()` auf. Der aktuelle Code kopiert die ausgewählte Datei an dieser Stelle NICHT in den App-Speicher. Diese Lücke muss vor dem einheitlichen Löschverhalten geschlossen werden.
