@@ -705,30 +705,33 @@ private fun NebulaHome(
                     Text("NEBULA", color = NeonBlue, fontSize = 14.sp,
                         fontWeight = FontWeight.Black, letterSpacing = 3.sp, maxLines = 1)
                     Spacer(Modifier.width(10.dp))
-                    Text(selectedSection, color = Color.White, fontSize = 19.sp,
-                        fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(
+                        selectedSection,
+                        color = Color.White,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        modifier = if (BuildConfig.PERSONAL_EDITION && selectedSection == "Explorer") {
+                            Modifier.clickable {
+                                vaultHeaderTapCount += 1
+                                if (vaultHeaderTapCount >= 6) {
+                                    vaultHeaderTapCount = 0
+                                    NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Hidden Explorer title entry activated")
+                                    runCatching {
+                                        context.startActivity(Intent().setClassName(
+                                            context,
+                                            "de.firetvstick2k2.nebulastream.vault.VaultGateActivity"
+                                        ))
+                                    }.onFailure {
+                                        NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Could not open private area", "ERROR")
+                                    }
+                                }
+                            }
+                        } else Modifier
+                    )
                 }
                 NebulaHeaderActionRegistry.actions.forEach { action ->
                     key(action.id) { action.content() }
-                }
-                if (BuildConfig.PERSONAL_EDITION && selectedSection == "Explorer") {
-                    Box(
-                        Modifier.size(40.dp).clickable {
-                            vaultHeaderTapCount += 1
-                            if (vaultHeaderTapCount >= 6) {
-                                vaultHeaderTapCount = 0
-                                NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Hidden top-right Explorer entry activated")
-                                runCatching {
-                                    context.startActivity(Intent().setClassName(
-                                        context,
-                                        "de.firetvstick2k2.nebulastream.vault.VaultGateActivity"
-                                    ))
-                                }.onFailure {
-                                    NebulaDiagnosticLogger.writeAsync(context, "VAULT", "Could not open private area", "ERROR")
-                                }
-                            }
-                        }
-                    )
                 }
 
             }

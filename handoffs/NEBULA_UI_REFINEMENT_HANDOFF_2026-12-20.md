@@ -227,3 +227,17 @@ Ziel: Die bisherigen Modul-Aktionszeilen werden in die globale NEBULA-Kopfzeile 
 - [x] Vollständiges Sortiermenü (Name, Datum, Größe, Typ, absteigend, Ordner zuerst) in der globalen Kopfzeile verankert.
 - [x] Doppelte Werkzeugleisten für Hoch- und Querformat entfernt; die Aktionen verwenden dieselben Zustände und Handler.
 - [ ] Hoch-/Querformat und Menüposition auf dem Gerät prüfen.
+
+
+## Korrekturrunde nach Run #1304 und Explorer-Feedback (21.12.2026)
+
+- [x] Ursache von Run #1304 anhand des Actions-Logs bestätigt: `NebulaBrowserScreen.kt` übergab `contentPadding` an die ältere `OutlinedTextField(value, onValueChange)`-Überladung; dieser Parameter ist in der verwendeten Material3-Version nicht vorhanden.
+- [x] Nicht unterstützten Parameter entfernt; Mindesthöhe von 56 dp und Zeilenhöhe 21 sp bleiben erhalten, damit die Text-Unterlängen im Adressfeld ausreichend Platz bekommen.
+- [x] Versteckten Sechsmal-Tipp-Auslöser aus dem leeren rechten Kopfzeilenbereich entfernt.
+- [x] Sechsmal-Tipp-Auslöser auf den sichtbaren Schriftzug **„Explorer“** neben NEBULA verlegt; nur in der Personal Edition und nur im Explorer aktiv.
+- [x] Bestehender 2,2-Sekunden-Zeitablauf, Zähler-Reset, Diagnoseprotokollierung und Öffnen des bestehenden VaultGateActivity-Ziels beibehalten.
+- [ ] Automatischen GitHub-Actions-Run nach diesem Commit vollständig abwarten und Ergebnis prüfen.
+- [ ] Auf dem Gerät kontrollieren: sechs zügige Tipps direkt auf „Explorer“ öffnen den privaten Bereich; Tipps auf den übrigen Kopfzeilenbereich lösen ihn nicht aus.
+- [ ] Browser-Adressfeld auf dem Gerät auf abgeschnittene Unterlängen prüfen.
+
+**Run #1304 – bestätigte Ursache:** Kotlin meldete `No parameter with name 'contentPadding' found` sowie dadurch folgende Überladungs-/Argumentfehler in Zeile 211. Beide Varianten (`compileShareDebugKotlin` und `compilePersonalDebugKotlin`) waren betroffen. Die Korrektur ist auf die tatsächlich unterstützte API begrenzt; keine Änderung an Package Name, Application ID, Lizenzierung, TSL1, Product Claim oder Ephemeriden-Engine.
