@@ -46,7 +46,7 @@ private val ReaderWoodLight = Color(0xFFC28A50)
 private val ReaderShelfBack = Color(0xFF17110E)
 
 @Composable
-fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (String, File) -> Unit, onBookCoverDownloaded: (String, File, String) -> Unit, onRemoveBook: (EbookLibraryItem) -> Unit, onChooseCover: (EbookLibraryItem) -> Unit, onRemoveCustomCover: (EbookLibraryItem) -> Unit) {
+fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (String, File) -> Unit, onBookCoverDownloaded: (String, File, String?) -> Unit, onRemoveBook: (EbookLibraryItem) -> Unit, onChooseCover: (EbookLibraryItem) -> Unit, onRemoveCustomCover: (EbookLibraryItem) -> Unit) {
     var showCatalog by remember { mutableStateOf(false) }
     var openedBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
     var actionBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
@@ -68,8 +68,11 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (St
         NebulaEbookCatalogScreen(
             existingTitles = books.map { it.title },
             onBack = { showCatalog = false },
-            onBookDownloaded = { title, file -> onBookDownloaded(title, file); showCatalog = false },
-            onBookCoverDownloaded = onBookCoverDownloaded
+            onBookDownloaded = { title, file -> onBookDownloaded(title, file) },
+            onBookCoverDownloaded = { title, file, coverPath ->
+                onBookCoverDownloaded(title, file, coverPath)
+                showCatalog = false
+            }
         )
         return
     }
