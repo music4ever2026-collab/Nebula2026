@@ -263,3 +263,22 @@ Wichtige Beobachtung aus den Nutzer-Screenshots: FV File Explorer kann auf dem n
 **Code-Commit:** `b316b6e4ca96162268e68b0f0c3b51a5d5d60ba2`
 
 **Hinweis:** Die neue Startpfad-Ermittlung versucht ausschließlich normale Android-Dateizugriffe. Sie umgeht weder Scoped-Storage-Grenzen noch App-Sandbox-/Root-Schutz. Ein nicht lesbarer Elternordner wird nicht als erreichbar ausgegeben.
+
+### Umsetzung 2: Berechtigungs-Resume und eindeutige Lesefehler – 21.12.2026
+
+- [x] Explorer beobachtet den Activity-Lifecycle und prüft bei `ON_RESUME` den tatsächlichen All-Files-Zugriffsstatus erneut.
+- [x] Nach Rückkehr aus den Android-Einstellungen wird ein zuvor noch nicht initialisierter linker Dateibaum bei erteilter Berechtigung automatisch auf den höchsten lesbaren Startpfad gesetzt.
+- [x] Bereits geöffnete direkte Dateipfade werden beim Wiederaufnehmen erneut eingelesen.
+- [x] Lesefehler werden pro Pane separat gespeichert; ein fehlgeschlagenes Listing wird nicht mehr als normal leerer Ordner dargestellt.
+- [x] Fehleransicht zeigt „Ordner nicht erreichbar“, den konkreten Fehlertext sowie Aktionen zum erneuten Versuch und zur Wahl eines anderen Speichers.
+- [x] Fehleranzeige gilt sowohl für Commander-Landschaft als auch Portrait-Explorer.
+- [ ] Geräteprüfung auf S22 Ultra: Einstellungen öffnen, Berechtigung erteilen/entziehen und Rückkehr in den Explorer.
+- [ ] Prüfen, ob Android auf dem konkreten Gerät `/` lesbar macht; andernfalls höchsten erreichbaren Pfad dokumentieren.
+- [ ] SAF-Providerfehler und iADB-Fehler bei Bedarf mit eigenen, spezifischen Statusmeldungen differenzieren.
+- [ ] Berechtigungs-/Play-Store-Richtlinien und Android-API-Kompatibilität separat bewerten.
+
+**Code-Commits:**
+- `8a3572a03184c8669993f5180a12ebd4b8661cff` – Lifecycle-Refresh und Lesefehleranzeige
+- `e39b73ecfc5483ded8a378f83de76cf53e3418d8` – aktuelle Pane-Zustände beim Resume und Portrait-Fehleranzeige
+
+**Sicherheit:** Keine Änderungen an VaultGate, Tresorpfaden, Root-/iADB-Mechanismen oder geschützten Android-Verzeichnissen.
