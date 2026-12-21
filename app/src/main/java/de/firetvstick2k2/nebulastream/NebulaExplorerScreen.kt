@@ -37,7 +37,6 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material.icons.filled.Image as ImageFileIcon
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.CreateNewFolder
@@ -952,7 +951,7 @@ private fun ExplorerEntryIcon(entry: ExplorerEntry) {
         extension in setOf("doc", "docx", "odt", "rtf", "xls", "xlsx", "ods", "ppt", "pptx", "odp", "txt", "csv") ->
             ExplorerFileIconStyle(Icons.Default.Description, Color(0xFF91B7FF), Color(0xFF1A2E50))
         mime.startsWith("image/") || extension in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "svg") ->
-            ExplorerFileIconStyle(ImageFileIcon, Color(0xFF8BE0D0), Color(0xFF153C38))
+            ExplorerFileIconStyle(Icons.Default.InsertDriveFile, Color(0xFF8BE0D0), Color(0xFF153C38))
         else -> ExplorerFileIconStyle(Icons.Default.InsertDriveFile, Color(0xFFB7C3D0), Color(0xFF25313D))
     }
     Box(
