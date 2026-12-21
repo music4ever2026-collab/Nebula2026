@@ -282,3 +282,17 @@ Wichtige Beobachtung aus den Nutzer-Screenshots: FV File Explorer kann auf dem n
 - `e39b73ecfc5483ded8a378f83de76cf53e3418d8` – aktuelle Pane-Zustände beim Resume und Portrait-Fehleranzeige
 
 **Sicherheit:** Keine Änderungen an VaultGate, Tresorpfaden, Root-/iADB-Mechanismen oder geschützten Android-Verzeichnissen.
+
+
+### Neue UI-Idee: Nebula-Schutzschild für systemgeschützte Ordner – 21.12.2026
+
+Nutzeridee anhand der Explorer- und Referenz-Screenshots:
+
+- [ ] Für Ordner, deren Inhalt Android/Nutzerrechte tatsächlich nicht zugänglich machen, eine eigene Nebula-Schutzschild-Grafik als Ordner-/Statussymbol gestalten.
+- [ ] Optik an das Commander-Design anpassen: dunkler, kontrastreicher Schild mit Nebula-Blau und einem klaren Schloss-/Schutzmotiv.
+- [ ] Darunter eine kurze, gut lesbare Kennzeichnung wie „SYSTEMGESCHÜTZT“ und optional den Hinweis „Android lässt hier keinen weiteren Zugriff zu“ anzeigen.
+- [ ] Geschützte Ordner eindeutig von tatsächlich leeren Ordnern unterscheiden; niemals einen fehlgeschlagenen Lesezugriff als „Leer“ darstellen.
+- [ ] Das Schild nur bei nachgewiesenem Zugriffsschutz bzw. einer passenden Berechtigungsverweigerung anzeigen, nicht pauschal bei jedem leeren oder unbekannten Ordner.
+- [ ] Keine Root-/iADB-Umgehung und keine Änderung an Android-Sicherheitsgrenzen; die Anzeige erklärt nur die vorhandene Systemgrenze.
+- [ ] Darstellung für Commander und Portrait konsistent prüfen; zunächst als UI-Konzept vormerken, Umsetzung nach Abschluss der Zugriffsschicht.
+
