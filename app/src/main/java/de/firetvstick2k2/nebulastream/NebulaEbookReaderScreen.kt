@@ -44,7 +44,7 @@ private val ReaderWoodLight = Color(0xFFC28A50)
 private val ReaderShelfBack = Color(0xFF17110E)
 
 @Composable
-fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (String, File) -> Unit, onRemoveBook: (EbookLibraryItem) -> Unit) {
+fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (String, File) -> Unit, onRemoveBook: (EbookLibraryItem) -> Unit, onChooseCover: (EbookLibraryItem) -> Unit) {
     var showCatalog by remember { mutableStateOf(false) }
     if (showCatalog) {
         NebulaEbookCatalogScreen(
@@ -90,12 +90,15 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (St
         AlertDialog(
             onDismissRequest = { actionBook = null },
             title = { Text(book.title) },
-            text = { Text("Buchaktionen") },
+            text = { Text("Cover hinzufügen oder ändern – oder das Buch aus dem NEBULA-Regal entfernen.") },
             confirmButton = {
-                TextButton(onClick = { confirmDeleteBook = book; actionBook = null }) { Text("Aus Regal entfernen") }
+                TextButton(onClick = { onChooseCover(book); actionBook = null }) { Text("Cover hinzufügen/ändern") }
             },
             dismissButton = {
-                TextButton(onClick = { actionBook = null }) { Text("Schließen") }
+                Row {
+                    TextButton(onClick = { confirmDeleteBook = book; actionBook = null }) { Text("Entfernen") }
+                    TextButton(onClick = { actionBook = null }) { Text("Schließen") }
+                }
             }
         )
     }
