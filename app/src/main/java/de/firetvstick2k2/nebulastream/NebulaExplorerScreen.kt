@@ -898,8 +898,18 @@ private fun ExplorerEntryCard(entry: ExplorerEntry, selected: Boolean, grid: Boo
             Spacer(Modifier.width(9.dp))
             Column(Modifier.weight(1f)) {
                 Text(entry.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(if (entry.isDirectory) stringResource(R.string.explorer_folder) else Formatter.formatFileSize(context, entry.size),
-                    color = ExplorerMuted, fontSize = 9.sp)
+                val modifiedLabel = if (entry.modified > 0L) {
+                    java.text.DateFormat.getDateInstance(java.text.DateFormat.SHORT).format(java.util.Date(entry.modified))
+                } else {
+                    stringResource(R.string.explorer_unknown_date)
+                }
+                val metadataLabel = if (entry.isDirectory) {
+                    "${stringResource(R.string.explorer_folder)} · $modifiedLabel"
+                } else {
+                    "${Formatter.formatFileSize(context, entry.size)} · $modifiedLabel"
+                }
+                Text(metadataLabel, color = ExplorerMuted, fontSize = 9.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Checkbox(checked = selected, onCheckedChange = { onSelect() },
                 colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue, uncheckedColor = ExplorerMuted))
