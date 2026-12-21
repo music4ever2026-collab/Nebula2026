@@ -388,7 +388,7 @@ fun NebulaExplorerScreen() {
                         val next = parentExplorerFolder(left)
                         if (next != left) { setPane(0, next); refreshPane(0, next) }
                     },
-                    onSelect = { id -> activePane = 0; selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
+                    onSelect = { id -> selectedIds = if (activePane == 0) { if (id in selectedIds) selectedIds - id else selectedIds + id } else setOf(id); activePane = 0 },
                     onRefresh = { refreshPane(0, left) },
                     onPickRoot = { activePane = 0; treePicker.launch(left.treeUri) }
                 )
@@ -405,7 +405,7 @@ fun NebulaExplorerScreen() {
                         val next = parentExplorerFolder(right)
                         if (next != right) { setPane(1, next); refreshPane(1, next) }
                     },
-                    onSelect = { id -> activePane = 1; selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
+                    onSelect = { id -> selectedIds = if (activePane == 1) { if (id in selectedIds) selectedIds - id else selectedIds + id } else setOf(id); activePane = 1 },
                     onRefresh = { refreshPane(1, right) },
                     onPickRoot = { activePane = 1; treePicker.launch(right.treeUri) }
                 )
@@ -499,6 +499,22 @@ fun NebulaExplorerScreen() {
                     archiveName = activeItems.firstOrNull { it.id in selectedIds }?.name?.substringBeforeLast('.')?.ifBlank { "NEBULA_Archiv" } ?: "NEBULA_Archiv"
                     dialog = "archive"
                 }
+            }
+        }
+        if (isLandscape && selectedIds.isNotEmpty()) {
+            val selectedEntries = activeItems.filter { it.id in selectedIds }
+            Row(
+                Modifier.fillMaxWidth().background(ExplorerPanel).padding(horizontal = 8.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("${selectedEntries.size} ausgewählt", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    Formatter.formatFileSize(context, selectedEntries.sumOf { it.size }),
+                    color = ExplorerBlue,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
         if (busy) {
