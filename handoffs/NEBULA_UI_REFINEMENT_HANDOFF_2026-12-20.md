@@ -562,3 +562,32 @@ Hinweis: Diese Etappe erledigt nur den manuellen Dateiimport in NEBULAs internen
 - [ ] Nutzergerätetest nach dem finalen CI-Ergebnis.
 
 **Arbeitsregel bestätigt:** Zwischen-Commits dürfen automatische Runs abbrechen lassen. Der finale Run wird erst nach Abschluss und Quelltextprüfung der zusammenhängenden Reader-Änderungen bewertet.
+
+
+## Regression-Fix – MobileRead-Buchimport vor optionalem Cover (21.12.2026)
+
+### Ursache eingegrenzt
+- [x] Versionsvergleich: Der bisher funktionierende Katalog-Download lieferte nur die EPUB-Datei zurück.
+- [x] In der späteren Änderung wurde die MobileRead-Coverbeschaffung in denselben Download-/Importpfad aufgenommen und das Ergebnis auf `Pair<File, String?>` erweitert.
+- [x] Der Ablauf war dadurch unnötig gekoppelt: EPUB-Übernahme und Coverbehandlung waren nicht mehr getrennte Schritte. Die Nutzeranforderung ist ausdrücklich, dass ein fehlendes oder fehlerhaftes Cover niemals den Buchimport verhindern darf.
+
+### Änderung auf `development`
+- [x] `downloadMobileReadEpub()` liefert wieder ausschließlich die vollständig gespeicherte EPUB-Datei zurück.
+- [x] Katalog übernimmt das EPUB unmittelbar nach erfolgreichem Download über den primären Import-Callback.
+- [x] Erst danach wird die MobileRead-Seite erneut geladen und das optionale Cover separat lokal gespeichert.
+- [x] Separater Cover-Callback aktualisiert anschließend nur den bereits vorhandenen Bibliothekseintrag anhand der eindeutigen lokalen Datei-URI.
+- [x] EPUB-interne Coverextraktion erfolgt ebenfalls erst in der zweiten Phase; der Regal-Eintrag ist vorher bereits persistiert.
+- [x] Ein fehlendes/ungültiges/nicht erreichbares MobileRead-Cover lässt den bereits gespeicherten Bucheintrag bestehen.
+- [x] Änderungen ausschließlich auf Branch `development`; keine Änderungen an `main`, Paket-ID oder Lizenzsystem.
+
+### Geänderte Dateien / Commits
+- `NebulaEbookCatalogScreen.kt` – `14130a789fb66f59bb015818e7ea543a848a9464`
+- `NebulaEbookReaderScreen.kt` – `b953bff4f2b816062186eb8e50b14228910eca29`
+- `MainActivity.kt` – `9c4e7715f7b135ef27e02ed888e99efd95cd9cef`
+
+### Noch offen / Verifikation
+- [ ] Aktuelle drei Kotlin-Dateien nach Push erneut abrufen und Callback-Signaturen/Verwendungen kontrollieren.
+- [ ] GitHub Actions automatisch durch die Commits laufen lassen; keinen manuellen Build oder Workflow-Dispatch starten.
+- [ ] Actions-Ergebnis prüfen und nur tatsächlich verifizierte Ergebnisse als erfolgreich markieren.
+- [ ] Nutzer testet danach: ein neues Buch hinzufügen, ein bereits vorhandenes Buch prüfen und ein Buch ohne MobileRead-Cover hinzufügen.
+- [ ] Coveranzeige separat prüfen; Coverfehler darf den EPUB-Import nicht mehr rückgängig machen.
