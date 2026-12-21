@@ -434,3 +434,21 @@ Ausgehend von der Referenzansicht der Speicherbelegung in FV File Explorer wurde
 - [ ] Umsetzung erst nach Commander-Abschluss und ACDSee/Galerie gemäß Projektpriorität planen.
 
 **Leitlinie:** Keine parallele Vorziehung der MP3-Tag-Editor- oder Speicheranalyse-Implementierung, solange Commander/Explorer und danach ACDSee/Galerie noch nicht abgeschlossen sind.
+
+
+### Neue Zukunftsidee: NEBULA Hex Editor im Bereich „Werkzeuge“ – 21.12.2026
+
+- [x] Nutzeridee aufgenommen: Einen eigenen Hex-Editor als spätere Nebula-Funktion entwickeln.
+- [ ] Datei bytegenau in einer Hexadezimalansicht mit Offset-Spalte darstellen.
+- [ ] Lesbare ASCII-/Textdarstellung parallel zu den Hex-Werten anzeigen.
+- [ ] Einzelne Bytes bearbeiten sowie Bytes an definierten Positionen einfügen und löschen.
+- [ ] Suche und Ersetzen sowohl für Hex-Werte als auch für Text unterstützen.
+- [ ] Änderungen vor dem Schreiben anzeigen und Undo/Redo vorsehen.
+- [ ] Große Dateien speicherschonend bearbeiten; nicht die gesamte Datei unnötig in den Arbeitsspeicher laden.
+- [ ] Sicheres Speichern mit temporärer Datei/atomarem Ersetzen soweit vom jeweiligen Speicheranbieter unterstützt; Original bei Fehlern schützen.
+- [ ] Android-Zugriffsrechte und geschützte Verzeichnisse respektieren; keine Zugriffsumgehung.
+- [ ] Unterstützte Dateigrößen, Provider-Grenzen und Fehlerfälle technisch festlegen.
+- [ ] Als eigenständiges Werkzeug im geplanten Nebula-Bereich „Werkzeuge“ einordnen, zusammen mit späteren Datei-/Speicherwerkzeugen.
+- [ ] Umsetzung erst nach Abschluss und Gerätetest von Commander/Explorer sowie nach ACDSee/Galerie beginnen; keine Vorziehung in die aktuelle Entwicklungsphase.
+
+**Abgrenzung:** Der Hex-Editor ist ein allgemeines Werkzeug zur Analyse und Bearbeitung von Bytes. Er ist nicht als Mittel zum Umgehen von Zugangsschutz, Lizenzprüfungen oder sonstigen Sicherheitsmechanismen vorgesehen.
