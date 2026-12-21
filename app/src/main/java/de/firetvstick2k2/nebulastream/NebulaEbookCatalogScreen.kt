@@ -219,6 +219,18 @@ private fun downloadMobileReadEpub(entry: MobileReadEntry, filesDir: File): Resu
         "Der Server lieferte keine gültige EPUB/ZIP-Datei."
     }
     val directory = File(filesDir, "ebooks").apply { mkdirs() }
-    val safeTitle = entry.title.replace(Regex("[^A-Za-z0-9ÄÖÜäöüß _-]"), "_").take(90).ifBlank { "MobileRead_Buch" }
-    File(directory, safeTitle + ".epub").apply { writeBytes(bytes) }
+    require(directory.isDirectory) { "Der interne Bücherordner konnte nicht angelegt werden." }
+    val safeTitle = entry.title.replace(Regex("[^A-Za-z0-9ÄÖÜäöüß _-]"), "_").take(70).ifBlank { "MobileRead_Buch" }
+    val target = File(directory, safeTitle + "_" + java.util.UUID.randomUUID().toString().take(8) + ".epub")
+    val temporary = File(directory, target.name + ".part")
+    try {
+        temporary.writeBytes(bytes)
+        check(temporary.length() == bytes.size.toLong()) { "Das EPUB konnte nicht vollständig gespeichert werden." }
+        check(temporary.renameTo(target)) { "Das EPUB konnte nicht final gespeichert werden." }
+        target
+    } catch (error: Throwable) {
+        temporary.delete()
+        target.delete()
+        throw error
+    }
 }
