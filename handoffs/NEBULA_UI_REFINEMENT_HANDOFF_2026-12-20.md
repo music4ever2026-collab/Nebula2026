@@ -375,3 +375,19 @@ Ziel: Die bisherigen Modul-Aktionszeilen werden in die globale NEBULA-Kopfzeile 
 - MobileRead-Beispielprüfung: Thread „Roda Roda, Alexander: 100 Anekdoten“ enthält einen EPUB-Anhang und den Rechtehinweis, aber keinen eigenständigen Cover-Anhang. Nicht jedes Buch kann daher ein Quellcover liefern.
 
 **Reihenfolge:** Zuerst Datenmodell und EPUB-Cover-Extraktion rückwärtskompatibel planen, dann Katalog-Cover-Erkennung verbreitern, danach Regal-Cover und Zentrierung umsetzen. Vor jeder Codeänderung aktuelle Dateien und Blob-SHAs auf `development` erneut abrufen. Keine manuellen Builds/Workflow-Starts; automatische Actions nach Commits beobachten.
+
+### Konkretes MobileRead-HTML-Beispiel vom Nutzer (21.12.2026)
+
+Der Nutzer hat die gespeicherte HTML-Quelldatei eines echten MobileRead-Threads bereitgestellt: „Abelsen, Olaf K.: 08 - Die Schwurhand der Jossi“, Thread `t=288305`, Beitrag `3547956`.
+
+Das Cover ist im Markup unter `fieldset.fieldset` mit `legend` „Attached Thumbnails“ eingebunden:
+
+- äußerer Link: `attachment.php?...&attachmentid=157722&d=1499198941` (Originalbild, `target=_blank`, Lightbox)
+- Vorschaubild: `<img class="thumbnail" src="attachment.php?...&attachmentid=157722&stc=1&thumb=1&d=1499198941" ...>`
+- EPUB-Datei steht separat unter „Attached Files“ und besitzt eine eigene `attachment.php?...&attachmentid=162177...`-URL.
+
+**Konsequenz für den Parser:** Nicht nach `/attachments/` filtern. Stattdessen den Thumbnail-Bereich (z. B. `fieldset` anhand der Legende „Attached Thumbnails“) erkennen, darin `img.thumbnail` auslesen und bevorzugt den umschließenden `a[href]` als URL des größeren Covers verwenden. Relative `attachment.php`-URLs gegen die MobileRead-Forenbasis auflösen. Query-Parameter `s`/Sessionwerte nicht als dauerhafte Identität speichern; Bild-URL bei Bedarf aus dem Beitrag neu beziehen. Fallback auf `img[src]`/`data-src`/`data-original` im Thumbnail-Bereich.
+
+**Wichtig:** Dieses Beispiel beweist, dass mindestens ein Teil der MobileRead-Cover als separater Thumbnail-Anhang und nicht als `/attachments/`-Pfad eingebunden ist. Es belegt nicht, dass jeder Beitrag ein Cover besitzt. EPUB-interne Cover-Extraktion bleibt deshalb als zweiter, unabhängiger Weg erforderlich.
+
+**Nutzerwunsch bestätigt:** In denselben Umsetzungsschritt aufnehmen: Bücher einzeln aus dem Regal entfernen (mit Bestätigung), dabei ausschließlich den Bibliothekseintrag entfernen und EPUB-/PDF-Dateien auf dem Speicher unangetastet lassen; außerdem Regalreihen horizontal zentrieren.
