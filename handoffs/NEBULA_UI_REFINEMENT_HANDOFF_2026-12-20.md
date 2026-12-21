@@ -253,3 +253,36 @@ Ziel: Die bisherigen Modul-Aktionszeilen werden in die globale NEBULA-Kopfzeile 
 - [ ] Neuen automatischen Actions-Run abwarten und Ergebnis prüfen.
 - [ ] Nutzerseitig prüfen, ob alle vier kompakten Explorer-Schaltflächen weiterhin bequem bedienbar sind und der vollständige Titel sichtbar ist.
 
+
+
+## Neue Idee – NEBULA Reader: integrierte kostenlose eBook-Bibliothek (21.12.2026)
+
+**Status: Idee aufgenommen, noch nicht implementiert.** Der Nutzer möchte neben dem persönlichen Bücherregal eine separate NEBULA-Seite zum Entdecken und Hinzufügen deutschsprachiger kostenloser eBooks.
+
+### Gewünschtes Bedienkonzept
+
+- [ ] Im freien Bereich oben rechts auf der Reader-Regalansicht einen gut sichtbaren Button **„Bibliothek“** ergänzen.
+- [ ] Der Button öffnet eine eigenständige NEBULA-Seite innerhalb der App; das persönliche Bücherregal und der Lesestatus bleiben davon getrennt.
+- [ ] Dropdown zur Genre-Auswahl, zunächst z. B. Krimi, Thriller, Abenteuer, Science-Fiction, Fantasy, Roman, Geschichte, Biografie und Wissen.
+- [ ] Sortierung/Filter: A–Z, Z–A, Autor und Genre; optional neu hinzugefügte Titel.
+- [ ] Buchdarstellung mit Cover (wenn verfügbar), Titel, Autor, kurzer Beschreibung und Dateiformat.
+- [ ] Aktion **„Ins Regal hinzufügen“** lädt die ausgewählte Datei herunter und importiert sie anschließend direkt in das bestehende persönliche Bücherregal.
+- [ ] Downloadstatus, Erfolg, bereits vorhandene Titel und verständliche Fehlerfälle anzeigen.
+- [ ] Zunächst deutschsprachige Quellen priorisieren. Als erste mögliche Quelle wurde vom Nutzer MobileRead „Free eBooks-de“ genannt: https://wiki.mobileread.com/wiki/Free_eBooks-de/de
+
+### Technische und rechtliche Leitplanken
+
+- Vor Umsetzung Quellenstruktur, Nutzungsbedingungen, Lizenz-/Gemeinfreiheitsangaben und direkte Download-URLs prüfen. Nur Titel anbieten, deren Download und Weiterverwendung rechtlich zulässig sind.
+- Keine Buchdateien ohne Erlaubnis auf eigene Server spiegeln oder bündeln; zunächst Quellenkatalog und direkte Downloads verwenden.
+- EPUB und PDF als bestehende Reader-Formate wiederverwenden; Import in dieselbe Bücherregal-/Metadatenlogik integrieren, statt einen zweiten separaten Reader aufzubauen.
+- Netzwerkfehler, ungültige Dateien, abgebrochene Downloads und Dubletten sauber behandeln.
+- Vor Codeänderungen betroffene aktuelle Dateien und Blob-SHAs auf `development` abrufen.
+- Keine Änderungen an Package Name/Application ID, Lizenzsystem, TSL1, Licence Studio, Product Claim, Topf-Secret-Admin-Aktivierung oder Ephemeriden-Engine.
+
+### Noch zu entscheiden / nächste Schritte
+
+- [ ] MobileRead-Quelle und mögliche weitere deutschsprachige Quellen technisch und rechtlich prüfen.
+- [ ] Festlegen, ob die Bibliothek zunächst nur MobileRead nutzt oder mehrere kuratierte Quellen unterstützt.
+- [ ] UI-Entwurf für Quellenübersicht, Filter und Buchdetail-/Hinzufügen-Aktion erstellen.
+- [ ] Vorhandene Importfunktion und Bücherregal-Repository untersuchen und Wiederverwendung planen.
+- [ ] Erst nach Abstimmung mit dem Nutzer mit der Implementierung beginnen.
