@@ -182,8 +182,17 @@ private fun extractEpubCoverToInternalStorage(epubFile: File, filesDir: File): S
             ?: return@use null
         val opfDirectory = opfPath.substringBeforeLast('/', "")
         val decodedHref = URLDecoder.decode(href.substringBefore('#').substringBefore('?'), "UTF-8")
-        val normalized = java.io.File(opfDirectory, decodedHref).toPath().normalize().toString().replace(File.separatorChar, '/')
-        if (normalized.startsWith("../") || normalized.startsWith("/")) return@use null
+        val pathParts = mutableListOf<String>()
+        var invalidPath = false
+        (opfDirectory + "/" + decodedHref).split('/').forEach { part ->
+            when (part) {
+                "", "." -> Unit
+                ".." -> if (pathParts.isEmpty()) invalidPath = true else pathParts.removeAt(pathParts.lastIndex)
+                else -> pathParts += part
+            }
+        }
+        if (invalidPath || pathParts.isEmpty()) return@use null
+        val normalized = pathParts.joinToString("/")
         val coverEntry = zip.getEntry(normalized) ?: return@use null
         if (coverEntry.size <= 0L || coverEntry.size > 15L * 1024L * 1024L) return@use null
         val bytes = zip.getInputStream(coverEntry).use { it.readBytes() }
