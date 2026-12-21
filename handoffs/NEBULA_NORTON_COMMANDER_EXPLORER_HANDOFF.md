@@ -172,3 +172,14 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [ ] Automatischen Actions-Lauf des Code-Commits prüfen; keine manuelle Auslösung.
 
 Änderung auf `development`: Code-Commit `074d03c2e49635ae019037a061f3de8709a02ff3` (`fix(explorer): report operation errors and refresh stable panes`).
+
+
+### Commander-Fensterkopf und Touch-Ziele – 21.12.2026
+- [x] Rollenanzeige dynamisch an die aktive Seite gebunden: aktives Fenster = „QUELLE“, gegenüberliegendes Fenster = „ZIEL“ (links/rechts bleibt zusätzlich erkennbar).
+- [x] Zur besseren Bedienbarkeit im Querformat die Kopfaktionen Zurück, Aktualisieren und Speicherwahl auf 38-dp-Touchflächen vergrößert.
+- [x] Pfadleiste auf 12 sp angehoben; vorhandene Breadcrumb-/Pfadanzeige bleibt erhalten.
+- [x] Aktualisieren bleibt direkt im jeweiligen Fensterkopf verfügbar; kein Einblenden der Auswahl-Aktionsleiste nötig.
+- [ ] Rollenwechsel links/rechts, Lesbarkeit und Touch-Trefferflächen auf dem S22 Ultra prüfen.
+- [ ] Automatischen Actions-Lauf des Code-Commits beobachten; keine manuelle Auslösung.
+
+Änderung auf `development`: Code-Commit `56d3c38f74dffe187d1bda4b7afc7e341d7f0174` (`fix(explorer): clarify active Commander pane and touch targets`).
