@@ -477,3 +477,29 @@ Der Nutzer hat bestätigt: **Fehlt einem Buch ein Cover, soll es nachträglich m
 8. [ ] Fehlerfälle, Migration, Speicherbereinigung und bestehende Lesefortschritte prüfen.
 9. [ ] Änderungen und Testergebnisse dokumentieren; Nutzer führt Geräte-/Buildtest durch.
 
+
+
+## Umsetzung begonnen – NEBULA Reader Speicherbasis (21.12.2026)
+
+### Code-Etappe 1 – manueller Import in den internen App-Speicher
+
+- [x] EbookLibraryItem rückwärtskompatibel um optionale Felder coverPath und sourceUri erweitert.
+- [x] Gemeinsame Persistenzfunktion für die Bücherliste ergänzt; neue Metadaten werden mitgespeichert.
+- [x] Manueller Android-Dateiimport kopiert die ausgewählte EPUB-/PDF-/TXT-Datei jetzt in filesDir/ebooks, statt dauerhaft nur die externe SAF-URI zu speichern.
+- [x] Kopie erfolgt zunächst in eine temporäre .part-Datei und wird erst nach erfolgreicher Übertragung und Format-Signaturprüfung auf den endgültigen Dateinamen umbenannt.
+- [x] Externe Originaldatei wird nicht verändert oder gelöscht.
+- [x] Persistente SAF-Berechtigung wird für neue Importe nicht mehr benötigt, da NEBULA die eigene lokale Kopie verwendet.
+- [ ] Legacy-SAF-Einträge beim App-Start sicher migrieren (copy-first, Metadaten erst nach erfolgreicher Kopie umstellen).
+- [ ] MobileRead-Download in dieselbe zentrale Registrierungs-/Persistenzfunktion überführen und eindeutige Dateinamen/Fehlerbereinigung sicherstellen.
+- [ ] Coverextraktion aus EPUB und lokales Cover-Caching ergänzen.
+- [ ] Coverbilder aus MobileRead-Beiträgen korrekt erkennen und lokal kopieren.
+- [ ] Manuelle Coverauswahl per langem Druck ergänzen; Cover in filesDir/ebook_covers ablegen.
+- [ ] Regal-Coveranzeige, Buchverwaltung/Löschen und Fortschrittsbereinigung umsetzen.
+- [ ] Reader-Kopfzeilenaktionen in NebulaHeaderActionRegistry integrieren und lokale Doppelzeilen entfernen.
+- [ ] Regalreihen horizontal zentrieren.
+- [ ] Nach Abschluss alle Änderungen und Fehlerfälle durchsehen; Nutzergerätetest steht aus.
+
+Code-Commit: 0176c312397b006327a3baea3a9abebfecf2843f – MainActivity.kt (nur Branch development).
+Automatischer Actions-Lauf: Run #1318 wurde durch den Push angelegt und war zum Zeitpunkt der Dokumentation noch pending. Kein manueller Build/Workflow-Start wurde ausgelöst.
+
+Hinweis: Diese Etappe erledigt nur den manuellen Dateiimport in NEBULAs internen Speicher. Die gesamte Reader-Überarbeitung ist ausdrücklich noch nicht abgeschlossen.
