@@ -201,7 +201,7 @@ fun NebulaExplorerScreen() {
     }
 
     val lifecycleOwner = remember(context) { context.findExplorerLifecycleOwner() }
-    DisposableEffect(lifecycleOwner) {
+    DisposableEffect(lifecycleOwner, left, right) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 val hasDirectAccess = canUseDirectInternalStorage(context)
@@ -479,6 +479,7 @@ fun NebulaExplorerScreen() {
                 title = if (activePane == 0) stringResource(R.string.explorer_window_one) else stringResource(R.string.explorer_window_two),
                 pane = active, items = activeItems, loading = activeLoading, active = true,
                 selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
+                readError = if (activePane == 0) leftReadError else rightReadError,
                 onActivate = {}, onOpen = { entry -> if (entry.isDirectory) {
                     val next = openExplorerFolder(active, entry)
                     setPane(activePane, next); refreshPane(activePane, next)
