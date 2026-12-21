@@ -61,9 +61,6 @@ fun NebulaEbookCatalogScreen(existingTitles: List<String>, onBack: () -> Unit, o
     }
 
     Column(Modifier.fillMaxSize().background(Color(0xFF05070B)).padding(horizontal = 10.dp, vertical = 7.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onBack) { Text("‹ Regal", color = Color(0xFF00A8FF)) }
-        }
         Text("Kostenlose deutschsprachige eBooks · MobileRead", color = Color(0xFF9AA9B8), fontSize = 11.sp)
         Spacer(Modifier.height(7.dp))
         var genreExpanded by remember { mutableStateOf(false) }
