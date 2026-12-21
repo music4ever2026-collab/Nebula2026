@@ -8,6 +8,7 @@ Arbeitsbranch: `development` ausschließlich.
 
 - [x] Nutzerwunsch aufgenommen: Im **Nebula Browser** (nicht im Explorer) soll eine HTML-Viewer-/Seiteninspektor-Funktion integriert werden.
 - [x] Ziel: Webseiteninhalte und das vom Browser geladene HTML möglichst weitgehend untersuchen und zugänglich machen, auch wenn einfache clientseitige Sperren das Markieren, Kopieren oder den Rechtsklick verhindern.
+- [x] Konkreter Anwendungsfall ergänzt: Die Funktion soll später auch helfen, zusätzliche Videoanbieter für die **Video-Suche (VS) im privaten Bereich** technisch zu prüfen und – sofern regulär zugänglich und integrierbar – einzubinden.
 - [ ] Funktionsumfang und UI nach Abschluss der vorrangigen Explorer-/Commander- und ACDSee-Arbeiten konkretisieren.
 
 ## Geplanter Funktionsumfang
@@ -21,7 +22,6 @@ Arbeitsbranch: `development` ausschließlich.
 - [ ] Optional Anzeige von Seitentitel, URL, MIME-Typ, Zeichensatz und Ladeinformationen.
 - [ ] Große Seiten speicherschonend und ohne Blockieren der Browseroberfläche untersuchen.
 - [ ] Klare Fehlermeldungen, wenn Inhalte nicht verfügbar sind (z. B. Cross-Origin-/Frame-Grenzen, geschützte Browser-Kontexte oder nicht geladene Ressourcen).
-
 
 ### Ergänzung: Lokaler TXT-Export – 21.12.2026
 
@@ -38,7 +38,20 @@ Nutzerpräzisierung: Die bisher oft verwendeten externen Online-Tools zum Anzeig
 - [ ] Bei sehr großen Seiten Export speicherschonend umsetzen und Fehler bzw. unvollständige Inhalte kenntlich machen.
 - [ ] Export bleibt auf Inhalte beschränkt, die im Nebula Browser regulär zugänglich sind; keine Umgehung serverseitiger Zugangskontrollen.
 
-**Produktziel:** HTML-Seiten direkt in Nebula untersuchen und den verfügbaren Code lokal als TXT sichern – ohne dafür eine externe Online-HTML-Viewer-Seite aufrufen zu müssen.
+## Neuer Anwendungsfall: zusätzliche Anbieter für Video-Suche (VS)
+
+Nutzerklärung vom 21.12.2026: Es gab bereits den Wunsch, weitere Anbieter in die Video-Suche im privaten Bereich einzubinden. Bei einigen Anbietern war der für die Integration benötigte Seiten-/Player-Quellcode nicht ohne Weiteres verfügbar bzw. wurde der Zugriff darauf verweigert. Der HTML Viewer soll künftig bei der technischen Vorprüfung helfen.
+
+- [x] Zusammenhang zwischen HTML Viewer und späterer Erweiterung der privaten Video-Suche dokumentiert.
+- [ ] Vorhandene VS-Implementierung, bisherige Anbieter und frühere Integrationsversuche im Repository recherchieren, bevor neue Anbieter ausgewählt werden.
+- [ ] Für jeden möglichen Anbieter prüfen, welche Informationen Nebula beim regulären Laden tatsächlich erhält: Seiten-HTML, Live-DOM, Player-Einbettung und öffentlich zugängliche Metadaten.
+- [ ] Prüfen, ob ein Anbieter eine dokumentierte oder ausdrücklich erlaubte Einbettungs-/Integrationsmöglichkeit bereitstellt.
+- [ ] Technische Machbarkeit getrennt bewerten: Such-/Ergebnisanzeige, Öffnen der Anbieterseite und Wiedergabe im Player sind unterschiedliche Integrationsstufen.
+- [ ] Pro Anbieter dokumentieren: Status, verfügbare Daten, technische Grenzen, Nutzungsbedingungen und nächster Schritt.
+- [ ] Nur regulär zugängliche und zur Integration freigegebene Inhalte/Schnittstellen verwenden; keine Umgehung von Login, Bezahlschranken, CAPTCHA, DRM, Token-/Autorisierungsschutz oder sonstigen serverseitigen Zugriffskontrollen.
+- [ ] Wenn Quellcode oder Player-Daten nicht bereitgestellt werden, als „nicht verfügbar/nicht integrierbar“ dokumentieren statt Schutzmechanismen zu umgehen.
+
+**Wichtig:** Der HTML Viewer kann sichtbar machen und sichern, was Nebula regulär empfängt bzw. im Browser zugänglich ist. Er kann keinen serverseitig verweigerten Quellcode erzwingen und garantiert nicht, dass sich ein Anbieter in die VS integrieren lässt. Ein sichtbarer Player oder eine abspielbare Seite bedeutet nicht automatisch, dass die zugrunde liegende Stream-Adresse oder ein Wiederverwendungsrecht verfügbar ist.
 
 ## Technische Leitplanken
 
@@ -58,6 +71,7 @@ Der HTML Viewer ist ein Inspektions- und Lesewerkzeug für Inhalte, die im Nebul
 ## Priorität
 
 - [x] Nutzer hat klargestellt, dass die Funktion im **Browser**, nicht im Explorer, vorgesehen ist.
+- [x] Nutzer hat den Bezug zur späteren Erweiterung der **Video-Suche im privaten Bereich** bestätigt.
 - [ ] Umsetzung erst nach Abschluss des Commander-/Explorer-Projekts und des anschließenden ACDSee-/Galerie-Arbeitspakets beginnen.
-- [ ] Vor Codeänderungen Browser-Bestand, WebView-Konfiguration und bestehende Browser-Handoffs prüfen.
+- [ ] Vor Codeänderungen Browser-Bestand und VS-Implementierung/Handoffs prüfen.
 - [ ] Alle Arbeitsschritte, Entscheidungen, Tests und offenen Punkte in dieser Markdown-Datei dokumentieren.
