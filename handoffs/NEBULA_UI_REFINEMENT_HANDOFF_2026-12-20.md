@@ -591,3 +591,10 @@ Hinweis: Diese Etappe erledigt nur den manuellen Dateiimport in NEBULAs internen
 - [ ] Actions-Ergebnis prüfen und nur tatsächlich verifizierte Ergebnisse als erfolgreich markieren.
 - [ ] Nutzer testet danach: ein neues Buch hinzufügen, ein bereits vorhandenes Buch prüfen und ein Buch ohne MobileRead-Cover hinzufügen.
 - [ ] Coveranzeige separat prüfen; Coverfehler darf den EPUB-Import nicht mehr rückgängig machen.
+
+
+### Ablaufpräzisierung nach Quelltextprüfung
+- [x] Der Katalog bleibt während der optionalen Coverphase geöffnet. Erst der zweite Callback (Coverpfad oder ausdrücklich `null`) beendet die Katalogansicht.
+- [x] Damit wird verhindert, dass das Verlassen der Compose-Ansicht den Coroutine-Scope und damit den noch laufenden Coverabruf abbricht.
+- [x] Der zweite Callback wird auch dann ausgelöst, wenn kein Cover gefunden wurde. Das EPUB bleibt bereits vorher gespeichert und der Nutzer kehrt danach regulär zum Regal zurück.
+- [ ] Abschließende statische/CI-Prüfung und Gerätetest stehen weiterhin aus.
