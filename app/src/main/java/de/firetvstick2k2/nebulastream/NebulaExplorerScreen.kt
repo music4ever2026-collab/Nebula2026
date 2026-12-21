@@ -30,6 +30,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Image as ImageFileIcon
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.CreateNewFolder
@@ -893,8 +901,7 @@ private fun ExplorerEntryCard(entry: ExplorerEntry, selected: Boolean, grid: Boo
         ) {
             if (isImage) AsyncImage(model = entry.uri, contentDescription = entry.name,
                 modifier = Modifier.size(42.dp).clip(RoundedCornerShape(6.dp)))
-            else Icon(if (entry.isDirectory) Icons.Default.Folder else Icons.Default.InsertDriveFile, null,
-                tint = if (entry.isDirectory) ExplorerBlue else ExplorerMuted, modifier = Modifier.size(27.dp))
+            else ExplorerEntryIcon(entry)
             Spacer(Modifier.width(9.dp))
             Column(Modifier.weight(1f)) {
                 Text(entry.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -914,6 +921,45 @@ private fun ExplorerEntryCard(entry: ExplorerEntry, selected: Boolean, grid: Boo
             Checkbox(checked = selected, onCheckedChange = { onSelect() },
                 colors = CheckboxDefaults.colors(checkedColor = ExplorerBlue, uncheckedColor = ExplorerMuted))
         }
+    }
+}
+
+
+private data class ExplorerFileIconStyle(
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val tint: Color,
+    val tile: Color
+)
+
+@Composable
+private fun ExplorerEntryIcon(entry: ExplorerEntry) {
+    val extension = entry.name.substringAfterLast('.', "").lowercase()
+    val mime = entry.mimeType.lowercase()
+    val style = when {
+        entry.isDirectory -> ExplorerFileIconStyle(Icons.Default.Folder, Color(0xFFFFD54F), Color(0xFF493A12))
+        extension == "apk" || mime.contains("android.package-archive") ->
+            ExplorerFileIconStyle(Icons.Default.Android, Color(0xFF72E69A), Color(0xFF123D2B))
+        extension == "pdf" || mime == "application/pdf" ->
+            ExplorerFileIconStyle(Icons.Default.PictureAsPdf, Color(0xFFFF7777), Color(0xFF4A171B))
+        extension in setOf("zip", "7z", "rar", "tar", "gz", "bz2", "xz") ->
+            ExplorerFileIconStyle(Icons.Default.Archive, Color(0xFF73C7FF), Color(0xFF123653))
+        mime.startsWith("audio/") || extension in setOf("mp3", "m4a", "aac", "ogg", "opus", "flac", "wav", "wma") ->
+            ExplorerFileIconStyle(Icons.Default.MusicNote, Color(0xFFD69AFF), Color(0xFF35204B))
+        mime.startsWith("video/") || extension in setOf("mp4", "mkv", "avi", "mov", "webm", "mpeg", "mpg", "3gp") ->
+            ExplorerFileIconStyle(Icons.Default.Movie, Color(0xFFFFB45E), Color(0xFF49301A))
+        mime.startsWith("text/") || extension in setOf("kt", "java", "js", "ts", "py", "c", "cpp", "h", "sh", "html", "htm", "css", "json", "xml", "yaml", "yml", "md") ->
+            ExplorerFileIconStyle(Icons.Default.Code, Color(0xFF8DD7FF), Color(0xFF153447))
+        extension in setOf("doc", "docx", "odt", "rtf", "xls", "xlsx", "ods", "ppt", "pptx", "odp", "txt", "csv") ->
+            ExplorerFileIconStyle(Icons.Default.Description, Color(0xFF91B7FF), Color(0xFF1A2E50))
+        mime.startsWith("image/") || extension in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "svg") ->
+            ExplorerFileIconStyle(ImageFileIcon, Color(0xFF8BE0D0), Color(0xFF153C38))
+        else -> ExplorerFileIconStyle(Icons.Default.InsertDriveFile, Color(0xFFB7C3D0), Color(0xFF25313D))
+    }
+    Box(
+        modifier = Modifier.size(34.dp).clip(RoundedCornerShape(7.dp)).background(style.tile),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(style.icon, contentDescription = null, tint = style.tint, modifier = Modifier.size(23.dp))
     }
 }
 
