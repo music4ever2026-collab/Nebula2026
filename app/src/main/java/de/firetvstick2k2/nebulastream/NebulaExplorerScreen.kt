@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DriveFileMove
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -938,6 +939,26 @@ private fun ExplorerPane(
         }
         when {
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ExplorerBlue) }
+            readError != null && isKnownProtectedExplorerAccess(pane, readError) -> Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Box(
+                        Modifier.size(76.dp).border(BorderStroke(2.dp, Color(0xFFFFB74D)), RoundedCornerShape(18.dp))
+                            .background(Color(0xFF241B0B), RoundedCornerShape(18.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFFFFC56E), modifier = Modifier.size(38.dp))
+                    }
+                    Text("SYSTEMGESCHÜTZT", color = Color(0xFFFFC56E), fontSize = 15.sp, fontWeight = FontWeight.Black)
+                    Text(
+                        "Android beschränkt den Zugriff auf diesen Systemordner. Nebula respektiert diese Schutzgrenze.",
+                        color = ExplorerMuted, fontSize = 12.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                    Text(readError, color = ExplorerMuted, fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    TextButton(onClick = onRefresh) { Text("Erneut prüfen", color = ExplorerBlue) }
+                    TextButton(onClick = onPickRoot) { Text("Anderen Speicher wählen", color = ExplorerMuted) }
+                }
+            }
             readError != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Default.Storage, null, tint = Color(0xFFFFB74D), modifier = Modifier.size(36.dp))
@@ -1163,6 +1184,22 @@ private fun loadExplorerPane(prefs: android.content.SharedPreferences, key: Stri
         adbPath = prefs.getString("${key}_adb", "").orEmpty(),
         filePath = prefs.getString("${key}_file", "").orEmpty()
     )
+}
+
+private fun isKnownProtectedExplorerAccess(pane: ExplorerPaneState, readError: String): Boolean {
+    val location = listOf(
+        pane.filePath,
+        pane.documentId,
+        pane.rootName,
+        pane.pathNames.joinToString("/")
+    ).filter { it.isNotBlank() }.joinToString("/")
+    val protectedAndroidDirectory = Regex(
+        """(?:^|[/\\:])Android/(?:data|obb|sandbox)(?:[/\\:]|$)""",
+        RegexOption.IGNORE_CASE
+    ).containsMatchIn(location)
+    val indicatesAccessFailure = listOf("verweigert", "zugriff", "nicht lesbar", "nicht gelesen", "nicht erreichbar")
+        .any { readError.contains(it, ignoreCase = true) }
+    return protectedAndroidDirectory && indicatesAccessFailure
 }
 
 private fun listExplorerChildren(context: Context, pane: ExplorerPaneState): List<ExplorerEntry> {
