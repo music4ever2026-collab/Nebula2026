@@ -503,3 +503,11 @@ Code-Commit: 0176c312397b006327a3baea3a9abebfecf2843f – MainActivity.kt (nur B
 Automatischer Actions-Lauf: Run #1318 wurde durch den Push angelegt und war zum Zeitpunkt der Dokumentation noch pending. Kein manueller Build/Workflow-Start wurde ausgelöst.
 
 Hinweis: Diese Etappe erledigt nur den manuellen Dateiimport in NEBULAs internen Speicher. Die gesamte Reader-Überarbeitung ist ausdrücklich noch nicht abgeschlossen.
+
+
+### Nachtrag zur ersten Import-Etappe
+
+- [x] MobileRead-Download-Callback auf die gemeinsame Bücherlisten-Persistenzfunktion umgestellt, damit die erweiterten Metadatenfelder konsistent serialisiert werden.
+- [x] Zweiter Code-Commit: d81c3bba0a097d0956538e517e1585dc065865ef (MainActivity.kt, development).
+- [x] Automatischen Actions-Run #1318 geprüft: Run wurde nach dem Start abgebrochen/cancelled; es liegt damit kein erfolgreicher Buildnachweis vor.
+- [ ] Nächster Push kann den automatischen Run erneut anstoßen; keine manuelle Wiederholung auslösen.
