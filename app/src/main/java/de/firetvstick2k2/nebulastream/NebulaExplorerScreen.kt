@@ -260,23 +260,23 @@ fun NebulaExplorerScreen() {
         owner = "Explorer",
         actions = listOf(
             NebulaHeaderAction("explorer-storage") {
-                IconButton(onClick = { requestAllFilesAccessOrSaf() }) {
+                IconButton(onClick = { requestAllFilesAccessOrSaf() }, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Default.Storage, contentDescription = stringResource(R.string.explorer_storage), tint = ExplorerBlue)
                 }
             },
             NebulaHeaderAction("explorer-iadb") {
-                IconButton(onClick = { openAdbRoots() }) {
+                IconButton(onClick = { openAdbRoots() }, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Default.Folder, contentDescription = "iADB – $iadbStatus", tint = ExplorerBlue)
                 }
             },
             NebulaHeaderAction("explorer-grid-toggle") {
-                IconButton(onClick = { gridView = !gridView }) {
+                IconButton(onClick = { gridView = !gridView }, modifier = Modifier.size(36.dp)) {
                     Text(if (gridView) "☷" else "▦", color = ExplorerBlue, fontSize = 23.sp)
                 }
             },
             NebulaHeaderAction("explorer-sort") {
                 Box {
-                    IconButton(onClick = { showSortMenu = true }) {
+                    IconButton(onClick = { showSortMenu = true }, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.explorer_action_sort_options), tint = ExplorerMuted)
                     }
                     DropdownMenu(

@@ -51,7 +51,7 @@ private const val MAX_BROWSER_FAVORITES = 10
 @Composable
 fun NebulaBrowserScreen(onClose: () -> Unit) {
     val context = LocalContext.current
-    var address by remember { mutableStateOf("about:blank") }
+    var address by remember { mutableStateOf("") }
     var homeSearch by remember { mutableStateOf("") }
     var startPage by remember { mutableStateOf(true) }
     val favorites = remember { mutableStateListOf<BrowserFavorite>().apply {
@@ -87,7 +87,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             clearSslPreferences()
         }
         detectedMedia.clear()
-        address = "about:blank"
+        address = ""
         startPage = true
         progress = 0
         canGoBack = false
@@ -152,7 +152,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             showMediaDialog -> showMediaDialog = false
             fullScreen -> exitFullScreen()
             webView?.canGoBack() == true -> webView?.goBack()
-            !startPage -> { startPage = true; address = "about:blank"; detectedMedia.clear(); webView?.loadUrl("about:blank") }
+            !startPage -> { startPage = true; address = ""; detectedMedia.clear(); webView?.loadUrl("about:blank") }
             else -> onClose()
         }
     }
@@ -214,7 +214,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp),
                     singleLine = true,
                     textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 21.sp),
-                    placeholder = { Text(stringResource(R.string.browser_address_hint), style = MaterialTheme.typography.labelSmall) },
+                    placeholder = { Text("Suchen", style = MaterialTheme.typography.labelSmall, color = BrowserMuted) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                     keyboardActions = KeyboardActions(onGo = { navigate(address) })
                 )
@@ -225,7 +225,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                         DropdownMenuItem(text = { Text("Zurück") }, enabled = canGoBack, onClick = { menuExpanded = false; webView?.goBack() })
                         DropdownMenuItem(text = { Text("Vorwärts") }, enabled = canGoForward, onClick = { menuExpanded = false; webView?.goForward() })
                         DropdownMenuItem(text = { Text("Neu laden") }, enabled = webView != null, onClick = { menuExpanded = false; browserError = null; webView?.reload() })
-                        DropdownMenuItem(text = { Text("Startseite") }, onClick = { menuExpanded = false; address = "about:blank"; startPage = true; browserError = null; detectedMedia.clear(); webView?.loadUrl("about:blank") })
+                        DropdownMenuItem(text = { Text("Startseite") }, onClick = { menuExpanded = false; address = ""; startPage = true; browserError = null; detectedMedia.clear(); webView?.loadUrl("about:blank") })
                         DropdownMenuItem(text = { Text(if (favorites.any { it.url == webView?.url }) "Favorit gespeichert" else "Zu Favoriten hinzufügen") }, enabled = !webView?.url.isNullOrBlank() && webView?.url != "about:blank", onClick = {
                             menuExpanded = false
                             val current = webView?.url

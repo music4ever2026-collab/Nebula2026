@@ -241,3 +241,15 @@ Ziel: Die bisherigen Modul-Aktionszeilen werden in die globale NEBULA-Kopfzeile 
 - [ ] Browser-Adressfeld auf dem Gerät auf abgeschnittene Unterlängen prüfen.
 
 **Run #1304 – bestätigte Ursache:** Kotlin meldete `No parameter with name 'contentPadding' found` sowie dadurch folgende Überladungs-/Argumentfehler in Zeile 211. Beide Varianten (`compileShareDebugKotlin` und `compilePersonalDebugKotlin`) waren betroffen. Die Korrektur ist auf die tatsächlich unterstützte API begrenzt; keine Änderung an Package Name, Application ID, Lizenzierung, TSL1, Product Claim oder Ephemeriden-Engine.
+
+
+## Feinschliff nach erfolgreichem Gerätetest (21.12.2026)
+
+- [x] Nutzer bestätigt: Explorer-Aktionen und Funktionen aus der vorigen Runde funktionieren auf dem Gerät vollständig.
+- [x] Run #1305 für Commit `0e2a54727cbf81052fa84ef1f2f9e48584a03142` erfolgreich abgeschlossen.
+- [x] Browser-Adressfeld startet leer; der Platzhalter zeigt wie das Startseiten-Suchfeld **„Suchen“** statt `about:blank`.
+- [x] Beim Zurückkehren zur Startseite und nach dem Löschen der Browserdaten wird das Adressfeld ebenfalls geleert; die WebView lädt weiterhin `about:blank` im Hintergrund.
+- [x] Explorer-Kopfzeilenaktionen (Speicher, iADB, Kachel-/Listenansicht, Sortiermenü) auf kompakte 36-dp-Tippflächen gesetzt, damit der Titel **„Explorer“** vollständig sichtbar bleibt.
+- [ ] Neuen automatischen Actions-Run abwarten und Ergebnis prüfen.
+- [ ] Nutzerseitig prüfen, ob alle vier kompakten Explorer-Schaltflächen weiterhin bequem bedienbar sind und der vollständige Titel sichtbar ist.
+
