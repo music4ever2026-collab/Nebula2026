@@ -401,7 +401,10 @@ Der Nutzer hat zwei aktuelle Geräte-Screenshots geliefert und folgende UI-Anpas
 - [ ] Reader-Hauptansicht und Katalog sollen das bestehende `NebulaHeaderActionRegistry`-Muster verwenden; keine zusätzliche lokale Ersatz-Kopfzeile aufbauen.
 - [ ] Regal: Buchgruppe je Regalreihe horizontal zentrieren; bei 1–4 Büchern zentrierte Darstellung und bei vier Büchern gleichmäßige Abstände.
 - [ ] Regalverwaltung in den Reader-Einstellungen zugänglich machen: einzelne Bücher auswählen/entfernen, Sicherheitsabfrage anzeigen.
-- [ ] Beim Entfernen nur den JSON-Bibliothekseintrag löschen. EPUB-/PDF-Dateien, persistierte Dokument-URIs und Lesefortschritt anderer Bücher bleiben unverändert.
+- [ ] Bei heruntergeladenen MobileRead-Büchern: nach ausdrücklicher Bestätigung den Regal-Eintrag UND die zugehörige Datei im NEBULA-App-Speicher (`filesDir/ebooks`) löschen; danach zugehörige Cover-Datei und eindeutig zuordenbare Lesefortschrittsdaten bereinigen.
+- [ ] Bei extern importierten Büchern (Android-Dateiauswahldialog / SAF-URI): NICHT die Originaldatei löschen. Nur den NEBULA-Regaleintrag entfernen und persistierte URI-Berechtigung nur dann freigeben, wenn kein anderer Eintrag dieselbe URI verwendet.
+- [ ] Vor dem Löschen Herkunft/Ownership explizit und rückwärtskompatibel speichern bzw. erkennen. Bestehende Bibliothekseinträge ohne Herkunftskennzeichen standardmäßig als extern behandeln (sicherer Fallback: niemals fremde Dateien löschen).
+- [ ] Fehlerfälle behandeln: Datei fehlt bereits, Datei nicht löschbar, doppelter URI, gemeinsam verwendetes Cover oder Lesefortschritt; UI darf keinen erfolgreichen Speicherrückgang vortäuschen.
 - [ ] Cover-Fix wie oben beschrieben: MobileRead-`fieldset`/`img.thumbnail` samt äußerem Original-Link auswerten; EPUB-internes Cover aus OPF/Manifest extrahieren und in der Regalansicht anzeigen; NEBULA-Ersatzcover nur bei fehlendem/ungültigem Cover.
 
 ### Aktueller Integrationspunkt
@@ -412,3 +415,15 @@ Der Nutzer hat zwei aktuelle Geräte-Screenshots geliefert und folgende UI-Anpas
 - Regal verwendet aktuell feste Buchbreite 72 dp und `Arrangement.spacedBy(4.dp)` ohne Zentrierung.
 
 **Nutzer hat die bestehende MobileRead-Katalogfunktion und das Hinzufügen auf dem Gerät erfolgreich getestet.** Neue Änderungen benötigen nach dem Commit einen automatischen Actions-Lauf und anschließend erneuten Gerätetest durch den Nutzer. Keine manuellen Builds oder Workflow-Dispatches.
+
+### Präzisierung der Löschfunktion – Speicherbereinigung (21.12.2026)
+
+Der Nutzer hat ausdrücklich klargestellt, dass heruntergeladene Bücher nicht als verwaiste Dateien im internen NEBULA-App-Speicher verbleiben sollen. Die Löschfunktion muss deshalb bei App-eigenen Downloads die EPUB-Datei tatsächlich löschen und nicht nur den Regal-Link entfernen.
+
+- MobileRead-Downloads: Eigentums-/Herkunftskennzeichen speichern (z. B. `storageType=APP_DOWNLOAD` plus relativer Dateiname unter `filesDir/ebooks`). Bei bestätigter Löschung Regalmetadaten und Datei löschen; außerdem Cover-Cache und eindeutig zugeordneten Lesefortschritt bereinigen.
+- Extern über Android SAF importierte Bücher: `storageType=EXTERNAL_URI`; niemals die Quelldatei des Nutzers löschen. Nur den NEBULA-Eintrag entfernen und persistierte URI-Berechtigung freigeben, sofern keine weitere Bibliotheksreferenz diese URI benötigt.
+- Alte Einträge ohne Herkunftskennzeichen sicherheitshalber als extern behandeln. Keine URI-Pfade heuristisch als app-eigene Dateien einstufen.
+- Sicherheitsdialog muss klar sagen, ob nur der NEBULA-Eintrag entfernt oder zusätzlich eine von NEBULA heruntergeladene Datei gelöscht wird.
+- Nach der Löschung Liste und Persistenz synchron aktualisieren; Datei-Löschfehler sichtbar melden und nicht stillschweigend Erfolg anzeigen.
+
+Diese neue Nutzerentscheidung ersetzt die frühere Vorgabe, EPUB-/PDF-Dateien beim Entfernen grundsätzlich unangetastet zu lassen. Ziel ist eine echte Speicherbereinigung für NEBULA-eigene Downloads bei gleichzeitigem Schutz externer Originaldateien.
