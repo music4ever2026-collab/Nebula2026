@@ -334,3 +334,12 @@ Ziel: Die bisherigen Modul-Aktionszeilen werden in die globale NEBULA-Kopfzeile 
 - [x] Download in bestehende EbookLibraryItem-Liste und SharedPreferences-Bibliothek übernehmen; Titel-Dubletten vermeiden.
 - [ ] Android-Workflow/Actions-Ergebnis nach Commit prüfen; anschließend Gerätetest durch Nutzer.
 - Hinweis: Keine pauschale Rechtsgarantie für jeden Eintrag; Rechtehinweis und lokale Rechtslage je Buch beachten. Coverrechte separat berücksichtigen.
+
+
+## Neue Idee – Bücherregal verwalten (21.12.2026)
+
+- [ ] In den NEBULA-Reader-Einstellungen eine Funktion „Bücher aus dem Regal entfernen“ ergänzen.
+- [ ] Bücher einzeln aus der Bibliotheksliste entfernen können (optional mit Sicherheitsabfrage).
+- [ ] Ausschließlich den Bibliothekseintrag entfernen: Die heruntergeladene EPUB-Datei bleibt im App-Speicher erhalten.
+- [ ] Vorhandene Bücher-/Fortschrittsdaten anderer Titel unverändert lassen.
+- [ ] Nach Umsetzung prüfen, dass das entfernte Buch nicht mehr im Regal erscheint und die Datei weiterhin vorhanden ist.
