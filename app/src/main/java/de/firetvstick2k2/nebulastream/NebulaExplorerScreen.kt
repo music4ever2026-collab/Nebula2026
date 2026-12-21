@@ -328,14 +328,29 @@ fun NebulaExplorerScreen() {
 
     fun runOperation(label: String, onSuccess: () -> Unit = {}, block: suspend () -> Unit) {
         if (busy) return
+        // Quelle/Ziel beim Start festhalten: Ein späterer Fensterwechsel darf
+        // weder die Rückmeldung noch die Aktualisierung auf andere Pfade lenken.
+        val sourceIndex = activePane
+        val targetIndex = 1 - sourceIndex
         busy = true
         scope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { block() } }
             busy = false
-            status = result.fold({ context.getString(R.string.explorer_status_operation_success, label) }, { context.getString(R.string.explorer_status_operation_failed, label) })
+            status = result.fold(
+                { context.getString(R.string.explorer_status_operation_success, label) },
+                { error ->
+                    val detail = error.message?.takeIf { it.isNotBlank() }
+                    context.getString(R.string.explorer_status_operation_failed, label) +
+                        (detail?.let { ": $it" } ?: "")
+                }
+            )
             if (result.isSuccess) onSuccess()
-            refreshPane(activePane, active)
-            if (destination.ready) refreshPane(1 - activePane, destination)
+            // Immer die aktuellen Zustände der beiden ursprünglich beteiligten
+            // Fenster neu einlesen – auch wenn währenddessen das aktive Fenster wechselt.
+            val sourceNow = if (sourceIndex == 0) left else right
+            val targetNow = if (targetIndex == 0) left else right
+            refreshPane(sourceIndex, sourceNow)
+            if (targetNow.ready) refreshPane(targetIndex, targetNow)
             selectedIds = emptySet()
         }
     }
