@@ -1180,13 +1180,26 @@ private fun NebulaHome(
                 "Reader" -> Box(Modifier.weight(1f).fillMaxSize()) {
                     NebulaEbookReaderScreen(
                         books = ebookLibrary,
-                        onBookDownloaded = { title, file, catalogCoverPath ->
-                            val importedCover = extractEpubCoverToInternalStorage(file, context.filesDir)
-                            val imported = EbookLibraryItem(Uri.fromFile(file).toString(), title, "EPUB", embeddedCoverPath = importedCover, catalogCoverPath = catalogCoverPath)
-                            val updated = ebookLibrary.filterNot { it.title.equals(title, ignoreCase = true) } + imported
+                        onBookDownloaded = { title, file ->
+                            // Persist the EPUB first. Cover extraction/download is deliberately a separate phase.
+                            val imported = EbookLibraryItem(Uri.fromFile(file).toString(), title, "EPUB")
+                            val updated = ebookLibrary.filterNot { it.uri == imported.uri } + imported
                             persistEbookLibrary(context, updated)
                             ebookLibrary = updated
                             message = "„$title“ wurde ins Bücherregal übernommen."
+                        },
+                        onBookCoverDownloaded = { title, file, catalogCoverPath ->
+                            val importedCover = extractEpubCoverToInternalStorage(file, context.filesDir)
+                            val fileUri = Uri.fromFile(file).toString()
+                            val updated = ebookLibrary.map { book ->
+                                if (book.uri == fileUri) book.copy(
+                                    embeddedCoverPath = importedCover,
+                                    catalogCoverPath = catalogCoverPath
+                                ) else book
+                            }
+                            persistEbookLibrary(context, updated)
+                            ebookLibrary = updated
+                            message = "Cover für „$title“ wurde ergänzt."
                         },
                         onChooseCover = { book ->
                             pendingCoverBook = book
