@@ -33,7 +33,7 @@ private data class MobileReadEntry(val title: String, val author: String, val ge
 private const val MOBILE_READ_WIKI = "https://wiki.mobileread.com/wiki/Free_eBooks-de/de"
 
 @Composable
-fun NebulaEbookCatalogScreen(existingTitles: List<String>, onBack: () -> Unit, onBookDownloaded: (String, File, String?) -> Unit) {
+fun NebulaEbookCatalogScreen(existingTitles: List<String>, onBack: () -> Unit, onBookDownloaded: (String, File) -> Unit, onBookCoverDownloaded: (String, File, String) -> Unit) {
     var entries by remember { mutableStateOf<List<MobileReadEntry>>(emptyList()) }
     var selected by remember { mutableStateOf<MobileReadEntry?>(null) }
     var genre by remember { mutableStateOf("Alle Genres") }
@@ -146,10 +146,25 @@ fun NebulaEbookCatalogScreen(existingTitles: List<String>, onBack: () -> Unit, o
                     status = "Prüfe Beitrag und lade EPUB …"
                     scope.launch {
                         val result = withContext(Dispatchers.IO) { downloadMobileReadEpub(entry, context.filesDir) }
-                        result.onSuccess { (file, coverPath) ->
-                            onBookDownloaded(entry.title, file, coverPath)
+                        result.onSuccess { file ->
+                            // Phase 1: Register the complete EPUB immediately. Cover retrieval must never block import.
+                            onBookDownloaded(entry.title, file)
                             selected = null
-                            status = "Buch wurde hinzugefügt."
+                            status = "Buch wurde hinzugefügt. Cover wird separat geprüft …"
+                            // Phase 2: Cover is optional and runs only after the book is safely in the library.
+                            val coverPath = withContext(Dispatchers.IO) {
+                                runCatching {
+                                    val page = Jsoup.connect(entry.threadUrl)
+                                        .userAgent("NEBULA-Reader/1.0").timeout(20000).get()
+                                    saveMobileReadCover(page, entry.threadUrl, context.filesDir)
+                                }.getOrNull()
+                            }
+                            if (!coverPath.isNullOrBlank()) {
+                                onBookCoverDownloaded(entry.title, file, coverPath)
+                                status = "Buch und Cover wurden übernommen."
+                            } else {
+                                status = "Buch wurde hinzugefügt. Kein zusätzliches Cover verfügbar."
+                            }
                         }.onFailure { status = "Download nicht möglich: " + (it.message ?: "Unbekannter Fehler") }
                         busy = false
                     }
@@ -192,7 +207,7 @@ private fun loadMobileReadCover(threadUrl: String): String? = runCatching {
     candidate?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
 }.getOrNull()
 
-private fun downloadMobileReadEpub(entry: MobileReadEntry, filesDir: File): Result<Pair<File, String?>> = runCatching {
+private fun downloadMobileReadEpub(entry: MobileReadEntry, filesDir: File): Result<File> = runCatching {
     val page = Jsoup.connect(entry.threadUrl).userAgent("NEBULA-Reader/1.0").timeout(30000).get()
     val pageText = page.text()
     val rightsMentioned = pageText.contains("public domain", true) ||
@@ -224,8 +239,7 @@ private fun downloadMobileReadEpub(entry: MobileReadEntry, filesDir: File): Resu
         temporary.writeBytes(bytes)
         check(temporary.length() == bytes.size.toLong()) { "Das EPUB konnte nicht vollständig gespeichert werden." }
         check(temporary.renameTo(target)) { "Das EPUB konnte nicht final gespeichert werden." }
-        val coverPath = saveMobileReadCover(page, entry.threadUrl, filesDir)
-        target to coverPath
+        target
     } catch (error: Throwable) {
         temporary.delete()
         target.delete()
