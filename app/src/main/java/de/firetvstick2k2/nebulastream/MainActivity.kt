@@ -993,7 +993,21 @@ private fun NebulaHome(
                     NebulaExplorerScreen()
                 }
                 "Reader" -> Box(Modifier.weight(1f).fillMaxSize()) {
-                    NebulaEbookReaderScreen(books = ebookLibrary)
+                    NebulaEbookReaderScreen(
+                        books = ebookLibrary,
+                        onBookDownloaded = { title, file ->
+                            val imported = EbookLibraryItem(Uri.fromFile(file).toString(), title, "EPUB")
+                            val updated = ebookLibrary.filterNot { it.title.equals(title, ignoreCase = true) } + imported
+                            val json = JSONArray()
+                            updated.forEach { book -> json.put(JSONObject().apply {
+                                put("uri", book.uri); put("title", book.title); put("format", book.format)
+                            }) }
+                            context.getSharedPreferences("nebula_ebook_library", Context.MODE_PRIVATE)
+                                .edit().putString("books", json.toString()).apply()
+                            ebookLibrary = updated
+                            message = "„$title“ wurde ins Bücherregal übernommen."
+                        }
+                    )
                 }
                 "MP3" -> Box(Modifier.weight(1f).fillMaxSize()) {
                     var showMusicEqualizer by remember { mutableStateOf(false) }

@@ -142,6 +142,7 @@ dependencies {
     implementation("org.videolan.android:libvlc-all:3.7.8")
     implementation("androidx.room:room-runtime:2.8.1")
     implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("org.jsoup:jsoup:1.18.3")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 

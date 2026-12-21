@@ -321,3 +321,16 @@ Ziel: Die bisherigen Modul-Aktionszeilen werden in die globale NEBULA-Kopfzeile 
 - https://wiki.mobileread.com/wiki/Policy
 - https://wiki.mobileread.com/wiki/Public_Domain
 - https://wiki.mobileread.com/wiki/E-book_uploads
+
+
+## NEBULA Reader – MobileRead-Katalog (21.12.2026)
+
+- [x] MobileRead-Quellstruktur geprüft: Wiki-Tabelle → einzelner Forenbeitrag → EPUB-Anhang.
+- [x] Konkretes Beispiel geprüft: Forenbeitrag enthält Rechtehinweis, angehängtes Vorschaubild und EPUB-Datei.
+- [x] Katalog-Unterseite im Reader: vier Titel pro Reihe, vertikales Scrollen, Genre-Filter und A–Z-Sortierung.
+- [x] Cover aus dem Forenbeitrag laden; bei fehlendem Bild NEBULA-Ersatzcover anzeigen.
+- [x] Vor Download konkreten Rechtehinweis des Beitrags prüfen; bei fehlendem Hinweis Download verweigern.
+- [x] EPUB-Anhang laden, ZIP/EPUB-Signatur validieren und lokal im App-Speicher ablegen.
+- [x] Download in bestehende EbookLibraryItem-Liste und SharedPreferences-Bibliothek übernehmen; Titel-Dubletten vermeiden.
+- [ ] Android-Workflow/Actions-Ergebnis nach Commit prüfen; anschließend Gerätetest durch Nutzer.
+- Hinweis: Keine pauschale Rechtsgarantie für jeden Eintrag; Rechtehinweis und lokale Rechtslage je Buch beachten. Coverrechte separat berücksichtigen.

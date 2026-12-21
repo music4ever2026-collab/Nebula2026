@@ -43,13 +43,27 @@ private val ReaderWoodLight = Color(0xFFC28A50)
 private val ReaderShelfBack = Color(0xFF17110E)
 
 @Composable
-fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>) {
+fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (String, File) -> Unit) {
+    var showCatalog by remember { mutableStateOf(false) }
+    if (showCatalog) {
+        NebulaEbookCatalogScreen(
+            existingTitles = books.map { it.title },
+            onBack = { showCatalog = false },
+            onBookDownloaded = { title, file -> onBookDownloaded(title, file); showCatalog = false }
+        )
+        return
+    }
     var openedBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
     if (openedBook != null) {
         NebulaBookReadingScreen(book = openedBook!!, onBack = { openedBook = null })
         return
     }
     Column(Modifier.fillMaxSize().background(Color(0xFF05070B)).padding(horizontal=12.dp, vertical=7.dp), verticalArrangement=Arrangement.spacedBy(7.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Button(onClick = { showCatalog = true }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A8FF))) {
+                Text("Kostenlose Bibliothek", color = Color(0xFF00111D), fontWeight = FontWeight.Bold)
+            }
+        }
         Column(Modifier.fillMaxWidth().weight(1f).background(ReaderShelfBack,RoundedCornerShape(5.dp)).padding(horizontal=7.dp,vertical=8.dp)) {
             repeat(5) { shelfIndex ->
                 val shelfBooks=books.drop(shelfIndex*4).take(4)
