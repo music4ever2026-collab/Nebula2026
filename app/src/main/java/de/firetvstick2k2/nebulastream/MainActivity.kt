@@ -658,6 +658,35 @@ private fun NebulaHome(
             (0 until array.length()).map { i -> val item = array.getJSONObject(i); EbookLibraryItem(item.getString("uri"), item.getString("title"), item.getString("format"), item.optString("coverPath").takeIf { it.isNotBlank() }, item.optString("sourceUri").takeIf { it.isNotBlank() }) }
         }.getOrDefault(emptyList()))
     }
+    LaunchedEffect(Unit) {
+        val migrated = withContext(Dispatchers.IO) {
+            var changed = false
+            val result = ebookLibrary.map { book ->
+                runCatching {
+                    val currentUri = Uri.parse(book.uri)
+                    val currentFile = if (currentUri.scheme == "file") File(currentUri.path.orEmpty()) else null
+                    val ownedRoot = File(context.filesDir, "ebooks").canonicalFile
+                    val alreadyOwned = currentFile?.let { file ->
+                        runCatching { file.canonicalFile.parentFile == ownedRoot && file.isFile }.getOrDefault(false)
+                    } == true
+                    if (alreadyOwned) book
+                    else {
+                        val source = if (currentUri.scheme == "content" || currentUri.scheme == "file") currentUri else null
+                        if (source == null) book else {
+                            val migratedFile = copyEbookToInternalStorage(context, source, book.title, book.format)
+                            changed = true
+                            book.copy(uri = Uri.fromFile(migratedFile).toString(), sourceUri = book.sourceUri ?: book.uri)
+                        }
+                    }
+                }.getOrElse { book }
+            }
+            if (changed) result else null
+        }
+        if (migrated != null) {
+            persistEbookLibrary(context, migrated)
+            ebookLibrary = migrated
+        }
+    }
     var selectedGroup by remember { mutableStateOf("Alle") }
     var isNebulaLiveTv by remember { mutableStateOf(false) }
     var liveChannels by remember { mutableStateOf(initialLiveTvChannels) }
