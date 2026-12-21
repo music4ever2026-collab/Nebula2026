@@ -300,3 +300,24 @@ Ziel: Die bisherigen Modul-Aktionszeilen werden in die globale NEBULA-Kopfzeile 
 - Nutzer bestätigt, dass dieser EPUB-Anhang ohne Anmeldung/Registrierung erfolgreich heruntergeladen werden kann.
 - Implementierungsziel: Beitrag auslesen, Cover übernehmen, EPUB-Anhang ermitteln und beim Klick auf **„Ins Regal hinzufügen“** herunterladen und in die vorhandene Reader-Bibliothek importieren.
 - Technisch prüfen, ob Anhänge per stabiler URL erreichbar sind und ob ein automatischer Abruf mit den MobileRead-Regeln vereinbar ist. Bei fehlendem Cover NEBULA-Ersatzcover aus Metadaten rendern.
+
+
+### Ergebnis der Quellen- und Rechteprüfung – MobileRead (21.12.2026)
+
+- [x] Offizielle MobileRead-Policy geprüft: eBooks müssen nach geltendem Recht und mit entsprechenden Berechtigungen eingestellt sein.
+- [x] MobileRead erklärt, dass es Uploads gemeinfreier und Creative-Commons-lizenzierter eBooks unterstützt.
+- [x] MobileRead nennt für Uploads die Schutzfrist Leben + 70 Jahre; das ist grundsätzlich mit dem deutschen Grundprinzip Leben + 70 vereinbar.
+- [x] MobileRead-Upload-Dokumentation bestätigt, dass der Katalog auf Original-Forenbeiträge verweist, in denen die Dateien direkt heruntergeladen werden können.
+- [x] Genre-/Prefix-Metadaten werden laut MobileRead für die Uploads verwendet.
+- [ ] Bei jedem angebotenen Buch Lizenz-/Gemeinfreiheitsangaben des konkreten Beitrags beachten; keine pauschale Garantie für jeden einzelnen Titel geben.
+- [ ] Cover gesondert behandeln: Bildrechte können unabhängig vom Buchtext bestehen. Cover nur aus dem Beitrag anzeigen/nutzen, soweit dies rechtlich zulässig ist; ansonsten NEBULA-Ersatzcover erzeugen.
+- [ ] Keine Weiterveröffentlichung oder Spiegelung der EPUB-Dateien; Abruf nur auf ausdrückliche Nutzeraktion zum privaten Import in das lokale Regal.
+- [ ] MobileRead als erste externe Quelle technisch anbinden: Katalogeintrag → Forenbeitrag → EPUB-Anhang; Titel, Autor, Genre, Cover/Platzhalter und Downloadziel auslesen.
+- [ ] Download robust durchführen, Dateityp validieren, lokale Datei in vorhandene EbookLibraryItem-Bibliothek übernehmen und Dubletten vermeiden.
+- [ ] UI: vier Bücher je Reihe, vertikales Scrollen, Genre-Dropdown, A–Z-Sortierung, Buchdetails und „Ins Regal hinzufügen“.
+- [ ] Automatische Actions nach Code-Commits beobachten; keine manuellen Workflow-Starts oder Builds auslösen.
+
+**Quellen für die Prüfung:**
+- https://wiki.mobileread.com/wiki/Policy
+- https://wiki.mobileread.com/wiki/Public_Domain
+- https://wiki.mobileread.com/wiki/E-book_uploads
