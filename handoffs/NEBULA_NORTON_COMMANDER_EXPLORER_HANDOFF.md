@@ -88,3 +88,10 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [x] Ursache: Die Activity-Window-Referenz war innerhalb des Compose-Scopes nicht explizit qualifiziert.
 - [x] Korrektur: Window-Zugriffe auf `this@MainActivity.window` qualifiziert.
 - [ ] Neuen automatischen Actions-Lauf abwarten und Ergebnis prüfen.
+
+
+### CI-Korrektur – Compose-Activity-Zugriff (21.12.2026)
+- [x] Roten Lauf #1365 geprüft: beide Debug-Varianten scheiterten bei Kotlin-Kompilierung in `MainActivity.kt` mit `Unresolved label` an `this@MainActivity`.
+- [x] Ursache: Die Vollbildsteuerung liegt in einer eigenständigen Composable-Funktion und nicht im Scope der Activity-Klasse; der Activity-Label-Verweis ist dort ungültig.
+- [x] Korrektur: Host-`ComponentActivity` aus `LocalContext` ermitteln und das `Window` innerhalb des Effects null-sicher verwenden. Beim Verlassen weiterhin Systemleisten einblenden und normales Insets-Verhalten wiederherstellen.
+- [ ] Neuen automatischen Actions-Lauf abwarten; beide Varianten müssen die Kotlin-Kompilierung passieren.
