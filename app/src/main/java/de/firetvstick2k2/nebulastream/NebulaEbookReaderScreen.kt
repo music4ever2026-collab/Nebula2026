@@ -51,6 +51,7 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (St
     var openedBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
     var actionBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
     var confirmDeleteBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
+    var showBookManagement by remember { mutableStateOf(false) }
     val headerActions = when {
         openedBook != null -> emptyList()
         showCatalog -> listOf(NebulaHeaderAction("ebook-catalog-back") {
@@ -104,6 +105,34 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (St
             }
         }
         Text(androidx.compose.ui.res.stringResource(R.string.reader_book_count,books.size),Modifier.fillMaxWidth(),color=Color(0xFF718092),fontSize=11.sp,textAlign=TextAlign.Center)
+        TextButton(onClick = { showBookManagement = true }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Text("Bücher verwalten", color = Color(0xFF69C9FF))
+        }
+    }
+    if (showBookManagement) {
+        AlertDialog(
+            onDismissRequest = { showBookManagement = false },
+            title = { Text("Bücherverwaltung") },
+            text = {
+                Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (books.isEmpty()) Text("Noch keine Bücher im Regal.")
+                    books.forEach { book ->
+                        Column(Modifier.fillMaxWidth().background(Color(0xFF18212D), RoundedCornerShape(8.dp)).padding(8.dp)) {
+                            Text(book.title, color = Color.White, fontWeight = FontWeight.SemiBold)
+                            Text(book.format, color = Color(0xFF9AA9B8), fontSize = 11.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                TextButton(onClick = { onChooseCover(book); showBookManagement = false }) { Text("Cover") }
+                                if (!book.coverPath.isNullOrBlank()) {
+                                    TextButton(onClick = { onRemoveCustomCover(book) }) { Text("Auto-Cover") }
+                                }
+                                TextButton(onClick = { confirmDeleteBook = book; showBookManagement = false }) { Text("Löschen") }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showBookManagement = false }) { Text("Schließen") } }
+        )
     }
     actionBook?.let { book ->
         AlertDialog(
