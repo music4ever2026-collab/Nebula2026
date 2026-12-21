@@ -206,8 +206,8 @@ fun NebulaExplorerScreen() {
 
     LaunchedEffect(directStorageUsable, left.ready) {
         if (!directStorageUsable && !left.ready) {
+            // Kein automatischer SAF-Dialog: Zugriffsmethode bleibt eine bewusste Nutzerentscheidung.
             status = context.getString(R.string.explorer_status_storage_unreadable)
-            treePicker.launch(null)
         }
     }
 
@@ -220,7 +220,6 @@ fun NebulaExplorerScreen() {
             refreshPane(activePane, root)
         } else {
             status = context.getString(R.string.explorer_status_storage_unavailable)
-            treePicker.launch(active.treeUri)
         }
     }
 
@@ -231,7 +230,6 @@ fun NebulaExplorerScreen() {
             runCatching { requestManageStorage.launch(intent) }
                 .onFailure {
                     status = context.getString(R.string.explorer_status_settings_unavailable)
-                    treePicker.launch(active.treeUri)
                 }
         } else if (canUseDirectInternalStorage(context)) {
             storagePermissionGranted = hasExplorerStorageAccess(context)
@@ -242,7 +240,6 @@ fun NebulaExplorerScreen() {
         } else {
             storagePermissionGranted = hasExplorerStorageAccess(context)
             status = context.getString(R.string.explorer_status_storage_denied)
-            treePicker.launch(active.treeUri)
         }
     }
 
@@ -1067,13 +1064,27 @@ private fun hasExplorerStorageAccess(context: Context): Boolean =
     Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager() ||
         context.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
+private fun highestReadableExplorerRoot(start: File): File {
+    var highest = runCatching { start.canonicalFile }.getOrElse { start }
+    while (true) {
+        val parent = highest.parentFile ?: break
+        val parentReadable = runCatching {
+            parent.isDirectory && parent.canRead() && parent.listFiles() != null
+        }.getOrDefault(false)
+        if (!parentReadable) break
+        highest = parent
+    }
+    return highest
+}
+
 private fun defaultExplorerInternalPane(): ExplorerPaneState {
-    val root = runCatching { Environment.getExternalStorageDirectory().canonicalFile }
+    val storageRoot = runCatching { Environment.getExternalStorageDirectory().canonicalFile }
         .getOrElse { File("/storage/emulated/0") }
+    val root = highestReadableExplorerRoot(storageRoot)
     return ExplorerPaneState(
         documentId = root.absolutePath,
         documentIds = listOf(root.absolutePath),
-        rootName = "Interner Speicher",
+        rootName = if (root.absolutePath == "/") "Dateisystem" else "Interner Speicher",
         filePath = root.absolutePath
     )
 }
