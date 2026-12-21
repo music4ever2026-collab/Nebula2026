@@ -716,6 +716,39 @@ private fun NebulaHome(
             }
         }
     }
+    var pendingCoverBook by remember { mutableStateOf<EbookLibraryItem?>(null) }
+    val ebookCoverPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        val targetBook = pendingCoverBook
+        pendingCoverBook = null
+        if (uri != null && targetBook != null) runCatching {
+            val mime = context.contentResolver.getType(uri).orEmpty().lowercase()
+            require(mime.startsWith("image/")) { "Bitte eine Bilddatei auswählen." }
+            val directory = File(context.filesDir, "ebook_covers").apply { mkdirs() }
+            val coverFile = File(directory, "cover_" + UUID.randomUUID().toString() + ".img")
+            val tempFile = File(directory, coverFile.name + ".part")
+            try {
+                val input = context.contentResolver.openInputStream(uri) ?: error("Das Bild konnte nicht geöffnet werden.")
+                input.use { from -> tempFile.outputStream().use { to -> from.copyTo(to) } }
+                require(tempFile.length() in 1..(12L * 1024L * 1024L)) { "Das Bild ist leer oder größer als 12 MB." }
+                check(tempFile.renameTo(coverFile)) { "Das Cover konnte nicht gespeichert werden." }
+            } catch (error: Throwable) {
+                tempFile.delete()
+                coverFile.delete()
+                throw error
+            }
+            val updated = ebookLibrary.map { current ->
+                if (current.uri == targetBook.uri) current.copy(coverPath = coverFile.absolutePath) else current
+            }
+            persistEbookLibrary(context, updated)
+            ebookLibrary = updated
+            targetBook.coverPath?.let { old ->
+                val oldFile = File(old)
+                val root = File(context.filesDir, "ebook_covers").canonicalFile
+                if (runCatching { oldFile.canonicalFile.parentFile == root }.getOrDefault(false)) oldFile.delete()
+            }
+            message = "Cover für „${targetBook.title}“ gespeichert."
+        }.onFailure { message = it.message ?: "Cover konnte nicht gespeichert werden." }
+    }
     val ebookPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) runCatching {
             val name = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if(c.moveToFirst()) c.getString(0) else null }.orEmpty().ifBlank { "Book" }
@@ -1058,6 +1091,10 @@ private fun NebulaHome(
                             persistEbookLibrary(context, updated)
                             ebookLibrary = updated
                             message = "„$title“ wurde ins Bücherregal übernommen."
+                        },
+                        onChooseCover = { book ->
+                            pendingCoverBook = book
+                            ebookCoverPicker.launch("image/*")
                         },
                         onRemoveBook = { book ->
                             val localFile = runCatching { File(Uri.parse(book.uri).path.orEmpty()) }.getOrNull()
