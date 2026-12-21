@@ -24,7 +24,8 @@ class NebulaIadbUserService() : IUserService.Stub() {
     }
 
     override fun listFilesJson(path: String?): String {
-        val requestedPath = path?.takeIf { it.isNotBlank() } ?: return "[]"
+        val requestedPath = path?.takeIf { it.isNotBlank() }
+            ?: throw IOException("iADB-Ordnerpfad fehlt oder ist leer")
         val folder = File(requestedPath).canonicalFile
         if (!folder.isDirectory) throw IOException("Kein Ordner oder nicht erreichbar: $path")
         val children = folder.listFiles() ?: throw IOException("Zugriff verweigert oder Ordner nicht lesbar: $path")
