@@ -245,3 +245,21 @@ Wichtige Beobachtung aus den Nutzer-Screenshots: FV File Explorer kann auf dem n
 - [ ] VaultGate, Tresorpfade und vorhandene Sicherheitslogik nicht verändern.
 
 **Erste technische Schlussfolgerung:** Nebula besitzt die wesentliche direkte Dateisystemtechnik und deklariert bereits `MANAGE_EXTERNAL_STORAGE`. Der erste sinnvolle Umbau ist daher nicht ein kompletter neuer Dateimanager, sondern die Berechtigungs- und Startlogik: SAF darf nicht mehr automatisch erzwungen werden. Danach folgen Root-Navigation und präzise Fehlerdarstellung. Noch keine Codeänderung in diesem Audit-Schritt.
+
+### Umsetzung 1: Freiwilliger SAF-Fallback und höchster erreichbarer Startpfad – 21.12.2026
+
+- [x] Automatischen SAF-Ordnerdialog beim Explorer-Start entfernt, wenn direkter Speicherzugriff nicht verfügbar ist.
+- [x] SAF-Aufruf nach abgelehnter All-Files-Berechtigung entfernt.
+- [x] SAF-Aufruf bei fehlgeschlagenem Öffnen der Android-Berechtigungseinstellungen entfernt.
+- [x] SAF bleibt über die explizite Root-/Ordnerauswahl der jeweiligen Explorer-Seite freiwillig erreichbar.
+- [x] Nach gewährtem All-Files-Zugriff wird der Startpfad vom externen Speicher aus schrittweise nach oben erweitert, solange der jeweilige Elternordner lesbar ist und `listFiles()` erfolgreich liefert.
+- [x] Ist das Dateisystemwurzelverzeichnis `/` tatsächlich lesbar, wird es als Startpunkt verwendet; andernfalls bleibt Nebula beim höchsten nachweislich erreichbaren Pfad.
+- [x] Root-Bezeichnung wird bei echtem Start unter `/` als „Dateisystem“ angezeigt.
+- [ ] Auf dem Samsung S22 Ultra prüfen, welcher höchste Pfad tatsächlich erreichbar ist und ob `/` gelistet werden kann.
+- [ ] Nach Rückkehr aus Android-Einstellungen Berechtigungsstatus und Pane-Startpfad auf dem Gerät verifizieren.
+- [ ] Noch offene Fehlerdarstellung (geschützt/nicht lesbar vs. leer) als nächsten Code-Schritt verbessern.
+- [ ] MANAGE_EXTERNAL_STORAGE-/Store-Richtlinien und Android-Versionen separat prüfen.
+
+**Code-Commit:** `b316b6e4ca96162268e68b0f0c3b51a5d5d60ba2`
+
+**Hinweis:** Die neue Startpfad-Ermittlung versucht ausschließlich normale Android-Dateizugriffe. Sie umgeht weder Scoped-Storage-Grenzen noch App-Sandbox-/Root-Schutz. Ein nicht lesbarer Elternordner wird nicht als erreichbar ausgegeben.
