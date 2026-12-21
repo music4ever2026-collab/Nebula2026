@@ -691,18 +691,18 @@ private fun NebulaHome(
     val commanderLandscape = selectedSection == "Explorer" &&
         LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     DisposableEffect(commanderLandscape) {
-        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        val controller = WindowInsetsControllerCompat(this@MainActivity.window, this@MainActivity.window.decorView)
         if (commanderLandscape) {
-            WindowCompat.setDecorFitsSystemWindows(window, false)
+            WindowCompat.setDecorFitsSystemWindows(this@MainActivity.window, false)
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             controller.hide(WindowInsetsCompat.Type.systemBars())
         } else {
             controller.show(WindowInsetsCompat.Type.systemBars())
-            WindowCompat.setDecorFitsSystemWindows(window, true)
+            WindowCompat.setDecorFitsSystemWindows(this@MainActivity.window, true)
         }
         onDispose {
             controller.show(WindowInsetsCompat.Type.systemBars())
-            WindowCompat.setDecorFitsSystemWindows(window, true)
+            WindowCompat.setDecorFitsSystemWindows(this@MainActivity.window, true)
         }
     }
     var vaultHeaderTapCount by remember { mutableIntStateOf(0) }
