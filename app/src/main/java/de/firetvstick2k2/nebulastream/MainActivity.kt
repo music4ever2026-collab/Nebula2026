@@ -1176,6 +1176,19 @@ private fun NebulaHome(
                             pendingCoverBook = book
                             ebookCoverPicker.launch("image/*")
                         },
+                        onRemoveCustomCover = { book ->
+                            val updated = ebookLibrary.map { current ->
+                                if (current.uri == book.uri) current.copy(coverPath = null) else current
+                            }
+                            persistEbookLibrary(context, updated)
+                            ebookLibrary = updated
+                            book.coverPath?.let { cover ->
+                                val coverFile = File(cover)
+                                val coverRoot = File(context.filesDir, "ebook_covers").canonicalFile
+                                if (runCatching { coverFile.canonicalFile.parentFile == coverRoot }.getOrDefault(false)) coverFile.delete()
+                            }
+                            message = "Automatisches Cover für „${book.title}“ wieder aktiviert."
+                        },
                         onRemoveBook = { book ->
                             val localFile = runCatching { File(Uri.parse(book.uri).path.orEmpty()) }.getOrNull()
                             val ebookRoot = File(context.filesDir, "ebooks").canonicalFile
