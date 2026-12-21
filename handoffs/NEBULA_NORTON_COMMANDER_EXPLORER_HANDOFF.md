@@ -397,3 +397,12 @@ Ausgehend von der Referenzansicht der Speicherbelegung in FV File Explorer wurde
 - [x] Nutzer hat bestätigt, dass der zugehörige GitHub-Actions-Run grün durchgelaufen ist.
 - [x] Dokumentationsänderung zur Speicheranalyse-Idee ist damit vom Nutzer als erfolgreich bestätigt.
 - [ ] Konkrete Run-Nummer/URL bei Bedarf ergänzen, sobald sie im Gespräch vorliegt.
+
+
+### Priorisierung: Commander und ACDSee vor Speicheranalyse – 21.12.2026
+
+- [x] Nutzerentscheidung: Die neue Speicheranalyse/Aufräumhilfe wird ausdrücklich zurückgestellt, bis der Explorer/Commander und ACDSee fertiggestellt sind.
+- [ ] Zuerst Commander-Funktionen, Zugriffsschicht, Bedienoberfläche und Regressionen abschließen.
+- [ ] ACDSee-Funktionen anschließend bzw. im abgestimmten Projektumfang fertigstellen.
+- [ ] Erst danach Speicheranalyse (Ordnergrößen, größte Dateien, Dateitypen, grafische Speicherkarte und gezieltes Aufräumen) umsetzen.
+- [x] Keine vorgezogene Speicheranalyse-Implementierung während der Commander-/ACDSee-Fertigstellung.
