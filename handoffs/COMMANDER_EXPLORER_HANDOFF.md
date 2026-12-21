@@ -1,0 +1,64 @@
+# Nebula Commander / Explorer – Arbeitsstand
+
+Stand: 21.12.2026  
+Repository: https://github.com/music4ever2026-collab/Nebula2026  
+Arbeitsbranch: `development` ausschließlich.
+
+## Ziel
+
+Den vorhandenen Nebula Explorer als vollständigen Commander mit zwei Dateifenstern im Querformat fertigstellen. Anschließend erfolgt **ein gemeinsamer Live-Test auf dem Samsung S22 Ultra**. Erst nach erfolgreicher Prüfung und Fehlerbehebung wird der Commander offiziell abgeschlossen.
+
+## Bereits umgesetzt / im aktuellen Stand vorhanden
+
+- [x] Querformat: klassisches Zwei-Fenster-Layout; Hochformat bleibt beim bisherigen Explorer-Aufbau.
+- [x] Aktives Fenster ist Quelle, gegenüberliegendes Fenster ist Ziel.
+- [x] Dateiauswahl und Touch-Aktionsleiste; Aktionsleiste erscheint nur bei Auswahl.
+- [x] Aktionen im Commander: Info, Name, Kopieren, Verschieben, Neu und Löschen.
+- [x] Übergeordneter Ordner `..` als erster Eintrag der Dateiliste; Navigation je Fenster.
+- [x] Größen-/Datumsinformationen, Dateiicons/Vorschaubilder und Sortierung.
+- [x] Direkter Android-Dateizugriff als primärer Weg; kein erzwungener SAF-Dialog und kein automatischer iADB-Verbindungsversuch.
+- [x] SAF bleibt als bewusst wählbare Zugriffsmethode verfügbar.
+- [x] iADB wird nur als letzte Alternative im tatsächlichen Fehlerzustand angeboten.
+- [x] Leere Ordner und fehlgeschlagene Lesevorgänge werden getrennt behandelt.
+- [x] Kopier-/Verschiebeoperationen im Querformat halten Quelle und Ziel während des Vorgangs fest; beim Verschieben werden Quellen erst nach dem Kopieren aller ausgewählten Einträge entfernt.
+- [x] Statusmeldungen und Aktualisierung der beteiligten Fenster nach Dateioperationen.
+- [x] Fehlerrückmeldung für bekannte geschützte Android-Verzeichnisse ergänzt: Schloss-Symbol und Hinweis **SYSTEMGESCHÜTZT** für Android/data, Android/obb und Android/sandbox, wenn ein Zugriffsfehler erkannt wurde.
+- [x] Geschützte Verzeichnisse werden nicht pauschal anhand ihres Namens als gesperrt dargestellt: Ohne konkreten Lesefehler erscheint weiterhin der normale Ordnerzustand; leere Ordner bleiben leer.
+
+## Änderung vom 21.12.2026
+
+Commit: `f5607a23ce6f206ed670f420e89da328367529b1`
+
+Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt`
+
+- [x] Helper `isKnownProtectedExplorerAccess(...)` ergänzt.
+- [x] Bekannte Android-Schutzbereiche werden nur zusammen mit einer erkannten Zugriffs-/Lesefehler-Rückmeldung als SYSTEMGESCHÜTZT angezeigt.
+- [x] Normale Fehlerdarstellung für alle anderen nicht erreichbaren Ordner bleibt bestehen.
+- [x] Keine Umgehung von Android-Schutzmechanismen, kein Root-Zugriff und keine Änderung an VaultGate, Paket-ID oder Lizenzierung.
+
+## Noch offen – Commander vor dem Live-Test
+
+- [ ] Gesamten Commander-Code nochmals auf Fehler in Navigation, Dateiauswahl, Sortierung, Kopieren, Verschieben, Löschen, Umbenennen, Ordneranlage und Archivfunktionen prüfen.
+- [ ] Prüfen, dass Ordner-Kopier-/Verschiebevorgänge bei Fehlern keine Quelldaten verlieren und Teilkopien verständlich gemeldet werden.
+- [ ] Alle Zugriffspfade prüfen: direkter interner Speicher, geschützte Android-Verzeichnisse, SAF, iADB-Fallback sowie SD-/USB-Speicher soweit vom Gerät und Anbieter bereitgestellt.
+- [ ] Prüfen, dass Pane-Wechsel, Zurück-Navigation und Wiederaufnahme der App keine veralteten Pfade oder Auswahlen verwenden.
+- [ ] Querformat-Shell prüfen: keine globale Kopf-/Fußnavigation und keine Android-Systemleisten im Commander; nach Verlassen korrekte Wiederherstellung.
+- [ ] Lesbarkeit und Touch-Ziele auf dem S22 Ultra im Querformat beurteilen.
+- [ ] Danach genau einen integrierten Live-Test mit allen Kernfunktionen durchführen.
+- [ ] Gefundene Fehler gesammelt beheben und erst dann Commander als abgeschlossen markieren.
+
+## Regeln für die weitere Arbeit
+
+- Ausschließlich Branch `development`; `main` bleibt unangetastet, solange nicht ausdrücklich „Please Main überschreiben“ gesagt wird.
+- Vor jeder Dateiänderung den aktuellen Inhalt und Blob-SHA aus GitHub abrufen und genau diesen SHA beim Update verwenden.
+- Code und Dokumentation in sinnvollen Paketen committen.
+- GitHub Actions/Builds nicht manuell starten. Der Nutzer führt Geräte-Builds und Live-Tests selbst aus.
+- Keine grünen Builds oder bestandenen Tests behaupten, solange sie nicht tatsächlich geprüft wurden.
+- Keine Root- oder Sicherheitsgrenzen umgehen. Android-Zugriffsbeschränkungen ehrlich anzeigen.
+- VaultGate, Tresorinhalt/-sicherheit, Paket-ID und Lizenzierung bleiben unangetastet.
+
+## Nach Abschluss
+
+- [ ] Commander offiziell schließen.
+- [ ] Danach ACDSee-Galerie und Bildbetrachter als nächstes großes Arbeitspaket beginnen.
+- [ ] Storage Analysis erst nach Commander und ACDSee umsetzen.
