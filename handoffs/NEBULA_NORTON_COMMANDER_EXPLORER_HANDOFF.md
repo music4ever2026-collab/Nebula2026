@@ -31,14 +31,10 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - [x] Quelle ist immer das Fenster, in dem zuletzt eine Datei/Ordner markiert oder geöffnet wurde; das gegenüberliegende Fenster ist automatisch das Ziel. Es gibt keine manuelle Quelle/Ziel-Auswahl.
 - [x] Markieren/Öffnen im linken oder rechten Fenster aktiviert dieses Fenster unmittelbar und setzt die Auswahl für die zugehörigen Dateiaktionen.
 - [x] F5/F6 arbeiten von der aktiven Markierung zum gegenüberliegenden Fenster.
-- [ ] Funktionsleiste im unteren Bereich mit klassischen Aktionen/Funktionstasten:
-  - F3 Anzeigen/Info
-  - F4 Bearbeiten/Umbenennen (kontextabhängig)
-  - F5 Kopieren (aktives Fenster → Gegenfenster)
-  - F6 Verschieben (aktives Fenster → Gegenfenster)
-  - F7 Neuer Ordner
-  - F8 Löschen (mit Bestätigung)
-  - Archiv/Mehr über Zusatzaktion.
+- [x] Touch-Funktionsleiste standardmäßig ausblenden; sie erscheint erst, sobald mindestens ein Eintrag markiert ist.
+- [x] Kurze Beschriftungen ohne F-Tastennummern: „Info“, „Name“, „Kop.“, „Vers.“, „Neu“, „Lösch.“.
+- [x] Bedienung ist auf Touch-Geräte wie das Samsung S22 Ultra ausgelegt; keine Hardware-F-Tasten voraussetzen.
+- [ ] Archiv-Aktion und weitere kontextabhängige Aktionen bei Bedarf ergänzen.
 - [ ] Statuszeile zeigt Auswahl, Anzahl/Größe und Operationsstatus.
 - [ ] Kopieren/Verschieben mehrerer ausgewählter Einträge unterstützen; bestehende Fehlerbehandlung und Refresh beider Fenster erhalten.
 
@@ -138,3 +134,12 @@ Der vorhandene NEBULA Explorer erhält im Querformat einen dedizierten Zwei-Fens
 - 21.12.2026: Commander-Listenansicht um farbige Dateityp-Icons ergänzt. Die Zuordnung erfolgt lokal anhand MIME-Typ und Dateiendung; Bilddateien zeigen weiterhin ihre Vorschau. Rasteransicht und Hochformat bleiben unverändert. Geräteprüfung der Symbolgrößen und Farben ist noch offen.
 
 - 21.12.2026: CI-Reparatur der Dateityp-Icons: nicht verfügbares `ImageFileIcon` entfernt und auf unterstütztes `InsertDriveFile`-Fallback umgestellt; Bild-Miniaturvorschau bleibt bestehen. Ursache war ein Kotlin-Compilefehler in ShareDebug und PersonalDebug.
+
+
+### Touch-Funktionsleiste – Nutzerentscheidung (21.12.2026)
+- [x] Nutzerwunsch dokumentiert: Aktionsleiste im Commander-Landscape standardmäßig im Hintergrund/ausgeblendet.
+- [x] Leiste wird erst eingeblendet, wenn mindestens ein Eintrag markiert ist.
+- [x] F3–F8-Beschriftungen entfernt; stattdessen kurze Touch-Texte: Info, Name, Kop., Vers., Neu, Lösch.
+- [x] Keine Hardware-F-Tasten voraussetzen; Bedienung für Smartphone-Touch optimieren.
+- [ ] Sichtbarkeit, Platzbedarf und Bedienbarkeit mit einer und mehreren Markierungen auf dem S22 Ultra prüfen.
+- 21.12.2026: Umsetzung auf development: Commander-Aktionsleiste wird nur bei aktiver Auswahl gerendert; Aktionen bleiben an die bestehende Auswahl-/Quelle-Ziel-Logik gebunden.
