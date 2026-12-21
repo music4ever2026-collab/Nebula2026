@@ -539,3 +539,26 @@ Hinweis: Diese Etappe erledigt nur den manuellen Dateiimport in NEBULAs internen
 - [ ] Nutzergerätetest nach dem finalen grünen Run.
 
 **Hinweis zum CI:** Auf ausdrücklichen Wunsch des Nutzers werden während dieser zusammenhängenden Implementierungsphase keine Builds oder Actions manuell gestartet. Der abschließende automatische Run soll erst nach Abschluss aller Punkte bewertet werden.
+
+
+## Umsetzungsetappe 3 – MobileRead-Cover und globale Reader-Kopfzeile (21.12.2026)
+
+### Erledigt
+- [x] MobileRead-Originalcover wird beim EPUB-Download aus dem Feld „Attached Thumbnails“ geladen und als NEBULA-eigene Datei unter filesDir/ebook_covers gespeichert.
+- [x] Covermodell um catalogCoverPath erweitert; Regalpriorität: manuelles Cover, MobileRead-Cover, EPUB-internes Cover, NEBULA-Fallback.
+- [x] Beim Löschen eines Buchs werden alle zugehörigen NEBULA-Coverkopien (manuell, MobileRead und EPUB) nur innerhalb des internen Coverordners entfernt.
+- [x] Globale Kopfzeilenaktionen über die vorhandene NebulaHeaderActionRegistry integriert: „Kostenlose Bibliothek“ im Regal rechts im globalen Header; „‹ Regal“ im Katalog rechts im globalen Header.
+- [x] Lokale Katalog-Rückzeile entfernt; doppelte Bibliotheksüberschrift bleibt entfernt.
+- [x] Separate Bücherverwaltung im Reader ergänzt; Cover wählen, automatisches Cover wiederherstellen und Buch löschen sind auch dort erreichbar.
+- [x] Manuelle Bildauswahl prüft MIME-Typ, Dateigröße und tatsächliche Bilddekodierbarkeit vor dem Speichern.
+- [x] Automatische EPUB-Coverpfade werden separat von manuellen und MobileRead-Covern gehalten, sodass ein benutzerdefiniertes Cover zurückgesetzt werden kann.
+
+### Vor finalem CI-Lauf noch zu prüfen
+- [ ] Statische Quelltextprüfung: alle Kotlin-Imports, Callback-Signaturen, Compose-Overloads, Escape-/Pfadbehandlung und Android-Min-SDK-Kompatibilität.
+- [ ] Import-/Migrationsfehlerfälle: fehlende SAF-Quelle, volles Gerät, defekte EPUB-/PDF-Datei, unlesbares Bild, abgebrochene Kopie und Metadatenpersistenz.
+- [ ] Duplikat- und Aufräumverhalten prüfen, insbesondere wenn ein erneut importiertes Buch einen vorhandenen Titel ersetzt.
+- [ ] Sicherstellen, dass ein fehlendes Cover/fehlender Anhang den EPUB-Download nicht verhindert und das EPUB-interne Cover weiter als Fallback dient.
+- [ ] Abschließenden automatischen GitHub-Actions-Lauf nach Abschluss der Quelltextprüfung beobachten; kein manueller Build-/Workflow-Start.
+- [ ] Nutzergerätetest nach dem finalen CI-Ergebnis.
+
+**Arbeitsregel bestätigt:** Zwischen-Commits dürfen automatische Runs abbrechen lassen. Der finale Run wird erst nach Abschluss und Quelltextprüfung der zusammenhängenden Reader-Änderungen bewertet.
