@@ -307,11 +307,6 @@ fun NebulaExplorerScreen() {
                     Icon(Icons.Default.Storage, contentDescription = stringResource(R.string.explorer_storage), tint = ExplorerBlue)
                 }
             },
-            NebulaHeaderAction("explorer-iadb") {
-                IconButton(onClick = { openAdbRoots() }, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.Default.Folder, contentDescription = "iADB – $iadbStatus", tint = ExplorerBlue)
-                }
-            },
             NebulaHeaderAction("explorer-grid-toggle") {
                 IconButton(onClick = { gridView = !gridView }, modifier = Modifier.size(36.dp)) {
                     Text(if (gridView) "☷" else "▦", color = ExplorerBlue, fontSize = 23.sp)
@@ -440,6 +435,7 @@ fun NebulaExplorerScreen() {
                     title = stringResource(R.string.explorer_window_one), pane = left, items = leftItems, loading = leftLoading,
                     active = activePane == 0, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                     readError = leftReadError,
+                    onIadbFallback = { activePane = 0; openAdbRoots() },
                     onActivate = { activePane = 0; selectedIds = emptySet() },
                     onOpen = { entry -> activePane = 0; selectedIds = emptySet(); if (entry.id == ExplorerParentEntryId) {
                         val next = parentExplorerFolder(left)
@@ -462,6 +458,7 @@ fun NebulaExplorerScreen() {
                     title = stringResource(R.string.explorer_window_two), pane = right, items = rightItems, loading = rightLoading,
                     active = activePane == 1, selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                     readError = rightReadError,
+                    onIadbFallback = { activePane = 1; openAdbRoots() },
                     onActivate = { activePane = 1; selectedIds = emptySet() },
                     onOpen = { entry -> activePane = 1; selectedIds = emptySet(); if (entry.id == ExplorerParentEntryId) {
                         val next = parentExplorerFolder(right)
@@ -487,6 +484,7 @@ fun NebulaExplorerScreen() {
                 pane = active, items = activeItems, loading = activeLoading, active = true,
                 selected = selectedIds, query = query, sortMode = sortMode, descending = descending, foldersFirst = foldersFirst, gridView = gridView,
                 readError = if (activePane == 0) leftReadError else rightReadError,
+                onIadbFallback = { openAdbRoots() },
                 onActivate = {}, onOpen = { entry -> if (entry.isDirectory) {
                     val next = openExplorerFolder(active, entry)
                     setPane(activePane, next); refreshPane(activePane, next)
@@ -876,6 +874,7 @@ private fun ExplorerPane(
     onRefresh: () -> Unit,
     onPickRoot: () -> Unit,
     readError: String? = null,
+    onIadbFallback: () -> Unit = {},
     showParentEntry: Boolean = false
 ) {
     val parentEntry = ExplorerEntry(
@@ -949,6 +948,7 @@ private fun ExplorerPane(
                     Spacer(Modifier.height(10.dp))
                     TextButton(onClick = onRefresh) { Text("Erneut versuchen", color = ExplorerBlue) }
                     TextButton(onClick = onPickRoot) { Text("Anderen Speicher wählen", color = ExplorerMuted) }
+                    TextButton(onClick = onIadbFallback) { Text("iADB als letzte Alternative", color = ExplorerMuted) }
                 }
             }
             !pane.ready -> Box(Modifier.fillMaxSize().clickable(onClick = onPickRoot), contentAlignment = Alignment.Center) {
