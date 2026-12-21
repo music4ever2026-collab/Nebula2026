@@ -1190,7 +1190,9 @@ private fun listExplorerChildren(context: Context, pane: ExplorerPaneState): Lis
         DocumentsContract.Document.COLUMN_LAST_MODIFIED
     )
     val result = mutableListOf<ExplorerEntry>()
-    context.contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
+    val cursor = context.contentResolver.query(childrenUri, projection, null, null, null)
+        ?: error("Der Speicheranbieter hat keine Ordnerliste zurückgegeben: ${pane.documentId}")
+    cursor.use {
         val idIndex = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
         val nameIndex = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
         val mimeIndex = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
