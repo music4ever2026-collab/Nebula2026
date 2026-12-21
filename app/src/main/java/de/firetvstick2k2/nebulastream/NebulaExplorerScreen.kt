@@ -448,17 +448,27 @@ fun NebulaExplorerScreen() {
                         nameValue = activeItems.firstOrNull { it.id in selectedIds }?.name.orEmpty(); dialog = "rename"
                     }
                     ExplorerAction("Kop.", Icons.Default.ContentCopy, enabled = destination.ready && !busy) {
+                        val entriesToCopy = activeItems.filter { it.id in selectedIds }
+                        val sourcePane = active
+                        val targetPane = destination
                         runOperation("Kopieren") {
-                            activeItems.filter { it.id in selectedIds }.forEach {
-                                copyExplorerEntryBetween(context, active, it, destination)
+                            entriesToCopy.forEach { entry ->
+                                copyExplorerEntryBetween(context, sourcePane, entry, targetPane)
                             }
                         }
                     }
                     ExplorerAction("Vers.", Icons.Default.DriveFileMove, enabled = destination.ready && !busy) {
+                        val entriesToMove = activeItems.filter { it.id in selectedIds }
+                        val sourcePane = active
+                        val targetPane = destination
                         runOperation("Verschieben") {
-                            activeItems.filter { it.id in selectedIds }.forEach {
-                                copyExplorerEntryBetween(context, active, it, destination)
-                                deleteExplorerEntryFromPane(context, active, it)
+                            // Erst alle Ziele vollständig anlegen; Quellen erst danach entfernen.
+                            // Schlägt ein Kopiervorgang fehl, bleiben sämtliche Quelldateien erhalten.
+                            entriesToMove.forEach { entry ->
+                                copyExplorerEntryBetween(context, sourcePane, entry, targetPane)
+                            }
+                            entriesToMove.forEach { entry ->
+                                deleteExplorerEntryFromPane(context, sourcePane, entry)
                             }
                         }
                     }
