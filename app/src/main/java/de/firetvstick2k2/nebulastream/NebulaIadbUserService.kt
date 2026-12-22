@@ -85,18 +85,33 @@ class NebulaIadbUserService() : IUserService.Stub() {
         val from = File(source).canonicalFile
         val to = File(target).canonicalFile
         if (to.exists() || from == to || (from.isDirectory && to.toPath().startsWith(from.toPath()))) return false
-        return try {
+        try {
             copyRecursively(from, to)
             true
         } catch (failure: Throwable) {
             // Das Ziel war vor Beginn garantiert nicht vorhanden und gehört
-            // damit vollständig zu dieser Kopiertransaktion.
-            if (to.exists()) {
+            // damit vollständig zu dieser Kopiertransaktion. Der konkrete
+            // Rollback-Fehler muss über Binder bis zur Explorer-Oberfläche
+            // gelangen und darf nicht in einem bloßen false verschwinden.
+            val rollbackFailure = if (to.exists()) {
                 runCatching {
-                    if (!deleteRecursively(to)) throw IOException("Teilweise iADB-Zielkopie konnte nicht entfernt werden: $to")
-                }.exceptionOrNull()?.let(failure::addSuppressed)
+                    if (!deleteRecursively(to)) {
+                        throw IOException("Teilweise iADB-Zielkopie konnte nicht vollständig entfernt werden: $to")
+                    }
+                }.exceptionOrNull()
+            } else null
+            rollbackFailure?.let(failure::addSuppressed)
+            val detail = buildString {
+                append("iADB-Kopie fehlgeschlagen: ")
+                append(failure.message ?: failure.javaClass.simpleName)
+                if (rollbackFailure != null) {
+                    append("; zusätzlich ist die Rücknahme fehlgeschlagen: ")
+                    append(rollbackFailure.message ?: rollbackFailure.javaClass.simpleName)
+                } else {
+                    append("; das neu angelegte Teilziel wurde zurückgenommen.")
+                }
             }
-            false
+            throw IllegalStateException(detail, failure)
         }
     }
 
