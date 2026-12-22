@@ -270,3 +270,37 @@ Ergänzende statische Prüfung:
 - [x] SAF-Dateien verwenden die beim `createDocument` erhaltene URI bzw. Dokument-ID; SAF-Ordner verwenden die bei Anlage zurückgegebene Dokument-ID.
 - [x] Rollback der bereits erfolgreich kopierten Batch-Einträge läuft weiterhin in umgekehrter Reihenfolge.
 - [ ] Provider-Fehler und tatsächliches Löschen auf Geräten bleiben Live-Test-Punkte; statische Prüfung ersetzt keinen SAF-/iADB-Gerätetest.
+
+
+## Paket B – iADB-Fehlervertrag und RAR-Vorabprüfung (22.12.2026)
+
+Code-Commits:
+- `50801e85e718da67a002af6c62172ce6d3d4753d` – iADB-Service gibt Fehler bei rekursiver Kopie einschließlich Rollback-Fehler als aussagekräftige Runtime-Exception über Binder zurück.
+- `e1ac7e29055bf4c7ba1fbe02f2606859f3595968` – RAR-Header-Vorabprüfung vor dem Dateisystem-Extract ergänzt; absolute/relative Ausbruchspfade und Redirect-/Link-Einträge werden abgewiesen.
+- `ea5614e950d4abbde72e08cdff4f565640f091f3` – iADB-Kopiervalidierung meldet fehlende Quelle/Ziel, nicht vorhandene Quelle, bestehendes Ziel und Selbst-/Unterordnerkopien konkret.
+
+### iADB
+- [x] Vor der Kopie werden Quelle und Ziel validiert; vorhandene Ziele werden nicht überschrieben.
+- [x] Bei einem Fehler während rekursiver Kopie wird ausschließlich das neu angelegte Zielobjekt zurückgenommen.
+- [x] Ein Fehler beim Rücknehmen des Teilziels wird zusätzlich zur ursprünglichen Kopieursache in einer nutzerlesbaren Meldung genannt.
+- [x] Die Service-Schnittstelle aus der iADB-Bibliothek bleibt unverändert. Statt einer nichtssagenden Boolean-Antwort wird bei einem echten Kopierfehler eine `IllegalStateException` mit Detailmeldung über den Binder-Aufruf weitergegeben.
+- [x] Der Explorer verwendet bereits `runOperation(...)`, das die Exception-Nachricht in die Statusmeldung übernimmt. Der Fehler wird damit in der vorhandenen Oberfläche angezeigt.
+- [ ] Verhalten der konkreten iADB-Bibliotheks-/Binder-Version auf einem Android-Gerät prüfen; Remote-Runtime-Exception und Rollback-Fehleranzeige sind statisch nachvollzogen, aber nicht live getestet.
+
+### RAR
+- [x] Vor dem ersten Dateisystem-Extract werden die Archiv-Header mit `Archive(File[, password])` gelesen.
+- [x] Leere, absolute, laufwerksbasierte und mit `.`/`..` ausbrechende Pfade werden vor dem Extract abgewiesen.
+- [x] Die kanonische Zielpfadprüfung stellt sicher, dass jeder Eintrag innerhalb des temporären Entpackordners liegt.
+- [x] RAR5-Redirect-/Link-Einträge werden bewusst abgewiesen und nicht an den Dateisystem-Extractor übergeben. Diese Funktion ist für den Explorer nicht erforderlich.
+- [x] Die bestehende zusätzliche Prüfung nach dem Extract (kanonische Pfadgrenze und keine symbolischen Links beim Import) bleibt als Defense-in-Depth bestehen.
+- [x] Junrar ist auf Version 8.1.2 gepinnt. Die Release-Notizen nennen Korrekturen für RAR5-Link-Pfadbehandlung; siehe https://github.com/junrar/junrar/blob/master/CHANGELOG.md und Sicherheitsmeldung https://github.com/junrar/junrar/security/advisories/GHSA-ccq9-hw6f-p9cm.
+- [ ] RAR-Header-API und das Verhalten mit realen/verschlüsselten Archiven auf Geräte-/Testdaten verifizieren; keine Build- oder Laufzeitbestätigung behaupten.
+- [ ] Tests mit absichtlich manipulierten Traversal-Pfaden und Redirect-Headern durchführen; der Nutzer führt Builds und Geräteprüfungen aus.
+
+### Verifikation und Grenzen
+- [x] Änderungen erfolgen ausschließlich auf `development`; `main` wurde nicht verändert.
+- [x] Vor jedem Update wurde die aktuelle Datei aus `development` geholt und deren aktueller Blob-SHA für das Update verwendet.
+- [x] Commander-Fehlermeldungen laufen über den bestehenden `runOperation`-Statuspfad.
+- [ ] Android-Build, Unit-Tests, GitHub Actions und Geräteprüfungen bleiben offen. Es wurde nichts manuell gestartet.
+- [ ] Nach Abschluss der statischen Codeprüfung folgt später ein integrierter Gerätetest; gemäß Projekt-Roadmap erst nach Abschluss von Commander und ACDSee.
+
