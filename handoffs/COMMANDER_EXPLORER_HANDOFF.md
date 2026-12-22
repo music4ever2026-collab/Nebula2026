@@ -72,6 +72,7 @@ Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt
 
 - [x] Android Build Run [#1422](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50908770381) vom Nutzer gemeldet und von uns geprüft: Job `Build and test` erfolgreich; Unit Tests, signierter Release-APK-Build und Release-Veröffentlichung erfolgreich.
 - [ ] Die nachfolgenden Änderungen zur Namens-/Pfadvalidierung benötigen noch einen eigenen vollständigen CI-Lauf.
+- Android Build Run [#1426](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50931208117) für den Code-Commit #40109bb wurde als `cancelled` beendet, bevor Job-Schritte ausgeführt wurden; kein Testergebnis für diese Änderung.
 - Frühere abgebrochene Runs #1419 und #1421 sind historisch dokumentiert; sie werden durch den späteren erfolgreichen Run #1422 überholt.
 
 ## Noch offen – Commander vor dem Live-Test
