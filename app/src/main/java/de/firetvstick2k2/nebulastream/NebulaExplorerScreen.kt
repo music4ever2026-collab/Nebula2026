@@ -1635,10 +1635,10 @@ private fun copyExplorerEntriesTransactionally(
     val createdTargets = mutableListOf<ExplorerEntry>()
     try {
         entries.forEach { sourceEntry ->
-            copyExplorerEntryBetween(context, sourcePane, sourceEntry, targetPane)
-            val created = listExplorerChildren(context, targetPane).firstOrNull { it.name == sourceEntry.name }
-                ?: error("Ziel wurde kopiert, konnte für die Transaktionssicherung aber nicht erneut gefunden werden: ${sourceEntry.name}")
-            createdTargets += created
+            // Das Backend liefert den konkreten, in diesem Vorgang neu angelegten
+            // Eintrag direkt zurück. Kein nachträgliches Auflisten nötig: SAF-/iADB-
+            // Provider dürfen nach einer erfolgreichen Kopie nicht erneut lesbar sein.
+            createdTargets += copyExplorerEntryBetween(context, sourcePane, sourceEntry, targetPane)
         }
     } catch (failure: Throwable) {
         createdTargets.asReversed().forEach { targetEntry ->
@@ -1654,7 +1654,7 @@ private fun copyExplorerEntryBetween(
     sourcePane: ExplorerPaneState,
     entry: ExplorerEntry,
     targetPane: ExplorerPaneState
-) {
+): ExplorerEntry {
     if (entry.isDirectory) {
         val targetWouldBeInsideSource = when {
             sourcePane.filePath.isNotBlank() && targetPane.filePath.isNotBlank() ->
@@ -1692,13 +1692,14 @@ private fun copyExplorerEntryBetween(
             }
             throw failure
         }
-        return
+        return explorerCreatedEntry(targetPane, target, entry.name, entry.mimeType, entry.isDirectory)
     }
     if (sameBackendAdb) {
-        check(NebulaIadbBridge.copy(entry.id, File(targetPane.adbPath, entry.name).absolutePath)) {
+        val target = File(targetPane.adbPath, entry.name).absoluteFile
+        check(NebulaIadbBridge.copy(entry.id, target.absolutePath)) {
             "Kopieren fehlgeschlagen: ${entry.name}"
         }
-        return
+        return explorerCreatedEntry(targetPane, target, entry.name, entry.mimeType, entry.isDirectory)
     }
     if (entry.isDirectory) {
         val targetChild = createExplorerChildFolder(context, targetPane, entry.name)
@@ -1709,21 +1710,21 @@ private fun copyExplorerEntryBetween(
             }
         } catch (failure: Throwable) {
             // Der neu angelegte Zielordner ist ein klar abgegrenzter Transaktionsbereich.
-            runCatching { deleteExplorerEntryFromPane(context, targetChild, ExplorerEntry(
-                id = targetChild.documentId,
-                name = entry.name,
-                isDirectory = true,
-                size = 0L,
-                modified = 0L,
-                mimeType = DocumentsContract.Document.MIME_TYPE_DIR,
-                uri = if (targetChild.tree.isNotBlank()) {
-                    DocumentsContract.buildDocumentUriUsingTree(targetChild.treeUri!!, targetChild.documentId)
-                } else Uri.EMPTY
+            runCatching { deleteExplorerEntryFromPane(context, targetChild, explorerCreatedEntry(
+                targetChild, File(targetChild.filePath), entry.name,
+                DocumentsContract.Document.MIME_TYPE_DIR, true
             )) }.exceptionOrNull()?.let(failure::addSuppressed)
             throw failure
         }
+        return explorerCreatedEntry(
+            targetChild,
+            File(targetChild.filePath),
+            entry.name,
+            DocumentsContract.Document.MIME_TYPE_DIR,
+            true
+        )
     } else {
-        copyExplorerFileBetween(context, sourcePane, entry, targetPane)
+        return copyExplorerFileBetween(context, sourcePane, entry, targetPane)
     }
 }
 
@@ -1732,7 +1733,7 @@ private fun copyExplorerFileBetween(
     sourcePane: ExplorerPaneState,
     entry: ExplorerEntry,
     targetPane: ExplorerPaneState
-) {
+): ExplorerEntry {
     var createdSafUri: Uri? = null
     var createdAdbPath: String? = null
     var createdFile: File? = null
@@ -1768,6 +1769,20 @@ private fun copyExplorerFileBetween(
         output.use { destination ->
             openExplorerSourceInput(context, sourcePane, entry).use { source -> source.copyTo(destination) }
         }
+        return when {
+            createdFile != null -> explorerCreatedEntry(targetPane, createdFile!!, entry.name, entry.mimeType, false)
+            createdAdbPath != null -> explorerCreatedEntry(targetPane, File(createdAdbPath!!), entry.name, entry.mimeType, false)
+            createdSafUri != null -> ExplorerEntry(
+                id = DocumentsContract.getDocumentId(createdSafUri!!),
+                name = entry.name,
+                uri = createdSafUri!!,
+                isDirectory = false,
+                mimeType = entry.mimeType,
+                size = 0L,
+                modified = 0L
+            )
+            else -> error("Zielobjekt wurde nicht registriert: ${entry.name}")
+        }
     } catch (failure: Throwable) {
         // Nur das in diesem Aufruf neu angelegte Ziel entfernen; vorhandene Dateien bleiben unberührt.
         val rollback = runCatching {
@@ -1786,6 +1801,32 @@ private fun copyExplorerFileBetween(
         if (rollback != null) failure.addSuppressed(rollback)
         throw failure
     }
+}
+
+private fun explorerCreatedEntry(
+    pane: ExplorerPaneState,
+    target: File,
+    name: String,
+    mimeType: String,
+    isDirectory: Boolean
+): ExplorerEntry {
+    val uri = if (pane.tree.isNotBlank()) {
+        DocumentsContract.buildDocumentUriUsingTree(pane.treeUri!!, pane.documentId)
+    } else Uri.EMPTY
+    val id = when {
+        pane.filePath.isNotBlank() -> target.absolutePath
+        pane.adbPath.isNotBlank() -> target.absolutePath
+        else -> pane.documentId
+    }
+    return ExplorerEntry(
+        id = id,
+        name = name,
+        uri = uri,
+        isDirectory = isDirectory,
+        mimeType = mimeType,
+        size = if (isDirectory) 0L else target.takeIf { pane.filePath.isNotBlank() }?.length() ?: 0L,
+        modified = target.takeIf { pane.filePath.isNotBlank() }?.lastModified() ?: 0L
+    )
 }
 
 private fun openExplorerSourceInput(context: Context, pane: ExplorerPaneState, entry: ExplorerEntry): java.io.InputStream {
