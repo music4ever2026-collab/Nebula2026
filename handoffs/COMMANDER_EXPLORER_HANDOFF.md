@@ -24,6 +24,9 @@ Den vorhandenen Nebula Explorer als vollständigen Commander mit zwei Dateifenst
 - [x] Statusmeldungen und Aktualisierung der beteiligten Fenster nach Dateioperationen.
 - [x] Fehlerrückmeldung für bekannte geschützte Android-Verzeichnisse ergänzt: Schloss-Symbol und Hinweis **SYSTEMGESCHÜTZT** für Android/data, Android/obb und Android/sandbox, wenn ein Zugriffsfehler erkannt wurde.
 - [x] Schutz gegen rekursives Kopieren/Verschieben eines Ordners in sich selbst oder in einen eigenen Unterordner ergänzt (direkter Dateipfad, iADB-Pfad und erkennbare SAF-Dokumentpfade).
+- [x] Namen für neue Ordner, Umbenennen und Archiv-Ausgaben werden auf einzelne sichere Dateinamen begrenzt; Pfadtrenner, Punktpfade und Nullzeichen werden abgewiesen.
+- [x] Neue Ordner werden mit exklusiver Anlage erstellt (kein stiller Erfolg, wenn der Ordner bereits existiert).
+- [x] Vorhandene gleichnamige Einträge werden vor Anlage/Umbenennung bzw. Archiv-Erstellung erkannt; direkte Datei-/iADB-Umbenennungen prüfen zusätzlich das Ziel.
 - [x] Geschützte Verzeichnisse werden nicht pauschal anhand ihres Namens als gesperrt dargestellt: Ohne konkreten Lesefehler erscheint weiterhin der normale Ordnerzustand; leere Ordner bleiben leer.
 
 ## Änderung vom 21.12.2026
@@ -49,6 +52,28 @@ Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt
 - [x] Unsichere Operation wird mit verständlicher Fehlermeldung abgebrochen, bevor Dateien angelegt oder Quellen gelöscht werden.
 - [ ] Im integrierten Live-Test mit zwei Fenstern gezielt testen: Ordner in sich selbst, in Unterordner und in ein unabhängiges Ziel kopieren/verschieben.
 
+## Änderung vom 22.12.2026 – sichere Namen und Pfadvalidierung
+
+Code-Commits:
+- `09d1129412020abd9ae4d2d9f0bbc8bb4122e43c` – erste Absicherung der Namen bei Ordneranlage und Umbenennen.
+- `a9a05c594520e95db099507f9482b7579be8ef98` – Escape-Korrektur in der Zeichenprüfung.
+- `40109bb7c0963c25b737816fa1cb466e6fa97a14` – Archiv-Ausgaben ebenfalls abgesichert.
+
+Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt`
+
+- [x] Gemeinsame Validierung für einzelne Namen: keine leeren Namen, `.`, `..`, Slash, Backslash oder Nullzeichen.
+- [x] Verhindert, dass eine Eingabe wie ein relativer Pfad aus dem aktiven Ordner herausführt.
+- [x] Ordneranlage verwendet `mkdir()` statt `mkdirs()`, damit kein unbeabsichtigter Unterordnerpfad angelegt und ein bereits existierender Ordner nicht als Erfolg gemeldet wird.
+- [x] Namenskonflikte werden vor der Anlage bzw. Umbenennung erkannt; bei direkten Datei-/iADB-Pfaden wird das Umbenennungsziel zusätzlich geprüft.
+- [x] Archiv-Ausgaben verwenden dieselbe sichere Namensprüfung und prüfen auf vorhandene Einträge.
+- [ ] Im Live-Test ungültige Namen (`../...`, verschachtelte Pfade, Backslash, leerer Name) sowie Namenskonflikte auf direktem Speicher, SAF und iADB prüfen.
+
+## CI-Verifikation
+
+- [x] Android Build Run [#1422](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50908770381) vom Nutzer gemeldet und von uns geprüft: Job `Build and test` erfolgreich; Unit Tests, signierter Release-APK-Build und Release-Veröffentlichung erfolgreich.
+- [ ] Die nachfolgenden Änderungen zur Namens-/Pfadvalidierung benötigen noch einen eigenen vollständigen CI-Lauf.
+- Frühere abgebrochene Runs #1419 und #1421 sind historisch dokumentiert; sie werden durch den späteren erfolgreichen Run #1422 überholt.
+
 ## Noch offen – Commander vor dem Live-Test
 
 - [ ] Gesamten Commander-Code nochmals auf Fehler in Navigation, Dateiauswahl, Sortierung, Kopieren, Verschieben, Löschen, Umbenennen, Ordneranlage und Archivfunktionen prüfen.
@@ -59,13 +84,6 @@ Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt
 - [ ] Lesbarkeit und Touch-Ziele auf dem S22 Ultra im Querformat beurteilen.
 - [ ] Danach genau einen integrierten Live-Test mit allen Kernfunktionen durchführen.
 - [ ] Gefundene Fehler gesammelt beheben und erst dann Commander als abgeschlossen markieren.
-
-## CI-Hinweis zu den aktuellen Änderungen
-
-- Android Build Run [#1419](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50908582110): abgebrochen während der JDK-Einrichtung; Tests und Release-Build wurden nicht ausgeführt.
-- Android Build Run [#1421](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50908711624): als `cancelled` beendet, bevor die Build-/Testschritte liefen.
-- [ ] Codeänderungen durch einen späteren vollständigen CI-Lauf verifizieren; bis dahin kein grüner Build behauptet.
-- Es wurde kein Workflow manuell gestartet.
 
 ## Regeln für die weitere Arbeit
 
