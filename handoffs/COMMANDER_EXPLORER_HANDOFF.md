@@ -69,7 +69,6 @@ Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt
 - [x] Mehrfachauswahl beim Verschieben meldet einen Fehler während der Quelllöschphase jetzt ausdrücklich als Teilabschluss mit Anzahl bereits entfernter und noch vorhandener Quelleinträge sowie Hinweis auf mögliche Zielkopien.
 - [ ] Prüfen, ob die jeweilige SAF-/iADB-Anbieterimplementierung das Löschen neu angelegter Ziele zuverlässig unterstützt; Rollback-Fehler werden als zusätzliche Fehlerursache erhalten.
 - [ ] Live-Test: Abbruch/Fehler während Kopieren und Verschieben auf direktem Speicher, SAF und iADB; prüfen, dass Originale erhalten bleiben und Teilziele soweit möglich verschwinden.
-- [ ] Live-Test: Abbruch/Fehler während Kopieren und Verschieben auf direktem Speicher, SAF und iADB; prüfen, dass Originale erhalten bleiben und Teilziele soweit möglich verschwinden.
 - Android Build Run [#1429](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50942653085) wurde abgebrochen; Run [#1430](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50942674805) ebenfalls `cancelled` vor verwertbarem Testresultat. Die Codeänderungen sind daher noch nicht CI-bestätigt.
 
 ## Ergänzung vom 22.12.2026 – Datei-Rollback und Teilabschluss beim Verschieben
