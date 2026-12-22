@@ -237,3 +237,25 @@ Code-Commits:
 
 Kein Build und keine GitHub Action manuell gestartet. Der Code ist noch nicht als gerätegetestet oder build-verifiziert markiert.
 
+
+
+### Paket B – explizite Ziel-Handles für Batch-Rollback (22.12.2026)
+
+Code-Commits:
+- `988f5c94e37ad05c189b35c6f6f4b9eaa58f858e` – Kopierfunktionen geben den konkret neu angelegten Ziel-Eintrag zurück; Batch-Rollback benötigt kein erneutes Auflisten des Zielordners mehr.
+- `e75fa8c847eb491a8316f47ebe813d3d383a8fe5` – iADB-Verzeichnis-Handle für den Rollback auf den tatsächlich angelegten iADB-Pfad korrigiert.
+
+Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt`
+
+- [x] `copyExplorerEntryBetween(...)` liefert nach erfolgreicher Kopie den neu angelegten Zieleintrag zurück.
+- [x] `copyExplorerFileBetween(...)` liefert den konkreten Ziel-Handle aus direktem Dateipfad, iADB-Pfad oder SAF-Dokument-URI.
+- [x] Direkte Datei-/Ordnerkopien verwenden den tatsächlich erzeugten Zielpfad; SAF verwendet die beim Anlegen erhaltene Dokument-ID.
+- [x] Rekursive Ordnerkopien geben den Handle des neu angelegten Zielordners zurück. Bei einem Fehler wird der Teilordner weiterhin sofort zurückgenommen.
+- [x] Batch-Rollback registriert jeden Ziel-Handle unmittelbar nach erfolgreicher Kopie und entfernt ihn bei späterem Fehler in umgekehrter Reihenfolge.
+- [x] Der bisherige zusätzliche `listExplorerChildren(...)`-Aufruf nach jeder Kopie entfällt. Ein nachträglicher Provider-Lesefehler kann daher nicht mehr verhindern, dass ein bereits erfolgreich kopiertes Ziel in der Rollback-Liste landet.
+- [ ] Statische Prüfung der geänderten Rückgabepfade und der SAF-/iADB-Handle-Erzeugung fortsetzen.
+- [ ] iADB-Service-Rollback-Fehler weiterhin strukturiert an die UI weitergeben; aktuelle Service-Schnittstelle liefert nur Boolean.
+- [ ] RAR-Link-/Spezialdatei-Verhalten anhand der gepinnten Junrar-Version weiter prüfen.
+- [ ] Geräte-Fehlertests auf direktem Speicher, SAF und iADB nach Abschluss der Commander-Codeprüfung.
+
+Kein Build und keine GitHub Action manuell gestartet. Keine Aussage über Build- oder Geräte-Teststatus.
