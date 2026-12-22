@@ -429,3 +429,6 @@ Zuerst eine **abschließende statische Gesamtdurchsicht von Commander/Explorer**
 - Kein Build, keine GitHub Action manuell gestartet und kein Gerätetest durchgeführt.
 - Keine Build-/Testfreigabe behauptet.
 - main, VaultGate, Tresorinhalt/-sicherheit, Paket-ID und Lizenzierung bleiben unverändert.
+
+- [x] Ergänzende Sichtprüfung: Der direkte Bild-/Datei-Öffnungspfad weist markierte symbolische Links jetzt ebenfalls ab; zuvor hätte die Bildvorschau die URI unabhängig vom Stream-Helper laden können.
+- [x] Symbolische Links werden in direkter Speicher- und iADB-Auflistung konsistent hinter echten Verzeichnissen sortiert.
