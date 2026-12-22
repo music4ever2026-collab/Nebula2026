@@ -166,3 +166,19 @@ Hinweis: Diese Änderungen sind committet. Es wurde kein Build und keine GitHub 
 - [ ] iADB-Kopier-/Verschiebeimplementierung vollständig prüfen; der Explorer nutzt derzeit die getrennte Kopier-/Löschphase, die Service-Methode `move(...)` darf nicht unbesehen als sicher gelten.
 
 Diese Punkte sind konkrete Review-Ergebnisse aus den aktuellen Dateien auf `development`. Für diese Prüfrunde wurde kein Code geändert und kein Build/Workflow manuell gestartet.
+
+### Abschluss der statischen Prüfrunde Paket A (22.12.2026)
+
+- [x] Navigationspfade beider Commander-Fenster geprüft: Öffnen, Zurück, Parent-Eintrag, Storage-Wechsel und Pane-Aktivierung setzen die Auswahl passend zurück und aktualisieren den jeweiligen Pane-Zustand.
+- [x] Auswahlmodell geprüft: Auswahl ist auf das aktive Fenster bezogen; beim Aktivieren des jeweils anderen Fensters wird die alte Auswahl verworfen.
+- [x] Sortierung, Ordner-voran, Abwärtsreihenfolge, Suchfilter und Listen-/Rasteransicht geprüft.
+- [x] Datei-Info-Lifecycle geprüft: Größenberechnung ist an Eintrag und Pane gebunden; beim Wechsel wird der vorherige `LaunchedEffect` abgebrochen.
+- [x] Commander-Vollbild-Lifecycle in `MainActivity.kt` geprüft: Systemleisten und Insets-Verhalten werden beim Verlassen/Disposal zurückgesetzt.
+- [x] Lifecycle-Refresh und Berechtigungsprüfung bei `ON_RESUME` geprüft.
+- [ ] **Sicherheitsprüfung RAR:** RAR wird zunächst mit `Junrar.extract(..., extractedRoot)` in den temporären Ordner entpackt; die Pfad-/Symlink-Prüfung erfolgt anschließend beim Import. Vor dem Entpacken muss geklärt bzw. abgesichert werden, dass ein manipuliertes Archiv nicht bereits während des Bibliotheks-Extracts außerhalb des temporären Zielordners schreiben kann.
+- [ ] **Paket B – Kopiertransaktionen:** Batch-Rollback für bereits erfolgreich kopierte frühere Einträge bei späterem Fehler ergänzen.
+- [ ] **Paket B – iADB:** Teilziel-Rollback in `NebulaIadbUserService.copyRecursively` ergänzen und Fehlerzustände sauber zurückmelden.
+- [ ] **Paket B – Archive:** Ausgabe-/Extraktionsziele für ZIP, 7Z und RAR über einen nachvollziehbaren Rollback-Mechanismus absichern.
+
+**Paket-A-Status:** Die statische Prüfung der Navigations-, Auswahl-, Sortier- und Lifecycle-Pfade ist abgeschlossen. Die gefundenen Transaktions- und Archiv-Sicherheitsarbeiten sind bewusst als zusammenhängendes Paket B offen. Kein Code wurde in dieser Prüfrunde geändert; kein Build und keine GitHub Action manuell gestartet.
+
