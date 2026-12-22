@@ -259,3 +259,14 @@ Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt
 - [ ] Geräte-Fehlertests auf direktem Speicher, SAF und iADB nach Abschluss der Commander-Codeprüfung.
 
 Kein Build und keine GitHub Action manuell gestartet. Keine Aussage über Build- oder Geräte-Teststatus.
+
+
+Korrektur-Commit innerhalb derselben Arbeitseinheit:
+- `0f67a75d49be5e5e4919dc5abbce6be5d518c46a` – iADB-Zielordner wird sowohl beim normalen Rückgabepfad als auch beim Fehler-Rollback über den tatsächlich gespeicherten `adbPath` adressiert; der leere `filePath`-Wert wird nicht mehr als Zielpfad verwendet.
+
+Ergänzende statische Prüfung:
+- [x] Rückgabe-Handle für direkte Datei- und Ordnerkopien geprüft.
+- [x] Rückgabe-Handle für iADB-Datei- und Ordnerkopien geprüft; iADB-Unterordner verwenden den vollständigen `adbPath`.
+- [x] SAF-Dateien verwenden die beim `createDocument` erhaltene URI bzw. Dokument-ID; SAF-Ordner verwenden die bei Anlage zurückgegebene Dokument-ID.
+- [x] Rollback der bereits erfolgreich kopierten Batch-Einträge läuft weiterhin in umgekehrter Reihenfolge.
+- [ ] Provider-Fehler und tatsächliches Löschen auf Geräten bleiben Live-Test-Punkte; statische Prüfung ersetzt keinen SAF-/iADB-Gerätetest.
