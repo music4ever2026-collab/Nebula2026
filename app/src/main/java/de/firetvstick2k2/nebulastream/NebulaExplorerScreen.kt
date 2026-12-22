@@ -1465,8 +1465,42 @@ private fun extractExplorerRar(context: Context, pane: ExplorerPaneState, archiv
         openExplorerSourceInput(context, pane, archive).use { input -> archiveFile.outputStream().use { input.copyTo(it) } }
         val extractedRoot = File(work, "extracted")
         check(extractedRoot.mkdirs()) { "Temporäres Entpackziel konnte nicht angelegt werden." }
-        // Junrar wird hier weiterhin nur in den isolierten Cache-Arbeitsordner
-        // schreiben gelassen. Die Sicherheitsprüfung vor dem Extract bleibt offen.
+        // Alle Header werden vor dem ersten Schreibzugriff geprüft. Link-/Redirect-
+        // Einträge werden bewusst nicht übernommen: Sie sind für den Explorer nicht
+        // erforderlich und könnten beim Extrahieren Dateisystem-Links erzeugen.
+        val canonicalRoot = extractedRoot.canonicalFile.toPath()
+        val rarHeaders = if (password.isNullOrEmpty()) {
+            com.github.junrar.Archive(archiveFile)
+        } else {
+            com.github.junrar.Archive(archiveFile, password)
+        }
+        rarHeaders.use { rar ->
+            rar.fileHeaders.forEach { header ->
+                val rawName = header.fileName
+                    ?: error("RAR-Archiv enthält einen Eintrag ohne Namen.")
+                val normalizedName = rawName.replace('\\\\', '/')
+                require(normalizedName.isNotBlank() && !normalizedName.startsWith('/')) {
+                    "RAR-Eintrag besitzt einen leeren oder absoluten Pfad: $rawName"
+                }
+                require(!Regex("^[A-Za-z]:").containsMatchIn(normalizedName)) {
+                    "Laufwerkspfade werden in RAR-Archiven nicht übernommen: $rawName"
+                }
+                val pathParts = normalizedName.split('/')
+                require(pathParts.none { it == ".." || it == "." || it.isEmpty() }) {
+                    "RAR-Eintrag enthält unzulässige Pfadbestandteile: $rawName"
+                }
+                val candidate = File(extractedRoot, normalizedName).canonicalFile.toPath()
+                require(candidate.startsWith(canonicalRoot) && candidate != canonicalRoot) {
+                    "RAR-Eintrag liegt außerhalb des temporären Entpackordners: $rawName"
+                }
+                require(header.redirection == null) {
+                    "RAR-Link-/Spezialeinträge werden aus Sicherheitsgründen nicht extrahiert: $rawName"
+                }
+            }
+        }
+        // Junrar 8.1.2 enthält zusätzliche Fixes für RAR5-Link-Pfadbehandlung.
+        // Die Vorabprüfung verhindert hier zusätzlich, dass Link-/Redirect-Header
+        // überhaupt an den Dateisystem-Extractor weitergereicht werden.
         if (password.isNullOrEmpty()) com.github.junrar.Junrar.extract(archiveFile, extractedRoot)
         else com.github.junrar.Junrar.extract(archiveFile, extractedRoot, password)
         withExplorerArchiveTransaction { transaction ->
