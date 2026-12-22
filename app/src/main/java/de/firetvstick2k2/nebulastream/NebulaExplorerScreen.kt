@@ -1659,11 +1659,13 @@ private fun copyExplorerFileBetween(
             targetPane.adbPath.isNotBlank() -> {
                 val target = File(targetPane.adbPath, entry.name).absolutePath
                 check(!File(target).exists()) { "Zieldatei existiert bereits: ${entry.name}" }
+                // Vor dem Öffnen merken: openFile kann eine Datei bereits anlegen,
+                // auch wenn das Öffnen anschließend fehlschlägt.
+                createdAdbPath = target
                 val descriptor = NebulaIadbBridge.openFile(
                     target,
                     ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE
                 ) ?: error("Zieldatei kann nicht angelegt werden: $target")
-                createdAdbPath = target
                 ParcelFileDescriptor.AutoCloseOutputStream(descriptor)
             }
             else -> {
