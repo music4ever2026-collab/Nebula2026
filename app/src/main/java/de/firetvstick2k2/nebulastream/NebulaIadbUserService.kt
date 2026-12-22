@@ -85,7 +85,19 @@ class NebulaIadbUserService() : IUserService.Stub() {
         val from = File(source).canonicalFile
         val to = File(target).canonicalFile
         if (to.exists() || from == to || (from.isDirectory && to.toPath().startsWith(from.toPath()))) return false
-        return runCatching { copyRecursively(from, to); true }.getOrDefault(false)
+        return try {
+            copyRecursively(from, to)
+            true
+        } catch (failure: Throwable) {
+            // Das Ziel war vor Beginn garantiert nicht vorhanden und gehört
+            // damit vollständig zu dieser Kopiertransaktion.
+            if (to.exists()) {
+                runCatching {
+                    if (!deleteRecursively(to)) throw IOException("Teilweise iADB-Zielkopie konnte nicht entfernt werden: $to")
+                }.exceptionOrNull()?.let(failure::addSuppressed)
+            }
+            false
+        }
     }
 
     override fun move(source: String?, target: String?): Boolean {
