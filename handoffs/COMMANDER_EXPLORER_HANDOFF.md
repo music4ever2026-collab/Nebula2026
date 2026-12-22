@@ -52,6 +52,21 @@ Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt
 - [x] Unsichere Operation wird mit verständlicher Fehlermeldung abgebrochen, bevor Dateien angelegt oder Quellen gelöscht werden.
 - [ ] Im integrierten Live-Test mit zwei Fenstern gezielt testen: Ordner in sich selbst, in Unterordner und in ein unabhängiges Ziel kopieren/verschieben.
 
+## Änderung vom 22.12.2026 – Teilkopien bei Verzeichnisoperationen
+
+Code-Commits:
+- `160c9cc1765d378a57d6c09694da522b73337cf1` – unvollständige direkte Datei-/Ordnerkopien werden beim Fehler nach Möglichkeit entfernt.
+- `658e99a5f27e0211bcaf41640b32be2461c0ecf3` – SAF-Rollback verwendet die Dokument-URI des neu angelegten Zielordners.
+
+Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt`
+
+- [x] Bei direkten Dateisystem-Kopien wird ein bereits teilweise angelegtes Ziel bei einem Fehler wieder entfernt.
+- [x] Bei rekursiven SAF/iADB-/gemischten Verzeichniskopien wird der neu angelegte Zielordner bei einem Fehler als Transaktionsbereich zurückgenommen.
+- [x] Verschieben bleibt zweiphasig: Zuerst werden alle ausgewählten Einträge kopiert; erst nach Abschluss aller Kopien beginnt das Löschen der Quellen.
+- [ ] Noch offen: Teilweise angelegte einzelne SAF-/iADB-Dateien innerhalb eines Verzeichnisses zuverlässig zurücknehmen; hierfür muss die jeweilige neu angelegte Dokument-/Datei-ID direkt beim Erzeugen protokolliert werden.
+- [ ] Noch offen: Mehrfachauswahl beim Verschieben mit Fehler mitten in der Quelllöschphase als Teilabschluss ausweisen; bereits gelöschte Quellen können nicht automatisch wiederhergestellt werden.
+- [ ] Live-Test: Abbruch/Fehler während Kopieren und Verschieben auf direktem Speicher, SAF und iADB; prüfen, dass Originale erhalten bleiben und Teilziele soweit möglich verschwinden.
+
 ## Änderung vom 22.12.2026 – sichere Namen und Pfadvalidierung
 
 Code-Commits:
