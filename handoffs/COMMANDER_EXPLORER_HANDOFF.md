@@ -123,7 +123,7 @@ Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt
 - [ ] Weitere systematische Prüfung der Navigations-, Auswahl-, Sortier-, Datei-, Archiv- und Lifecycle-Pfade abschließen.
 - [ ] Batch-Kopierfehler prüfen: Bereits vollständig kopierte frühere Zieleinträge können bestehen bleiben, wenn ein späterer Eintrag fehlschlägt; die Quellen bleiben in diesem Fall erhalten. Entscheidung über eine zusätzliche Rücknahme der gesamten Batch-Zielkopien folgt in Paket B.
 
-Hinweis: Diese Änderungen sind committet. Es wurde kein Build und keine GitHub Action manuell gestartet; eine CI-Bestätigung liegt für diesen Commit noch nicht vor.
+Hinweis: Diese Änderungen sind committet. Es wurde kein Build und keine GitHub Action manuell gestartet; GitHub Actions Run [#1438](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50967350741) wurde durch den Push automatisch angelegt, aber während `Set up job` abgebrochen (`cancelled`); Build- und Testschritte wurden nicht ausgeführt. Damit liegt weiterhin keine CI-Bestätigung für diesen Code-Commit vor.
 
 ## Noch offen – Commander vor dem Live-Test
 
