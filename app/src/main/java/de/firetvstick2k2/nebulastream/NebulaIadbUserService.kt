@@ -26,16 +26,22 @@ class NebulaIadbUserService() : IUserService.Stub() {
     override fun listFilesJson(path: String?): String {
         val requestedPath = path?.takeIf { it.isNotBlank() }
             ?: throw IOException("iADB-Ordnerpfad fehlt oder ist leer")
-        val folder = File(requestedPath).canonicalFile
+        val requestedFolder = File(requestedPath)
+        if (java.nio.file.Files.isSymbolicLink(requestedFolder.toPath())) {
+            throw IOException("Symbolische Links werden nicht als iADB-Ordner geöffnet: $path")
+        }
+        val folder = requestedFolder.canonicalFile
         if (!folder.isDirectory) throw IOException("Kein Ordner oder nicht erreichbar: $path")
         val children = folder.listFiles() ?: throw IOException("Zugriff verweigert oder Ordner nicht lesbar: $path")
         val result = JSONArray()
         children.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }).forEach { file ->
+            val symbolicLink = java.nio.file.Files.isSymbolicLink(file.toPath())
             result.put(JSONObject()
                 .put("path", file.absolutePath)
                 .put("name", file.name)
-                .put("directory", file.isDirectory)
-                .put("size", if (file.isFile) file.length() else 0L)
+                .put("directory", !symbolicLink && file.isDirectory)
+                .put("symbolicLink", symbolicLink)
+                .put("size", if (!symbolicLink && file.isFile) file.length() else 0L)
                 .put("modified", file.lastModified()))
         }
         return result.toString()
@@ -83,7 +89,11 @@ class NebulaIadbUserService() : IUserService.Stub() {
     override fun copy(source: String?, target: String?): Boolean {
         require(!source.isNullOrBlank()) { "iADB-Kopierquelle fehlt." }
         require(!target.isNullOrBlank()) { "iADB-Kopierziel fehlt." }
-        val from = File(source!!).canonicalFile
+        val sourceFile = File(source!!)
+        require(!java.nio.file.Files.isSymbolicLink(sourceFile.toPath())) {
+            "iADB-Symbolic-Links werden aus Sicherheitsgründen nicht kopiert."
+        }
+        val from = sourceFile.canonicalFile
         val to = File(target!!).canonicalFile
         require(from.exists()) { "iADB-Kopierquelle existiert nicht: $from" }
         require(!to.exists()) { "iADB-Kopierziel existiert bereits: $to" }
@@ -123,7 +133,9 @@ class NebulaIadbUserService() : IUserService.Stub() {
 
     override fun move(source: String?, target: String?): Boolean {
         if (source == null || target == null) return false
-        val from = File(source).canonicalFile
+        val sourceFile = File(source)
+        if (java.nio.file.Files.isSymbolicLink(sourceFile.toPath())) return false
+        val from = sourceFile.canonicalFile
         val to = File(target).canonicalFile
         if (to.exists() || from == to || (from.isDirectory && to.toPath().startsWith(from.toPath()))) return false
         if (from.renameTo(to)) return true
@@ -142,6 +154,12 @@ class NebulaIadbUserService() : IUserService.Stub() {
     override fun openFile(path: String?, mode: Int): ParcelFileDescriptor? = getFD(path, mode)
 
     private fun copyRecursively(source: File, target: File) {
+        // File.isDirectory folgt Links. Jede Ebene prüfen, bevor rekursiv
+        // gelesen wird, damit Links weder aus dem Quellbaum herausführen noch
+        // Zyklen in der Verzeichnisstruktur erzeugen können.
+        if (java.nio.file.Files.isSymbolicLink(source.toPath())) {
+            throw IOException("Symbolischer Link im iADB-Quellbaum wird nicht kopiert: $source")
+        }
         if (source.isDirectory) {
             if (!target.exists() && !target.mkdirs()) throw IOException("Ordner konnte nicht angelegt werden: $target")
             source.listFiles()?.forEach { child -> copyRecursively(child, File(target, child.name)) }
@@ -155,6 +173,8 @@ class NebulaIadbUserService() : IUserService.Stub() {
     }
 
     private fun deleteRecursively(file: File): Boolean {
+        // Einen Link selbst entfernen, niemals sein referenziertes Ziel traversieren.
+        if (java.nio.file.Files.isSymbolicLink(file.toPath())) return file.delete()
         if (file.isDirectory) {
             val children = file.listFiles() ?: return false
             if (children.any { !deleteRecursively(it) }) return false

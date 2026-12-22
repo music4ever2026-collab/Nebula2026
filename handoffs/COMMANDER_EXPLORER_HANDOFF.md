@@ -393,3 +393,39 @@ Zuerst eine **abschließende statische Gesamtdurchsicht von Commander/Explorer**
 - **Kein bestätigter Build-/Teststatus für die letzten Änderungen.**
 - **Keine Geräteverifikation** der SAF-/iADB-Provider, Binder-Exception-Übertragung oder Archiv-Fehlerfälle.
 - Die im älteren Verlauf dieser Datei aufgeführten offenen Punkte zu Batch-Rollback, expliziten Ziel-Handles, iADB-Fehlerweitergabe und RAR-Vorabprüfung sind durch die oben dokumentierten späteren Paket-B-Arbeiten teilweise erledigt. Maßgeblich für den nächsten Chat ist diese konsolidierte Übergabe; die zugehörigen Live-/Build-Prüfungen bleiben offen.
+
+
+## Paket B – Schutz vor symbolischen Links (22.12.2026)
+
+**Gemeinsamer Code-/Dokumentationscommit:** siehe Git-Historie dieses Abschnitts.
+
+### Statisch festgestelltes Risiko
+
+- File.isDirectory folgt symbolischen Links. Die bisherige direkte Explorer-Auflistung und die rekursive iADB-Kopierfunktion unterschieden Links nicht zuverlässig von normalen Verzeichnissen.
+- Ein Link auf ein Verzeichnis konnte dadurch wie ein normaler Ordner geöffnet bzw. rekursiv traversiert werden. Bei einem Link zurück in einen übergeordneten Ordner bestand zusätzlich das Risiko einer Rekursionsschleife.
+- Beim iADB-Löschen konnte eine rekursive Traversierung eines Links unbeabsichtigt dessen referenzierten Inhalt erreichen.
+
+### Umgesetzt
+
+- [x] ExplorerEntry kennzeichnet symbolische Links ausdrücklich.
+- [x] Direkte Speicherauflistung erkennt Links vor der Verzeichnis-Typbestimmung; Links werden nicht als Ordner dargestellt.
+- [x] iADB-Auflistung liefert symbolicLink separat und behandelt Links nicht als Ordner.
+- [x] Das Öffnen, Kopieren, Verschieben und Lesen/Archivieren markierter Links wird im Explorer abgewiesen.
+- [x] Direkte Speicherlöschung entfernt bei einem Link nur den Link selbst.
+- [x] iADB prüft den Quellpfad und jede Ebene der rekursiven Kopie auf symbolische Links.
+- [x] iADB-Löschung entfernt einen Link selbst, statt seinem Ziel zu folgen.
+- [x] Der iADB-Service-Move-Pfad weist einen symbolischen Quell-Link ebenfalls ab.
+
+### Verbleibende Prüfung
+
+- [ ] Statische Prüfung der neuen Link-Erkennung auf Android API 26+ und der JSON-Kompatibilität zwischen Explorer und iADB-Service.
+- [ ] Gerätetest mit einem symbolischen Link auf eine Datei, einem Link auf einen Ordner und einem Link zurück in einen übergeordneten Ordner.
+- [ ] Kopieren, Archivieren, Größenberechnung und Löschen mit solchen Einträgen auf direktem Speicher und iADB prüfen.
+- [ ] SAF-Verhalten separat prüfen; SAF-Provider liefern Dokumente und keine verlässlich erkennbaren Dateisystem-Symlink-Metadaten.
+
+### Verifikation
+
+- Statische Codeänderung und Dokumentation gemeinsam auf development.
+- Kein Build, keine GitHub Action manuell gestartet und kein Gerätetest durchgeführt.
+- Keine Build-/Testfreigabe behauptet.
+- main, VaultGate, Tresorinhalt/-sicherheit, Paket-ID und Lizenzierung bleiben unverändert.

@@ -94,7 +94,8 @@ private data class ExplorerEntry(
     val isDirectory: Boolean,
     val mimeType: String,
     val size: Long,
-    val modified: Long
+    val modified: Long,
+    val isSymbolicLink: Boolean = false
 )
 
 private data class ExplorerPaneState(
@@ -1274,10 +1275,15 @@ private fun listExplorerChildren(context: Context, pane: ExplorerPaneState): Lis
         check(folder.isDirectory) { "Kein Ordner oder nicht erreichbar: ${pane.filePath}" }
         val children = folder.listFiles() ?: error("Ordner kann nicht gelesen werden: ${pane.filePath}")
         return children.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }).map { file ->
-            val mime = if (file.isDirectory) DocumentsContract.Document.MIME_TYPE_DIR
+            // File.isDirectory folgt symbolischen Links. Links deshalb vor der
+            // Typbestimmung erkennen und im Explorer nicht als Ordner behandeln.
+            val symbolicLink = java.nio.file.Files.isSymbolicLink(file.toPath())
+            val isDirectory = !symbolicLink && file.isDirectory
+            val mime = if (isDirectory) DocumentsContract.Document.MIME_TYPE_DIR
                 else java.net.URLConnection.guessContentTypeFromName(file.name) ?: "application/octet-stream"
-            ExplorerEntry(file.absolutePath, file.name, Uri.fromFile(file), file.isDirectory, mime,
-                if (file.isFile) file.length() else 0L, file.lastModified())
+            ExplorerEntry(file.absolutePath, file.name, Uri.fromFile(file), isDirectory, mime,
+                if (!symbolicLink && file.isFile) file.length() else 0L, file.lastModified(),
+                isSymbolicLink = symbolicLink)
         }
     }
     if (pane.adbPath.isNotBlank()) {
@@ -1294,9 +1300,11 @@ private fun listExplorerChildren(context: Context, pane: ExplorerPaneState): Lis
         return (0 until array.length()).mapNotNull { index ->
             val item = array.optJSONObject(index) ?: return@mapNotNull null
             val path = item.optString("path")
-            ExplorerEntry(path, item.optString("name", File(path).name), Uri.fromFile(File(path)), item.optBoolean("directory"),
-                if (item.optBoolean("directory")) DocumentsContract.Document.MIME_TYPE_DIR else "application/octet-stream",
-                item.optLong("size"), item.optLong("modified"))
+            val symbolicLink = item.optBoolean("symbolicLink")
+            val isDirectory = item.optBoolean("directory") && !symbolicLink
+            ExplorerEntry(path, item.optString("name", File(path).name), Uri.fromFile(File(path)), isDirectory,
+                if (isDirectory) DocumentsContract.Document.MIME_TYPE_DIR else "application/octet-stream",
+                item.optLong("size"), item.optLong("modified"), isSymbolicLink = symbolicLink)
         }
     }
     val tree = pane.treeUri ?: return emptyList()
@@ -1347,12 +1355,14 @@ private fun explorerEntryTotalSize(context: Context, pane: ExplorerPaneState, en
 private fun explorerParentUri(pane: ExplorerPaneState): Uri =
     DocumentsContract.buildDocumentUriUsingTree(pane.treeUri!!, pane.documentId)
 
-private fun openExplorerFolder(pane: ExplorerPaneState, entry: ExplorerEntry): ExplorerPaneState =
-    when {
+private fun openExplorerFolder(pane: ExplorerPaneState, entry: ExplorerEntry): ExplorerPaneState {
+    require(!entry.isSymbolicLink) { "Symbolische Links werden aus Sicherheitsgründen nicht als Ordner geöffnet." }
+    return when {
         pane.filePath.isNotBlank() -> pane.copy(documentId = entry.id, filePath = entry.id, pathNames = pane.pathNames + entry.name)
         pane.adbPath.isNotBlank() -> pane.copy(documentId = entry.id, adbPath = entry.id, pathNames = pane.pathNames + entry.name)
         else -> pane.copy(documentId = entry.id, pathNames = pane.pathNames + entry.name, documentIds = pane.documentIds + entry.id)
     }
+}
 
 private fun parentExplorerFolder(pane: ExplorerPaneState): ExplorerPaneState =
     if (pane.filePath.isNotBlank()) {
@@ -1689,6 +1699,9 @@ private fun copyExplorerEntryBetween(
     entry: ExplorerEntry,
     targetPane: ExplorerPaneState
 ): ExplorerEntry {
+    require(!entry.isSymbolicLink) {
+        "Symbolische Links werden aus Sicherheitsgründen nicht kopiert oder verschoben: ${entry.name}"
+    }
     if (entry.isDirectory) {
         val targetWouldBeInsideSource = when {
             sourcePane.filePath.isNotBlank() && targetPane.filePath.isNotBlank() ->
@@ -1866,6 +1879,9 @@ private fun explorerCreatedEntry(
 }
 
 private fun openExplorerSourceInput(context: Context, pane: ExplorerPaneState, entry: ExplorerEntry): java.io.InputStream {
+    require(!entry.isSymbolicLink) {
+        "Symbolische Links werden aus Sicherheitsgründen nicht gelesen oder archiviert: ${entry.name}"
+    }
     if (pane.filePath.isNotBlank()) return File(entry.id).inputStream()
     if (pane.adbPath.isNotBlank()) {
         val descriptor = NebulaIadbBridge.openFile(entry.id, ParcelFileDescriptor.MODE_READ_ONLY)
@@ -1913,7 +1929,9 @@ private fun openExplorerTargetOutput(
 
 private fun deleteExplorerEntryFromPane(context: Context, pane: ExplorerPaneState, entry: ExplorerEntry) {
     if (pane.filePath.isNotBlank()) {
-        check(File(entry.id).deleteRecursively()) { "Löschen fehlgeschlagen: ${entry.name}" }
+        val target = File(entry.id)
+        val deleted = if (entry.isSymbolicLink) target.delete() else target.deleteRecursively()
+        check(deleted) { "Löschen fehlgeschlagen: ${entry.name}" }
     } else if (pane.adbPath.isNotBlank()) {
         check(NebulaIadbBridge.delete(entry.id)) { "Löschen fehlgeschlagen: ${entry.name}" }
     } else {
