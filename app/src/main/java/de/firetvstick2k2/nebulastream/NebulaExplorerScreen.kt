@@ -1478,7 +1478,7 @@ private fun extractExplorerRar(context: Context, pane: ExplorerPaneState, archiv
             rar.fileHeaders.forEach { header ->
                 val rawName = header.fileName
                     ?: error("RAR-Archiv enthält einen Eintrag ohne Namen.")
-                val normalizedName = rawName.replace('\\\\', '/')
+                val normalizedName = rawName.replace('\\', '/').trimEnd('/')
                 require(normalizedName.isNotBlank() && !normalizedName.startsWith('/')) {
                     "RAR-Eintrag besitzt einen leeren oder absoluten Pfad: $rawName"
                 }
