@@ -63,10 +63,31 @@ Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt
 - [x] Bei direkten Dateisystem-Kopien wird ein bereits teilweise angelegtes Ziel bei einem Fehler wieder entfernt.
 - [x] Bei rekursiven SAF/iADB-/gemischten Verzeichniskopien wird der neu angelegte Zielordner bei einem Fehler als Transaktionsbereich zurückgenommen.
 - [x] Verschieben bleibt zweiphasig: Zuerst werden alle ausgewählten Einträge kopiert; erst nach Abschluss aller Kopien beginnt das Löschen der Quellen.
-- [ ] Noch offen: Teilweise angelegte einzelne SAF-/iADB-Dateien innerhalb eines Verzeichnisses zuverlässig zurücknehmen; hierfür muss die jeweilige neu angelegte Dokument-/Datei-ID direkt beim Erzeugen protokolliert werden.
-- [ ] Noch offen: Mehrfachauswahl beim Verschieben mit Fehler mitten in der Quelllöschphase als Teilabschluss ausweisen; bereits gelöschte Quellen können nicht automatisch wiederhergestellt werden.
+- [x] Einzelne SAF-Dateien werden nach einem Schreib-/Lesefehler über die beim Anlegen erhaltene Dokument-URI wieder gelöscht.
+- [x] Einzelne iADB-Dateien werden nach einem Fehler über den zuvor festgehaltenen Zielpfad zurückgenommen; auch ein Fehler beim Öffnen nach möglicher Anlage löst den Rollback-Versuch aus.
+- [x] Direkte Dateisystem-Ziele werden nur nach erfolgreichem exklusivem Anlegen beschrieben und bei einem Fehler wieder entfernt.
+- [x] Mehrfachauswahl beim Verschieben meldet einen Fehler während der Quelllöschphase jetzt ausdrücklich als Teilabschluss mit Anzahl bereits entfernter und noch vorhandener Quelleinträge sowie Hinweis auf mögliche Zielkopien.
+- [ ] Prüfen, ob die jeweilige SAF-/iADB-Anbieterimplementierung das Löschen neu angelegter Ziele zuverlässig unterstützt; Rollback-Fehler werden als zusätzliche Fehlerursache erhalten.
+- [ ] Live-Test: Abbruch/Fehler während Kopieren und Verschieben auf direktem Speicher, SAF und iADB; prüfen, dass Originale erhalten bleiben und Teilziele soweit möglich verschwinden.
 - [ ] Live-Test: Abbruch/Fehler während Kopieren und Verschieben auf direktem Speicher, SAF und iADB; prüfen, dass Originale erhalten bleiben und Teilziele soweit möglich verschwinden.
 - Android Build Run [#1429](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50942653085) wurde abgebrochen; Run [#1430](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50942674805) ebenfalls `cancelled` vor verwertbarem Testresultat. Die Codeänderungen sind daher noch nicht CI-bestätigt.
+
+## Ergänzung vom 22.12.2026 – Datei-Rollback und Teilabschluss beim Verschieben
+
+Code-Commits:
+- `4819cdebdfdc1413e9cfd5fb6140210cb07efab0` – dateiweise Kopiertransaktion für direkte Ziele, SAF und iADB ergänzt; bei Fehler wird ausschließlich das neu angelegte Ziel zurückgenommen.
+- `cb8598c3c2afbb6df03708426f7aad39db8dc3bb` – iADB-Zielpfad bereits vor dem Öffnungsversuch protokolliert, damit auch ein Fehler nach möglicher Dateianlage einen Rollback-Versuch auslöst.
+
+Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt`
+
+- [x] Einzelne SAF-Dateien werden nach Fehlern mit `DocumentsContract.deleteDocument(...)` zurückgenommen.
+- [x] Einzelne iADB-Dateien werden nach Fehlern über den festgehaltenen Zielpfad gelöscht.
+- [x] Direkte Dateisystem-Ziele werden exklusiv angelegt und bei Fehlern entfernt.
+- [x] Beim Verschieben wird die Quelllöschphase gezählt. Ein Fehler nennt jetzt die Zahl bereits entfernter Quellen, die verbleibenden Quelleinträge und weist auf möglicherweise vorhandene Zielkopien hin.
+- [ ] Anbieterabhängiges Rollback-Verhalten und Fehlerfälle auf echtem Gerät mit direktem Speicher, SAF und iADB prüfen.
+- [ ] Nach einem fehlgeschlagenen Verschieben kontrollieren, dass die Statusmeldung und beide Fenster den tatsächlichen Zustand korrekt widerspiegeln.
+
+Hinweis: Ein Rollback wird bestmöglich versucht. Wenn ein SAF-/iADB-Anbieter selbst das Löschen verweigert oder nicht zuverlässig implementiert, kann Nebula die Teilkopie nicht garantiertermaßen entfernen; der Rollback-Fehler wird dem ursprünglichen Fehler hinzugefügt. Es wird kein Quellobjekt gelöscht, bevor alle ausgewählten Einträge vollständig kopiert wurden.
 
 ## Änderung vom 22.12.2026 – sichere Namen und Pfadvalidierung
 
