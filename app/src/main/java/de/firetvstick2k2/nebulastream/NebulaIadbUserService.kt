@@ -132,18 +132,50 @@ class NebulaIadbUserService() : IUserService.Stub() {
     }
 
     override fun move(source: String?, target: String?): Boolean {
-        if (source == null || target == null) return false
+        if (source.isNullOrBlank() || target.isNullOrBlank()) return false
         val sourceFile = File(source)
         if (java.nio.file.Files.isSymbolicLink(sourceFile.toPath())) return false
         val from = sourceFile.canonicalFile
         val to = File(target).canonicalFile
-        if (to.exists() || from == to || (from.isDirectory && to.toPath().startsWith(from.toPath()))) return false
+        if (!from.exists() || to.exists() || from == to ||
+            (from.isDirectory && to.toPath().startsWith(from.toPath()))) return false
         if (from.renameTo(to)) return true
-        return runCatching {
+
+        try {
             copyRecursively(from, to)
-            if (!deleteRecursively(from)) throw IOException("Quelle konnte nach dem Kopieren nicht gelöscht werden")
-            true
-        }.getOrDefault(false)
+        } catch (failure: Throwable) {
+            // Ein fehlgeschlagener Fallback darf kein unvollständiges Ziel hinterlassen.
+            // Die Quelle wurde in dieser Phase noch nicht angefasst.
+            val rollbackFailure = if (to.exists()) {
+                runCatching {
+                    if (!deleteRecursively(to)) {
+                        throw IOException("Teilweise iADB-Zielkopie konnte nicht vollständig entfernt werden: $to")
+                    }
+                }.exceptionOrNull()
+            } else null
+            rollbackFailure?.let(failure::addSuppressed)
+            val detail = buildString {
+                append("iADB-Verschieben fehlgeschlagen: ")
+                append(failure.message ?: failure.javaClass.simpleName)
+                if (rollbackFailure != null) {
+                    append("; zusätzlich ist die Rücknahme fehlgeschlagen: ")
+                    append(rollbackFailure.message ?: rollbackFailure.javaClass.simpleName)
+                } else {
+                    append("; das neu angelegte Teilziel wurde zurückgenommen.")
+                }
+            }
+            throw IllegalStateException(detail, failure)
+        }
+
+        // Erst nach einer vollständigen Zielkopie wird die Quelle entfernt.
+        // Bei einem Löschfehler bleibt die vollständige Zielkopie bewusst erhalten.
+        if (!deleteRecursively(from)) {
+            throw IllegalStateException(
+                "iADB-Zielkopie wurde vollständig erstellt, aber die Quelle konnte nicht vollständig entfernt werden. " +
+                    "Die Zielkopie bleibt zur Datensicherung erhalten: $to"
+            )
+        }
+        return true
     }
 
     override fun getFD(path: String?, mode: Int): ParcelFileDescriptor? {
