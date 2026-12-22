@@ -66,6 +66,7 @@ Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt
 - [ ] Noch offen: Teilweise angelegte einzelne SAF-/iADB-Dateien innerhalb eines Verzeichnisses zuverlässig zurücknehmen; hierfür muss die jeweilige neu angelegte Dokument-/Datei-ID direkt beim Erzeugen protokolliert werden.
 - [ ] Noch offen: Mehrfachauswahl beim Verschieben mit Fehler mitten in der Quelllöschphase als Teilabschluss ausweisen; bereits gelöschte Quellen können nicht automatisch wiederhergestellt werden.
 - [ ] Live-Test: Abbruch/Fehler während Kopieren und Verschieben auf direktem Speicher, SAF und iADB; prüfen, dass Originale erhalten bleiben und Teilziele soweit möglich verschwinden.
+- Android Build Run [#1429](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50942653085) wurde abgebrochen; Run [#1430](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50942674805) ebenfalls `cancelled` vor verwertbarem Testresultat. Die Codeänderungen sind daher noch nicht CI-bestätigt.
 
 ## Änderung vom 22.12.2026 – sichere Namen und Pfadvalidierung
 
