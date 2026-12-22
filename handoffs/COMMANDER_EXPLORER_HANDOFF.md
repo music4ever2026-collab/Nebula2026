@@ -434,3 +434,51 @@ Code-Commits:
 
 - [x] Ergänzende Sichtprüfung: Der direkte Bild-/Datei-Öffnungspfad weist markierte symbolische Links jetzt ebenfalls ab; zuvor hätte die Bildvorschau die URI unabhängig vom Stream-Helper laden können.
 - [x] Symbolische Links werden in direkter Speicher- und iADB-Auflistung konsistent hinter echten Verzeichnissen sortiert.
+
+
+
+## Paket B – Lifecycle-Refresh und sichere direkte Rekursion (23.12.2026)
+
+Code-Commit:
+- `56a108528102a41fc04a4f2d67f95e70971fa69e` – SAF-/iADB-Panes bei App-Wiederaufnahme aktualisieren und symbolische Links in direkten rekursiven Dateioperationen sicher behandeln.
+
+### Statisch festgestellte Befunde
+
+1. **Lifecycle / Wiederaufnahme**
+   - Der bisherige `ON_RESUME`-Pfad aktualisierte gespeicherte Ordner nur, wenn `filePath` gesetzt war.
+   - SAF-Panes und iADB-Panes verwenden stattdessen `tree/documentId` bzw. `adbPath`; nach Rückkehr in die App blieben ihre Listen daher möglicherweise veraltet.
+   - Korrektur: Beide Pane-Zustände werden anhand von `ready` aktualisiert. Nur wenn das linke Pane nicht bereit ist und direkter Speicherzugriff verfügbar wird, wird der Standardordner initialisiert.
+
+2. **Direkte rekursive Kopie / Löschung**
+   - Die vorherige Symlink-Schutzmaßnahme erkannte Links als einzelne Explorer-Einträge. Die direkte Ordnerkopie verwendete darunter jedoch weiterhin `File.copyRecursively`; dadurch war die Link-Prüfung innerhalb eines kopierten Unterbaums nicht explizit abgesichert.
+   - Korrektur: Eigene rekursive Kopierfunktion prüft jede Quellebene mit `Files.isSymbolicLink`, bevor sie den Dateityp bestimmt oder Kinder auflistet. Ein Link im Unterbaum bricht die Kopie ab; das neu angelegte Teilziel wird anschließend sicher zurückgenommen.
+   - Direkte rekursive Löschung und Archiv-Rollback von temporären Zielordnern verwenden jetzt ebenfalls eine eigene Funktion: Links werden selbst gelöscht und ihre Ziele nicht traversiert.
+
+### Erledigt
+
+- [x] SAF- und iADB-Panes werden nach `ON_RESUME` aktualisiert.
+- [x] Link-Prüfung greift auch auf jeder Ebene direkter rekursiver Ordnerkopien.
+- [x] Teilkopie-Rollback verwendet dieselbe link-sichere Löschroutine.
+- [x] Direkte Ordnerlöschung folgt symbolischen Links nicht.
+- [x] Archiv-Ordner-Rollback verwendet die link-sichere Löschroutine.
+- [x] Statische Nachprüfung: keine verbleibende Verwendung von `File.copyRecursively` oder `target.deleteRecursively()` im Explorer-Operationspfad.
+- [x] Änderung und Dokumentation erfolgen ausschließlich auf `development`; `main` bleibt unangetastet.
+
+### Weiter offen / Geräteprüfung
+
+- [ ] S22 Ultra: direkter Speicher – Ordnerkopie mit einem Link auf Datei, Ordner und übergeordnetes Verzeichnis; Kopie muss sauber abbrechen und Teilziel entfernen.
+- [ ] S22 Ultra: Löschen eines Ordners mit enthaltenem Symlink darf nur den Link selbst entfernen, nicht dessen Zielinhalt.
+- [ ] S22 Ultra: SAF-Ordner nach App-Wechsel und Rückkehr aktualisieren.
+- [ ] S22 Ultra: iADB-Ordner nach App-Wechsel und Rückkehr aktualisieren.
+- [ ] ZIP/7z/RAR mit realen und absichtlich fehlerhaften Testarchiven sowie Rollback bei Provider-Fehlern prüfen.
+- [ ] Android-Build und automatisierte Tests bleiben unbestätigt; es wurde nichts manuell gestartet.
+
+### Statische Review-Grenzen
+
+- ZIP4J-Extraktion bleibt stream-/callback-basiert; normalisierte Pfade und doppelte normalisierte Einträge werden vor dem Schreiben geprüft.
+- 7z-Extraktion verwendet normalisierte Pfade und doppelte Eintragsprüfung; 7z-Link-Metadaten werden nicht als Dateisystem-Links materialisiert, sondern über die Stream-Ausgabe als regulärer Inhalt behandelt.
+- RAR-Header-Vorabprüfung weist Redirect-Einträge zurück; Junrar bleibt auf 8.1.2 gepinnt. Das ersetzt keine Tests mit echten, verschlüsselten und manipulierten Archiven.
+- SAF-Provider können Symlink-Metadaten nicht zuverlässig als Dateisystem-Links bereitstellen; dieses Backend muss separat auf dem Gerät geprüft werden.
+- Die Querformat-Shell verwendet einen auf den Explorer-Querformatzustand begrenzten `DisposableEffect`; Systemleisten werden beim Verlassen wieder eingeblendet. Das tatsächliche Verhalten und Insets bleiben Gerätetestpunkte.
+
+Kein Build, keine GitHub Action, kein Flash- und kein Hardwaretest wurde gestartet. Der Code ist statisch nachgeprüft, aber nicht build- oder geräteverifiziert.
