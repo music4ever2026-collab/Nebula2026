@@ -1465,37 +1465,33 @@ private fun extractExplorerRar(context: Context, pane: ExplorerPaneState, archiv
         openExplorerSourceInput(context, pane, archive).use { input -> archiveFile.outputStream().use { input.copyTo(it) } }
         val extractedRoot = File(work, "extracted")
         check(extractedRoot.mkdirs()) { "Temporäres Entpackziel konnte nicht angelegt werden." }
+        // Junrar wird hier weiterhin nur in den isolierten Cache-Arbeitsordner
+        // schreiben gelassen. Die Sicherheitsprüfung vor dem Extract bleibt offen.
         if (password.isNullOrEmpty()) com.github.junrar.Junrar.extract(archiveFile, extractedRoot)
         else com.github.junrar.Junrar.extract(archiveFile, extractedRoot, password)
-        fun importFile(file: File, targetPane: ExplorerPaneState) {
-            val canonicalRoot = extractedRoot.canonicalFile.toPath()
-            val canonicalFile = file.canonicalFile.toPath()
-            require(canonicalFile.startsWith(canonicalRoot)) { "RAR-Eintrag liegt außerhalb des Entpackordners." }
-            require(!java.nio.file.Files.isSymbolicLink(file.toPath())) { "Symbolische Links werden aus RAR-Archiven nicht übernommen." }
-            if (file.isDirectory) {
-                val childPane = if (targetPane.filePath.isNotBlank()) {
-                    val path = File(targetPane.filePath, file.name)
-                    check(path.mkdir()) { "Ordner konnte nicht angelegt werden: ${path.absolutePath}" }
-                    targetPane.copy(documentId = path.absolutePath, filePath = path.absolutePath, rootName = file.name)
-                } else if (targetPane.adbPath.isNotBlank()) {
-                    val path = File(targetPane.adbPath, file.name).absolutePath
-                    check(NebulaIadbBridge.createDirectory(path) || File(path).isDirectory) { "Ordner konnte nicht angelegt werden: $path" }
-                    targetPane.copy(documentId = path, adbPath = path, rootName = file.name)
-                } else {
-                    val created = DocumentsContract.createDocument(context.contentResolver, explorerParentUri(targetPane), DocumentsContract.Document.MIME_TYPE_DIR, file.name)
-                        ?: error("Ordner konnte nicht angelegt werden: ${file.name}")
-                    targetPane.copy(documentId = DocumentsContract.getDocumentId(created), rootName = file.name)
-                }
-                file.listFiles()?.sortedBy { it.name.lowercase() }?.forEach { importFile(it, childPane) }
-                    ?: error("Entpackter Ordner kann nicht gelesen werden: ${file.name}")
-            } else if (file.isFile) {
-                openExplorerTargetOutput(context, targetPane, file.name, java.net.URLConnection.guessContentTypeFromName(file.name) ?: "application/octet-stream").use { output ->
-                    file.inputStream().use { input -> input.copyTo(output) }
+        withExplorerArchiveTransaction { transaction ->
+            fun importFile(file: File, targetPane: ExplorerPaneState) {
+                val canonicalRoot = extractedRoot.canonicalFile.toPath()
+                val canonicalFile = file.canonicalFile.toPath()
+                require(canonicalFile.startsWith(canonicalRoot)) { "RAR-Eintrag liegt außerhalb des Entpackordners." }
+                require(!java.nio.file.Files.isSymbolicLink(file.toPath())) { "Symbolische Links werden aus RAR-Archiven nicht übernommen." }
+                if (file.isDirectory) {
+                    val childPane = createExplorerTransactionalFolder(context, targetPane, file.name, transaction)
+                    file.listFiles()?.sortedBy { it.name.lowercase() }?.forEach { importFile(it, childPane) }
+                        ?: error("Entpackter Ordner kann nicht gelesen werden: ${file.name}")
+                } else if (file.isFile) {
+                    openExplorerTargetOutput(
+                        context, targetPane, file.name,
+                        java.net.URLConnection.guessContentTypeFromName(file.name) ?: "application/octet-stream",
+                        transaction
+                    ).use { output ->
+                        file.inputStream().use { input -> input.copyTo(output) }
+                    }
                 }
             }
+            extractedRoot.listFiles()?.sortedBy { it.name.lowercase() }?.forEach { importFile(it, pane) }
+                ?: error("RAR-Archiv enthält keine lesbaren Einträge.")
         }
-        extractedRoot.listFiles()?.sortedBy { it.name.lowercase() }?.forEach { importFile(it, pane) }
-            ?: error("RAR-Archiv enthält keine lesbaren Einträge.")
     } finally {
         work.deleteRecursively()
     }
@@ -1522,17 +1518,17 @@ private fun createExplorerSevenZip(context: Context, pane: ExplorerPaneState, se
 }
 
 private fun extractExplorerSevenZip(context: Context, pane: ExplorerPaneState, archive: ExplorerEntry, password: CharArray?) {
-    val folders = mutableMapOf("" to pane)
-    fun ensureFolder(relative: String): ExplorerPaneState {
-        folders[relative]?.let { return it }
-        val parentPath = relative.substringBeforeLast("/", "")
-        val folderName = relative.substringAfterLast("/")
-        val parent = ensureFolder(parentPath)
-        val child = createExplorerTransactionalFolder(context, parent, folderName, transaction)
-        folders[relative] = child
-        return child
-    }
     withExplorerArchiveTransaction { transaction ->
+        val folders = mutableMapOf("" to pane)
+        fun ensureFolder(relative: String): ExplorerPaneState {
+            folders[relative]?.let { return it }
+            val parentPath = relative.substringBeforeLast("/", "")
+            val folderName = relative.substringAfterLast("/")
+            val parent = ensureFolder(parentPath)
+            val child = createExplorerTransactionalFolder(context, parent, folderName, transaction)
+            folders[relative] = child
+            return child
+        }
         NebulaExplorerArchive.extractSevenZip(
             openExplorerSourceInput(context, pane, archive), context.cacheDir, password,
             createDirectory = { path -> ensureFolder(path) },
@@ -1567,17 +1563,17 @@ private fun createExplorerZip(context: Context, pane: ExplorerPaneState, selecte
 
 private fun extractExplorerZip(context: Context, pane: ExplorerPaneState, archive: ExplorerEntry, password: CharArray?) {
     require(!archive.isDirectory && archive.name.endsWith(".zip", true)) { "Bitte ein ZIP-Archiv auswählen." }
-    val folders = mutableMapOf("" to pane)
-    fun ensureFolder(relative: String): ExplorerPaneState {
-        folders[relative]?.let { return it }
-        val parentPath = relative.substringBeforeLast("/", "")
-        val folderName = relative.substringAfterLast("/")
-        val parent = ensureFolder(parentPath)
-        val child = createExplorerTransactionalFolder(context, parent, folderName, transaction)
-        folders[relative] = child
-        return child
-    }
     withExplorerArchiveTransaction { transaction ->
+        val folders = mutableMapOf("" to pane)
+        fun ensureFolder(relative: String): ExplorerPaneState {
+            folders[relative]?.let { return it }
+            val parentPath = relative.substringBeforeLast("/", "")
+            val folderName = relative.substringAfterLast("/")
+            val parent = ensureFolder(parentPath)
+            val child = createExplorerTransactionalFolder(context, parent, folderName, transaction)
+            folders[relative] = child
+            return child
+        }
         openExplorerSourceInput(context, pane, archive).use { input ->
             NebulaExplorerArchive.extractZipArchive(
                 input, context.cacheDir, password,
