@@ -34,7 +34,7 @@ class NebulaIadbUserService() : IUserService.Stub() {
         if (!folder.isDirectory) throw IOException("Kein Ordner oder nicht erreichbar: $path")
         val children = folder.listFiles() ?: throw IOException("Zugriff verweigert oder Ordner nicht lesbar: $path")
         val result = JSONArray()
-        children.sortedWith(compareBy<File> { java.nio.file.Files.isSymbolicLink(it.toPath()) || !it.isDirectory }.thenBy { it.name.lowercase() }).forEach { file ->
+        children.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }).forEach { file ->
             val symbolicLink = java.nio.file.Files.isSymbolicLink(file.toPath())
             result.put(JSONObject()
                 .put("path", file.absolutePath)

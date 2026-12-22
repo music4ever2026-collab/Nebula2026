@@ -405,10 +405,6 @@ fun NebulaExplorerScreen() {
 
     fun openEntry(entry: ExplorerEntry, pane: ExplorerPaneState) {
         if (entry.isDirectory) return
-        if (entry.isSymbolicLink) {
-            status = "Symbolische Links werden aus Sicherheitsgründen nicht geöffnet."
-            return
-        }
         val extension = entry.name.substringAfterLast('.', "").lowercase()
         val isImage = entry.mimeType.startsWith("image/") || extension in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic")
         val isText = entry.mimeType.startsWith("text/") || extension in setOf(
@@ -1278,7 +1274,7 @@ private fun listExplorerChildren(context: Context, pane: ExplorerPaneState): Lis
         val folder = File(pane.filePath)
         check(folder.isDirectory) { "Kein Ordner oder nicht erreichbar: ${pane.filePath}" }
         val children = folder.listFiles() ?: error("Ordner kann nicht gelesen werden: ${pane.filePath}")
-        return children.sortedWith(compareBy<File> { java.nio.file.Files.isSymbolicLink(it.toPath()) || !it.isDirectory }.thenBy { it.name.lowercase() }).map { file ->
+        return children.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }).map { file ->
             // File.isDirectory folgt symbolischen Links. Links deshalb vor der
             // Typbestimmung erkennen und im Explorer nicht als Ordner behandeln.
             val symbolicLink = java.nio.file.Files.isSymbolicLink(file.toPath())

@@ -397,7 +397,9 @@ Zuerst eine **abschließende statische Gesamtdurchsicht von Commander/Explorer**
 
 ## Paket B – Schutz vor symbolischen Links (22.12.2026)
 
-**Gemeinsamer Code-/Dokumentationscommit:** siehe Git-Historie dieses Abschnitts.
+Code-Commits:
+- `ac41d07704af5555e67a14c54a552f3c1ebefc45` – Link-Erkennung und sichere Behandlung in Explorer/iADB.
+- `492bde075c4f684cc28819d2d1606ef7c7ddc8ec` – Bild-/Datei-Öffnung zusätzlich blockiert und Sortierung korrigiert.
 
 ### Statisch festgestelltes Risiko
 
@@ -418,7 +420,7 @@ Zuerst eine **abschließende statische Gesamtdurchsicht von Commander/Explorer**
 
 ### Verbleibende Prüfung
 
-- [ ] Statische Prüfung der neuen Link-Erkennung auf Android API 26+ und der JSON-Kompatibilität zwischen Explorer und iADB-Service.
+- [x] Statische Prüfung der neuen Link-Erkennung auf Android API 26+ und der JSON-Kompatibilität zwischen Explorer und iADB-Service abgeschlossen; API-Minimum und Feldübergabe stimmen überein.
 - [ ] Gerätetest mit einem symbolischen Link auf eine Datei, einem Link auf einen Ordner und einem Link zurück in einen übergeordneten Ordner.
 - [ ] Kopieren, Archivieren, Größenberechnung und Löschen mit solchen Einträgen auf direktem Speicher und iADB prüfen.
 - [ ] SAF-Verhalten separat prüfen; SAF-Provider liefern Dokumente und keine verlässlich erkennbaren Dateisystem-Symlink-Metadaten.
