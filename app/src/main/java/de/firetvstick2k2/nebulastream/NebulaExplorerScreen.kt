@@ -1710,8 +1710,9 @@ private fun copyExplorerEntryBetween(
             }
         } catch (failure: Throwable) {
             // Der neu angelegte Zielordner ist ein klar abgegrenzter Transaktionsbereich.
+            val createdFolderPath = targetChild.filePath.ifBlank { targetChild.adbPath }
             runCatching { deleteExplorerEntryFromPane(context, targetChild, explorerCreatedEntry(
-                targetChild, File(targetChild.filePath), entry.name,
+                targetChild, File(createdFolderPath), entry.name,
                 DocumentsContract.Document.MIME_TYPE_DIR, true
             )) }.exceptionOrNull()?.let(failure::addSuppressed)
             throw failure
