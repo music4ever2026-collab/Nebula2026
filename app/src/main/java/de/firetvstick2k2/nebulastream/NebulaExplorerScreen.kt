@@ -1717,9 +1717,10 @@ private fun copyExplorerEntryBetween(
             )) }.exceptionOrNull()?.let(failure::addSuppressed)
             throw failure
         }
+        val createdFolderPath = targetChild.filePath.ifBlank { targetChild.adbPath }
         return explorerCreatedEntry(
             targetChild,
-            File(targetChild.filePath),
+            File(createdFolderPath),
             entry.name,
             DocumentsContract.Document.MIME_TYPE_DIR,
             true
