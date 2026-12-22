@@ -129,6 +129,8 @@ fun NebulaExplorerScreen() {
     var rightItems by remember { mutableStateOf<List<ExplorerEntry>>(emptyList()) }
     var leftLoading by remember { mutableStateOf(false) }
     var rightLoading by remember { mutableStateOf(false) }
+    var leftRefreshGeneration by remember { mutableIntStateOf(0) }
+    var rightRefreshGeneration by remember { mutableIntStateOf(0) }
     var leftReadError by remember { mutableStateOf<String?>(null) }
     var rightReadError by remember { mutableStateOf<String?>(null) }
     var selectedIds by rememberSaveable { mutableStateOf(setOf<String>()) }
@@ -183,6 +185,11 @@ fun NebulaExplorerScreen() {
     }
     fun refreshPane(index: Int, pane: ExplorerPaneState) {
         if (!pane.ready) return
+        val requestGeneration = if (index == 0) {
+            ++leftRefreshGeneration
+        } else {
+            ++rightRefreshGeneration
+        }
         if (index == 0) leftLoading = true else rightLoading = true
         scope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -195,6 +202,14 @@ fun NebulaExplorerScreen() {
                         ?: context.getString(R.string.explorer_status_folder_read_failed)
                 }
             }
+            // Ein älterer Leseauftrag darf weder neuere Ergebnisse überschreiben
+            // noch den Ladezustand eines inzwischen geöffneten Ordners zurücksetzen.
+            val isLatestRequest = if (index == 0) {
+                requestGeneration == leftRefreshGeneration && pane == left
+            } else {
+                requestGeneration == rightRefreshGeneration && pane == right
+            }
+            if (!isLatestRequest) return@launch
             if (index == 0) {
                 leftItems = result.getOrDefault(emptyList())
                 leftReadError = error
@@ -576,10 +591,29 @@ fun NebulaExplorerScreen() {
                     }
                 }
                 ExplorerAction(stringResource(R.string.explorer_action_move), Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
+                    val entriesToMove = activeItems.filter { it.id in selectedIds }
+                    val sourcePane = active
+                    val targetPane = destination
                     runOperation(context.getString(R.string.explorer_action_move)) {
-                        activeItems.filter { it.id in selectedIds }.forEach {
-                            copyExplorerEntryBetween(context, active, it, destination)
-                            deleteExplorerEntryFromPane(context, active, it)
+                        // Auch im Hochformat gilt die zweiphasige Verschiebung:
+                        // Erst sämtliche Zielkopien fertigstellen, danach Quellen löschen.
+                        entriesToMove.forEach { entry ->
+                            copyExplorerEntryBetween(context, sourcePane, entry, targetPane)
+                        }
+                        var deletedSources = 0
+                        entriesToMove.forEach { entry ->
+                            try {
+                                deleteExplorerEntryFromPane(context, sourcePane, entry)
+                                deletedSources++
+                            } catch (failure: Throwable) {
+                                val remaining = entriesToMove.size - deletedSources
+                                throw IOException(
+                                    "Teilweise verschoben: $deletedSources von ${entriesToMove.size} Quelleinträgen entfernt. " +
+                                        "Beim Löschen von '${entry.name}' trat ein Fehler auf; $remaining Quelleinträge sind noch vorhanden. " +
+                                        "Die zugehörigen Zielkopien können bereits existieren.",
+                                    failure
+                                )
+                            }
                         }
                     }
                 }
