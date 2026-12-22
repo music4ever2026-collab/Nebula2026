@@ -538,7 +538,7 @@ fun NebulaExplorerScreen() {
                                 copyExplorerEntryBetween(context, sourcePane, entry, targetPane)
                             }
                             var deletedSources = 0
-                            entriesToMove.forEachIndexed { index, entry ->
+                            entriesToMove.forEach { entry ->
                                 try {
                                     deleteExplorerEntryFromPane(context, sourcePane, entry)
                                     deletedSources++
