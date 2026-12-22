@@ -231,14 +231,16 @@ fun NebulaExplorerScreen() {
                 val hasDirectAccess = canUseDirectInternalStorage(context)
                 directStorageUsable = hasDirectAccess
                 storagePermissionGranted = hasExplorerStorageAccess(context)
-                if (hasDirectAccess && left.filePath.isBlank() && left.tree.isBlank() && left.adbPath.isBlank()) {
+                if (hasDirectAccess && !left.ready) {
                     val root = defaultExplorerInternalPane()
                     setPane(0, root)
                     refreshPane(0, root)
-                } else {
-                    if (left.filePath.isNotBlank()) refreshPane(0, left)
-                    if (right.filePath.isNotBlank()) refreshPane(1, right)
+                } else if (left.ready) {
+                    // SAF- und iADB-Panes haben ebenfalls gültige Zustände,
+                    // obwohl filePath leer bleibt. Nach ON_RESUME alle Backends refreshen.
+                    refreshPane(0, left)
                 }
+                if (right.ready) refreshPane(1, right)
             }
         }
         lifecycleOwner?.lifecycle?.addObserver(observer)
@@ -1447,7 +1449,7 @@ private fun createExplorerTransactionalFolder(
         parent.filePath.isNotBlank() -> {
             val path = File(parent.filePath, name)
             check(path.mkdir()) { "Ordner konnte nicht angelegt werden: ${path.absolutePath}" }
-            transaction.register { check(path.deleteRecursively()) { "Rollback-Ordner konnte nicht entfernt werden: $path" } }
+            transaction.register { check(deleteExplorerFileTreeSafely(path)) { "Rollback-Ordner konnte nicht entfernt werden: $path" } }
             parent.copy(documentId = path.absolutePath, filePath = path.absolutePath, rootName = name)
         }
         parent.adbPath.isNotBlank() -> {
@@ -1697,6 +1699,31 @@ private fun copyExplorerEntriesTransactionally(
     }
 }
 
+private fun copyExplorerFileTreeSafely(source: File, target: File) {
+    // File.copyRecursively kann symbolischen Links im Unterbaum folgen.
+    // Jede Ebene deshalb vor der Typprüfung explizit auf Links prüfen.
+    if (java.nio.file.Files.isSymbolicLink(source.toPath())) {
+        throw IOException("Symbolischer Link im Quellordner wird nicht kopiert: $source")
+    }
+    if (source.isDirectory) {
+        check(!target.exists() && target.mkdirs()) { "Zielordner konnte nicht angelegt werden: $target" }
+        val children = source.listFiles() ?: throw IOException("Quellordner kann nicht gelesen werden: $source")
+        children.forEach { child -> copyExplorerFileTreeSafely(child, File(target, child.name)) }
+    } else {
+        source.copyTo(target, overwrite = false)
+    }
+}
+
+private fun deleteExplorerFileTreeSafely(target: File): Boolean {
+    // Links selbst löschen, niemals das referenzierte Ziel traversieren.
+    if (java.nio.file.Files.isSymbolicLink(target.toPath())) return target.delete()
+    if (target.isDirectory) {
+        val children = target.listFiles() ?: return false
+        if (children.any { !deleteExplorerFileTreeSafely(it) }) return false
+    }
+    return target.delete()
+}
+
 private fun copyExplorerEntryBetween(
     context: Context,
     sourcePane: ExplorerPaneState,
@@ -1729,16 +1756,12 @@ private fun copyExplorerEntryBetween(
         val source = File(entry.id)
         val target = File(targetPane.filePath, entry.name)
         try {
-            if (source.isDirectory) {
-                check(source.copyRecursively(target, overwrite = false)) { "Kopieren fehlgeschlagen: ${entry.name}" }
-            } else {
-                source.copyTo(target, overwrite = false)
-            }
+            copyExplorerFileTreeSafely(source, target)
         } catch (failure: Throwable) {
             // copyRecursively/copyTo können vor einem Fehler bereits Teilinhalte angelegt haben.
             // Diese unvollständige Zieldatei bzw. den Teilordner sofort wieder entfernen.
             if (target.exists()) {
-                runCatching { check(target.deleteRecursively()) { "Teilkopie konnte nicht entfernt werden: ${entry.name}" } }
+                runCatching { check(deleteExplorerFileTreeSafely(target)) { "Teilkopie konnte nicht entfernt werden: ${entry.name}" } }
                     .exceptionOrNull()?.let(failure::addSuppressed)
             }
             throw failure
@@ -1934,7 +1957,7 @@ private fun openExplorerTargetOutput(
 private fun deleteExplorerEntryFromPane(context: Context, pane: ExplorerPaneState, entry: ExplorerEntry) {
     if (pane.filePath.isNotBlank()) {
         val target = File(entry.id)
-        val deleted = if (entry.isSymbolicLink) target.delete() else target.deleteRecursively()
+        val deleted = deleteExplorerFileTreeSafely(target)
         check(deleted) { "Löschen fehlgeschlagen: ${entry.name}" }
     } else if (pane.adbPath.isNotBlank()) {
         check(NebulaIadbBridge.delete(entry.id)) { "Löschen fehlgeschlagen: ${entry.name}" }
