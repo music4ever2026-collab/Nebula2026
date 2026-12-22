@@ -847,9 +847,14 @@ fun NebulaExplorerScreen() {
             },
             confirmButton = { TextButton(onClick = {
                 val extension = if (archiveFormat == "7Z") ".7z" else ".zip"
-                val name = archiveName.trim().removeSuffix(".zip").removeSuffix(".7z").ifBlank { "NEBULA_Archiv" } + extension
+                val requestedName = archiveName.trim().removeSuffix(".zip").removeSuffix(".7z").ifBlank { "NEBULA_Archiv" }
+                val name = requireSafeExplorerName(requestedName) + extension
                 dialog = null
                 runOperation(context.getString(R.string.explorer_pack) + " " + archiveFormat) {
+                    require(selected.isNotEmpty()) { "Keine Dateien ausgewählt." }
+                    require(activeItems.none { it.name.equals(name, ignoreCase = true) }) {
+                        "Ein Eintrag mit diesem Namen existiert bereits: $name"
+                    }
                     if (archiveFormat == "7Z") createExplorerSevenZip(context, active, selected, name, compressionLevel)
                     else createExplorerZip(context, active, selected, name, compressionLevel, archivePassword.takeIf { it.isNotEmpty() }?.toCharArray())
                 }
@@ -1530,7 +1535,7 @@ private fun requireSafeExplorerName(rawName: String): String {
     val name = rawName.trim()
     require(name.isNotEmpty()) { "Bitte einen Namen eingeben." }
     require(name != "." && name != "..") { "Dieser Name ist nicht zulässig." }
-    require(name.none { it == '/' || it == '\\' || it == '\\u0000' }) {
+    require(name.none { it == '/' || it == '\\' || it == '\u0000' }) {
         "Der Name darf keine Pfadtrenner oder ungültigen Zeichen enthalten."
     }
     return name
