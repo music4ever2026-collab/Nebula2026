@@ -151,3 +151,18 @@ Hinweis: Diese Änderungen sind committet. Es wurde kein Build und keine GitHub 
 - [ ] Commander offiziell schließen.
 - [ ] Danach ACDSee-Galerie und Bildbetrachter als nächstes großes Arbeitspaket beginnen.
 - [ ] Storage Analysis erst nach Commander und ACDSee umsetzen.
+
+
+### Paket A – weitere Prüfergebnisse (22.12.2026)
+
+- [x] Vollbild-Lifecycle in `MainActivity.kt` geprüft: Im Commander-Querformat werden Systemleisten ausgeblendet und bei Verlassen bzw. Disposal wieder eingeblendet; `WindowCompat.setDecorFitsSystemWindows` wird ebenfalls zurückgesetzt.
+- [x] Pane-Lifecycle und Refresh-Observer geprüft: Der Lifecycle-Observer wird an die aktuellen Pane-Zustände gebunden und beim Wechsel korrekt entfernt/neu registriert.
+- [x] Auswahl- und Navigationspfade in beiden Fenstern geprüft: Pane-Wechsel und Navigation setzen die Auswahl zurück; Quelle/Ziel werden beim Start einer Dateioperation festgehalten.
+- [x] Sortier- und Filterzustände geprüft; Sortierwechsel leert die bisherige Auswahl.
+- [ ] **Batch-Kopieren:** Wenn mehrere Einträge nacheinander kopiert werden und ein späterer Eintrag fehlschlägt, können zuvor vollständig kopierte Zieleinträge bestehen bleiben. Die Quelle bleibt erhalten. Paket B soll eine Rücknahme der gesamten Batch-Zielkopien einschließlich aussagekräftiger Rücknahmefehler ergänzen.
+- [ ] **iADB-Verzeichnis-Kopie:** `NebulaIadbUserService.copy(...)` liefert bei einem Fehler während `copyRecursively` zwar `false`, entfernt aber einen eventuell bereits angelegten Teil-Zielordner nicht. Das muss im iADB-Service selbst transaktional abgesichert werden.
+- [ ] **Archiv-Zielausgabe:** `openExplorerTargetOutput(...)` legt ZIP-/7Z-/Extraktionsziele direkt an, ohne einen zentralen Rollback-Handle zurückzugeben. Ein Fehler während Erstellung/Entpacken kann daher Teilziele hinterlassen. Paket B soll Archiv-Ausgaben und Extraktion mit derselben Rollback-Strategie absichern.
+- [ ] **Info-Berechnung:** Asynchrone Größenberechnung eines Verzeichnisses besitzt noch keinen Generation-/Identitäts-Schutz. Bei schnellem Wechsel zwischen Info-Dialogen könnte ein älteres Ergebnis den neueren Dialogzustand überschreiben. Als kleiner Lifecycle-Punkt in Paket A/B korrigieren.
+- [ ] iADB-Kopier-/Verschiebeimplementierung vollständig prüfen; der Explorer nutzt derzeit die getrennte Kopier-/Löschphase, die Service-Methode `move(...)` darf nicht unbesehen als sicher gelten.
+
+Diese Punkte sind konkrete Review-Ergebnisse aus den aktuellen Dateien auf `development`. Für diese Prüfrunde wurde kein Code geändert und kein Build/Workflow manuell gestartet.
