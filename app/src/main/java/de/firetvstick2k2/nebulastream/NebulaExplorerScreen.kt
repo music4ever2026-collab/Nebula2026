@@ -1577,10 +1577,20 @@ private fun copyExplorerEntryBetween(
     if (sameBackendFile) {
         val source = File(entry.id)
         val target = File(targetPane.filePath, entry.name)
-        if (source.isDirectory) {
-            check(source.copyRecursively(target, overwrite = false)) { "Kopieren fehlgeschlagen: ${entry.name}" }
-        } else {
-            source.copyTo(target, overwrite = false)
+        try {
+            if (source.isDirectory) {
+                check(source.copyRecursively(target, overwrite = false)) { "Kopieren fehlgeschlagen: ${entry.name}" }
+            } else {
+                source.copyTo(target, overwrite = false)
+            }
+        } catch (failure: Throwable) {
+            // copyRecursively/copyTo können vor einem Fehler bereits Teilinhalte angelegt haben.
+            // Diese unvollständige Zieldatei bzw. den Teilordner sofort wieder entfernen.
+            if (target.exists()) {
+                runCatching { check(target.deleteRecursively()) { "Teilkopie konnte nicht entfernt werden: ${entry.name}" } }
+                    .exceptionOrNull()?.let(failure::addSuppressed)
+            }
+            throw failure
         }
         return
     }
@@ -1592,9 +1602,23 @@ private fun copyExplorerEntryBetween(
     }
     if (entry.isDirectory) {
         val targetChild = createExplorerChildFolder(context, targetPane, entry.name)
-        val sourceChild = openExplorerFolder(sourcePane, entry)
-        listExplorerChildren(context, sourceChild).forEach { child ->
-            copyExplorerEntryBetween(context, sourceChild, child, targetChild)
+        try {
+            val sourceChild = openExplorerFolder(sourcePane, entry)
+            listExplorerChildren(context, sourceChild).forEach { child ->
+                copyExplorerEntryBetween(context, sourceChild, child, targetChild)
+            }
+        } catch (failure: Throwable) {
+            // Der neu angelegte Zielordner ist ein klar abgegrenzter Transaktionsbereich.
+            runCatching { deleteExplorerEntryFromPane(context, targetChild, ExplorerEntry(
+                id = targetChild.documentId,
+                name = entry.name,
+                isDirectory = true,
+                size = 0L,
+                modified = 0L,
+                mimeType = DocumentsContract.Document.MIME_TYPE_DIR,
+                uri = explorerParentUri(targetChild)
+            )) }.exceptionOrNull()?.let(failure::addSuppressed)
+            throw failure
         }
     } else {
         val output = openExplorerTargetOutput(context, targetPane, entry.name, entry.mimeType)
