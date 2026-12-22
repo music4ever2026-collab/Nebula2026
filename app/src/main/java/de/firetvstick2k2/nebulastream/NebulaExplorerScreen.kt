@@ -765,20 +765,39 @@ fun NebulaExplorerScreen() {
                     val value = nameValue.trim()
                     dialog = null
                     if (value.isNotBlank()) runOperation(context.getString(if (action == "new") R.string.explorer_new_folder else R.string.explorer_rename)) {
+                        val safeName = requireSafeExplorerName(value)
+                        val selectedEntry = activeItems.firstOrNull { it.id in selectedIds }
+                        val duplicate = activeItems.any { entry ->
+                            entry.name.equals(safeName, ignoreCase = true) &&
+                                (action == "new" || entry.id != selectedEntry?.id)
+                        }
+                        require(!duplicate) { "Ein Eintrag mit diesem Namen existiert bereits: $safeName" }
                         if (action == "new") {
                             when {
-                                active.filePath.isNotBlank() -> check(File(active.filePath, value).mkdirs()) { "Ordner konnte nicht angelegt werden" }
-                                active.adbPath.isNotBlank() -> check(NebulaIadbBridge.createDirectory(File(active.adbPath, value).absolutePath)) { "Ordner konnte nicht angelegt werden" }
-                                else -> DocumentsContract.createDocument(context.contentResolver, explorerParentUri(active), DocumentsContract.Document.MIME_TYPE_DIR, value)
+                                active.filePath.isNotBlank() -> check(File(active.filePath, safeName).mkdir()) { "Ordner konnte nicht angelegt werden (möglicherweise existiert er bereits)." }
+                                active.adbPath.isNotBlank() -> check(NebulaIadbBridge.createDirectory(File(active.adbPath, safeName).absolutePath)) { "Ordner konnte nicht angelegt werden" }
+                                else -> DocumentsContract.createDocument(context.contentResolver, explorerParentUri(active), DocumentsContract.Document.MIME_TYPE_DIR, safeName)
                                     ?: error("Ordner konnte nicht angelegt werden")
                             }
                         } else {
-                            val entry = activeItems.firstOrNull { it.id in selectedIds } ?: error("Keine Datei ausgewählt")
+                            val entry = selectedEntry ?: error("Keine Datei ausgewählt")
                             when {
-                                active.filePath.isNotBlank() -> check(File(entry.id).renameTo(File(File(entry.id).parentFile, value))) { "Umbenennen fehlgeschlagen" }
-                                active.adbPath.isNotBlank() -> check(NebulaIadbBridge.rename(entry.id, value)) { "Umbenennen fehlgeschlagen" }
-                                else -> DocumentsContract.renameDocument(context.contentResolver, entry.uri, value)
-                                    ?: error("Umbenennen wurde vom Speicheranbieter abgelehnt")
+                                active.filePath.isNotBlank() -> {
+                                    val source = File(entry.id)
+                                    val target = File(source.parentFile, safeName)
+                                    if (source.name != safeName) {
+                                        check(!target.exists()) { "Zielname existiert bereits: $safeName" }
+                                        check(source.renameTo(target)) { "Umbenennen fehlgeschlagen" }
+                                    }
+                                }
+                                active.adbPath.isNotBlank() -> if (entry.name != safeName) {
+                                    check(!File(active.adbPath, safeName).exists()) { "Zielname existiert bereits: $safeName" }
+                                    check(NebulaIadbBridge.rename(entry.id, safeName)) { "Umbenennen fehlgeschlagen" }
+                                }
+                                else -> if (entry.name != safeName) {
+                                    DocumentsContract.renameDocument(context.contentResolver, entry.uri, safeName)
+                                        ?: error("Umbenennen wurde vom Speicheranbieter abgelehnt")
+                                }
                             }
                         }
                     }
@@ -1505,6 +1524,16 @@ private fun createExplorerChildFolder(context: Context, parent: ExplorerPaneStat
             parent.copy(documentId = DocumentsContract.getDocumentId(created), rootName = name)
         }
     }
+}
+
+private fun requireSafeExplorerName(rawName: String): String {
+    val name = rawName.trim()
+    require(name.isNotEmpty()) { "Bitte einen Namen eingeben." }
+    require(name != "." && name != "..") { "Dieser Name ist nicht zulässig." }
+    require(name.none { it == '/' || it == '\\\\' || it == '\\u0000' }) {
+        "Der Name darf keine Pfadtrenner oder ungültigen Zeichen enthalten."
+    }
+    return name
 }
 
 private fun isExplorerPathSameOrDescendant(candidatePath: String, sourcePath: String): Boolean {
