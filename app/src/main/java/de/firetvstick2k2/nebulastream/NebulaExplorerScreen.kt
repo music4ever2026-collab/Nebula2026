@@ -595,9 +595,7 @@ fun NebulaExplorerScreen() {
                     runOperation(context.getString(R.string.explorer_action_move)) {
                         // Auch im Hochformat gilt die zweiphasige Verschiebung:
                         // Erst sämtliche Zielkopien fertigstellen, danach Quellen löschen.
-                        entriesToMove.forEach { entry ->
-                            copyExplorerEntryBetween(context, sourcePane, entry, targetPane)
-                        }
+                        copyExplorerEntriesTransactionally(context, sourcePane, entriesToMove, targetPane)
                         var deletedSources = 0
                         entriesToMove.forEach { entry ->
                             try {
