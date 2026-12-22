@@ -1402,6 +1402,61 @@ private fun deleteExplorerEntry(context: Context, tree: Uri, entry: ExplorerEntr
     }
 }
 
+private class ExplorerArchiveTransaction {
+    private val rollbackActions = mutableListOf<() -> Unit>()
+    fun register(action: () -> Unit) { rollbackActions += action }
+    fun rollback(cause: Throwable) {
+        rollbackActions.asReversed().forEach { action ->
+            runCatching { action() }.exceptionOrNull()?.let(cause::addSuppressed)
+        }
+        rollbackActions.clear()
+    }
+}
+
+private inline fun <T> withExplorerArchiveTransaction(block: (ExplorerArchiveTransaction) -> T): T {
+    val transaction = ExplorerArchiveTransaction()
+    return try {
+        block(transaction)
+    } catch (failure: Throwable) {
+        transaction.rollback(failure)
+        throw failure
+    }
+}
+
+private fun createExplorerTransactionalFolder(
+    context: Context,
+    parent: ExplorerPaneState,
+    name: String,
+    transaction: ExplorerArchiveTransaction
+): ExplorerPaneState {
+    return when {
+        parent.filePath.isNotBlank() -> {
+            val path = File(parent.filePath, name)
+            check(path.mkdir()) { "Ordner konnte nicht angelegt werden: ${path.absolutePath}" }
+            transaction.register { check(path.deleteRecursively()) { "Rollback-Ordner konnte nicht entfernt werden: $path" } }
+            parent.copy(documentId = path.absolutePath, filePath = path.absolutePath, rootName = name)
+        }
+        parent.adbPath.isNotBlank() -> {
+            val path = File(parent.adbPath, name).absolutePath
+            check(NebulaIadbBridge.createDirectory(path)) { "Ordner konnte nicht angelegt werden: $path" }
+            transaction.register { check(NebulaIadbBridge.delete(path)) { "iADB-Rollback-Ordner konnte nicht entfernt werden: $path" } }
+            parent.copy(documentId = path, adbPath = path, rootName = name)
+        }
+        else -> {
+            val created = DocumentsContract.createDocument(
+                context.contentResolver, explorerParentUri(parent),
+                DocumentsContract.Document.MIME_TYPE_DIR, name
+            ) ?: error("Ordner konnte nicht angelegt werden: $name")
+            transaction.register {
+                check(DocumentsContract.deleteDocument(context.contentResolver, created)) {
+                    "SAF-Rollback-Ordner konnte nicht entfernt werden: $name"
+                }
+            }
+            parent.copy(documentId = DocumentsContract.getDocumentId(created), rootName = name)
+        }
+    }
+}
+
 private fun extractExplorerRar(context: Context, pane: ExplorerPaneState, archive: ExplorerEntry, password: String?) {
     val work = File(context.cacheDir, "nebula-rar-${System.nanoTime()}")
     check(work.mkdirs()) { "Temporärer RAR-Arbeitsordner konnte nicht angelegt werden." }
@@ -1459,8 +1514,10 @@ private fun createExplorerSevenZip(context: Context, pane: ExplorerPaneState, se
         }
     }
     selected.forEach { add(it, pane, "") }
-    openExplorerTargetOutput(context, pane, archiveName, "application/x-7z-compressed").use { output ->
-        NebulaExplorerArchive.createSevenZip(output, context.cacheDir, sources.asSequence(), preset)
+    withExplorerArchiveTransaction { transaction ->
+        openExplorerTargetOutput(context, pane, archiveName, "application/x-7z-compressed", transaction).use { output ->
+            NebulaExplorerArchive.createSevenZip(output, context.cacheDir, sources.asSequence(), preset)
+        }
     }
 }
 
@@ -1471,31 +1528,21 @@ private fun extractExplorerSevenZip(context: Context, pane: ExplorerPaneState, a
         val parentPath = relative.substringBeforeLast("/", "")
         val folderName = relative.substringAfterLast("/")
         val parent = ensureFolder(parentPath)
-        val child = if (parent.filePath.isNotBlank()) {
-            val path = File(parent.filePath, folderName)
-            check(path.mkdir()) { "Ordner konnte nicht angelegt werden: ${path.absolutePath}" }
-            parent.copy(documentId = path.absolutePath, filePath = path.absolutePath, rootName = folderName)
-        } else if (parent.adbPath.isNotBlank()) {
-            val path = File(parent.adbPath, folderName).absolutePath
-            check(NebulaIadbBridge.createDirectory(path) || File(path).isDirectory) { "Ordner konnte nicht angelegt werden: $path" }
-            parent.copy(documentId = path, adbPath = path, rootName = folderName)
-        } else {
-            val created = DocumentsContract.createDocument(context.contentResolver, explorerParentUri(parent), DocumentsContract.Document.MIME_TYPE_DIR, folderName)
-                ?: error("Ordner konnte nicht angelegt werden: $folderName")
-            parent.copy(documentId = DocumentsContract.getDocumentId(created), rootName = folderName)
-        }
+        val child = createExplorerTransactionalFolder(context, parent, folderName, transaction)
         folders[relative] = child
         return child
     }
-    NebulaExplorerArchive.extractSevenZip(
-        openExplorerSourceInput(context, pane, archive), context.cacheDir, password,
-        createDirectory = { path -> ensureFolder(path) },
-        openOutput = { path ->
-            val parentPath = path.substringBeforeLast("/", "")
-            val fileName = path.substringAfterLast("/")
-            openExplorerTargetOutput(context, ensureFolder(parentPath), fileName, "application/octet-stream")
-        }
-    )
+    withExplorerArchiveTransaction { transaction ->
+        NebulaExplorerArchive.extractSevenZip(
+            openExplorerSourceInput(context, pane, archive), context.cacheDir, password,
+            createDirectory = { path -> ensureFolder(path) },
+            openOutput = { path ->
+                val parentPath = path.substringBeforeLast("/", "")
+                val fileName = path.substringAfterLast("/")
+                openExplorerTargetOutput(context, ensureFolder(parentPath), fileName, "application/octet-stream", transaction)
+            }
+        )
+    }
 }
 private fun createExplorerZip(context: Context, pane: ExplorerPaneState, selected: List<ExplorerEntry>, archiveName: String, compressionLevel: Int, password: CharArray?) {
     require(selected.isNotEmpty()) { "Keine Dateien ausgewählt." }
@@ -1511,8 +1558,10 @@ private fun createExplorerZip(context: Context, pane: ExplorerPaneState, selecte
         }
     }
     selected.forEach { add(it, pane, "") }
-    openExplorerTargetOutput(context, pane, archiveName, "application/zip").use { output ->
-        NebulaExplorerArchive.createZipArchive(output, context.cacheDir, sources.asSequence(), compressionLevel, password)
+    withExplorerArchiveTransaction { transaction ->
+        openExplorerTargetOutput(context, pane, archiveName, "application/zip", transaction).use { output ->
+            NebulaExplorerArchive.createZipArchive(output, context.cacheDir, sources.asSequence(), compressionLevel, password)
+        }
     }
 }
 
@@ -1524,32 +1573,22 @@ private fun extractExplorerZip(context: Context, pane: ExplorerPaneState, archiv
         val parentPath = relative.substringBeforeLast("/", "")
         val folderName = relative.substringAfterLast("/")
         val parent = ensureFolder(parentPath)
-        val child = if (parent.filePath.isNotBlank()) {
-            val path = File(parent.filePath, folderName)
-            check(path.mkdir()) { "Ordner konnte nicht angelegt werden: ${path.absolutePath}" }
-            parent.copy(documentId = path.absolutePath, filePath = path.absolutePath, rootName = folderName)
-        } else if (parent.adbPath.isNotBlank()) {
-            val path = File(parent.adbPath, folderName).absolutePath
-            check(NebulaIadbBridge.createDirectory(path) || File(path).isDirectory) { "Ordner konnte nicht angelegt werden: $path" }
-            parent.copy(documentId = path, adbPath = path, rootName = folderName)
-        } else {
-            val created = DocumentsContract.createDocument(context.contentResolver, explorerParentUri(parent), DocumentsContract.Document.MIME_TYPE_DIR, folderName)
-                ?: error("Ordner konnte nicht angelegt werden: $folderName")
-            parent.copy(documentId = DocumentsContract.getDocumentId(created), rootName = folderName)
-        }
+        val child = createExplorerTransactionalFolder(context, parent, folderName, transaction)
         folders[relative] = child
         return child
     }
-    openExplorerSourceInput(context, pane, archive).use { input ->
-        NebulaExplorerArchive.extractZipArchive(
-            input, context.cacheDir, password,
-            createDirectory = { path -> ensureFolder(path) },
-            openOutput = { path ->
-                val parentPath = path.substringBeforeLast("/", "")
-                val fileName = path.substringAfterLast("/")
-                openExplorerTargetOutput(context, ensureFolder(parentPath), fileName, "application/octet-stream")
-            }
-        )
+    withExplorerArchiveTransaction { transaction ->
+        openExplorerSourceInput(context, pane, archive).use { input ->
+            NebulaExplorerArchive.extractZipArchive(
+                input, context.cacheDir, password,
+                createDirectory = { path -> ensureFolder(path) },
+                openOutput = { path ->
+                    val parentPath = path.substringBeforeLast("/", "")
+                    val fileName = path.substringAfterLast("/")
+                    openExplorerTargetOutput(context, ensureFolder(parentPath), fileName, "application/octet-stream", transaction)
+                }
+            )
+        }
     }
 }
 private fun createExplorerChildFolder(context: Context, parent: ExplorerPaneState, name: String): ExplorerPaneState {
@@ -1768,16 +1807,19 @@ private fun openExplorerTargetOutput(
     context: Context,
     pane: ExplorerPaneState,
     fileName: String,
-    mimeType: String
+    mimeType: String,
+    transaction: ExplorerArchiveTransaction
 ): java.io.OutputStream {
     if (pane.filePath.isNotBlank()) {
         val target = File(pane.filePath, fileName)
-        check(!target.exists()) { "Zieldatei existiert bereits: $fileName" }
+        check(target.createNewFile()) { "Zieldatei existiert bereits oder kann nicht angelegt werden: $fileName" }
+        transaction.register { check(target.delete()) { "Rollback-Datei konnte nicht entfernt werden: $fileName" } }
         return target.outputStream()
     }
     if (pane.adbPath.isNotBlank()) {
         val target = File(pane.adbPath, fileName).absolutePath
         check(!File(target).exists()) { "Zieldatei existiert bereits: $fileName" }
+        transaction.register { check(NebulaIadbBridge.delete(target)) { "iADB-Rollback-Datei konnte nicht entfernt werden: $fileName" } }
         val descriptor = NebulaIadbBridge.openFile(
             target,
             ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE
@@ -1787,6 +1829,11 @@ private fun openExplorerTargetOutput(
     val created = DocumentsContract.createDocument(
         context.contentResolver, explorerParentUri(pane), mimeType, fileName
     ) ?: error("Zieldatei kann nicht angelegt werden: $fileName")
+    transaction.register {
+        check(DocumentsContract.deleteDocument(context.contentResolver, created)) {
+            "SAF-Rollback-Datei konnte nicht entfernt werden: $fileName"
+        }
+    }
     return context.contentResolver.openOutputStream(created, "w")
         ?: error("Zieldatei kann nicht beschrieben werden: $fileName")
 }
