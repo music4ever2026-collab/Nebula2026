@@ -1530,7 +1530,7 @@ private fun requireSafeExplorerName(rawName: String): String {
     val name = rawName.trim()
     require(name.isNotEmpty()) { "Bitte einen Namen eingeben." }
     require(name != "." && name != "..") { "Dieser Name ist nicht zulässig." }
-    require(name.none { it == '/' || it == '\\\\' || it == '\\u0000' }) {
+    require(name.none { it == '/' || it == '\\' || it == '\\u0000' }) {
         "Der Name darf keine Pfadtrenner oder ungültigen Zeichen enthalten."
     }
     return name
