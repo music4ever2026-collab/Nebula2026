@@ -482,3 +482,19 @@ Code-Commit:
 - Die Querformat-Shell verwendet einen auf den Explorer-Querformatzustand begrenzten `DisposableEffect`; Systemleisten werden beim Verlassen wieder eingeblendet. Das tatsächliche Verhalten und Insets bleiben Gerätetestpunkte.
 
 Kein Build, keine GitHub Action, kein Flash- und kein Hardwaretest wurde gestartet. Der Code ist statisch nachgeprüft, aber nicht build- oder geräteverifiziert.
+
+
+
+### Ergänzende iADB-Move-Prüfung (23.12.2026)
+
+Code-Commit:
+- `c6890bd5f55b14c5ab37a7ef3e362cc79f40d7d6` – unvollständige Zielkopien beim iADB-Move-Fallback zurücknehmen.
+
+- [x] Statisch festgestellt: Wenn `renameTo` nicht möglich war und die anschließende rekursive Kopie fehlschlug, konnte der bisherige Move-Fallback ein unvollständiges Ziel zurücklassen.
+- [x] Vor der Quelllöschung wird weiterhin zuerst die vollständige Zielkopie erstellt.
+- [x] Bei einem Fehler in der Kopierphase wird das ausschließlich neu angelegte Teilziel zurückgenommen; ein Rollback-Fehler wird an die ursprüngliche Ursache angehängt.
+- [x] Erst nach vollständiger Zielkopie beginnt die Quelllöschung.
+- [x] Wenn die Quelllöschung fehlschlägt, bleibt die vollständige Zielkopie bewusst erhalten; die Fehlermeldung weist auf den möglichen Doppelbestand hin, statt die einzige vollständige Kopie zu entfernen.
+- [ ] iADB-Move-Fallback und Fehlertransport über Binder auf dem S22 Ultra prüfen.
+
+Auch diese Änderung ist nur statisch geprüft. Kein Build, keine GitHub Action und kein Gerätetest wurde gestartet.
