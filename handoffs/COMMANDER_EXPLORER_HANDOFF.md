@@ -208,3 +208,32 @@ Wichtige Semantik beim Verschieben: Scheitert die Batch-Kopierphase, bleiben all
 
 Es wurde kein Build und keine GitHub Action manuell gestartet. Die automatisch durch Commits ausgelösten Runs werden nicht als erfolgreich gewertet, solange sie nicht geprüft wurden.
 
+### Paket B – Archiv-Transaktionen (Fortschritt 22.12.2026)
+
+Code-Commits:
+- `ce5331c40b243f047a5f0f61421041971cee2d96` – erste ZIP-/7z-Transaktionsintegration.
+- `cd4e4f9442347b144873796891ffec9569c70535` – Transaktions-Lebensdauer korrigiert; RAR-Import ebenfalls mit Rollback-Journal verbunden.
+
+### Erledigt
+- [x] Gemeinsames Rollback-Journal für neu angelegte Archivziele ergänzt.
+- [x] ZIP- und 7z-Archiv-Erstellung entfernen eine neu angelegte, unvollständige Archivdatei bei Schreib-/Abschlussfehlern.
+- [x] ZIP- und 7z-Extraktion registrieren neu angelegte Dateien und Ordner; bei einem späteren Fehler erfolgt Rücknahme in umgekehrter Erstellungsreihenfolge.
+- [x] Direkter Dateisystem-, iADB- und SAF-Zielpfad verwenden backend-spezifische Löschaktionen im Rollback.
+- [x] RAR-Import nach der temporären Extraktion verwendet dasselbe Rollback-Journal für alle in den Zielordner importierten Dateien und Ordner.
+- [x] SAF-/iADB-/Dateisystem-Ordneranlage für Archivvorgänge ist in einer gemeinsamen Funktion zusammengefasst.
+
+### Noch offen / Sicherheitsbewertung
+- [ ] Batch-Kopierfunktion: explizite Rückgabe des neu erstellten Ziel-Handles statt nachträglicher Suche in der Zielordnerliste. Damit wird auch ein direkt nach der Kopie auftretender Provider-Listfehler korrekt zurückgerollt.
+- [ ] iADB-Service-Rollback-Fehler strukturiert an die UI weitergeben; aktuelle Boolean-Schnittstelle kann die Ursache nicht darstellen.
+- [ ] RAR-Extraktion separat prüfen: Das Projekt pinnt Junrar **8.1.2**. Die veröffentlichten Junrar-Hinweise nennen 8.1.2 als behobene Version für die bekannten RAR5-Link-Pfadprobleme; die Extraktion wird weiterhin in einen isolierten Cache-Ordner durchgeführt. Die zusätzliche Prüfung nach dem Extract bleibt Defense-in-Depth und ersetzt keine Bibliotheksprüfung. Vor Abschluss die konkreten Header-/Link-Fälle und die tatsächliche 8.1.2-Implementierung nachvollziehen.
+- [ ] Prüfen, ob beim RAR-Extract unerwartete Link-/Spezialdatei-Einträge bereits durch Junrar abgefangen oder als normale Dateien materialisiert werden; keine Freigabe allein aufgrund der nachgelagerten Symlink-Prüfung.
+- [ ] Geräte-Fehlertests auf direktem Speicher, SAF und iADB nach Abschluss aller Codeänderungen.
+
+### Transaktionssemantik
+- Die Rollback-Aktionen werden direkt nach erfolgreicher Zielanlage registriert, bevor der Inhalt geschrieben wird.
+- Rollback läuft rückwärts: zuerst Dateien, danach die zuvor angelegten Elternordner.
+- Nur Ziele, die im aktuellen Vorgang neu angelegt wurden, werden registriert. Bereits vorhandene Ziele werden nicht überschrieben und nicht in die Rollback-Liste aufgenommen.
+- Rollback-Fehler werden als Suppressed Exceptions an den ursprünglichen Fehler angehängt, statt den ursprünglichen Fehler zu verdecken.
+
+Kein Build und keine GitHub Action manuell gestartet. Der Code ist noch nicht als gerätegetestet oder build-verifiziert markiert.
+
