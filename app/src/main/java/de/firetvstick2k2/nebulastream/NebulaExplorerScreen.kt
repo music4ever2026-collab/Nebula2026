@@ -537,8 +537,20 @@ fun NebulaExplorerScreen() {
                             entriesToMove.forEach { entry ->
                                 copyExplorerEntryBetween(context, sourcePane, entry, targetPane)
                             }
-                            entriesToMove.forEach { entry ->
-                                deleteExplorerEntryFromPane(context, sourcePane, entry)
+                            var deletedSources = 0
+                            entriesToMove.forEachIndexed { index, entry ->
+                                try {
+                                    deleteExplorerEntryFromPane(context, sourcePane, entry)
+                                    deletedSources++
+                                } catch (failure: Throwable) {
+                                    val remaining = entriesToMove.size - deletedSources
+                                    throw IOException(
+                                        "Teilweise verschoben: $deletedSources von ${entriesToMove.size} Quelleinträgen entfernt. " +
+                                            "Beim Löschen von '${entry.name}' trat ein Fehler auf; $remaining Quelleinträge sind noch vorhanden. " +
+                                            "Die zugehörigen Zielkopien können bereits existieren.",
+                                        failure
+                                    )
+                                }
                             }
                         }
                     }
@@ -1623,10 +1635,66 @@ private fun copyExplorerEntryBetween(
             throw failure
         }
     } else {
-        val output = openExplorerTargetOutput(context, targetPane, entry.name, entry.mimeType)
+        copyExplorerFileBetween(context, sourcePane, entry, targetPane)
+    }
+}
+
+private fun copyExplorerFileBetween(
+    context: Context,
+    sourcePane: ExplorerPaneState,
+    entry: ExplorerEntry,
+    targetPane: ExplorerPaneState
+) {
+    var createdSafUri: Uri? = null
+    var createdAdbPath: String? = null
+    var createdFile: File? = null
+    try {
+        val output = when {
+            targetPane.filePath.isNotBlank() -> {
+                val target = File(targetPane.filePath, entry.name)
+                check(target.createNewFile()) { "Zieldatei existiert bereits oder kann nicht angelegt werden: ${entry.name}" }
+                createdFile = target
+                target.outputStream()
+            }
+            targetPane.adbPath.isNotBlank() -> {
+                val target = File(targetPane.adbPath, entry.name).absolutePath
+                check(!File(target).exists()) { "Zieldatei existiert bereits: ${entry.name}" }
+                val descriptor = NebulaIadbBridge.openFile(
+                    target,
+                    ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE
+                ) ?: error("Zieldatei kann nicht angelegt werden: $target")
+                createdAdbPath = target
+                ParcelFileDescriptor.AutoCloseOutputStream(descriptor)
+            }
+            else -> {
+                val created = DocumentsContract.createDocument(
+                    context.contentResolver, explorerParentUri(targetPane), entry.mimeType, entry.name
+                ) ?: error("Zieldatei kann nicht angelegt werden: ${entry.name}")
+                createdSafUri = created
+                context.contentResolver.openOutputStream(created, "w")
+                    ?: error("Zieldatei kann nicht beschrieben werden: ${entry.name}")
+            }
+        }
         output.use { destination ->
             openExplorerSourceInput(context, sourcePane, entry).use { source -> source.copyTo(destination) }
         }
+    } catch (failure: Throwable) {
+        // Nur das in diesem Aufruf neu angelegte Ziel entfernen; vorhandene Dateien bleiben unberührt.
+        val rollback = runCatching {
+            when {
+                createdFile != null -> check(createdFile!!.delete()) {
+                    "Unvollständige Zieldatei konnte nicht entfernt werden: ${entry.name}"
+                }
+                createdAdbPath != null -> check(NebulaIadbBridge.delete(createdAdbPath!!)) {
+                    "Unvollständige iADB-Zieldatei konnte nicht entfernt werden: ${entry.name}"
+                }
+                createdSafUri != null -> check(DocumentsContract.deleteDocument(context.contentResolver, createdSafUri!!)) {
+                    "Unvollständige SAF-Zieldatei konnte nicht entfernt werden: ${entry.name}"
+                }
+            }
+        }.exceptionOrNull()
+        if (rollback != null) failure.addSuppressed(rollback)
+        throw failure
     }
 }
 
