@@ -304,3 +304,92 @@ Code-Commits:
 - [ ] Android-Build, Unit-Tests, GitHub Actions und Geräteprüfungen bleiben offen. Es wurde nichts manuell gestartet.
 - [ ] Nach Abschluss der statischen Codeprüfung folgt später ein integrierter Gerätetest; gemäß Projekt-Roadmap erst nach Abschluss von Commander und ACDSee.
 
+
+
+---
+
+# Übergabe für den nächsten Arbeitschat – Stand 22.12.2026
+
+## Aktueller Ausgangspunkt
+
+- Repository: `music4ever2026-collab/Nebula2026`
+- Ausschließlicher Arbeitsbranch: `development`
+- Letzter dokumentierter Übergabe-/Arbeitsstand: Paket B – Transaktionssicherheit und Archiv-Schutz.
+- Letzter bekannter Stand der zentralen Dateien:
+  - `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt` – Blob SHA `7b7b7f4d7870d6dbb4a5766cfd966733082f08df`
+  - `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaIadbUserService.kt` – Blob SHA `80f8bf8bc1dcfbd283251d737fb9004e76a87183`
+- Diese SHAs sind ein Orientierungspunkt. **Vor jeder weiteren Änderung müssen Branch-Head, Dateiinhalt und Blob-SHA erneut direkt aus GitHub abgerufen werden.**
+
+## Zuletzt umgesetzte Sicherheitsarbeiten
+
+### Kopier- und Verschiebetransaktionen
+- [x] Batch-Kopieren und Einfügen verwenden eine gemeinsame Transaktionslogik.
+- [x] Beim Verschieben werden zuerst alle Zielkopien erstellt; erst danach beginnt die Quelllöschung.
+- [x] Bei einem Fehler in der Kopierphase werden zuvor angelegte Zielobjekte in umgekehrter Reihenfolge zurückgenommen, soweit das jeweilige Backend das Löschen zulässt.
+- [x] Kopierfunktionen liefern konkrete Ziel-Handles zurück. Das Rollback ist nicht mehr von einem nachträglichen Auflisten des Zielordners abhängig.
+- [x] SAF-, iADB- und direkte Dateisystem-Ziele verwenden backend-spezifische Handles.
+- [x] Bei Fehlern in der Quelllöschphase bleiben Zielkopien bewusst bestehen, damit bereits gelöschte Quellen nicht durch ein nachträgliches Löschen der Ziele verloren gehen.
+
+### iADB
+- [x] Quelle und Ziel werden vor der rekursiven Kopie validiert.
+- [x] Ein neu angelegtes Teilziel wird bei einem Kopierfehler rekursiv zurückgenommen.
+- [x] Fehler beim Rollback werden zusätzlich zur ursprünglichen Fehlerursache weitergegeben.
+- [x] Der Service wirft bei Kopierfehlern eine aussagekräftige Runtime-Exception; die bestehende Explorer-Statusbehandlung zeigt die Fehlermeldung an.
+- [ ] Binder-/Bibliotheksverhalten und tatsächliches Rollback auf dem Gerät verifizieren.
+
+### ZIP / 7z / RAR
+- [x] ZIP-/7z-Erstellung entfernt unvollständige neu angelegte Archive bei Schreib-/Abschlussfehlern.
+- [x] ZIP-/7z-Extraktion und RAR-Import registrieren neu angelegte Ziele in einem Rollback-Journal.
+- [x] Rollback läuft rückwärts; Rollback-Fehler verdecken den ursprünglichen Fehler nicht.
+- [x] RAR-Header werden vor dem ersten Dateisystem-Extract geprüft.
+- [x] Absolute Pfade, Laufwerkspfade, leere/ungültige Pfade und Traversal-Komponenten werden abgewiesen.
+- [x] RAR5-Redirect-/Link-Einträge werden vor dem Extract abgewiesen.
+- [x] Nachgelagerte kanonische Pfad- und Symlink-Prüfungen bleiben als zusätzliche Schutzschicht erhalten.
+- [x] Junrar ist auf Version `8.1.2` gepinnt.
+- [ ] API-/Laufzeitverhalten der tatsächlich eingebundenen Junrar-Version mit echten und verschlüsselten Archiven prüfen.
+- [ ] Manipulierte RAR-Testarchive mit Traversal-Pfaden und Redirect-Headern prüfen.
+
+## Nächster Arbeitsschritt – noch keine neue Implementierung starten
+
+Zuerst eine **abschließende statische Gesamtdurchsicht von Commander/Explorer** durchführen. Dafür die aktuellen Dateien auf `development` frisch abrufen und insbesondere diese Bereiche systematisch nachvollziehen:
+
+1. Kopier- und Verschiebepfade: direkte Dateioperationen, rekursive Ordner, Batch-Auswahl, Einfügen und Fehler während der Quelllöschung.
+2. Rollback-Journal: Registrierung unmittelbar nach Zielanlage, Reihenfolge der Rücknahme, SAF-/iADB-Löschpfade und Verhalten bei Rollback-Fehlern.
+3. Archivpfade: ZIP, 7z und RAR – Anlage, Schreiben, Schließen, Extraktion, temporäre Dateien und Bereinigung.
+4. RAR-Preflight: Junrar-8.1.2-API-Kompatibilität, Header-Normalisierung, Redirect-/Link-Erkennung und kanonische Pfadgrenzen.
+5. iADB: Service-Validierung, rekursive Kopie, Teilziel-Rollback, Exception-Transport über Binder und Explorer-Fehleranzeige.
+6. Navigation und Lifecycle: Pane-Wechsel, Parent-Navigation, Refresh-Generationen, Auswahlzustand, App-Wiederaufnahme und Berechtigungswechsel.
+7. Querformat-Shell: Ausblenden und Wiederherstellen von globalem Header, Bottom-Navigation, Systemleisten und Insets.
+8. Keine Änderungen an VaultGate, Tresorinhalt/-sicherheit, Paket-ID oder Lizenzierung.
+
+**Ergebnis der Durchsicht:** Nur konkret belegte Fehler korrigieren. Änderungen gebündelt und mit aktueller Blob-SHA absichern; passende Dokumentation im selben Arbeitspaket ergänzen. Wenn kein Fehler gefunden wird, den Review-Stand dokumentieren und keine unnötigen Codeänderungen erzeugen.
+
+## Danach: geplanter Ablauf
+
+- [ ] Statische Gesamtdurchsicht abschließen und Befunde dokumentieren.
+- [ ] Falls erforderlich, gefundene Fehler gesammelt beheben und erneut statisch prüfen.
+- [ ] Commander-Status erst nach vollständiger Prüfung als statisch abgeschlossen markieren.
+- [ ] Danach gemäß Projektplanung genau einen integrierten Gerätetest auf dem Samsung S22 Ultra mit direktem Speicher, SAF und iADB sowie Datei-/Archiv-Fehlerfällen durchführen.
+- [ ] Gefundene Gerätefehler gebündelt beheben; erst nach erfolgreicher Nutzerprüfung Commander offiziell schließen.
+- [ ] Anschließend ACDSee-Galerie und Bildbetrachter als nächstes Arbeitspaket beginnen.
+- [ ] Storage Analysis erst nach Commander und ACDSee angehen.
+- [ ] MP3-Tag-Editor, Hex-Editor, HTML-Viewer und weitere Browser-/Videoanbieter bleiben spätere Ideen und werden nicht vorgezogen.
+
+## Verbindliche Arbeits- und Testgrenzen
+
+- Ausschließlich `development`; `main` bleibt unangetastet.
+- Vor jeder Dateiänderung aktuellen Inhalt und Blob-SHA frisch abrufen; genau diesen SHA beim Update verwenden.
+- Jeden Arbeitsschritt in einer passenden Markdown-Datei dokumentieren; erledigte Punkte abhaken, offene Punkte und neue Ideen festhalten.
+- Keine GitHub Actions, Builds, Flash-Vorgänge oder Hardwaretests eigenständig starten.
+- Automatisch durch Push ausgelöste Actions nicht als erfolgreich werten, solange ihr Ergebnis nicht tatsächlich geprüft wurde.
+- Statische Codeprüfung, CI-Build und echter Gerätetest klar voneinander unterscheiden.
+- Stabilität und Datenerhalt haben Vorrang. Kein Rollback von Zielkopien nach bereits teilweise erfolgter Quelllöschung.
+- Keine Root-Nutzung und keine Umgehung von Android-/Provider-Sicherheitsgrenzen.
+
+## Aktueller Verifikationsstatus
+
+- Statische Implementierungsarbeiten zu Paket B sind dokumentiert.
+- Die jüngsten iADB- und RAR-Änderungen wurden statisch nachvollzogen.
+- **Kein bestätigter Build-/Teststatus für die letzten Änderungen.**
+- **Keine Geräteverifikation** der SAF-/iADB-Provider, Binder-Exception-Übertragung oder Archiv-Fehlerfälle.
+- Die im älteren Verlauf dieser Datei aufgeführten offenen Punkte zu Batch-Rollback, expliziten Ziel-Handles, iADB-Fehlerweitergabe und RAR-Vorabprüfung sind durch die oben dokumentierten späteren Paket-B-Arbeiten teilweise erledigt. Maßgeblich für den nächsten Chat ist diese konsolidierte Übergabe; die zugehörigen Live-/Build-Prüfungen bleiben offen.
