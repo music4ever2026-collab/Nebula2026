@@ -498,3 +498,32 @@ Code-Commit:
 - [ ] iADB-Move-Fallback und Fehlertransport über Binder auf dem S22 Ultra prüfen.
 
 Auch diese Änderung ist nur statisch geprüft. Kein Build, keine GitHub Action und kein Gerätetest wurde gestartet.
+
+
+
+## CI-Korrektur nach Run #1470 (23.12.2026)
+
+Fehlgeschlagener Lauf:
+- [Android Build #1470](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/51202287660)
+- Commit des Laufs: `052d639cb9c48da447ce2c7641c42d18f6bc0d3a`
+- Fehler in beiden Varianten: `NebulaIadbUserService.kt:132:5 Missing return statement`
+
+Ursache:
+- Die Methode `copy` gibt `Boolean` zurück.
+- Nach dem Umbau auf Transaktions-/Rollback-Behandlung stand der `try/catch`-Ausdruck am Ende des Blockkörpers, aber ohne explizites `return`.
+- Kotlin verlangt hier eine Rückgabe; deshalb brachen `compileShareDebugKotlin` und `compilePersonalDebugKotlin` ab. Der Emulator-/API-Kompatibilitätstest und APK-Schritte wurden übersprungen.
+
+Korrektur:
+- [x] `try/catch`-Ausdruck explizit mit `return try` zurückgeben.
+- [x] Korrektur ausschließlich auf `development`.
+- [x] Keine Änderung an `main`.
+- [x] Keine erneute Action und kein Build durch den Assistenten gestartet.
+
+Fix-Commit:
+- `350f9d1f2930d256ad358c1b60ecbbdf5b607595` – `fix(iadb): return transactional copy result`
+
+Offen:
+- [ ] Nächsten vom Nutzer gestarteten CI-Lauf auswerten.
+- [ ] Bei grünem Build S22 Ultra-Gerätetests gemäß obiger Checkliste durchführen.
+
+Status: Fehlerursache anhand des tatsächlichen GitHub-Joblogs bestätigt und Korrektur committed. Der Fix ist noch nicht durch einen neuen Build verifiziert.
