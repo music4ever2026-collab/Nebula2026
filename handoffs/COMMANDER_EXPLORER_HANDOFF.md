@@ -111,6 +111,20 @@ Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt
 - Android Build Run [#1426](https://github.com/music4ever2026-collab/Nebula2026/actions/runs/50931208117) für den Code-Commit #40109bb wurde als `cancelled` beendet, bevor Job-Schritte ausgeführt wurden; kein Testergebnis für diese Änderung.
 - Frühere abgebrochene Runs #1419 und #1421 sind historisch dokumentiert; sie werden durch den späteren erfolgreichen Run #1422 überholt.
 
+## Paket A – technische Gesamtdurchsicht (22.12.2026)
+
+Code-Commit: `5a799e9806d6291abda85a57f616d73c983a915a`
+
+Datei: `app/src/main/java/de/firetvstick2k2/nebulastream/NebulaExplorerScreen.kt`
+
+- [x] Asynchrones Neuladen gegen veraltete Ergebnisse abgesichert: Jedes Fenster besitzt eine eigene Refresh-Generation. Nur der jüngste Auftrag darf seine Liste, Fehlermeldung und den Ladezustand aktualisieren; zusätzlich muss der gelesene Pane-Zustand noch dem aktuell geöffneten Pfad entsprechen.
+- [x] Hochformat-Verschieben an das sichere zweiphasige Verfahren des Commanders angeglichen: Erst werden alle ausgewählten Zielkopien fertiggestellt, danach beginnt das Löschen der Quellen.
+- [x] Fehler während der Quelllöschphase werden als Teilabschluss mit bereits entfernten und noch vorhandenen Quelleinträgen gemeldet; mögliche Zielkopien werden ausdrücklich erwähnt.
+- [ ] Weitere systematische Prüfung der Navigations-, Auswahl-, Sortier-, Datei-, Archiv- und Lifecycle-Pfade abschließen.
+- [ ] Batch-Kopierfehler prüfen: Bereits vollständig kopierte frühere Zieleinträge können bestehen bleiben, wenn ein späterer Eintrag fehlschlägt; die Quellen bleiben in diesem Fall erhalten. Entscheidung über eine zusätzliche Rücknahme der gesamten Batch-Zielkopien folgt in Paket B.
+
+Hinweis: Diese Änderungen sind committet. Es wurde kein Build und keine GitHub Action manuell gestartet; eine CI-Bestätigung liegt für diesen Commit noch nicht vor.
+
 ## Noch offen – Commander vor dem Live-Test
 
 - [ ] Gesamten Commander-Code nochmals auf Fehler in Navigation, Dateiauswahl, Sortierung, Kopieren, Verschieben, Löschen, Umbenennen, Ordneranlage und Archivfunktionen prüfen.
