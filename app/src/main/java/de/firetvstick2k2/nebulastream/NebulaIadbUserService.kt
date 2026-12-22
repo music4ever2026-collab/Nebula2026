@@ -101,7 +101,7 @@ class NebulaIadbUserService() : IUserService.Stub() {
         require(!(from.isDirectory && to.toPath().startsWith(from.toPath()))) {
             "iADB-Kopieren in den eigenen Ordner oder einen Unterordner ist nicht möglich."
         }
-        try {
+        return try {
             copyRecursively(from, to)
             true
         } catch (failure: Throwable) {
