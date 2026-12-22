@@ -81,10 +81,16 @@ class NebulaIadbUserService() : IUserService.Stub() {
     }
 
     override fun copy(source: String?, target: String?): Boolean {
-        if (source == null || target == null) return false
-        val from = File(source).canonicalFile
-        val to = File(target).canonicalFile
-        if (to.exists() || from == to || (from.isDirectory && to.toPath().startsWith(from.toPath()))) return false
+        require(!source.isNullOrBlank()) { "iADB-Kopierquelle fehlt." }
+        require(!target.isNullOrBlank()) { "iADB-Kopierziel fehlt." }
+        val from = File(source!!).canonicalFile
+        val to = File(target!!).canonicalFile
+        require(from.exists()) { "iADB-Kopierquelle existiert nicht: $from" }
+        require(!to.exists()) { "iADB-Kopierziel existiert bereits: $to" }
+        require(from != to) { "iADB-Quelle und -Ziel sind identisch." }
+        require(!(from.isDirectory && to.toPath().startsWith(from.toPath()))) {
+            "iADB-Kopieren in den eigenen Ordner oder einen Unterordner ist nicht möglich."
+        }
         try {
             copyRecursively(from, to)
             true
