@@ -537,9 +537,7 @@ fun NebulaExplorerScreen() {
                         val sourcePane = active
                         val targetPane = destination
                         runOperation("Kopieren") {
-                            entriesToCopy.forEach { entry ->
-                                copyExplorerEntryBetween(context, sourcePane, entry, targetPane)
-                            }
+                            copyExplorerEntriesTransactionally(context, sourcePane, entriesToCopy, targetPane)
                         }
                     }
                     ExplorerAction("Vers.", Icons.Default.DriveFileMove, enabled = destination.ready && !busy) {
@@ -549,9 +547,7 @@ fun NebulaExplorerScreen() {
                         runOperation("Verschieben") {
                             // Erst alle Ziele vollständig anlegen; Quellen erst danach entfernen.
                             // Schlägt ein Kopiervorgang fehl, bleiben sämtliche Quelldateien erhalten.
-                            entriesToMove.forEach { entry ->
-                                copyExplorerEntryBetween(context, sourcePane, entry, targetPane)
-                            }
+                            copyExplorerEntriesTransactionally(context, sourcePane, entriesToMove, targetPane)
                             var deletedSources = 0
                             entriesToMove.forEach { entry ->
                                 try {
@@ -587,7 +583,9 @@ fun NebulaExplorerScreen() {
                 }
                 ExplorerAction(stringResource(R.string.explorer_action_paste), Icons.Default.ContentCopy, enabled = clipboardEntries.isNotEmpty() && active.ready && !busy) {
                     runOperation(context.getString(R.string.explorer_action_paste)) {
-                        clipboardEntries.forEach { (sourcePane, entry) -> copyExplorerEntryBetween(context, sourcePane, entry, active) }
+                        clipboardEntries.groupBy { it.first }.forEach { (sourcePane, entries) ->
+                            copyExplorerEntriesTransactionally(context, sourcePane, entries.map { it.second }, active)
+                        }
                     }
                 }
                 ExplorerAction(stringResource(R.string.explorer_action_move), Icons.Default.DriveFileMove, enabled = selectedIds.isNotEmpty() && destination.ready && !busy) {
@@ -1593,6 +1591,29 @@ private fun isExplorerPathSameOrDescendant(candidatePath: String, sourcePath: St
     val source = runCatching { File(sourcePath).canonicalFile.toPath().normalize() }
         .getOrElse { File(sourcePath).absoluteFile.toPath().normalize() }
     return candidate == source || candidate.startsWith(source)
+}
+
+private fun copyExplorerEntriesTransactionally(
+    context: Context,
+    sourcePane: ExplorerPaneState,
+    entries: List<ExplorerEntry>,
+    targetPane: ExplorerPaneState
+) {
+    val createdTargets = mutableListOf<ExplorerEntry>()
+    try {
+        entries.forEach { sourceEntry ->
+            copyExplorerEntryBetween(context, sourcePane, sourceEntry, targetPane)
+            val created = listExplorerChildren(context, targetPane).firstOrNull { it.name == sourceEntry.name }
+                ?: error("Ziel wurde kopiert, konnte für die Transaktionssicherung aber nicht erneut gefunden werden: ${sourceEntry.name}")
+            createdTargets += created
+        }
+    } catch (failure: Throwable) {
+        createdTargets.asReversed().forEach { targetEntry ->
+            runCatching { deleteExplorerEntryFromPane(context, targetPane, targetEntry) }
+                .exceptionOrNull()?.let(failure::addSuppressed)
+        }
+        throw failure
+    }
 }
 
 private fun copyExplorerEntryBetween(
