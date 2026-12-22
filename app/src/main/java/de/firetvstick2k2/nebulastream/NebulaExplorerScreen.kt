@@ -1616,7 +1616,9 @@ private fun copyExplorerEntryBetween(
                 size = 0L,
                 modified = 0L,
                 mimeType = DocumentsContract.Document.MIME_TYPE_DIR,
-                uri = explorerParentUri(targetChild)
+                uri = if (targetChild.tree.isNotBlank()) {
+                    DocumentsContract.buildDocumentUriUsingTree(targetChild.treeUri!!, targetChild.documentId)
+                } else Uri.EMPTY
             )) }.exceptionOrNull()?.let(failure::addSuppressed)
             throw failure
         }
