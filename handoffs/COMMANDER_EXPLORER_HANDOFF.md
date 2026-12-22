@@ -182,3 +182,29 @@ Diese Punkte sind konkrete Review-Ergebnisse aus den aktuellen Dateien auf `deve
 
 **Paket-A-Status:** Die statische Prüfung der Navigations-, Auswahl-, Sortier- und Lifecycle-Pfade ist abgeschlossen. Die gefundenen Transaktions- und Archiv-Sicherheitsarbeiten sind bewusst als zusammenhängendes Paket B offen. Kein Code wurde in dieser Prüfrunde geändert; kein Build und keine GitHub Action manuell gestartet.
 
+## Paket B – Transaktionssicherheit (Beginn 22.12.2026)
+
+Code-Commits:
+- `7abcebdf983ffb05253d4d4c3447ca8ac56d8e2c` – Batch-Kopiertransaktion für Commander-Kopieren, Hochformat-Verschieben und Einfügen; iADB-Service-Rollback bei fehlgeschlagener rekursiver Kopie.
+- `e18a9935ad604cc7fb20a1e7aca2fe01d9ebdaef` – iADB-Service-Commit (Teil der obigen Paketänderung).
+- `1615448d8b429ae97762654a216b164a81db7076` – Hochformat-Verschieben ebenfalls auf die Batch-Transaktion umgestellt.
+
+### Erledigt
+- [x] Mehrfachkopieren kopiert die ausgewählten Einträge als Batch. Schlägt ein späterer Kopiervorgang fehl, werden bereits erfolgreich angelegte Zieleinträge in umgekehrter Reihenfolge zurückgenommen.
+- [x] Hochformat- und Querformat-Verschieben verwenden dieselbe Batch-Kopierphase. Erst wenn alle Zielkopien abgeschlossen sind, beginnt die Quelllöschung.
+- [x] Einfügen aus der Zwischenablage verwendet die Batch-Transaktion je Quell-Pane.
+- [x] iADB-Service versucht bei einem Fehler während rekursiver Kopie, das ausschließlich für diesen Vorgang neu angelegte Zielobjekt rekursiv zu entfernen.
+- [x] Rollback löscht bei der Batch-Rücknahme nur Zielobjekte, die nach erfolgreicher Kopie im Zielordner erneut gefunden und damit als neu angelegt registriert wurden.
+
+### Noch offen / Einschränkungen
+- [ ] **Batch-Tracking bei Provider-Lesefehler:** Nach einer erfolgreichen Kopie wird der Zieleintrag über die Zielordnerliste ermittelt. Verweigert ein SAF-/iADB-Provider unmittelbar danach das Auflisten, kann der gerade kopierte Eintrag nicht in die Rollback-Liste aufgenommen werden. Diesen Sonderfall durch einen expliziten Rückgabe-/Rollback-Handle aus den einzelnen Backend-Kopierfunktionen schließen.
+- [ ] **iADB-Rollback-Fehler sichtbar machen:** Die Service-Schnittstelle liefert aktuell nur Boolean. Ein fehlgeschlagener Rollback wird intern als Suppressed Exception angehängt, kann aber über die bestehende AIDL-Antwort nicht strukturiert an die UI weitergegeben werden. Fehlervertrag bei Gelegenheit erweitern.
+- [ ] **Archiv-Erstellung:** ZIP-/7Z-Zieldateien müssen bei Fehlern während Anlage/Schreiben/Schließen zuverlässig entfernt werden.
+- [ ] **ZIP-/7Z-Extraktion:** Bereits angelegte Dateien und Ordner müssen bei einem späteren Eintragsfehler als gesamte Extraktions-Transaktion zurückgenommen werden; direkte Dateisystem-, SAF- und iADB-Backends berücksichtigen.
+- [ ] **RAR-Sicherheit:** Die aktuelle Junrar-Extraktion schreibt zunächst in einen temporären Ordner; die Pfad-/Symlink-Prüfung erfolgt erst nach dem Bibliotheks-Extract. Vor Freigabe muss die Bibliotheks-Extraktion selbst vor Path Traversal/Symlink-Ausbruch abgesichert werden. Bis dahin keine Sicherheitsgarantie behaupten.
+- [ ] **Gerätetest:** Fehlerfälle und Rollback auf direktem Speicher, SAF und iADB testen; insbesondere Kopierfehler nach mehreren erfolgreichen Einträgen und Provider-Ausfälle.
+
+Wichtige Semantik beim Verschieben: Scheitert die Batch-Kopierphase, bleiben alle Quellen erhalten und bereits angelegte Zielkopien werden zurückgenommen (soweit der Provider das Löschen zulässt). Scheitert erst die anschließende Quelllöschphase, wird **nicht** die Zielkopie zurückgenommen, da bereits gelöschte Quellen sonst verloren gehen könnten. Die bestehende Teilabschlussmeldung nennt die Zahl gelöschter und noch vorhandener Quelleinträge.
+
+Es wurde kein Build und keine GitHub Action manuell gestartet. Die automatisch durch Commits ausgelösten Runs werden nicht als erfolgreich gewertet, solange sie nicht geprüft wurden.
+
