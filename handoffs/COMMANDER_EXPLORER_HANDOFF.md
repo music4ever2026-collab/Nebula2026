@@ -399,7 +399,7 @@ Zuerst eine **abschließende statische Gesamtdurchsicht von Commander/Explorer**
 
 Code-Commits:
 - `ac41d07704af5555e67a14c54a552f3c1ebefc45` – Link-Erkennung und sichere Behandlung in Explorer/iADB.
-- `492bde075c4f684cc28819d2d1606ef7c7ddc8ec` – Bild-/Datei-Öffnung zusätzlich blockiert und Sortierung korrigiert.
+- `d52ab527a121e20713b46ca782aea95ca70591d8` – Bild-/Datei-Öffnung zusätzlich blockiert und Sortierung korrigiert.
 
 ### Statisch festgestelltes Risiko
 
