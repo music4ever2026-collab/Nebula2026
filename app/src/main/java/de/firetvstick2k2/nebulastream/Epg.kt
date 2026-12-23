@@ -32,7 +32,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.xmlpull.v1.XmlPullParser
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -59,18 +58,33 @@ data class EpgProgramme(
     val category: String,
     val startMillis: Long,
     val stopMillis: Long,
-    val imageUrl: String = ""
+    val imageUrl: String = "",
+    val source: String = "FreeEPG DE"
 )
 
 private fun epgCacheFile(context: Context) = File(context.cacheDir, "freeepg-de.xml.gz")
 
-private fun downloadFreeEpg(context: Context) {
-    val connection = URL(FREE_EPG_URL).openConnection() as HttpURLConnection
+private fun openGuide(file: File): java.io.InputStream {
+    val stream = file.inputStream().buffered()
+    try {
+        stream.mark(2)
+        val compressed = stream.read() == 31 && stream.read() == 139
+        stream.reset()
+        return if (compressed) GZIPInputStream(stream).buffered() else stream
+    } catch (error: Exception) {
+        stream.close()
+        throw error
+    }
+}
+
+@Synchronized
+private fun downloadFreeEpg(context: Context, address: String = FREE_EPG_URL, target: File = epgCacheFile(context)) {
+    val connection = URL(address).openConnection() as HttpURLConnection
     connection.connectTimeout = 20000
     connection.readTimeout = 60000
     connection.setRequestProperty("User-Agent", "NEBULA2026-TV-Guide/1.0")
     connection.setRequestProperty("Accept-Encoding", "identity")
-    val temporary = File(context.cacheDir, "freeepg-de.xml.gz.tmp")
+    val temporary = File(context.cacheDir, target.name + ".tmp")
     try {
         connection.connect()
         require(connection.responseCode in 200..299) { "FreeEPG antwortet mit HTTP ${connection.responseCode}." }
@@ -90,9 +104,9 @@ private fun downloadFreeEpg(context: Context) {
             }
         }
         require(temporary.length() > 0L) { "FreeEPG hat eine leere Datei geliefert." }
-        val target = epgCacheFile(context)
-        if (target.exists()) target.delete()
-        check(temporary.renameTo(target)) { "Der FreeEPG-Cache konnte nicht gespeichert werden." }
+        check(readChannelCatalogue(context, temporary).isNotEmpty())
+        java.nio.file.Files.move(temporary.toPath(), target.toPath(),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
     } finally {
         temporary.delete()
         connection.disconnect()
@@ -146,7 +160,7 @@ private fun loadProgrammes(context: Context): List<EpgProgramme> {
             val item = array.getJSONObject(i)
             EpgProgramme(item.getString("channel"), item.getString("title"),
                 item.optString("description"), item.optString("category"),
-                item.getLong("start"), item.getLong("stop"), item.optString("image"))
+                item.getLong("start"), item.getLong("stop"), item.optString("image"), item.optString("source", "FreeEPG DE"))
         }
     }.getOrDefault(emptyList())
 }
@@ -157,7 +171,7 @@ private fun saveProgrammes(context: Context, programmes: List<EpgProgramme>) {
         array.put(JSONObject().apply {
             put("channel", p.channelId); put("title", p.title)
             put("description", p.description); put("category", p.category)
-            put("start", p.startMillis); put("stop", p.stopMillis); put("image", p.imageUrl)
+            put("start", p.startMillis); put("stop", p.stopMillis); put("image", p.imageUrl); put("source", p.source)
         })
     }
     context.getSharedPreferences(EPG_PREFS, Context.MODE_PRIVATE).edit()
@@ -165,11 +179,10 @@ private fun saveProgrammes(context: Context, programmes: List<EpgProgramme>) {
         .putLong("updated_at", System.currentTimeMillis()).apply()
 }
 
-private fun readChannelCatalogue(context: Context): List<EpgChannel> {
-    val file = epgCacheFile(context)
+private fun readChannelCatalogue(context: Context, file: File = epgCacheFile(context)): List<EpgChannel> {
     require(file.exists() && file.length() > 0L) { "Bitte zuerst FreeEPG aktualisieren." }
     val result = linkedMapOf<String, String>()
-    GZIPInputStream(FileInputStream(file)).buffered().use { input ->
+    openGuide(file).use { input ->
         val parser = Xml.newPullParser()
         parser.setInput(input, "UTF-8")
         var event = parser.eventType
@@ -191,18 +204,18 @@ private fun readChannelCatalogue(context: Context): List<EpgChannel> {
     return result.map { EpgChannel(it.key, it.value) }        .sortedBy { it.displayName.lowercase(Locale.getDefault()) }
 }
 
-private fun parseSelectedProgrammes(context: Context, selectedIds: Set<String>): List<EpgProgramme> {
-    require(selectedIds.isNotEmpty()) { "Bitte wähle mindestens einen Sender aus." }
+private fun parseSelectedProgrammes(file: File, mapping: Map<String, String>, source: String, now: Long): List<EpgProgramme> {
+    val from = now / EPG_HOUR * EPG_HOUR
     val output = mutableListOf<EpgProgramme>()
-    GZIPInputStream(FileInputStream(epgCacheFile(context))).buffered().use { input ->
+    openGuide(file).use { input ->
         val parser = Xml.newPullParser()
         parser.setInput(input, "UTF-8")
         var event = parser.eventType
         while (event != XmlPullParser.END_DOCUMENT) {
             if (event == XmlPullParser.START_TAG && parser.name == "programme") {
-                val channel = parser.getAttributeValue(null, "channel").orEmpty()
-                val start = parseXmltvDate(parser.getAttributeValue(null, "start").orEmpty())
-                val stop = parseXmltvDate(parser.getAttributeValue(null, "stop").orEmpty())
+                val channel = mapping[parser.getAttributeValue(null, "channel").orEmpty()]
+                val start = if (channel == null) 0L else parseXmltvDate(parser.getAttributeValue(null, "start").orEmpty())
+                val stop = if (channel == null) 0L else parseXmltvDate(parser.getAttributeValue(null, "stop").orEmpty())
                 var title = ""; var desc = ""; var category = ""; var image = ""
                 var depth = 1
                 while (depth > 0) {
@@ -210,7 +223,7 @@ private fun parseSelectedProgrammes(context: Context, selectedIds: Set<String>):
                     when (event) {
                         XmlPullParser.START_TAG -> {
                             depth++
-                            if (channel in selectedIds && depth == 2) {
+                            if (channel != null && stop > from && start < from + 24 * EPG_HOUR && depth == 2) {
                                 when (parser.name) {
                                     "title" -> { title = parser.nextText().trim(); depth-- }
                                     "desc" -> { desc = parser.nextText().trim(); depth-- }
@@ -223,14 +236,42 @@ private fun parseSelectedProgrammes(context: Context, selectedIds: Set<String>):
                         XmlPullParser.END_DOCUMENT -> depth = 0
                     }
                 }
-                if (channel in selectedIds && title.isNotBlank() && start > 0L && stop > start) {
-                    output += EpgProgramme(channel, title, desc, category, start, stop, image)
+                if (channel != null && stop > from && start < from + 24 * EPG_HOUR && title.isNotBlank() && start > 0L && stop > start) {
+                    output += EpgProgramme(channel, title, desc, category, start, stop, image, source)
                 }
             }
             event = parser.next()
         }
     }
     return output.sortedBy { it.startMillis }
+}
+
+@Synchronized
+private fun refreshProgrammes(context: Context, ids: Set<String>, force: Boolean): List<EpgProgramme> {
+    val now = System.currentTimeMillis()
+    val primary = epgCacheFile(context)
+    if (force || !primary.exists() || now - primary.lastModified() >= EPG_HOUR)
+        runCatching { downloadFreeEpg(context) }
+    var rows = runCatching {
+        parseSelectedProgrammes(primary, ids.associateWith { it }, "FreeEPG DE", now)
+    }.getOrDefault(emptyList())
+    for (austria in listOf(true, false)) {
+        val mapping = epgAlternateIds(epgGaps(ids, rows, now), austria)
+        if (mapping.isEmpty()) continue
+        val address = if (austria) "https://free-epg.de/api/epg/at.xml.gz" else "https://broadcastatlas.com/guide.xml.gz"
+        val file = File(context.cacheDir, if (austria) "freeepg-at.xml.gz" else "broadcastatlas.xml.gz")
+        if (!file.exists() || now - file.lastModified() >= EPG_HOUR)
+            runCatching { downloadFreeEpg(context, address, file) }
+        val fallback = runCatching {
+            parseSelectedProgrammes(file, mapping, if (austria) "FreeEPG AT" else "Broadcast Atlas", now)
+        }.getOrDefault(emptyList())
+        rows = supplementEpg(rows, fallback)
+    }
+    val previous = loadProgrammes(context).filter { it.channelId in ids && it.stopMillis > now }
+    rows = supplementEpg(rows, previous)
+    check(rows.isNotEmpty())
+    saveProgrammes(context, rows)
+    return rows
 }
 
 @Composable
@@ -332,12 +373,11 @@ fun EpgSettingsScreen(onClose: () -> Unit) {
                 scope.launch {
                     val result = withContext(Dispatchers.IO) {
                         runCatching {
-                            if (!epgCacheFile(context).exists()) downloadFreeEpg(context)
-                            parseSelectedProgrammes(context, selected.toSet())
+                            refreshProgrammes(context, selected.toSet(), true)
                         }
                     }
                     loading = false
-                    result.onSuccess { saveProgrammes(context, it); status = context.getString(R.string.epg_programmes_saved, it.size) }
+                    result.onSuccess { status = context.getString(R.string.epg_programmes_saved, it.size) }
                         .onFailure { status = context.getString(R.string.epg_search_failed) }
                 }
             }, modifier = Modifier.weight(1f),
@@ -364,27 +404,43 @@ fun EpgScreen(onClose: () -> Unit, onChooseLogo: (TvChannel) -> Unit = {}) {
     val config = LocalConfiguration.current
     val landscape = config.screenWidthDp > config.screenHeightDp
     val channels = remember { loadSelectedOrder(context) }
-    val programmes = remember { mutableStateOf(loadProgrammes(context)) }
+    val programmes = remember { mutableStateOf(emptyList<EpgProgramme>()) }
     val names = remember { mutableStateOf(emptyMap<String, EpgChannel>()) }
-    val now = System.currentTimeMillis()
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
     val hour = 60L * 60L * 1000L
     val windowStart = (now / hour) * hour
     val windowEnd = windowStart + 6L * hour
     val timelineScroll = rememberScrollState()
     var selectedProgramme by remember { mutableStateOf<EpgProgramme?>(null) }
     var loading by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-
     LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) {
-            runCatching { readChannelCatalogue(context) }
-        }.onSuccess { list -> names.value = list.associateBy { it.id } }
+        while (true) {
+            now = System.currentTimeMillis()
+            kotlinx.coroutines.delay(60000)
+        }
     }
+    LaunchedEffect(channels) {
+        if (channels.isEmpty()) return@LaunchedEffect
+        programmes.value = withContext(Dispatchers.IO) { loadProgrammes(context) }
+        while (true) {
+            loading = true
+            withContext(Dispatchers.IO) {
+                runCatching { refreshProgrammes(context, channels.toSet(), false) }
+            }.onSuccess { programmes.value = it }
+            names.value = withContext(Dispatchers.IO) {
+                runCatching { readChannelCatalogue(context).associateBy { it.id } }.getOrDefault(emptyMap())
+            }
+            loading = false
+            kotlinx.coroutines.delay(EPG_HOUR)
+        }
+    }
+    val grouped = remember(programmes.value) { programmes.value.groupBy { it.channelId } }
 
     Column(Modifier.fillMaxSize().background(EpgBlack).padding(
         horizontal = if (landscape) 8.dp else 10.dp, vertical = 5.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        if (channels.isEmpty() || programmes.value.isEmpty()) {
+        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = EpgBlue)
+        if (channels.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.epg_empty),
                     color = EpgMuted, fontSize = 13.sp)
@@ -406,7 +462,7 @@ fun EpgScreen(onClose: () -> Unit, onChooseLogo: (TvChannel) -> Unit = {}) {
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 items(channels, key = { it }) { id ->
                     val channel = names.value[id]
-                    val list = programmes.value.filter { it.channelId == id && it.stopMillis > windowStart && it.startMillis < windowEnd }
+                    val list = grouped[id].orEmpty().filter { it.stopMillis > windowStart && it.startMillis < windowEnd }
                         .sortedBy { it.startMillis }
                     Row(Modifier.fillMaxWidth().height(if (landscape) 58.dp else 68.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.width(68.dp).padding(end = 4.dp), horizontalAlignment = Alignment.CenterHorizontally,
@@ -425,13 +481,15 @@ fun EpgScreen(onClose: () -> Unit, onChooseLogo: (TvChannel) -> Unit = {}) {
                         Row(Modifier.weight(1f).horizontalScroll(timelineScroll)) {
                             Box(Modifier.width(1080.dp).height(if (landscape) 42.dp else 48.dp)) {
                                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                                    if (list.isEmpty()) Text("—", color = EpgMuted)
                                     var cursor = windowStart
                                     list.forEach { p ->
-                                        val from = maxOf(p.startMillis, windowStart)
+                                        val from = maxOf(p.startMillis, windowStart, cursor)
                                         val to = minOf(p.stopMillis, windowEnd)
+                                        if (from >= to) return@forEach
                                         val gap = ((from - cursor).coerceAtLeast(0L) / 60000f * 3f).dp
                                         if (gap > 0.dp) Spacer(Modifier.width(gap))
-                                        val width = (((to - from).coerceAtLeast(15L * 60000L)) / 60000f * 3f).coerceAtLeast(42f).dp
+                                        val width = ((to - from) / 60000f * 3f).dp
                                         Card(Modifier.width(width).fillMaxHeight().padding(end = 2.dp)
                                             .clickable { selectedProgramme = p },
                                             colors = CardDefaults.cardColors(containerColor =
@@ -473,6 +531,14 @@ fun EpgScreen(onClose: () -> Unit, onChooseLogo: (TvChannel) -> Unit = {}) {
                     }
                     Text("${formatEpgTime(p.startMillis)} – ${formatEpgTime(p.stopMillis)}",
                         color = EpgBlue, fontWeight = FontWeight.SemiBold)
+                    Text(p.source, color = EpgBlueSoft, fontSize = 11.sp)
+                    if (p.source == "Broadcast Atlas") {
+                        val uri = androidx.compose.ui.platform.LocalUriHandler.current
+                        Text("Broadcast Atlas · Wanwei EPG", color = EpgBlueSoft, fontSize = 11.sp,
+                            modifier = Modifier.clickable { uri.openUri("https://broadcastatlas.com/about#sources") })
+                        Text("© TVmaze · CC BY-SA 4.0", color = EpgBlueSoft, fontSize = 11.sp,
+                            modifier = Modifier.clickable { uri.openUri("https://www.tvmaze.com/api#licensing") })
+                    }
                     if (p.imageUrl.isNotBlank()) {
                         AsyncImage(model = p.imageUrl, contentDescription = p.title,
                             modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp), contentScale = ContentScale.Crop)

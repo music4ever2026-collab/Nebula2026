@@ -86,3 +86,9 @@ Die TV-Zeitung ist ein eigenständiger Programmführer. Sie darf weder den NEBUL
 - Keine ungeprüfte Übernahme von Stream-URLs aus EPG-Feeds.
 - Bestehende Playlist-, Live-TV- und Player-Funktionen nicht verändern.
 - CI grün bedeutet nicht, dass die Darstellung auf einem realen Android-Gerät getestet wurde.
+
+## TV-Zeitung – ergänzende EPG-Quellen
+
+Nur für die TV-Zeitung gilt die Ausnahme zur unveränderten Android-Referenz. FreeEPG DE bleibt vorrangig. Bei Lücken im Sechs-Stunden-Fenster werden die von den Anbietern für Player angebotenen XMLTV-Feeds https://free-epg.de/api/epg/at.xml.gz (PULS 24, 575368 → PULS24.at) und https://broadcastatlas.com/guide.xml.gz verwendet. Zuordnung nur nach ID inkl. definierter Qualitätsvarianten. Keine Senderliste oder Auswahl an Dritte übertragen. Keine Übernahme überlappender Sendungen. Zuletzt gültige Daten bleiben Reserve.
+
+Quellenhinweise: https://free-epg.de/ und https://broadcastatlas.com/about#sources, inkl. Wanwei EPG und © TVmaze (https://www.tvmaze.com, https://creativecommons.org/licenses/by-sa/4.0/). Der Client ruft die Daten direkt ab. Quellenprüfung und Aktualisierung beim Öffnen, danach stündlich, Suche stößt ein erneutes Laden der Hauptquelle an. XML und gzip erkannt. Fehlende Sendungen werden nicht erfunden. Tests in EpgFallbackTest.kt.
