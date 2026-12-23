@@ -98,7 +98,7 @@ private data class ExplorerEntry(
     val isSymbolicLink: Boolean = false
 )
 
-private data class ExplorerPaneState(
+internal data class ExplorerPaneState(
     val tree: String = "",
     val documentId: String = "",
     val pathNames: List<String> = emptyList(),
@@ -111,21 +111,28 @@ private data class ExplorerPaneState(
     val treeUri: Uri? get() = tree.takeIf { it.isNotBlank() }?.let(Uri::parse)
 }
 
+// Beide Commander-Fenster benutzen dieselbe Start- und Zugriffslogik.
+internal fun resolveExplorerInitialPane(
+    saved: ExplorerPaneState,
+    directRoot: ExplorerPaneState?
+): ExplorerPaneState =
+    saved.takeIf { it.ready && (it.filePath.isBlank() || directRoot != null || it.adbPath.isNotBlank()) }
+        ?: directRoot ?: ExplorerPaneState()
+
 @Composable
 fun NebulaExplorerScreen() {
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("nebula_explorer", Context.MODE_PRIVATE) }
     var directStorageUsable by remember(context) { mutableStateOf(canUseDirectInternalStorage(context)) }
     val defaultInternalPane = remember(context) {
-        if (directStorageUsable) defaultExplorerInternalPane() else ExplorerPaneState()
+        if (directStorageUsable) defaultExplorerInternalPane() else null
     }
-    fun validSavedPane(key: String): ExplorerPaneState? =
-        loadExplorerPane(prefs, key).takeIf { pane ->
-            pane.ready && (pane.filePath.isBlank() || directStorageUsable || pane.adbPath.isNotBlank())
-        }
-    var left by remember { mutableStateOf(validSavedPane("left") ?: defaultInternalPane) }
-    var right by remember { mutableStateOf(validSavedPane("right") ?: ExplorerPaneState()) }
+    var left by remember { mutableStateOf(resolveExplorerInitialPane(loadExplorerPane(prefs, "left"), defaultInternalPane)) }
+    var right by remember { mutableStateOf(resolveExplorerInitialPane(loadExplorerPane(prefs, "right"), defaultInternalPane)) }
     var activePane by rememberSaveable { mutableIntStateOf(0) }
+    var storageChooserPane by rememberSaveable { mutableStateOf<Int?>(null) }
+    var pendingTreePane by rememberSaveable { mutableStateOf<Int?>(null) }
+    var pendingManagePane by rememberSaveable { mutableStateOf<Int?>(null) }
     var leftItems by remember { mutableStateOf<List<ExplorerEntry>>(emptyList()) }
     var rightItems by remember { mutableStateOf<List<ExplorerEntry>>(emptyList()) }
     var leftLoading by remember { mutableStateOf(false) }
@@ -240,7 +247,13 @@ fun NebulaExplorerScreen() {
                     // obwohl filePath leer bleibt. Nach ON_RESUME alle Backends refreshen.
                     refreshPane(0, left)
                 }
-                if (right.ready) refreshPane(1, right)
+                if (hasDirectAccess && !right.ready) {
+                    val root = defaultExplorerInternalPane()
+                    setPane(1, root)
+                    refreshPane(1, root)
+                } else if (right.ready) {
+                    refreshPane(1, right)
+                }
             }
         }
         lifecycleOwner?.lifecycle?.addObserver(observer)
@@ -248,55 +261,88 @@ fun NebulaExplorerScreen() {
     }
 
     val treePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) {
+        val targetPane = pendingTreePane
+        pendingTreePane = null
+        if (uri != null && targetPane != null) {
             runCatching {
                 val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 context.contentResolver.takePersistableUriPermission(uri, flags)
             }
             val rootId = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrDefault("")
             val root = ExplorerPaneState(tree = uri.toString(), documentId = rootId, documentIds = listOf(rootId), rootName = uri.lastPathSegment?.substringAfterLast(':') ?: context.getString(R.string.explorer_storage))
-            setPane(activePane, root)
-            refreshPane(activePane, root)
+            setPane(targetPane, root)
+            refreshPane(targetPane, root)
         }
     }
 
-    LaunchedEffect(directStorageUsable, left.ready) {
-        if (!directStorageUsable && !left.ready) {
+    LaunchedEffect(directStorageUsable, left.ready, right.ready) {
+        if (!directStorageUsable && (!left.ready || !right.ready)) {
             // Kein automatischer SAF-Dialog: Zugriffsmethode bleibt eine bewusste Nutzerentscheidung.
             status = context.getString(R.string.explorer_status_storage_unreadable)
         }
     }
 
     val requestManageStorage = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        val targetPane = pendingManagePane
+        pendingManagePane = null
         storagePermissionGranted = hasExplorerStorageAccess(context)
-        if (canUseDirectInternalStorage(context)) {
+        directStorageUsable = canUseDirectInternalStorage(context)
+        if (directStorageUsable) {
             status = context.getString(R.string.explorer_status_storage_granted)
             val root = defaultExplorerInternalPane()
-            setPane(activePane, root)
-            refreshPane(activePane, root)
+            // Die Android-Berechtigung gilt für die App, nicht für ein einzelnes Fenster.
+            // Vorhandene, bewusst ausgewählte Ordner im anderen Fenster bleiben erhalten.
+            if (targetPane == 0 || !left.ready) {
+                setPane(0, root)
+                refreshPane(0, root)
+            }
+            if (targetPane == 1 || !right.ready) {
+                setPane(1, root)
+                refreshPane(1, root)
+            }
         } else {
             status = context.getString(R.string.explorer_status_storage_unavailable)
         }
     }
 
-    fun requestAllFilesAccessOrSaf() {
+    fun requestDirectStorage(index: Int) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
             val intent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
                 Uri.parse("package:" + context.packageName))
+            pendingManagePane = index
             runCatching { requestManageStorage.launch(intent) }
                 .onFailure {
+                    pendingManagePane = null
                     status = context.getString(R.string.explorer_status_settings_unavailable)
                 }
         } else if (canUseDirectInternalStorage(context)) {
             storagePermissionGranted = hasExplorerStorageAccess(context)
+            directStorageUsable = true
             val root = defaultExplorerInternalPane()
-            setPane(activePane, root)
-            refreshPane(activePane, root)
+            setPane(index, root)
+            refreshPane(index, root)
             status = context.getString(R.string.explorer_status_storage_available)
         } else {
             storagePermissionGranted = hasExplorerStorageAccess(context)
+            directStorageUsable = false
             status = context.getString(R.string.explorer_status_storage_denied)
         }
+    }
+
+    fun chooseStorage(index: Int) {
+        if (activePane != index) selectedIds = emptySet()
+        activePane = index
+        storageChooserPane = index
+    }
+
+    fun requestSafStorage(index: Int) {
+        val pane = if (index == 0) left else right
+        pendingTreePane = index
+        runCatching { treePicker.launch(pane.treeUri) }
+            .onFailure {
+                pendingTreePane = null
+                status = context.getString(R.string.explorer_status_storage_unavailable)
+            }
     }
 
     fun openAdbRoots() {
@@ -322,7 +368,7 @@ fun NebulaExplorerScreen() {
         owner = "Explorer",
         actions = listOf(
             NebulaHeaderAction("explorer-storage") {
-                IconButton(onClick = { requestAllFilesAccessOrSaf() }, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = { chooseStorage(activePane) }, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Default.Storage, contentDescription = stringResource(R.string.explorer_storage), tint = ExplorerBlue)
                 }
             },
@@ -474,7 +520,7 @@ fun NebulaExplorerScreen() {
                     },
                     onSelect = { id -> selectedIds = if (activePane == 0) { if (id in selectedIds) selectedIds - id else selectedIds + id } else setOf(id); activePane = 0 },
                     onRefresh = { refreshPane(0, left) },
-                    onPickRoot = { activePane = 0; treePicker.launch(left.treeUri) }
+                    onPickRoot = { chooseStorage(0) }
                 )
                 ExplorerPane(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -497,7 +543,7 @@ fun NebulaExplorerScreen() {
                     },
                     onSelect = { id -> selectedIds = if (activePane == 1) { if (id in selectedIds) selectedIds - id else selectedIds + id } else setOf(id); activePane = 1 },
                     onRefresh = { refreshPane(1, right) },
-                    onPickRoot = { activePane = 1; treePicker.launch(right.treeUri) }
+                    onPickRoot = { chooseStorage(1) }
                 )
             }
         } else {
@@ -518,7 +564,7 @@ fun NebulaExplorerScreen() {
                 },
                 onSelect = { id -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
                 onRefresh = { refreshPane(activePane, active) },
-                onPickRoot = { treePicker.launch(active.treeUri) }
+                onPickRoot = { chooseStorage(activePane) }
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                 TextButton(onClick = { activePane = 0; selectedIds = emptySet() }) { Text(stringResource(R.string.explorer_window_one), color = if (activePane == 0) ExplorerBlue else ExplorerMuted) }
@@ -786,6 +832,35 @@ fun NebulaExplorerScreen() {
                 }
             },
             confirmButton = { TextButton(onClick = { infoEntry = null; infoPane = null }) { Text(stringResource(R.string.action_close), color = ExplorerBlue) } }
+        )
+    }
+
+    storageChooserPane?.let { index ->
+        AlertDialog(
+            onDismissRequest = { storageChooserPane = null },
+            containerColor = ExplorerPanel,
+            title = { Text(stringResource(R.string.explorer_select_storage), color = Color.White) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = {
+                        storageChooserPane = null
+                        requestDirectStorage(index)
+                    }) {
+                        Text(stringResource(R.string.explorer_storage_direct), color = ExplorerBlue)
+                    }
+                    TextButton(onClick = {
+                        storageChooserPane = null
+                        requestSafStorage(index)
+                    }) {
+                        Text(stringResource(R.string.explorer_storage_saf), color = ExplorerMuted)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { storageChooserPane = null }) {
+                    Text(stringResource(R.string.action_close), color = ExplorerMuted)
+                }
+            }
         )
     }
 

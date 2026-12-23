@@ -527,3 +527,15 @@ Offen:
 - [ ] Bei grünem Build S22 Ultra-Gerätetests gemäß obiger Checkliste durchführen.
 
 Status: Fehlerursache anhand des tatsächlichen GitHub-Joblogs bestätigt und Korrektur committed. Der Fix ist noch nicht durch einen neuen Build verifiziert.
+
+
+## S22-Gerätetest – asymmetrischer Commander-Speicherzugriff (23.12.2026)
+
+- Nutzer meldet: Links ist direkter interner Speicher sichtbar, rechts bleibt *Noch kein Speicher ausgewählt*; das Antippen erzwingt SAF.
+- Ursache am getesteten development-Stand `680fa3c` nachvollzogen: Nur das linke Fenster nutzte beim Initialisieren den direkten Standardordner. Das rechte Fenster startete ohne gespeicherten Ordner leer. Alle drei `onPickRoot`-Pfade (links/rechts/hochkant) starteten unabhängig von der globalen Android-Speicherberechtigung direkt `OpenDocumentTree`.
+- Korrektur: Beide Fenster verwenden dieselbe Initialisierungslogik. Bereits ausdrücklich ausgewählte SAF-/iADB-Pfade und gültige gespeicherte direkte Pfade bleiben erhalten. Bei bereits erteiltem direktem Zugriff werden beide leeren Fenster auf den direkt lesbaren internen Speicher gesetzt. Auch beim Zurückkehren aus Androids Berechtigungseinstellungen werden uninitialisierte Fenster symmetrisch berücksichtigt.
+- Die Speicher-Schaltflächen zeigen in beiden Ausrichtungen eine gemeinsame Auswahl: **Interner Speicher (direkt)** oder ausdrücklich **Ordner / SD-Karte / USB (SAF)**. SAF wird ausschließlich durch dessen eigene Auswahl gestartet; bei verweigertem direktem Zugriff kein stiller SAF-Wechsel. iADB bleibt unverändert eine manuell gewählte letzte Fehleralternative. Android-Schutzgrenzen bleiben unangetastet.
+- Ergebnisse des SAF-Dialogs und der Android-Berechtigungseinstellungen werden dem Fenstereingang zugeordnet, der den Dialog gestartet hat, nicht einem später eventuell anderen aktiven Fenster.
+- Regressionstests: beide leeren Fenster, gespeicherter linker direkter Pfad + leeres rechtes Fenster, explizite SAF/iADB-Auswahl und Start ohne Direktberechtigung.
+- Nächste Prüfung: automatischen Android-Build dieses Änderungspakets prüfen. Auf S22 mit erteilter Berechtigung Commander im Querformat öffnen; beide Fenster müssen direkt den internen Speicher zeigen, Ordner unabhängig navigieren, Speicherwahl links/rechts direkt wechseln; SAF nur nach bewusster Auswahl öffnen. Hochformat-Fensterwechsel ebenfalls prüfen.
+- Vor Build-Verifikation keine Geräte- oder Build-Freigabe behauptet. Keine Änderung an main, VaultGate, Paket-ID, Lizenzierung oder Dateioperationen.

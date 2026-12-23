@@ -121,6 +121,8 @@
     <string name="explorer_delete_selected">Delete selected items?</string>
     <string name="explorer_delete_confirm">Items will be deleted. This action cannot be undone.</string>
     <string name="explorer_select_storage">Select storage</string>
+    <string name="explorer_storage_direct">Internal storage (direct)</string>
+    <string name="explorer_storage_saf">Folder / SD card / USB (SAF)</string>
     <string name="explorer_storage_options">Internal · SD card · USB (if available)</string>
     <string name="explorer_folder_empty">This folder is empty</string>
     <string name="explorer_no_results">No results</string>
