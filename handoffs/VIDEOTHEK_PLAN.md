@@ -21,3 +21,9 @@ Stand: 24.12.2026 | Status: geplant, nicht implementiert
 ## Dokumentation
 - [x] Neue Idee als separates Planungspaket auf development dokumentiert; main bleibt unverändert.
 - Keine Programmänderung, kein manuell gestarteter Build oder Hardwaretest. Ein Push kann automatisch CI auslösen.
+
+## Android – Umsetzung 25.12.2026
+- [x] Windows-Videothek #122 grün (476 öffentliche +91 Personal-Prüfungen, vier Windows-Builds). Android bleibt separate Implementierung.
+- [x] Lokaler Android-Metadatenkern NebulaMovieLibrary: explizite content-URI-Referenzen mit Name/Größe/Änderungszeit, keine Videodateien kopieren; maximal 5000 Filme, 128 Regale, 32 Zuordnungen je Film, 8 MiB Index und 8 MiB manuell gewähltes Cover; eindeutige Titel/Suche/Sortierung, eigene Regale, „Weiterschauen“, sichere Neuverknüpfung setzt Position zurück, tatsächlicher Player wird später angebunden. Atomare JSON-Speicherung, defekter Index wird nicht überschrieben; Originaldateien werden nie geöffnet oder gelöscht vom Metadatenkern. Neun synthetische Unit-Tests (keine echten Nutzerdateien).
+- [ ] Folge-CI, dann DivX-Knopf und Holz-Filmregal mit Cover, explizite Einzel-/Mehrfach-/Ordnerwahl (vorhandene MediaStore-Referenzen bzw. Dokumentberechtigung), geprüfte Identität/fehlende Dateien, dieselbe Media3-/LibVLC-Wiedergabe und tatsächlicher Resume-Checkpoint; reale Android-Geräteprüfung offen.
+- [x] Release-Text an öffentlichen GitHub-Status angepasst (Share und Personal sind auf Wunsch Andre öffentlich). Kein Signatur-, Paket-ID-, Lizenz- oder Main-Wechsel.

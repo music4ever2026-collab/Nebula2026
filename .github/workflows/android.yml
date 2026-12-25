@@ -207,7 +207,7 @@ jobs:
             ## Editionen
             - **NEBULA Share:** die Share-Ausgabe ohne privaten Vault-Bereich.
             - **NEBULA Personal:** die persönliche Ausgabe einschließlich des privaten Vault-Bereichs.
-            Beide APKs werden in diesem privaten Repository als direkt installierbare APK-Dateien bereitgestellt.
+            Beide APKs werden in diesem öffentlichen Repository als direkt installierbare APK-Dateien bereitgestellt.
 
             ## Installation und Updates
             1. Die passende APK herunterladen (Share oder Personal).

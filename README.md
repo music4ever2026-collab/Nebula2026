@@ -43,3 +43,5 @@ This repository is a public development repository. The original `firetvstick2k2
 - **GitHub Actions / build-minute policy:** Public repositories may run their configured GitHub Actions workflows normally. For private repositories, do not start builds or Actions unless the owner explicitly requests it; preserve limited build minutes.
 - Do not manually dispatch or rerun workflows unless explicitly requested.
 - Report build and test results only after checking the actual GitHub Actions run.
+
+> Entwicklungsstand 25.12.2026: Die gemeinsame Videothek (Filmregale, Cover und Weiterschauen) erhält nun ihren lokalen Android-Metadatenkern. Die Bedienoberfläche und reale Gerätetests folgen; Originalvideos werden nicht kopiert. Siehe [Videothek-Plan](handoffs/VIDEOTHEK_PLAN.md).
