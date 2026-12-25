@@ -1,6 +1,7 @@
 import java.net.URL
 import java.net.HttpURLConnection
 import java.io.IOException
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
@@ -65,7 +66,7 @@ val downloadIadbAars = tasks.register("downloadIadbAars") {
                 }
                 val bytes = downloadPinned()
                 check(gitBlobSha(bytes) == expectedGitSha) { "iAdb-Datei $name hat eine unerwartete Prüfsumme" }
-                val temp = java.io.File.createTempFile("iadb-", ".tmp", outputDir)
+                val temp = File.createTempFile("iadb-", ".tmp", outputDir)
                 try {
                     temp.writeBytes(bytes)
                     Files.move(temp.toPath(), output.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
