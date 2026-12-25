@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_m3u_title">فهرست‌های خصوصی M3U</string>
+    <string name="private_m3u_window">پنجره</string>
+    <string name="private_m3u_play_error">پخش جریان ممکن نبود.</string>
+    <string name="private_m3u_error">ذخیره یا خواندن فهرست خصوصی ممکن نبود.</string>
+    <string name="private_m3u_new">فهرست جدید</string>
+    <string name="private_m3u_file">فایل M3U</string>
+    <string name="private_m3u_url">نشانی M3U</string>
+    <string name="private_m3u_empty">هنوز فهرست خصوصی وجود ندارد.</string>
+    <string name="private_m3u_local_note">این فهرست از بخش عمومی جدا می‌ماند. پخش بی‌صدا آغاز می‌شود.</string>
+    <string name="private_m3u_delete_note">فقط فهرست خصوصی حذف می‌شود. فهرست‌های دیگر و فایل‌های اصلی باقی می‌مانند.</string>
+</resources>

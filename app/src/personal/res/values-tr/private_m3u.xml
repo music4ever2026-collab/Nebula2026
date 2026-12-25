@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_m3u_title">Özel M3U listeleri</string>
+    <string name="private_m3u_window">Pencere</string>
+    <string name="private_m3u_play_error">Akış oynatılamadı.</string>
+    <string name="private_m3u_error">Özel liste kaydedilemedi veya okunamadı.</string>
+    <string name="private_m3u_new">Yeni liste</string>
+    <string name="private_m3u_file">M3U dosyası</string>
+    <string name="private_m3u_url">M3U adresi</string>
+    <string name="private_m3u_empty">Henüz özel liste yok.</string>
+    <string name="private_m3u_local_note">Bu liste genel alandan ayrı kalır. Oynatma sessiz başlar.</string>
+    <string name="private_m3u_delete_note">Yalnızca özel liste silinir. Diğer listeler ve orijinal dosyalar korunur.</string>
+</resources>

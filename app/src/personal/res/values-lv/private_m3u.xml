@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_m3u_title">Privāti M3U saraksti</string>
+    <string name="private_m3u_window">Logs</string>
+    <string name="private_m3u_play_error">Straumi neizdevās atskaņot.</string>
+    <string name="private_m3u_error">Neizdevās saglabāt vai nolasīt privāto sarakstu.</string>
+    <string name="private_m3u_new">Jauns saraksts</string>
+    <string name="private_m3u_file">M3U fails</string>
+    <string name="private_m3u_url">M3U URL</string>
+    <string name="private_m3u_empty">Vēl nav privātu sarakstu.</string>
+    <string name="private_m3u_local_note">Saraksts ir nodalīts no publiskās sadaļas. Atskaņošana sākas bez skaņas.</string>
+    <string name="private_m3u_delete_note">Tiek noņemts tikai privātais saraksts. Pārējie saraksti un oriģinālie faili paliek.</string>
+</resources>

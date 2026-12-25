@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_m3u_title">Private M3U-Playlisten</string>
+    <string name="private_m3u_window">Fenster</string>
+    <string name="private_m3u_play_error">Stream konnte nicht wiedergegeben werden.</string>
+    <string name="private_m3u_error">Private Playlist konnte nicht gespeichert oder gelesen werden.</string>
+    <string name="private_m3u_new">Neue Playlist</string>
+    <string name="private_m3u_file">M3U-Datei</string>
+    <string name="private_m3u_url">M3U-URL</string>
+    <string name="private_m3u_empty">Noch keine private Playlist vorhanden.</string>
+    <string name="private_m3u_local_note">Diese Liste bleibt getrennt vom öffentlichen Bereich. Wiedergabe startet stumm.</string>
+    <string name="private_m3u_delete_note">Nur die private Playlist wird gelöscht. Andere Listen und Originaldateien bleiben erhalten.</string>
+</resources>

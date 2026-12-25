@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_m3u_title">Долахь M3U плейлисташ</string>
+    <string name="private_m3u_window">Корта</string>
+    <string name="private_m3u_play_error">Стрим ловзийта йиш яц.</string>
+    <string name="private_m3u_error">Долахь плейлист Ӏалашъян я деша йиш яц.</string>
+    <string name="private_m3u_new">Керла плейлист</string>
+    <string name="private_m3u_file">M3U файл</string>
+    <string name="private_m3u_url">M3U адрес</string>
+    <string name="private_m3u_empty">Долахь плейлисташ дац.</string>
+    <string name="private_m3u_local_note">ХӀокху плейлисте юкъара дакъа ца тоьхна. Аз доцуш йолало ловзар.</string>
+    <string name="private_m3u_delete_note">Долахь плейлист бен дӀаяккхур яц. Кхин плейлисташ а оригинал файлаш а Ӏалашъяр ду.</string>
+</resources>

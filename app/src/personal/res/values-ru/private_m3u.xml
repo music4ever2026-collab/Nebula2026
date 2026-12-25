@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_m3u_title">Личные плейлисты M3U</string>
+    <string name="private_m3u_window">Окно</string>
+    <string name="private_m3u_play_error">Не удалось воспроизвести поток.</string>
+    <string name="private_m3u_error">Не удалось сохранить или прочитать личный плейлист.</string>
+    <string name="private_m3u_new">Новый плейлист</string>
+    <string name="private_m3u_file">Файл M3U</string>
+    <string name="private_m3u_url">URL M3U</string>
+    <string name="private_m3u_empty">Личных плейлистов пока нет.</string>
+    <string name="private_m3u_local_note">Список хранится отдельно от общего раздела. Воспроизведение начинается без звука.</string>
+    <string name="private_m3u_delete_note">Удаляется только личный плейлист. Остальные списки и исходные файлы сохраняются.</string>
+</resources>

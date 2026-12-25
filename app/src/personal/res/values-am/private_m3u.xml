@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_m3u_title">የግል M3U ዝርዝሮች</string>
+    <string name="private_m3u_window">መስኮት</string>
+    <string name="private_m3u_play_error">ዥረቱን ማጫወት አልተቻለም።</string>
+    <string name="private_m3u_error">የግል ዝርዝሩን ማስቀመጥ ወይም ማንበብ አልተቻለም።</string>
+    <string name="private_m3u_new">አዲስ ዝርዝር</string>
+    <string name="private_m3u_file">M3U ፋይል</string>
+    <string name="private_m3u_url">M3U አድራሻ</string>
+    <string name="private_m3u_empty">የግል ዝርዝር የለም።</string>
+    <string name="private_m3u_local_note">ይህ ዝርዝር ከሕዝብ ክፍል ተለይቶ ይቀመጣል። ድምፁ ጠፍቶ ይጀምራል።</string>
+    <string name="private_m3u_delete_note">የግል ዝርዝሩ ብቻ ይወገዳል። ሌሎቹ ዝርዝሮች እና ዋና ፋይሎች ይቀራሉ።</string>
+</resources>

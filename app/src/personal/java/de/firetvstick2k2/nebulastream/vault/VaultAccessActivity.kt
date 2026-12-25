@@ -1,6 +1,8 @@
 package de.firetvstick2k2.nebulastream.vault
 
 import android.net.Uri
+import androidx.compose.ui.res.stringResource
+import de.firetvstick2k2.nebulastream.R
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
@@ -84,6 +86,9 @@ class VaultAccessActivity : FragmentActivity() {
     private var busy by mutableStateOf(false)
     private var pendingDelete by mutableStateOf<File?>(null)
     private var previewFile by mutableStateOf<File?>(null)
+    private var previewStream by mutableStateOf<PrivateM3uChannel?>(null)
+    private var showPrivateM3u by mutableStateOf(false)
+    private var privateStreamFailed by mutableStateOf(false)
     private var videoPlayer: ExoPlayer? = null
     private var muteConfirmStep by mutableIntStateOf(0)
     private var requestedVolume by mutableFloatStateOf(1f)
@@ -157,6 +162,31 @@ class VaultAccessActivity : FragmentActivity() {
         previousSystemMusicVolume = null
     }
 
+    private fun privateVideoOpen() = previewStream != null || (previewFile != null && selectedCategory == "Videos")
+
+    private fun closePrivateMedia() {
+        previewFile = null
+        previewStream = null
+        privateStreamFailed = false
+        runCatching { videoPlayer?.release() }
+        videoPlayer = null
+        restoreSystemMusicVolume()
+        videoVolume = 0f
+        videoPlaying = false
+        videoFullscreen = false
+        imageFullscreen = false
+        videoToolsVisible = true
+        videoControllerVisible = true
+        muteConfirmStep = 0
+        requestedVolume = 1f
+    }
+
+    override fun onStop() {
+        // Private streams do not keep playing when the private activity is hidden.
+        if (previewStream != null) closePrivateMedia()
+        super.onStop()
+    }
+
     override fun onDestroy() {
         pendingBackupPassword?.fill(0.toChar())
         pendingBackupPassword = null
@@ -169,7 +199,7 @@ class VaultAccessActivity : FragmentActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN &&
             (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) &&
-            previewFile != null && selectedCategory == "Videos") {
+            privateVideoOpen()) {
             muteConfirmStep = 1
             return true
         }
@@ -266,6 +296,9 @@ class VaultAccessActivity : FragmentActivity() {
                                 Text("$count", color = PrivateBlue, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                             }
                         }
+                    }
+                    OutlinedButton(onClick = { showPrivateM3u = true }, modifier = Modifier.fillMaxWidth(), enabled = !busy) {
+                        Text(stringResource(R.string.private_m3u_title), color = PrivateBlue)
                     }
                     if (showCbInfo) {
                         Row(
@@ -425,10 +458,28 @@ class VaultAccessActivity : FragmentActivity() {
             )
         }
 
-        previewFile?.let { file ->
-            val isVideoPreview = selectedCategory == "Videos"
+        if (showPrivateM3u) {
+            PrivateM3uDialog(
+                activity = this@VaultAccessActivity,
+                folder = File(noBackupFilesDir, "nebula_private_playlists"),
+                onClose = { if (previewStream != null) closePrivateMedia(); showPrivateM3u = false },
+                onPlay = { channel ->
+                    if (PrivateM3u.validUrl(channel.url)) {
+                        closePrivateMedia()
+                        previewStream = channel
+                    }
+                }
+            )
+        }
+
+        val file = previewFile
+        val stream = previewStream
+        if (file != null || stream != null) {
+            val isVideoPreview = stream != null || selectedCategory == "Videos"
+            val mediaIdentity = stream?.url ?: file!!.absolutePath
+            val mediaTitle = stream?.title ?: file!!.name
             val isMediaFullscreen = if (isVideoPreview) videoFullscreen else imageFullscreen
-            LaunchedEffect(file.absolutePath, isVideoPreview, isLandscape) {
+            LaunchedEffect(mediaIdentity, isVideoPreview, isLandscape) {
                 if (isVideoPreview && isLandscape) videoFullscreen = true
                 imageScale = 1f
                 imageOffset = Offset.Zero
@@ -438,18 +489,7 @@ class VaultAccessActivity : FragmentActivity() {
             }
 
             Dialog(
-                onDismissRequest = {
-                    previewFile = null
-                    videoPlayer?.release()
-                    videoPlayer = null
-                    restoreSystemMusicVolume()
-                    videoVolume = 0f
-                    videoFullscreen = false
-                    imageFullscreen = false
-                    videoToolsVisible = true
-                    videoControllerVisible = true
-                    muteConfirmStep = 0
-                },
+                onDismissRequest = ::closePrivateMedia,
                 properties = DialogProperties(usePlatformDefaultWidth = !isMediaFullscreen)
             ) {
                 val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
@@ -481,13 +521,17 @@ class VaultAccessActivity : FragmentActivity() {
                     Column(Modifier.fillMaxSize().padding(if (isMediaFullscreen) 0.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (!isMediaFullscreen) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(file.name, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, modifier = Modifier.weight(1f))
-                                TextButton(onClick = { imageFullscreen = true }) { Text("⛶ Vollbild", color = PrivateBlue) }
+                                Text(mediaTitle, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { if (isVideoPreview) videoFullscreen = true else imageFullscreen = true }) { Text("⛶ Vollbild", color = PrivateBlue) }
                             }
                         } else if (!isVideoPreview) {
                             TextButton(onClick = { imageFullscreen = false }, modifier = Modifier.align(Alignment.End)) { Text("Fenster", color = PrivateBlue) }
+                        } else if (stream != null) {
+                            TextButton(onClick = { videoFullscreen = false }, modifier = Modifier.align(Alignment.End)) {
+                                Text(stringResource(R.string.private_m3u_window), color = PrivateBlue)
+                            }
                         }
-                        if (selectedCategory == "Bilder") {
+                        if (selectedCategory == "Bilder" && file != null && stream == null) {
                             val imageFiles = entries.filter { it.isFile && it.extension.lowercase(Locale.ROOT) in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif") }
                             val imageIndex = imageFiles.indexOfFirst { it.absolutePath == file.absolutePath }
                             AsyncImage(
@@ -606,15 +650,24 @@ class VaultAccessActivity : FragmentActivity() {
                                             }
                                         )
                                         setShutterBackgroundColor(android.graphics.Color.BLACK)
-                                        val player = ExoPlayer.Builder(context).build()
-                                        videoPlayer = player
-                                        player.volume = 0f
-                                        forceSystemMusicMute()
-                                        videoVolume = 0f
-                                        player.setMediaItem(MediaItem.fromUri(file.toUri()))
-                                        player.prepare()
-                                        player.playWhenReady = true
-                                        videoPlaying = true
+                                        val player = videoPlayer ?: ExoPlayer.Builder(context).build().also { created ->
+                                            videoPlayer = created
+                                            created.volume = 0f
+                                            if (stream == null) forceSystemMusicMute()
+                                            videoVolume = 0f
+                                            val item = if (stream != null) MediaItem.Builder().setUri(stream.url).apply {
+                                                if (stream.hls) setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
+                                            }.build() else MediaItem.fromUri(file!!.toUri())
+                                            if (stream != null) created.addListener(object : androidx.media3.common.Player.Listener {
+                                                override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                                                    if (videoPlayer === created) { privateStreamFailed = true; videoPlaying = false }
+                                                }
+                                            })
+                                            created.setMediaItem(item)
+                                            created.prepare()
+                                            created.playWhenReady = true
+                                            videoPlaying = true
+                                        }
                                         this.player = player
                                     }
                                 },
@@ -638,6 +691,9 @@ class VaultAccessActivity : FragmentActivity() {
                                     )
                                 }
                             )
+                            if (stream != null && privateStreamFailed) Text(
+                                stringResource(R.string.private_m3u_play_error), color = Color(0xFFFF8A80)
+                            )
                             if ((videoToolsVisible || !videoPlaying) && !videoFullscreen) Column(
                                 Modifier.fillMaxWidth().background(Color(0xE6101722)).padding(horizontal = 8.dp, vertical = 3.dp),
                                 verticalArrangement = Arrangement.spacedBy(1.dp)
@@ -647,15 +703,7 @@ class VaultAccessActivity : FragmentActivity() {
                                     horizontalArrangement = Arrangement.End,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    TextButton(onClick = {
-                                        previewFile = null
-                                        videoPlayer?.release()
-                                        videoPlayer = null
-                                        restoreSystemMusicVolume()
-                                        videoVolume = 0f
-                                        videoFullscreen = false
-                                        videoToolsVisible = true
-                                    }) { Text("Stop", color = PrivateBlue) }
+                                    TextButton(onClick = ::closePrivateMedia) { Text("Stop", color = PrivateBlue) }
                                 }
                                 Row(
                                     Modifier.fillMaxWidth(),
@@ -764,7 +812,7 @@ class VaultAccessActivity : FragmentActivity() {
             )
         }
 
-        if (muteConfirmStep > 0 && previewFile != null && selectedCategory == "Videos") {
+        if (muteConfirmStep > 0 && privateVideoOpen()) {
             val prompts = listOf("", "Möchtest du den Ton wirklich einschalten?", "Bist du dir sicher? Der Tresor startet Videos absichtlich immer lautlos.", "Letzte Sicherheitsabfrage: Ton jetzt ausdrücklich aktivieren?")
             AlertDialog(
                 onDismissRequest = { muteConfirmStep = 0; requestedVolume = 1f },
@@ -775,15 +823,17 @@ class VaultAccessActivity : FragmentActivity() {
                         if (muteConfirmStep >= 3) {
                             videoVolume = requestedVolume.coerceIn(0.05f, 1f)
                             videoPlayer?.volume = videoVolume
-                            val audio = getSystemService(AUDIO_SERVICE) as AudioManager
-                            val previous = previousSystemMusicVolume ?: 0
-                            val target = if (previous > 0) previous else (audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) / 2).coerceAtLeast(1)
-                            audio.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+                            if (previewStream == null) {
+                                val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+                                val previous = previousSystemMusicVolume ?: 0
+                                val target = if (previous > 0) previous else (audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) / 2).coerceAtLeast(1)
+                                audio.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+                            }
                             muteConfirmStep = 0
                         } else muteConfirmStep++
                     }) { Text(if (muteConfirmStep >= 3) "Ton freigeben" else "Ja, weiter") }
                 },
-                dismissButton = { TextButton(onClick = { muteConfirmStep = 0; requestedVolume = 1f; videoVolume = 0f; videoPlayer?.volume = 0f; forceSystemMusicMute() }) { Text("Stumm lassen") } },
+                dismissButton = { TextButton(onClick = { muteConfirmStep = 0; requestedVolume = 1f; videoVolume = 0f; videoPlayer?.volume = 0f; if (previewStream == null) forceSystemMusicMute() }) { Text("Stumm lassen") } },
                 containerColor = PrivatePanel,
                 titleContentColor = Color.White,
                 textContentColor = Color.White

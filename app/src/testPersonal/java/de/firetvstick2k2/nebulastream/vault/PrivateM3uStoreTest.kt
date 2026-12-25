@@ -36,7 +36,7 @@ class PrivateM3uStoreTest {
     @Test fun hlsManifestIsOneStreamNotSegments() {
         val content = "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nchunk-a.ts\n#EXTINF:6,\nchunk-b.ts"
         val base = "https://example.invalid/hls/index.m3u8?token=test"
-        assertEquals(listOf(PrivateM3uChannel("HLS test", base)), PrivateM3u.parse(content, base, "HLS test"))
+        assertEquals(listOf(PrivateM3uChannel("HLS test", base, hls = true)), PrivateM3u.parse(content, base, "HLS test"))
         assertThrows(IllegalArgumentException::class.java) { PrivateM3u.parse(content) }
     }
 
@@ -61,6 +61,14 @@ class PrivateM3uStoreTest {
         assertEquals(listOf(one), reopened.channels(a.id))
         assertEquals(listOf(two), reopened.channels(b.id))
         assertThrows(IllegalArgumentException::class.java) { reopened.rename(b.id, "FIRST") }
+    }
+
+    @Test fun hlsTypeSurvivesPersistence() {
+        val root = folder.newFolder()
+        val hls = one.copy(hls = true)
+        val store = PrivateM3uStore(root)
+        val list = store.add("HLS manifest", listOf(hls))
+        assertEquals(listOf(hls), PrivateM3uStore(root).channels(list.id))
     }
 
     @Test fun removeOnlySelectedPrivateList() {

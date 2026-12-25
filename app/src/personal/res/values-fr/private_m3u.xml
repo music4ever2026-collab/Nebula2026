@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_m3u_title">Listes M3U privées</string>
+    <string name="private_m3u_window">Fenêtre</string>
+    <string name="private_m3u_play_error">Le flux ne peut pas être lu.</string>
+    <string name="private_m3u_error">Impossible de lire ou enregistrer la liste privée.</string>
+    <string name="private_m3u_new">Nouvelle liste</string>
+    <string name="private_m3u_file">Fichier M3U</string>
+    <string name="private_m3u_url">URL M3U</string>
+    <string name="private_m3u_empty">Aucune liste privée.</string>
+    <string name="private_m3u_local_note">Cette liste reste séparée de la zone publique. La lecture démarre sans son.</string>
+    <string name="private_m3u_delete_note">Seule la liste privée est supprimée. Les autres listes et fichiers originaux sont conservés.</string>
+</resources>

@@ -13,7 +13,7 @@ import java.nio.file.LinkOption
 import java.nio.file.StandardCopyOption
 import java.util.UUID
 
-internal data class PrivateM3uChannel(val title: String, val url: String, val group: String = "")
+internal data class PrivateM3uChannel(val title: String, val url: String, val group: String = "", val hls: Boolean = false)
 internal data class PrivateM3uList(val id: String, val name: String, val count: Int)
 
 // This source set is compiled only into Personal; no public library access.
@@ -85,7 +85,7 @@ internal object PrivateM3u {
         }
         if (hls) {
             require(base != null) { "Remote HLS manifest required." }
-            return listOf(PrivateM3uChannel(clean(name, 180).ifBlank { "HLS" }, base))
+            return listOf(PrivateM3uChannel(clean(name, 180).ifBlank { "HLS" }, base, hls = true))
         }
         val result = ArrayList<PrivateM3uChannel>()
         val seen = HashSet<String>()
@@ -188,7 +188,7 @@ internal class PrivateM3uStore(private val root: File) {
         require(array.length() == meta.count && array.length() <= PrivateM3u.MAX_CHANNELS)
         return List(array.length()) { i ->
             val c = array.getJSONObject(i)
-            PrivateM3uChannel(c.getString("title"), c.getString("url"), c.getString("group"))
+            PrivateM3uChannel(c.getString("title"), c.getString("url"), c.getString("group"), c.optBoolean("hls", false))
         }.also { entries ->
             require(entries.all(PrivateM3u::validChannel) && entries.map { it.url }.toSet().size == entries.size)
         }
@@ -203,7 +203,7 @@ internal class PrivateM3uStore(private val root: File) {
         val target = File(root, "${meta.id}.json")
         check(!target.exists())
         val data = JSONArray(channels.map { c ->
-            JSONObject().put("title", c.title).put("url", c.url).put("group", c.group)
+            JSONObject().put("title", c.title).put("url", c.url).put("group", c.group).put("hls", c.hls)
         }).toString().toByteArray(Charsets.UTF_8)
         var committed = false
         var wrote = false

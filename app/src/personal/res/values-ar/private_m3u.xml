@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_m3u_title">قوائم M3U الخاصة</string>
+    <string name="private_m3u_window">نافذة</string>
+    <string name="private_m3u_play_error">تعذر تشغيل البث.</string>
+    <string name="private_m3u_error">تعذر حفظ قائمة التشغيل الخاصة أو قراءتها.</string>
+    <string name="private_m3u_new">قائمة تشغيل جديدة</string>
+    <string name="private_m3u_file">ملف M3U</string>
+    <string name="private_m3u_url">عنوان M3U</string>
+    <string name="private_m3u_empty">لا توجد قوائم خاصة بعد.</string>
+    <string name="private_m3u_local_note">تبقى هذه القائمة منفصلة عن القسم العام. يبدأ التشغيل دون صوت.</string>
+    <string name="private_m3u_delete_note">تُحذف القائمة الخاصة فقط، وتبقى القوائم الأخرى والملفات الأصلية.</string>
+</resources>
