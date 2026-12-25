@@ -53,17 +53,26 @@ fun NebulaMenuDialog(
     onOpenDiscovery: () -> Unit,
     onOpenPlayer: () -> Unit,
     onDeletePlaylist: (TvPlaylist) -> Unit,
+    onRenamePlaylist: (TvPlaylist) -> Unit,
     onImportEbooks: () -> Unit
 ) {
     var page by remember { mutableStateOf("home") }
     val context = LocalContext.current
     val currentLanguage = LocalConfiguration.current.locales[0].language.ifBlank { "de" }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    fun goBack() {
+        when (page) {
+            "home" -> onDismiss()
+            "books", "m3u", "diagnostics", "alarm", "timer", "languages" -> page = "settings"
+            else -> page = "home"
+        }
+    }
+    val pageScroll = key(page) { androidx.compose.foundation.rememberScrollState() }
+    Dialog(onDismissRequest = ::goBack, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MenuBlack) {
             Column(
                 Modifier.fillMaxSize()
-                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                    .verticalScroll(pageScroll)
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
@@ -73,6 +82,8 @@ fun NebulaMenuDialog(
                         Text(
                             when (page) {
                                 "settings" -> stringResource(R.string.menu_settings)
+                                "books" -> stringResource(R.string.reader_settings_title)
+                                "m3u" -> stringResource(R.string.menu_m3u_title)
                                 "diagnostics" -> stringResource(R.string.menu_diagnostics)
                                 "alarm" -> stringResource(R.string.menu_set_alarm)
                                 "timer" -> stringResource(R.string.menu_set_sleep_timer)
@@ -85,42 +96,58 @@ fun NebulaMenuDialog(
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    TextButton(onClick = { if (page == "home") onDismiss() else page = "home" }) {
+                    TextButton(onClick = ::goBack) {
                         Text(if (page == "home") stringResource(R.string.menu_close) else stringResource(R.string.menu_back), color = MenuBlue)
                     }
                 }
                 HorizontalDivider(color = MenuBlue.copy(alpha = 0.45f))
                 when (page) {
                     "settings" -> {
-                        Text(stringResource(R.string.reader_settings_title), color = MenuBlue, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.settings_media_group), color = MenuBlue, fontWeight = FontWeight.Bold)
+                        MenuEntry(stringResource(R.string.reader_settings_title), icon = "📚") { page = "books" }
+                        MenuEntry(stringResource(R.string.menu_m3u_title), icon = "📂") { page = "m3u" }
+                        HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
+                        Text(stringResource(R.string.settings_radio_tv_group), color = MenuBlue, fontWeight = FontWeight.Bold)
+                        MenuEntry(stringResource(R.string.menu_manage_tv), icon = "🗓️") { onOpenEpgSettings() }
+                        MenuEntry(stringResource(R.string.menu_set_alarm), icon = "⏰") { page = "alarm" }
+                        MenuEntry(stringResource(R.string.menu_set_sleep_timer), icon = "◷") { page = "timer" }
+                        HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
+                        Text(stringResource(R.string.settings_system_group), color = MenuBlue, fontWeight = FontWeight.Bold)
+                        MenuEntry(stringResource(R.string.menu_diagnostics), icon = "🧰") { page = "diagnostics" }
+                        MenuEntry(stringResource(R.string.menu_backup_restore), icon = "💾") { onOpenBackup() }
+                        MenuEntry(stringResource(R.string.menu_languages), icon = "🌐") { page = "languages" }
+                    }
+                    "books" -> {
                         Text(stringResource(R.string.reader_settings_description), color = MenuMuted)
                         MenuEntry(stringResource(R.string.reader_add_books), icon = "📚") { onImportEbooks() }
-                        HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
-                        Text(stringResource(R.string.menu_m3u_title), color = MenuBlue, fontWeight = FontWeight.Bold)
+                    }
+                    "m3u" -> {
                         Text(stringResource(R.string.menu_m3u_description), color = MenuMuted)
                         MenuEntry(stringResource(R.string.menu_add_m3u_file), icon = "📂") { onImportFile() }
                         MenuEntry(stringResource(R.string.menu_add_m3u_url), icon = "🔗") { onImportUrl() }
                         HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
                         if (playlists.isEmpty()) Text(stringResource(R.string.menu_no_playlists), color = MenuMuted)
-                        else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             playlists.forEach { playlist ->
-                                Row(Modifier.fillMaxWidth().background(MenuPanel, RoundedCornerShape(12.dp)).padding(start = 14.dp, end = 6.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f).clickable { onSelectPlaylist(playlist) }.padding(vertical = 7.dp)) {
-                                        Text(playlist.name, color = if (activePlaylistId == playlist.id) MenuBlue else Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                        Text(stringResource(R.string.menu_playlist_channel_count, playlist.channels.size) + if (activePlaylistId == playlist.id) " · " + stringResource(R.string.menu_playlist_active) else "", color = MenuMuted, style = MaterialTheme.typography.labelSmall)
+                                Column(Modifier.fillMaxWidth().background(MenuPanel, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 6.dp)) {
+                                    Column(Modifier.fillMaxWidth().clickable { onSelectPlaylist(playlist) }.padding(vertical = 8.dp)) {
+                                        Text(playlist.name, color = if (activePlaylistId == playlist.id) MenuBlue else Color.White,
+                                            fontWeight = FontWeight.SemiBold, maxLines = 2)
+                                        Text(stringResource(R.string.menu_playlist_channel_count, playlist.channels.size) +
+                                            if (activePlaylistId == playlist.id) " · " + stringResource(R.string.menu_playlist_active) else "",
+                                            color = MenuMuted, style = MaterialTheme.typography.labelSmall)
                                     }
-                                    TextButton(onClick = { onDeletePlaylist(playlist) }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text(stringResource(R.string.menu_delete), color = Color(0xFFFF8A80)) }
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                        TextButton(onClick = { onRenamePlaylist(playlist) }, modifier = Modifier.weight(1f)) {
+                                            Text(stringResource(R.string.menu_rename_playlist), color = MenuBlue)
+                                        }
+                                        TextButton(onClick = { onDeletePlaylist(playlist) }, modifier = Modifier.weight(1f)) {
+                                            Text(stringResource(R.string.menu_delete), color = Color(0xFFFF8A80))
+                                        }
+                                    }
                                 }
                             }
                         }
-                        HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
-                        MenuEntry(stringResource(R.string.menu_manage_tv), icon = "🗓️") { onOpenEpgSettings() }
-                        MenuEntry(stringResource(R.string.menu_diagnostics), icon = "🧰") { page = "diagnostics" }
-                        MenuEntry(stringResource(R.string.menu_backup_restore), icon = "💾") { onOpenBackup() }
-                        MenuEntry(stringResource(R.string.menu_set_alarm), icon = "⏰") { page = "alarm" }
-                        MenuEntry(stringResource(R.string.menu_set_sleep_timer), icon = "◷") { page = "timer" }
-                        HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
-                        MenuEntry(stringResource(R.string.menu_languages), icon = "🌐") { page = "languages" }
                     }
                     "languages" -> {
                         Text(stringResource(R.string.menu_language), color = MenuBlue, fontWeight = FontWeight.Bold)
@@ -178,7 +205,7 @@ fun NebulaMenuDialog(
                     "program" -> MenuEntry(stringResource(R.string.menu_open_epg), icon = "🗓️") { onOpenEpg() }
                     "diagnostics" -> NebulaDiagnosticsScreen(modifier = Modifier.fillMaxWidth())
                     "alarm" -> NebulaAlarmSettingsPanel(modifier = Modifier.fillMaxWidth())
-                    "timer" -> NebulaSleepTimerPanel(modifier = Modifier.fillMaxWidth().weight(1f), onClose = { page = "home" })
+                    "timer" -> NebulaSleepTimerPanel(modifier = Modifier.fillMaxWidth().weight(1f), onClose = { page = "settings" })
                     "license" -> {
                         val licenseInfo = remember(page) { readNebulaLicenseDisplayInfo(context) }
                         val appVersion = remember(context) {

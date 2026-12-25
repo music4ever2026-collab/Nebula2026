@@ -689,4 +689,10 @@
     <string name="movie_add_indexed">اختيار من مجلدات الفيديو</string>
     <string name="movie_rename">إعادة التسمية</string>
     <string name="movie_remove">إزالة</string>
+    <string name="settings_media_group">الوسائط</string>
+    <string name="settings_radio_tv_group">الراديو والتلفزيون</string>
+    <string name="settings_system_group">التطبيق والنظام</string>
+    <string name="menu_rename_playlist">إعادة التسمية</string>
+    <string name="playlist_rename_hint">اسم فريد، 100 حرف كحد أقصى.</string>
+    <string name="playlist_rename_error">تعذرت إعادة تسمية قائمة التشغيل.</string>
 </resources>

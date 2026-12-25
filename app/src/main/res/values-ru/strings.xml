@@ -675,4 +675,10 @@
     <string name="movie_add_indexed">Выбрать из папок видео</string>
     <string name="movie_rename">Переименовать</string>
     <string name="movie_remove">Удалить</string>
+    <string name="settings_media_group">Медиа</string>
+    <string name="settings_radio_tv_group">Радио и ТВ</string>
+    <string name="settings_system_group">Приложение и система</string>
+    <string name="menu_rename_playlist">Переименовать</string>
+    <string name="playlist_rename_hint">Уникальное имя, не более 100 символов.</string>
+    <string name="playlist_rename_error">Не удалось переименовать плейлист.</string>
 </resources>

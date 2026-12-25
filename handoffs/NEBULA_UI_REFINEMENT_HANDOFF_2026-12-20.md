@@ -605,3 +605,9 @@ Hinweis: Diese Etappe erledigt nur den manuellen Dateiimport in NEBULAs internen
 - [x] Durch direkt anklickbaren Text ersetzt; kompaktere Schrift (14sp), dezente hellblaue Hervorhebung und kleine Touch-Fläche.
 - [x] Funktion und Zielaktion bleiben unverändert: Öffnet weiterhin den kostenlosen Bibliothekskatalog.
 - [ ] Darstellung auf dem Gerät prüfen (Header-Breite, Zeilenumbruch und Touch-Bedienbarkeit).
+
+## 25.12.2026 – Einstellungen und öffentliche M3U-Verwaltung
+- [x] #1478 Android-Videothek grün: Share-/Personal-Unit-Tests, signierte APKs und Upload bestätigt; Geräteprüfung weiterhin offen.
+- [x] Andre 20:16 Screenshot: oben E-Book und M3U waren dauerhaft aufgeklappt. Jetzt kompakte einheitliche Rubriken Medien, Radio/TV, App/System und eigene E-Book-/M3U-Unterseiten. Kontextgerechter Zurück-Knopf und frische Scrollposition pro Seite; TV-Zeitung, Wecker, Timer, Diagnose, Backup und Sprachen bleiben vollständig erhalten.
+- [x] Jede gespeicherte M3U hat nun Umbenennen neben Löschen; gezielter Dialog für die gewählte stabile ID, auch nicht aktive Liste. Name eindeutig (max. 100 Zeichen), keine Änderung aktiver Auswahl, Gruppen, laufender Wiedergabe oder Sender-/Quellobjekte. JSON-Feld name wird in vorhandener Speicherung gezielt geändert, fremde/zusätzliche Daten bleiben bestehen; veralteter/defekter Index wird nicht überschrieben; Speicherung auf IO mit Rückmeldung. 5 neue Unit-Tests, 6 neue Texte je zehn Sprachen. Kein Wechsel von Signatur/Paket-ID, Main oder Lizenzlogik.
+- [ ] Folge-CI und reale Touch-/Sprach-/M3U-Testfälle am Android-Gerät. Separate Personal-M3U-Verwaltung mit vorhandenem privaten Videoplayer folgt; keine Vermischung mit öffentlichen Listen.

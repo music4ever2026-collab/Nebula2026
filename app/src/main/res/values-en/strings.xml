@@ -691,4 +691,10 @@
     <string name="movie_add_indexed">Choose from video folders</string>
     <string name="movie_rename">Rename</string>
     <string name="movie_remove">Remove</string>
+    <string name="settings_media_group">Media</string>
+    <string name="settings_radio_tv_group">Radio &amp; TV</string>
+    <string name="settings_system_group">App &amp; system</string>
+    <string name="menu_rename_playlist">Rename</string>
+    <string name="playlist_rename_hint">Unique name, maximum 100 characters.</string>
+    <string name="playlist_rename_error">The playlist could not be renamed.</string>
 </resources>

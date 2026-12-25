@@ -702,4 +702,10 @@
     <string name="movie_add_indexed">Aus Videoordnern auswählen</string>
     <string name="movie_rename">Umbenennen</string>
     <string name="movie_remove">Entfernen</string>
+    <string name="settings_media_group">Medien</string>
+    <string name="settings_radio_tv_group">Radio &amp; TV</string>
+    <string name="settings_system_group">App &amp; System</string>
+    <string name="menu_rename_playlist">Umbenennen</string>
+    <string name="playlist_rename_hint">Eindeutiger Name, maximal 100 Zeichen.</string>
+    <string name="playlist_rename_error">Die Playlist konnte nicht umbenannt werden.</string>
 </resources>

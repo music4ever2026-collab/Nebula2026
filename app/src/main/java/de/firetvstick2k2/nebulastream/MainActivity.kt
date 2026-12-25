@@ -223,6 +223,7 @@ class MainActivity : ComponentActivity() {
     var isInPipMode by mutableStateOf(false)
         private set
     private var videoPipActive = false
+    private val playlistStorageGate = Any()
 
     fun setVideoPipActive(active: Boolean) {
         videoPipActive = active
@@ -319,7 +320,8 @@ class MainActivity : ComponentActivity() {
                         onImportText = ::importFromUrl,
                         onImportFile = ::importFromFile,
                         onLoadLiveTv = ::loadNebulaLiveTv,
-                        onPlaylistsChanged = ::savePlaylists
+                        onPlaylistsChanged = ::savePlaylists,
+                        onPlaylistNameChanged = ::savePlaylistNameOnly
                     )
                     }
                 }
@@ -366,7 +368,7 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) { emptyList<TvPlaylist>() to null }
     }
 
-    private fun savePlaylists(playlists: List<TvPlaylist>, activeId: String?) {
+    private fun serializePlaylists(playlists: List<TvPlaylist>): String {
         val array = JSONArray()
         playlists.forEach { playlist ->
             val channels = JSONArray()
@@ -380,10 +382,37 @@ class MainActivity : ComponentActivity() {
                 put("id", playlist.id); put("name", playlist.name); put("channels", channels)
             })
         }
-        getSharedPreferences("nebula_library", MODE_PRIVATE).edit()
-            .putString("playlists", array.toString())
-            .putString("active_playlist", activeId)
-            .apply()
+        return array.toString()
+    }
+
+    private fun savePlaylists(playlists: List<TvPlaylist>, activeId: String?) {
+        val serialized = serializePlaylists(playlists)
+        synchronized(playlistStorageGate) {
+            getSharedPreferences("nebula_library", MODE_PRIVATE).edit()
+                .putString("playlists", serialized)
+                .putString("active_playlist", activeId)
+                .apply()
+        }
+    }
+
+    // Rename only the selected entry. Preserve stored unknown fields, all
+    // channel/source objects and active selection. Called on Dispatchers.IO.
+    private fun savePlaylistNameOnly(snapshot: List<TvPlaylist>, activeId: String?, id: String, name: String): Boolean {
+        val updated = renamePlaylistById(snapshot, id, name) ?: return false
+        if (updated === snapshot) return true
+        val prefs = getSharedPreferences("nebula_library", MODE_PRIVATE)
+        val raw = prefs.getString("playlists", null)
+        val legacy = if (raw == null) prefs.getString("channels", null) else null
+        val patched = if (raw != null) patchPlaylistNameJson(raw, snapshot, id, name)
+            else if (legacy != null && snapshot.size == 1) serializePlaylists(updated) else null
+        if (patched == null) return false
+        return synchronized(playlistStorageGate) {
+            if (prefs.getString("playlists", null) != raw ||
+                (raw == null && prefs.getString("channels", null) != legacy)) return@synchronized false
+            val editor = prefs.edit().putString("playlists", patched)
+            if (raw == null) editor.putString("active_playlist", activeId)
+            editor.commit()
+        }
     }
 
     private fun loadCachedLiveTv(): List<TvChannel> {
@@ -671,7 +700,8 @@ private fun NebulaHome(
     onImportText: (String, (Result<List<TvChannel>>) -> Unit) -> Unit,
     onImportFile: (Uri, (Result<List<TvChannel>>) -> Unit) -> Unit,
     onLoadLiveTv: ((Result<List<TvChannel>>) -> Unit) -> Unit,
-    onPlaylistsChanged: (List<TvPlaylist>, String?) -> Unit
+    onPlaylistsChanged: (List<TvPlaylist>, String?) -> Unit,
+    onPlaylistNameChanged: (List<TvPlaylist>, String?, String, String) -> Boolean
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val playlists = remember { mutableStateListOf<TvPlaylist>().apply { addAll(initialPlaylists) } }
@@ -680,6 +710,10 @@ private fun NebulaHome(
     var showMainMenu by remember { mutableStateOf(false) }
     var showNameDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
+    var renamePlaylistId by remember { mutableStateOf<String?>(null) }
+    var renameBusy by remember { mutableStateOf(false) }
+    var renameError by remember { mutableStateOf(false) }
+    val renameScope = rememberCoroutineScope()
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showEpg by remember { mutableStateOf(false) }
     var showEpgSettings by remember { mutableStateOf(false) }
@@ -1364,6 +1398,12 @@ private fun NebulaHome(
                 onOpenDiscovery = { showMainMenu = false; selectedSection = "Discovery" },
                 onOpenPlayer = { showMainMenu = false; selectedSection = "DivX" },
                 onDeletePlaylist = { playlist -> deletePlaylistId = playlist.id; showDeleteDialog = true },
+                onRenamePlaylist = { playlist ->
+                    if (!loading && !renameBusy) {
+                        renamePlaylistId = playlist.id; renameValue = playlist.name
+                        renameError = false; showRenameDialog = true
+                    }
+                },
                 onImportEbooks = { showMainMenu = false; ebookPicker.launch(arrayOf("application/epub+zip", "application/pdf", "text/plain")) }
             )
         }
@@ -1451,15 +1491,41 @@ private fun NebulaHome(
     )
 
     if (showRenameDialog) AlertDialog(
-        onDismissRequest = { showRenameDialog = false }, containerColor = NebulaPanel,
+        onDismissRequest = { if (!renameBusy) { showRenameDialog = false; renamePlaylistId = null } }, containerColor = NebulaPanel,
         title = { Text(stringResource(R.string.playlist_rename_title), color = NeonBlue) },
-        text = { OutlinedTextField(value = renameValue, onValueChange = { renameValue = it },
-            label = { Text(stringResource(R.string.playlist_new_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
-        confirmButton = { TextButton(enabled = renameValue.isNotBlank(), onClick = {
-            val updated = playlists.map { if (it.id == activeId) it.copy(name = renameValue.trim()) else it }
-            persist(updated, activeId); showRenameDialog = false
-        }) { Text(stringResource(R.string.playlist_save), color = NeonBlue) } },
-        dismissButton = { TextButton(onClick = { showRenameDialog = false }) { Text(stringResource(R.string.playlist_cancel), color = MutedText) } }
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = renameValue, onValueChange = { renameValue = it.take(100); renameError = false },
+                    label = { Text(stringResource(R.string.playlist_new_name)) }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth(), enabled = !renameBusy)
+                Text(stringResource(R.string.playlist_rename_hint), color = MutedText)
+                if (renameError) Text(stringResource(R.string.playlist_rename_error), color = Color(0xFFFF8A80))
+                if (renameBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = { TextButton(
+            enabled = !loading && !renameBusy && renamePlaylistId?.let { validPlaylistName(playlists, it, renameValue) } == true,
+            onClick = {
+                val id = renamePlaylistId ?: return@TextButton
+                val snapshot = playlists.toList()
+                val updated = renamePlaylistById(snapshot, id, renameValue) ?: return@TextButton
+                val selected = activeId
+                val requested = renameValue.trim()
+                renameBusy = true; renameError = false
+                renameScope.launch {
+                    try {
+                        val saved = withContext(Dispatchers.IO) { onPlaylistNameChanged(snapshot, selected, id, requested) }
+                        if (saved && playlists.toList() == snapshot) {
+                            val index = playlists.indexOfFirst { it.id == id }
+                            if (index >= 0) playlists[index] = updated[index]
+                            showRenameDialog = false; renamePlaylistId = null
+                        } else renameError = true
+                    } catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
+                    catch (_: Exception) { renameError = true }
+                    finally { renameBusy = false }
+                }
+            }) { Text(stringResource(R.string.playlist_save), color = NeonBlue) } },
+        dismissButton = { TextButton(enabled = !renameBusy, onClick = { showRenameDialog = false; renamePlaylistId = null }) { Text(stringResource(R.string.playlist_cancel), color = MutedText) } }
     )
 
     if (showDeleteDialog) AlertDialog(

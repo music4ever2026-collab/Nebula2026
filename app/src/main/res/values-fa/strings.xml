@@ -699,4 +699,10 @@
     <string name="movie_add_indexed">انتخاب از پوشه‌های ویدیو</string>
     <string name="movie_rename">تغییر نام</string>
     <string name="movie_remove">حذف</string>
+    <string name="settings_media_group">رسانه</string>
+    <string name="settings_radio_tv_group">رادیو و تلویزیون</string>
+    <string name="settings_system_group">برنامه و سیستم</string>
+    <string name="menu_rename_playlist">تغییر نام</string>
+    <string name="playlist_rename_hint">نام یکتا، حداکثر ۱۰۰ نویسه.</string>
+    <string name="playlist_rename_error">تغییر نام فهرست پخش ممکن نبود.</string>
 </resources>

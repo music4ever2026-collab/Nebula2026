@@ -689,4 +689,10 @@
     <string name="movie_add_indexed">Video klasörlerinden seç</string>
     <string name="movie_rename">Yeniden adlandır</string>
     <string name="movie_remove">Kaldır</string>
+    <string name="settings_media_group">Medya</string>
+    <string name="settings_radio_tv_group">Radyo ve TV</string>
+    <string name="settings_system_group">Uygulama ve sistem</string>
+    <string name="menu_rename_playlist">Yeniden adlandır</string>
+    <string name="playlist_rename_hint">Benzersiz ad, en çok 100 karakter.</string>
+    <string name="playlist_rename_error">Çalma listesi yeniden adlandırılamadı.</string>
 </resources>

@@ -689,4 +689,10 @@
     <string name="movie_add_indexed">Choisir dans les dossiers vidéo</string>
     <string name="movie_rename">Renommer</string>
     <string name="movie_remove">Retirer</string>
+    <string name="settings_media_group">Médias</string>
+    <string name="settings_radio_tv_group">Radio et TV</string>
+    <string name="settings_system_group">Application et système</string>
+    <string name="menu_rename_playlist">Renommer</string>
+    <string name="playlist_rename_hint">Nom unique, 100 caractères maximum.</string>
+    <string name="playlist_rename_error">Impossible de renommer la liste.</string>
 </resources>

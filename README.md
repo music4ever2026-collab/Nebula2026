@@ -47,3 +47,5 @@ This repository is a public development repository. The original `firetvstick2k2
 > Entwicklungsstand 25.12.2026: Die gemeinsame Videothek (Filmregale, Cover und Weiterschauen) erhält nun ihren lokalen Android-Metadatenkern. Die Bedienoberfläche und reale Gerätetests folgen; Originalvideos werden nicht kopiert. Siehe [Videothek-Plan](handoffs/VIDEOTHEK_PLAN.md).
 
 > Android: Das Filmregal ist nun unter DivX vorgesehen (lokale Filme, Cover, eigene Regale, „Weiterschauen“ und vorhandener Videoplayer). Die automatische CI und die echte Geräteabnahme stehen noch aus; die Videodateien bleiben unverändert an ihrem Speicherort.
+
+> Einstellungen: kompakte Medien-, Radio/TV- und Systemrubriken; gespeicherte M3U-Listen erhalten die Umbenennen-Funktion, ohne die Sender oder Auswahl zu verändern. Android-Gerätetest steht aus.

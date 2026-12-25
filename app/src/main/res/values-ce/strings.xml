@@ -675,4 +675,10 @@
     <string name="movie_add_indexed">Видео папкаш тӀера харжа</string>
     <string name="movie_rename">ЦӀе хийца</string>
     <string name="movie_remove">ДӀадаккха</string>
+    <string name="settings_media_group">Медиа</string>
+    <string name="settings_radio_tv_group">Радио а ТВ а</string>
+    <string name="settings_system_group">Программа а система а</string>
+    <string name="menu_rename_playlist">ЦӀе хийца</string>
+    <string name="playlist_rename_hint">Цхьана тайпана цӀе, 100 символал алсам доцуш.</string>
+    <string name="playlist_rename_error">Плейлистан цӀе хийца йиш яц.</string>
 </resources>

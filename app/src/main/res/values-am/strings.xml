@@ -675,4 +675,10 @@
     <string name="movie_add_indexed">ከቪዲዮ አቃፊዎች ይምረጡ</string>
     <string name="movie_rename">ዳግም ይሰይሙ</string>
     <string name="movie_remove">ያስወግዱ</string>
+    <string name="settings_media_group">ሚዲያ</string>
+    <string name="settings_radio_tv_group">ሬዲዮ እና ቲቪ</string>
+    <string name="settings_system_group">መተግበሪያ እና ስርዓት</string>
+    <string name="menu_rename_playlist">ዳግም ይሰይሙ</string>
+    <string name="playlist_rename_hint">ልዩ ስም፣ ቢበዛ 100 ቁምፊዎች።</string>
+    <string name="playlist_rename_error">የማጫወቻ ዝርዝሩን ዳግም መሰየም አልተቻለም።</string>
 </resources>

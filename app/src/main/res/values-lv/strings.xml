@@ -699,4 +699,10 @@
     <string name="movie_add_indexed">Izvēlēties no video mapēm</string>
     <string name="movie_rename">Pārdēvēt</string>
     <string name="movie_remove">Noņemt</string>
+    <string name="settings_media_group">Multivide</string>
+    <string name="settings_radio_tv_group">Radio un TV</string>
+    <string name="settings_system_group">Lietotne un sistēma</string>
+    <string name="menu_rename_playlist">Pārdēvēt</string>
+    <string name="playlist_rename_hint">Unikāls nosaukums, ne vairāk kā 100 rakstzīmes.</string>
+    <string name="playlist_rename_error">Atskaņošanas sarakstu neizdevās pārdēvēt.</string>
 </resources>
