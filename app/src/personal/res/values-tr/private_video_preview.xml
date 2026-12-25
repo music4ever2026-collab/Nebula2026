@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_video_mark">Videoyu seç</string>
+    <string name="private_video_open">Videoyu aç</string>
+    <string name="private_video_export">Dışa aktar</string>
+</resources>

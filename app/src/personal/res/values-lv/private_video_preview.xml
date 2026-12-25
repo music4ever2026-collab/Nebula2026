@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_video_mark">Atlasīt video</string>
+    <string name="private_video_open">Atvērt video</string>
+    <string name="private_video_export">Eksportēt</string>
+</resources>

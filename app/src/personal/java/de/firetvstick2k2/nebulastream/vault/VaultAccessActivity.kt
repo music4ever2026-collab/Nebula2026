@@ -9,8 +9,6 @@ import android.view.View
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.media.AudioManager
-import android.media.MediaMetadataRetriever
-import android.graphics.Bitmap
 import android.provider.OpenableColumns
 import android.provider.DocumentsContract
 import java.security.MessageDigest
@@ -44,8 +42,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
-import androidx.compose.foundation.Image
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -103,7 +99,6 @@ class VaultAccessActivity : FragmentActivity() {
     private var imageOffset by mutableStateOf(Offset.Zero)
     private var videoScale by mutableFloatStateOf(1f)
     private var videoOffset by mutableStateOf(Offset.Zero)
-    private val videoThumbnails = mutableStateMapOf<String, Bitmap>()
     private var previousSystemMusicVolume: Int? = null
     private var showBackupPasswordDialog by mutableStateOf(false)
     private var showRestorePasswordDialog by mutableStateOf(false)
@@ -227,27 +222,7 @@ class VaultAccessActivity : FragmentActivity() {
 
     @Composable
     private fun PrivateScreen() {
-        BackHandler(enabled = selectedCategory != null) { selectedCategory = null; refreshStorage() }
-        LaunchedEffect(entries, selectedCategory) {
-            if (selectedCategory == "Videos") {
-                entries.forEach { file ->
-                    if (file.absolutePath !in videoThumbnails) {
-                        val bitmap = withContext(Dispatchers.IO) {
-                            runCatching {
-                                val retriever = MediaMetadataRetriever()
-                                try {
-                                    retriever.setDataSource(file.absolutePath)
-                                    retriever.getFrameAtTime(1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                                } finally {
-                                    retriever.release()
-                                }
-                            }.getOrNull()
-                        }
-                        if (bitmap != null) videoThumbnails[file.absolutePath] = bitmap
-                    }
-                }
-            }
-        }
+        BackHandler(enabled = selectedCategory != null) { selectedCategory = null; entries = emptyList(); refreshStorage() }
         val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         Surface(Modifier.fillMaxSize(), color = PrivateBlack) {
             Column(
@@ -285,7 +260,7 @@ class VaultAccessActivity : FragmentActivity() {
                         val icon = when (category) { "Bilder" -> "▧"; "Videos" -> "▶"; else -> "▤" }
                         Surface(
                             color = PrivatePanel, shape = RoundedCornerShape(18.dp),
-                            modifier = Modifier.fillMaxWidth().clickable { selectedCategory = category; refreshEntries(category) }
+                            modifier = Modifier.fillMaxWidth().clickable { entries = emptyList(); selectedCategory = category; refreshEntries(category) }
                         ) {
                             Row(Modifier.padding(horizontal = 18.dp, vertical = 19.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(icon, color = PrivateBlue, fontSize = 27.sp, modifier = Modifier.width(48.dp))
@@ -339,7 +314,7 @@ class VaultAccessActivity : FragmentActivity() {
                 } else {
                     val category = selectedCategory!!
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { selectedCategory = null; refreshStorage() }) { Text("‹ Zur Übersicht", color = PrivateBlue) }
+                        TextButton(onClick = { selectedCategory = null; entries = emptyList(); refreshStorage() }) { Text("‹ Zur Übersicht", color = PrivateBlue) }
                         Spacer(Modifier.weight(1f))
                         Text("${entries.size} Elemente", color = Color(0xFF9EADBC), fontSize = 12.sp)
                         TextButton(onClick = { selectedForExport = if (selectedForExport.size == entries.size) emptySet() else entries.map { it.absolutePath }.toSet() }, enabled = !busy && entries.isNotEmpty()) {
@@ -381,7 +356,30 @@ class VaultAccessActivity : FragmentActivity() {
                             Text("Noch keine Dateien in diesem Bereich.", color = Color(0xFF9EADBC))
                         }
                     } else {
-                        if (isLandscape && category in listOf("Bilder", "Videos")) {
+                        if (category == "Videos") {
+                            LazyVerticalGrid(
+                                columns = if (isLandscape) GridCells.Adaptive(minSize = 220.dp) else GridCells.Fixed(1),
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                gridItems(entries, key = { it.name }) { file ->
+                                    PrivateVideoPreviewCard(
+                                        file = file,
+                                        folder = File(privateRoot, "Videos"),
+                                        selected = file.absolutePath in selectedForExport,
+                                        busy = busy,
+                                        sizeLabel = formatSize(file.length()),
+                                        onSelect = { checked ->
+                                            selectedForExport = if (checked) selectedForExport + file.absolutePath else selectedForExport - file.absolutePath
+                                        },
+                                        onOpen = { previewFile = file },
+                                        onExport = { pendingExportFile = file; exportPicker.launch(file.name) },
+                                        onDelete = { pendingDelete = file }
+                                    )
+                                }
+                            }
+                        } else if (isLandscape && category == "Bilder") {
                             LazyVerticalGrid(
                                 columns = GridCells.Adaptive(minSize = 150.dp),
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -390,16 +388,7 @@ class VaultAccessActivity : FragmentActivity() {
                             ) {
                                 gridItems(entries, key = { it.absolutePath }) { file ->
                                     Column(Modifier.fillMaxWidth().clickable { previewFile = file }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        val thumbnail = videoThumbnails[file.absolutePath]
-                                        if (category == "Bilder") {
-                                            AsyncImage(model = file, contentDescription = file.name, modifier = Modifier.fillMaxWidth().height(104.dp), contentScale = ContentScale.Crop)
-                                        } else if (thumbnail != null) {
-                                            Image(bitmap = thumbnail.asImageBitmap(), contentDescription = file.name, modifier = Modifier.fillMaxWidth().height(104.dp), contentScale = ContentScale.Crop)
-                                        } else {
-                                            Box(Modifier.fillMaxWidth().height(104.dp).background(PrivatePanel), contentAlignment = Alignment.Center) {
-                                                Text("▶", color = PrivateBlue, fontSize = 30.sp)
-                                            }
-                                        }
+                                        AsyncImage(model = file, contentDescription = file.name, modifier = Modifier.fillMaxWidth().height(104.dp), contentScale = ContentScale.Crop)
                                         Text(file.name, color = Color.White, fontWeight = FontWeight.Medium, maxLines = 1, fontSize = 12.sp)
                                     }
                                 }
@@ -1136,13 +1125,14 @@ class VaultAccessActivity : FragmentActivity() {
     private fun refreshEntries(category: String) {
         selectedForExport = emptySet()
         lifecycleScope.launch {
-            entries = withContext(Dispatchers.IO) {
+            val loaded = withContext(Dispatchers.IO) {
                 ensurePrivateFolders()
                 File(privateRoot, category).listFiles()
                     ?.filter { it.isFile && it.name != ".nomedia" }
                     ?.sortedBy { it.name.lowercase(Locale.ROOT) }
                     ?: emptyList()
             }
+            if (selectedCategory == category) entries = loaded
         }
     }
 

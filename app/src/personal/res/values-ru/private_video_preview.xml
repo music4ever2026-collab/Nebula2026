@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_video_mark">Выбрать видео</string>
+    <string name="private_video_open">Открыть видео</string>
+    <string name="private_video_export">Экспорт</string>
+</resources>

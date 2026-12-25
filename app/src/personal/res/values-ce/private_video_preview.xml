@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_video_mark">Видео билгалдаккха</string>
+    <string name="private_video_open">Видео дӀайелла</string>
+    <string name="private_video_export">Араяккхар</string>
+</resources>

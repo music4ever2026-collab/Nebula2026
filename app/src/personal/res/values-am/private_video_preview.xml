@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_video_mark">ቪዲዮ ይምረጡ</string>
+    <string name="private_video_open">ቪዲዮ ይክፈቱ</string>
+    <string name="private_video_export">ወደ ውጭ ላክ</string>
+</resources>
