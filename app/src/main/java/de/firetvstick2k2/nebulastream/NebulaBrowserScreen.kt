@@ -21,6 +21,11 @@ import android.webkit.WebViewClient
 import android.webkit.WebStorage
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -76,8 +81,71 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     val browserPrefs = remember { context.getSharedPreferences("nebula_browser_settings", android.content.Context.MODE_PRIVATE) }
     var ignoreSslErrors by remember { mutableStateOf(browserPrefs.getBoolean("ignore_ssl_errors", false)) }
     var favoritesExpanded by remember { mutableStateOf(false) }
+    var sourceEpoch by remember { mutableLongStateOf(0L) }
+    var sourceSnapshot by remember { mutableStateOf<BrowserDomSnapshot?>(null) }
+    var sourceBusy by remember { mutableStateOf(false) }
+    var sourceExportBusy by remember { mutableStateOf(false) }
+    var sourceMessage by remember { mutableStateOf<String?>(null) }
+    var pendingSourceExport by remember { mutableStateOf<BrowserDomSnapshot?>(null) }
+    val sourceScope = rememberCoroutineScope()
+
+    fun clearSource() {
+        sourceEpoch++
+        sourceSnapshot = null
+        pendingSourceExport = null
+        sourceMessage = null
+        sourceBusy = false
+    }
+
+    val sourceExport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        val snapshot = pendingSourceExport
+        pendingSourceExport = null
+        if (uri != null && snapshot != null && sourceSnapshot === snapshot && snapshot.epoch == sourceEpoch && !sourceExportBusy) {
+            sourceExportBusy = true
+            sourceScope.launch {
+                val ok = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(uri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use {
+                            it.write(snapshot.text)
+                        } ?: error("No output")
+                    }.isSuccess
+                }
+                if (sourceSnapshot === snapshot && snapshot.epoch == sourceEpoch)
+                    sourceMessage = context.getString(if (ok) R.string.browser_source_saved else R.string.browser_source_save_error)
+                sourceExportBusy = false
+            }
+        }
+    }
+
+    fun readSource() {
+        val view = webView ?: return
+        val url = view.url
+        if (sourceBusy || startPage || progress != 100 || browserError != null || !BrowserSourcePolicy.eligible(url)) return
+        clearSource()
+        val epoch = sourceEpoch
+        val title = view.title.orEmpty()
+        sourceBusy = true
+        try {
+            view.evaluateJavascript(BrowserSourcePolicy.readDomScript) { raw ->
+                if (webView !== view || epoch != sourceEpoch || view.url != url || startPage || browserError != null) return@evaluateJavascript
+                sourceScope.launch {
+                    val decoded = withContext(Dispatchers.Default) { BrowserSourcePolicy.decode(raw, title, epoch) }
+                    if (webView !== view || epoch != sourceEpoch || view.url != url || startPage || browserError != null) return@launch
+                    sourceBusy = false
+                    if (decoded == null) sourceMessage = context.getString(R.string.browser_source_unavailable)
+                    else sourceSnapshot = decoded
+                }
+            }
+        } catch (_: Exception) {
+            if (epoch == sourceEpoch) {
+                sourceBusy = false
+                sourceMessage = context.getString(R.string.browser_source_unavailable)
+            }
+        }
+    }
 
     fun clearBrowserData() {
+        clearSource()
         webView?.apply {
             stopLoading()
             loadUrl("about:blank")
@@ -113,6 +181,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     fun navigate(raw: String) {
         val value = raw.trim()
         if (value.isBlank()) return
+        clearSource()
         if (value.equals("nebula://private", ignoreCase = true) || value.equals("nebula:private", ignoreCase = true)) {
             context.startActivity(Intent(context, PrivateSpaceActivity::class.java))
             onClose()
@@ -149,11 +218,49 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
 
     BackHandler(enabled = true) {
         when {
+            sourceSnapshot != null || sourceBusy -> clearSource()
             showMediaDialog -> showMediaDialog = false
             fullScreen -> exitFullScreen()
-            webView?.canGoBack() == true -> webView?.goBack()
-            !startPage -> { startPage = true; address = ""; detectedMedia.clear(); webView?.loadUrl("about:blank") }
+            webView?.canGoBack() == true -> { clearSource(); webView?.goBack() }
+            !startPage -> { clearSource(); startPage = true; address = ""; detectedMedia.clear(); webView?.loadUrl("about:blank") }
             else -> onClose()
+        }
+    }
+
+    sourceSnapshot?.let { snapshot ->
+        NebulaBrowserSourceDialog(
+            snapshot = snapshot,
+            message = sourceMessage,
+            exporting = sourceExportBusy,
+            onClose = { clearSource() },
+            onCopy = { text ->
+                val ok = runCatching {
+                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("DOM", text))
+                }.isSuccess
+                sourceMessage = context.getString(if (ok) R.string.browser_source_copied else R.string.browser_source_copy_error)
+            },
+            onExport = {
+                if (!sourceExportBusy && pendingSourceExport == null && sourceSnapshot === snapshot) {
+                    pendingSourceExport = snapshot
+                    try { sourceExport.launch(BrowserSourcePolicy.filename(snapshot)) }
+                    catch (_: Exception) {
+                        pendingSourceExport = null
+                        sourceMessage = context.getString(R.string.browser_source_save_error)
+                    }
+                }
+            }
+        )
+    }
+
+    // A renderer that does not return cannot leave the UI indefinitely busy.
+    LaunchedEffect(sourceBusy, sourceEpoch) {
+        if (sourceBusy) {
+            kotlinx.coroutines.delay(12_000)
+            if (sourceBusy) {
+                clearSource()
+                sourceMessage = context.getString(R.string.browser_source_unavailable)
+            }
         }
     }
 
@@ -222,10 +329,10 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                 Box {
                     IconButton(onClick = { menuExpanded = true }, modifier = Modifier.size(42.dp)) { Text("☰", color = BrowserBlue, fontSize = 25.sp) }
                     DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                        DropdownMenuItem(text = { Text("Zurück") }, enabled = canGoBack, onClick = { menuExpanded = false; webView?.goBack() })
-                        DropdownMenuItem(text = { Text("Vorwärts") }, enabled = canGoForward, onClick = { menuExpanded = false; webView?.goForward() })
-                        DropdownMenuItem(text = { Text("Neu laden") }, enabled = webView != null, onClick = { menuExpanded = false; browserError = null; webView?.reload() })
-                        DropdownMenuItem(text = { Text("Startseite") }, onClick = { menuExpanded = false; address = ""; startPage = true; browserError = null; detectedMedia.clear(); webView?.loadUrl("about:blank") })
+                        DropdownMenuItem(text = { Text("Zurück") }, enabled = canGoBack, onClick = { menuExpanded = false; clearSource(); webView?.goBack() })
+                        DropdownMenuItem(text = { Text("Vorwärts") }, enabled = canGoForward, onClick = { menuExpanded = false; clearSource(); webView?.goForward() })
+                        DropdownMenuItem(text = { Text("Neu laden") }, enabled = webView != null, onClick = { menuExpanded = false; clearSource(); browserError = null; webView?.reload() })
+                        DropdownMenuItem(text = { Text("Startseite") }, onClick = { menuExpanded = false; clearSource(); address = ""; startPage = true; browserError = null; detectedMedia.clear(); webView?.loadUrl("about:blank") })
                         DropdownMenuItem(text = { Text(if (favorites.any { it.url == webView?.url }) "Favorit gespeichert" else "Zu Favoriten hinzufügen") }, enabled = !webView?.url.isNullOrBlank() && webView?.url != "about:blank", onClick = {
                             menuExpanded = false
                             val current = webView?.url
@@ -238,6 +345,9 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                                 }
                             }
                         })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.browser_source_title)) },
+                            enabled = !sourceBusy && !startPage && progress == 100 && browserError == null && BrowserSourcePolicy.eligible(webView?.url),
+                            onClick = { menuExpanded = false; readSource() })
                         DropdownMenuItem(text = { Text("Erkannte Medien") }, enabled = detectedMedia.isNotEmpty(), onClick = { menuExpanded = false; showMediaDialog = true })
                         DropdownMenuItem(text = { Text("Browserdaten löschen") }, onClick = { menuExpanded = false; showClearDataDialog = true })
                         HorizontalDivider()
@@ -263,8 +373,10 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                     }
                 }
             }
+            if (sourceBusy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = BrowserBlue)
             if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth(), color = BrowserBlue)
             browserError?.let { message -> Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            if (sourceSnapshot == null) sourceMessage?.let { Text(it, color = BrowserMuted, style = MaterialTheme.typography.bodySmall) }
             consoleIssue?.let { message ->
                 Text(stringResource(R.string.browser_web_notice), color = BrowserMuted, style = MaterialTheme.typography.labelSmall, maxLines = 2)
 
@@ -351,12 +463,17 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                                 return false
                             }
                             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                                clearSource()
                                 url?.let { address = it }
                                 progress = 5
                                 browserError = null
                                 detectedMedia.clear()
                                 canGoBack = view.canGoBack()
                                 canGoForward = view.canGoForward()
+                            }
+                            override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                                // Includes same-document history changes in SPA navigation.
+                                clearSource()
                             }
                             override fun onLoadResource(view: WebView, url: String?) {
                                 url?.let(::recordMedia)
@@ -374,12 +491,16 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                             }
                             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                                 if (request.isForMainFrame) {
+                                    clearSource()
                                     browserError = "Seite konnte nicht geladen werden: ${error.description} (Code ${error.errorCode})"
                                     progress = 100
                                 }
                             }
                             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: android.webkit.WebResourceResponse) {
-                                if (request.isForMainFrame) browserError = "Serverantwort: HTTP ${errorResponse.statusCode} ${errorResponse.reasonPhrase}"
+                                if (request.isForMainFrame) {
+                                    clearSource()
+                                    browserError = "Serverantwort: HTTP ${errorResponse.statusCode} ${errorResponse.reasonPhrase}"
+                                }
                             }
                             override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: android.net.http.SslError) {
                                 if (ignoreSslErrors) {
@@ -399,6 +520,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                             }
                             override fun onShowCustomView(view: View, callback: CustomViewCallback) {
                                 if (fullScreenView != null) { callback.onCustomViewHidden(); return }
+                                clearSource()
                                 val activity = context as? Activity
                                 orientationBeforeFullscreen = activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                                 activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -437,6 +559,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
 
     DisposableEffect(Unit) {
         onDispose {
+            clearSource()
             fullScreenView?.let { view -> (view.parent as? ViewGroup)?.removeView(view) }
             customViewCallback?.onCustomViewHidden()
             webView?.apply {

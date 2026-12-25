@@ -695,4 +695,19 @@
     <string name="menu_rename_playlist">Renommer</string>
     <string name="playlist_rename_hint">Nom unique, 100 caractères maximum.</string>
     <string name="playlist_rename_error">Impossible de renommer la liste.</string>
+    <string name="browser_source_saved">TXT enregistré.</string>
+    <string name="browser_source_save_error">Impossible de copier ou d’enregistrer le code.</string>
+    <string name="browser_source_unavailable">Code source indisponible. Ouvrez d’abord une page web chargée.</string>
+    <string name="browser_source_copied">Code copié.</string>
+    <string name="browser_source_copy_error">Impossible de copier ou d’enregistrer le code.</string>
+    <string name="browser_source_title">Code source de la page</string>
+    <string name="browser_source_dom_label">Structure HTML actuelle (DOM)</string>
+    <string name="browser_source_truncated">Limite de 512 Kio de caractères. Seule la partie capturée sera enregistrée.</string>
+    <string name="browser_source_copy_all">Tout copier</string>
+    <string name="browser_source_save">Enregistrer en TXT</string>
+    <string name="browser_source_note">La page chargée peut contenir des informations personnelles. Manipulez le fichier TXT et la copie avec précaution.</string>
+    <string name="browser_source_original_unavailable">La réponse HTTP d’origine n’est pas disponible dans Android WebView. Aucune nouvelle requête.</string>
+    <string name="browser_source_not_found">Introuvable.</string>
+    <string name="browser_source_found">Résultat au caractère %1$d</string>
+    <string name="browser_source_copy_page">Copier la section</string>
 </resources>

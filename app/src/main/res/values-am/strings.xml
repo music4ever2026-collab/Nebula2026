@@ -681,4 +681,19 @@
     <string name="menu_rename_playlist">ዳግም ይሰይሙ</string>
     <string name="playlist_rename_hint">ልዩ ስም፣ ቢበዛ 100 ቁምፊዎች።</string>
     <string name="playlist_rename_error">የማጫወቻ ዝርዝሩን ዳግም መሰየም አልተቻለም።</string>
+    <string name="browser_source_saved">TXT ተቀምጧል።</string>
+    <string name="browser_source_save_error">ኮዱን መቅዳት ወይም ማስቀመጥ አልተቻለም።</string>
+    <string name="browser_source_unavailable">የገጹ ኮድ አልተገኘም። መጀመሪያ የተጫነ ድረ ገጽ ይክፈቱ።</string>
+    <string name="browser_source_copied">ኮዱ ተቀድቷል።</string>
+    <string name="browser_source_copy_error">ኮዱን መቅዳት ወይም ማስቀመጥ አልተቻለም።</string>
+    <string name="browser_source_title">የገጹ ምንጭ ኮድ</string>
+    <string name="browser_source_dom_label">የገጹ የአሁኑ HTML መዋቅር (DOM)</string>
+    <string name="browser_source_truncated">ማሳያው በ512 Ki ቁምፊዎች ተገድቧል። የተወሰደው ክፍል ብቻ ይቀመጣል።</string>
+    <string name="browser_source_copy_all">ሁሉንም ቅዳ</string>
+    <string name="browser_source_save">እንደ TXT አስቀምጥ</string>
+    <string name="browser_source_note">የተጫነው ገጽ የግል መረጃ ሊይዝ ይችላል። የTXT ፋይሉንና ቅጂውን በጥንቃቄ ይጠቀሙ።</string>
+    <string name="browser_source_original_unavailable">ዋናው የHTTP ምላሽ በAndroid WebView አይገኝም። ተጨማሪ የአውታረ መረብ ጥያቄ የለም።</string>
+    <string name="browser_source_not_found">አልተገኘም።</string>
+    <string name="browser_source_found">በቁምፊ %1$d ተገኝቷል</string>
+    <string name="browser_source_copy_page">ክፍል ቅዳ</string>
 </resources>

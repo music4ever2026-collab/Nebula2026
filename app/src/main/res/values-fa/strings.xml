@@ -705,4 +705,19 @@
     <string name="menu_rename_playlist">تغییر نام</string>
     <string name="playlist_rename_hint">نام یکتا، حداکثر ۱۰۰ نویسه.</string>
     <string name="playlist_rename_error">تغییر نام فهرست پخش ممکن نبود.</string>
+    <string name="browser_source_saved">فایل TXT ذخیره شد.</string>
+    <string name="browser_source_save_error">کپی یا ذخیرهٔ کد ممکن نبود.</string>
+    <string name="browser_source_unavailable">کد منبع صفحه در دسترس نیست. ابتدا یک صفحهٔ وب بارگیری‌شده را باز کنید.</string>
+    <string name="browser_source_copied">کد کپی شد.</string>
+    <string name="browser_source_copy_error">کپی یا ذخیرهٔ کد ممکن نبود.</string>
+    <string name="browser_source_title">کد منبع صفحه</string>
+    <string name="browser_source_dom_label">ساختار فعلی HTML صفحه (DOM)</string>
+    <string name="browser_source_truncated">نمایش به حدود ۵۱۲ هزار نویسه محدود شده است. فقط بخش دریافت‌شده ذخیره می‌شود.</string>
+    <string name="browser_source_copy_all">کپی همه</string>
+    <string name="browser_source_save">ذخیره به صورت TXT</string>
+    <string name="browser_source_note">صفحهٔ بارگیری‌شده ممکن است اطلاعات شخصی داشته باشد. با فایل TXT و نسخهٔ کپی‌شده با احتیاط رفتار کنید.</string>
+    <string name="browser_source_original_unavailable">پاسخ HTTP اصلی در Android WebView در دسترس نیست. درخواست شبکه اضافی انجام نمی‌شود.</string>
+    <string name="browser_source_not_found">یافت نشد.</string>
+    <string name="browser_source_found">مطابقت در نویسه %1$d</string>
+    <string name="browser_source_copy_page">کپی بخش</string>
 </resources>

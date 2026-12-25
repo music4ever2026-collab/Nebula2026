@@ -681,4 +681,19 @@
     <string name="menu_rename_playlist">ЦӀе хийца</string>
     <string name="playlist_rename_hint">Цхьана тайпана цӀе, 100 символал алсам доцуш.</string>
     <string name="playlist_rename_error">Плейлистан цӀе хийца йиш яц.</string>
+    <string name="browser_source_saved">TXT Ӏалашдина.</string>
+    <string name="browser_source_save_error">Кодан копи яккха йа Ӏалашдан ца хилла.</string>
+    <string name="browser_source_unavailable">АгӀонан код гучудаккха ца хуьлу. Веб-агӀо схьаелла.</string>
+    <string name="browser_source_copied">Кодан копи йаьккхина.</string>
+    <string name="browser_source_copy_error">Кодан копи яккха йа Ӏалашдан ца хилла.</string>
+    <string name="browser_source_title">АгӀонан код</string>
+    <string name="browser_source_dom_label">ХӀинца йолу HTML структура (DOM)</string>
+    <string name="browser_source_truncated">512 Ki символал дукха гайтар дац. Схьаэцна дакъа бен Ӏалашъяр дац.</string>
+    <string name="browser_source_copy_all">Дерриге копи яккха</string>
+    <string name="browser_source_save">TXT санна Ӏалашъян</string>
+    <string name="browser_source_note">Чуяьккхина агӀонехь шенна долу хаамаш хила тарло. TXT файл а, копи а ларвала.</string>
+    <string name="browser_source_original_unavailable">Долахь HTTP жоп Android WebView чохь дац. ТӀетевжинах тӀеэцар дац.</string>
+    <string name="browser_source_not_found">Карадаьхна дац.</string>
+    <string name="browser_source_found">%1$d хьарф тӀехь карадаьхна</string>
+    <string name="browser_source_copy_page">Дакъа копи ян</string>
 </resources>

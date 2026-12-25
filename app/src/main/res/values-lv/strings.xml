@@ -705,4 +705,19 @@
     <string name="menu_rename_playlist">Pārdēvēt</string>
     <string name="playlist_rename_hint">Unikāls nosaukums, ne vairāk kā 100 rakstzīmes.</string>
     <string name="playlist_rename_error">Atskaņošanas sarakstu neizdevās pārdēvēt.</string>
+    <string name="browser_source_saved">TXT saglabāts.</string>
+    <string name="browser_source_save_error">Neizdevās kopēt vai saglabāt kodu.</string>
+    <string name="browser_source_unavailable">Lapas pirmkods nav pieejams. Vispirms atveriet ielādētu tīmekļa lapu.</string>
+    <string name="browser_source_copied">Kods nokopēts.</string>
+    <string name="browser_source_copy_error">Neizdevās kopēt vai saglabāt kodu.</string>
+    <string name="browser_source_title">Lapas pirmkods</string>
+    <string name="browser_source_dom_label">Pašreizējā HTML struktūra (DOM)</string>
+    <string name="browser_source_truncated">Skats ierobežots līdz 512 Ki rakstzīmēm. Tiks saglabāta tikai iegūtā daļa.</string>
+    <string name="browser_source_copy_all">Kopēt visu</string>
+    <string name="browser_source_save">Saglabāt kā TXT</string>
+    <string name="browser_source_note">Ielādētā lapa var saturēt personas datus. Rīkojieties uzmanīgi ar TXT failu un kopiju.</string>
+    <string name="browser_source_original_unavailable">Sākotnējā HTTP atbilde Android WebView nav pieejama. Papildu tīkla pieprasījuma nav.</string>
+    <string name="browser_source_not_found">Nav atrasts.</string>
+    <string name="browser_source_found">Atbilstība pie rakstzīmes %1$d</string>
+    <string name="browser_source_copy_page">Kopēt sadaļu</string>
 </resources>

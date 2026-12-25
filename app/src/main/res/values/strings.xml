@@ -708,4 +708,19 @@
     <string name="menu_rename_playlist">Umbenennen</string>
     <string name="playlist_rename_hint">Eindeutiger Name, maximal 100 Zeichen.</string>
     <string name="playlist_rename_error">Die Playlist konnte nicht umbenannt werden.</string>
+    <string name="browser_source_saved">TXT gespeichert.</string>
+    <string name="browser_source_save_error">Quellcode konnte nicht kopiert oder gespeichert werden.</string>
+    <string name="browser_source_unavailable">Kein Seitenquellcode verfügbar. Bitte eine geladene Webseite öffnen.</string>
+    <string name="browser_source_copied">Quellcode kopiert.</string>
+    <string name="browser_source_copy_error">Quellcode konnte nicht kopiert oder gespeichert werden.</string>
+    <string name="browser_source_title">Seitenquellcode</string>
+    <string name="browser_source_dom_label">Aktueller HTML-Seitenaufbau (DOM)</string>
+    <string name="browser_source_truncated">Die Ansicht wurde bei 512 Ki Zeichen begrenzt. Es wird nur der erfasste Ausschnitt gespeichert.</string>
+    <string name="browser_source_copy_all">Alles kopieren</string>
+    <string name="browser_source_save">Als TXT speichern</string>
+    <string name="browser_source_note">Der geladene Seitenaufbau kann persönliche Inhalte enthalten. TXT und Kopie bitte entsprechend behandeln.</string>
+    <string name="browser_source_original_unavailable">Original-HTTP-Antwort ist in Android WebView nicht verfügbar. Keine erneute Netzwerkabfrage.</string>
+    <string name="browser_source_not_found">Nicht gefunden.</string>
+    <string name="browser_source_found">Treffer bei Zeichen %1$d</string>
+    <string name="browser_source_copy_page">Abschnitt kopieren</string>
 </resources>

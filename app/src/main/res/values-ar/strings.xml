@@ -695,4 +695,19 @@
     <string name="menu_rename_playlist">إعادة التسمية</string>
     <string name="playlist_rename_hint">اسم فريد، 100 حرف كحد أقصى.</string>
     <string name="playlist_rename_error">تعذرت إعادة تسمية قائمة التشغيل.</string>
+    <string name="browser_source_saved">تم حفظ ملف TXT.</string>
+    <string name="browser_source_save_error">تعذر نسخ الشفرة أو حفظها.</string>
+    <string name="browser_source_unavailable">شفرة الصفحة غير متاحة. افتح صفحة ويب محمّلة أولاً.</string>
+    <string name="browser_source_copied">تم نسخ الشفرة.</string>
+    <string name="browser_source_copy_error">تعذر نسخ الشفرة أو حفظها.</string>
+    <string name="browser_source_title">شفرة الصفحة المصدرية</string>
+    <string name="browser_source_dom_label">بنية HTML الحالية للصفحة (DOM)</string>
+    <string name="browser_source_truncated">تم تحديد العرض بـ 512 ألف حرف تقريبًا. سيُحفظ الجزء المُلتقط فقط.</string>
+    <string name="browser_source_copy_all">نسخ الكل</string>
+    <string name="browser_source_save">حفظ بصيغة TXT</string>
+    <string name="browser_source_note">قد تحتوي الصفحة المحمّلة على معلومات شخصية. تعامل مع ملف TXT والنسخة المنسوخة بعناية.</string>
+    <string name="browser_source_original_unavailable">استجابة HTTP الأصلية غير متاحة في Android WebView. لا يوجد طلب شبكة إضافي.</string>
+    <string name="browser_source_not_found">لم يتم العثور عليه.</string>
+    <string name="browser_source_found">تطابق عند الحرف %1$d</string>
+    <string name="browser_source_copy_page">نسخ القسم</string>
 </resources>

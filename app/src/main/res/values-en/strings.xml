@@ -697,4 +697,19 @@
     <string name="menu_rename_playlist">Rename</string>
     <string name="playlist_rename_hint">Unique name, maximum 100 characters.</string>
     <string name="playlist_rename_error">The playlist could not be renamed.</string>
+    <string name="browser_source_saved">TXT saved.</string>
+    <string name="browser_source_save_error">Could not copy or save the source.</string>
+    <string name="browser_source_unavailable">Page source is unavailable. Open a loaded web page first.</string>
+    <string name="browser_source_copied">Source copied.</string>
+    <string name="browser_source_copy_error">Could not copy or save the source.</string>
+    <string name="browser_source_title">Page source</string>
+    <string name="browser_source_dom_label">Current HTML document (DOM)</string>
+    <string name="browser_source_truncated">Limited to 512 Ki characters. Only the captured portion will be saved.</string>
+    <string name="browser_source_copy_all">Copy all</string>
+    <string name="browser_source_save">Save as TXT</string>
+    <string name="browser_source_note">The loaded page may contain personal information. Handle the TXT file and clipboard copy accordingly.</string>
+    <string name="browser_source_original_unavailable">The original HTTP response is unavailable in Android WebView. No additional network request.</string>
+    <string name="browser_source_not_found">Not found.</string>
+    <string name="browser_source_found">Match at character %1$d</string>
+    <string name="browser_source_copy_page">Copy section</string>
 </resources>

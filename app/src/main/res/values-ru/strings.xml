@@ -681,4 +681,19 @@
     <string name="menu_rename_playlist">Переименовать</string>
     <string name="playlist_rename_hint">Уникальное имя, не более 100 символов.</string>
     <string name="playlist_rename_error">Не удалось переименовать плейлист.</string>
+    <string name="browser_source_saved">TXT сохранён.</string>
+    <string name="browser_source_save_error">Не удалось скопировать или сохранить код.</string>
+    <string name="browser_source_unavailable">Исходный код недоступен. Сначала откройте загруженную веб-страницу.</string>
+    <string name="browser_source_copied">Код скопирован.</string>
+    <string name="browser_source_copy_error">Не удалось скопировать или сохранить код.</string>
+    <string name="browser_source_title">Исходный код страницы</string>
+    <string name="browser_source_dom_label">Текущая структура HTML (DOM)</string>
+    <string name="browser_source_truncated">Ограничение — 512 Ки символов. Сохраняется только полученная часть.</string>
+    <string name="browser_source_copy_all">Копировать всё</string>
+    <string name="browser_source_save">Сохранить как TXT</string>
+    <string name="browser_source_note">Загруженная страница может содержать личные данные. Соблюдайте осторожность при работе с TXT и копией.</string>
+    <string name="browser_source_original_unavailable">Исходный HTTP-ответ недоступен в Android WebView. Дополнительный запрос не выполняется.</string>
+    <string name="browser_source_not_found">Не найдено.</string>
+    <string name="browser_source_found">Совпадение на символе %1$d</string>
+    <string name="browser_source_copy_page">Копировать раздел</string>
 </resources>

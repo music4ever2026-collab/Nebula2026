@@ -49,3 +49,5 @@ This repository is a public development repository. The original `firetvstick2k2
 > Android: Das Filmregal ist nun unter DivX vorgesehen (lokale Filme, Cover, eigene Regale, „Weiterschauen“ und vorhandener Videoplayer). Die automatische CI und die echte Geräteabnahme stehen noch aus; die Videodateien bleiben unverändert an ihrem Speicherort.
 
 > Einstellungen: kompakte Medien-, Radio/TV- und Systemrubriken; gespeicherte M3U-Listen erhalten die Umbenennen-Funktion, ohne die Sender oder Auswahl zu verändern. Android-Gerätetest steht aus.
+
+> Der Android-Browser erhält den lokalen DOM-Quellcode-Viewer mit Suche, Kopieren und TXT-Export. Ursprüngliche HTTP-Antworten werden nicht nachträglich abgerufen; es wird nur der verfügbare, begrenzte aktuelle DOM angezeigt.

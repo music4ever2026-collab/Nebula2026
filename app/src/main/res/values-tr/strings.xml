@@ -695,4 +695,19 @@
     <string name="menu_rename_playlist">Yeniden adlandır</string>
     <string name="playlist_rename_hint">Benzersiz ad, en çok 100 karakter.</string>
     <string name="playlist_rename_error">Çalma listesi yeniden adlandırılamadı.</string>
+    <string name="browser_source_saved">TXT kaydedildi.</string>
+    <string name="browser_source_save_error">Kaynak kodu kopyalanamadı veya kaydedilemedi.</string>
+    <string name="browser_source_unavailable">Sayfa kaynak kodu kullanılamıyor. Önce yüklenmiş bir web sayfası açın.</string>
+    <string name="browser_source_copied">Kaynak kodu kopyalandı.</string>
+    <string name="browser_source_copy_error">Kaynak kodu kopyalanamadı veya kaydedilemedi.</string>
+    <string name="browser_source_title">Sayfa kaynak kodu</string>
+    <string name="browser_source_dom_label">Sayfanın güncel HTML yapısı (DOM)</string>
+    <string name="browser_source_truncated">Görünüm 512 Ki karakterle sınırlandı. Yalnızca alınan bölüm kaydedilir.</string>
+    <string name="browser_source_copy_all">Tümünü kopyala</string>
+    <string name="browser_source_save">TXT olarak kaydet</string>
+    <string name="browser_source_note">Yüklenen sayfa kişisel bilgiler içerebilir. TXT dosyasını ve kopyayı dikkatli kullanın.</string>
+    <string name="browser_source_original_unavailable">Orijinal HTTP yanıtı Android WebView içinde kullanılamıyor. Yeni ağ isteği yok.</string>
+    <string name="browser_source_not_found">Bulunamadı.</string>
+    <string name="browser_source_found">%1$d. karakterde eşleşme</string>
+    <string name="browser_source_copy_page">Bölümü kopyala</string>
 </resources>
