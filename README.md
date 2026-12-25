@@ -2,6 +2,10 @@
 
 Native Android media center built with Kotlin and Jetpack Compose.
 
+> **Planned new name: Rocky Media Center.** There are already media applications using the name Nebula. To avoid confusion, the Android and Windows editions will be renamed together at the end of the current development work. Until then, NEBULA remains the visible app name. Existing Android editions will retain their application IDs and signing identities, with an increased version code, so installed apps can continue to receive updates and retain their data.
+>
+> **Geplante Umbenennung:** Da es bereits Medien-Apps mit dem Namen Nebula gibt, erhält unser gemeinsames Projekt am Ende der laufenden Entwicklung den Namen **Rocky Media Center** (Android und Windows). Die Umbenennung wird so vorbereitet, dass bestehende Installationen weiterhin aktualisiert werden können.
+
 ## Current foundation
 
 - Kotlin with the Compose compiler Gradle plugin
@@ -25,7 +29,7 @@ The CI workflow installs Gradle 9.6.0 and Android SDK platform 37, runs unit tes
 
 Current development application ID: `de.firetvstick2k2.nebulastream`.
 
-Treat this ID as provisional until the owner confirms it for the first distributable release. Once published or installed for ongoing updates, the application ID and signing identity must remain stable.
+The existing application ID and signing identity of each edition must remain stable for ongoing updates, including during the planned rebranding. Do not change the app package or signing key as part of the name change.
 
 ## Repository migration check
 
