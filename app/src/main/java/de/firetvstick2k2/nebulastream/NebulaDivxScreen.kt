@@ -63,7 +63,7 @@ private val DivxBlue = Color(0xFF00A8FF)
 private val DivxPanel = Color(0xFF080B12)
 private val DivxMuted = Color(0xFF9AA9B8)
 
-private data class DivxVideo(
+internal data class DivxVideo(
     val id: Long,
     val name: String,
     val folderPath: String,
@@ -97,9 +97,26 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
     var playerQueue by remember { mutableStateOf<List<DivxVideo>>(emptyList()) }
     var refreshToken by remember { mutableIntStateOf(0) }
     var showCodecInfo by remember { mutableStateOf(false) }
+    var movieShelfOpen by remember { mutableStateOf(false) }
+    var selectedMovie by remember { mutableStateOf<MovieRecord?>(null) }
+    var movieLibrary by remember { mutableStateOf<NebulaMovieLibrary?>(null) }
+    var movieLibraryFailed by remember { mutableStateOf(false) }
+    val movieUi = remember { MovieShelfUiState() }
+    val movieWriter = remember { MovieCheckpointWriter() }
+    LaunchedEffect(movieShelfOpen) {
+        if(movieShelfOpen && movieLibrary == null) {
+            movieLibraryFailed = false
+            try {
+                movieLibrary = withContext(Dispatchers.IO) {
+                    NebulaMovieLibrary(java.io.File(context.filesDir, "movies"))
+                }
+            } catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
+            catch (_: Exception) { movieLibraryFailed = true }
+        }
+    }
 
-    DisposableEffect(selectedVideo != null) {
-        onFullscreenChanged(selectedVideo != null)
+    DisposableEffect(selectedVideo != null || movieShelfOpen) {
+        onFullscreenChanged(selectedVideo != null || movieShelfOpen)
         onDispose { onFullscreenChanged(false) }
     }
 
@@ -180,7 +197,7 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
 
     PublishNebulaHeaderActions(
         owner = "DivX",
-        actions = if (selectedVideo == null) buildList {
+        actions = if (selectedVideo == null && !movieShelfOpen) buildList {
             if (selectedFolderPath != null) add(NebulaHeaderAction("divx-back") {
                 IconButton(onClick = { selectedFolderPath = parentPath }) {
                     Icon(Icons.Default.ArrowBack, contentDescription = "Zurück", tint = DivxBlue)
@@ -200,16 +217,48 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
     )
 
     if (selectedVideo != null) {
-        BackHandler { selectedVideo = null }
-        DivxFullscreenPlayer(
-            video = selectedVideo!!,
-            queue = playerQueue,
-            queueIndex = playerQueue.indexOf(selectedVideo).coerceAtLeast(0),
-            onVideoChange = { index -> selectedVideo = playerQueue.getOrNull(index) },
-            onClose = { selectedVideo = null }
-        )
+        BackHandler { selectedVideo = null; selectedMovie = null }
+        val record = selectedMovie
+        val library = movieLibrary
+        key(selectedVideo!!.uri) {
+            DivxFullscreenPlayer(
+                video = selectedVideo!!,
+                queue = playerQueue,
+                queueIndex = playerQueue.indexOf(selectedVideo).coerceAtLeast(0),
+                movieResume = record?.position,
+                onMovieProgress = if (record != null && library != null) { pos, duration, force ->
+                    if (force && duration > 0L) movieUi.checkpointPending++
+                    movieWriter.submit(library, record.media, pos, duration, force) { success ->
+                        if (force && duration > 0L) movieUi.checkpointPending = (movieUi.checkpointPending - 1).coerceAtLeast(0)
+                        movieUi.checkpointError = !success
+                        movieUi.revision++
+                    }
+                } else null,
+                onVideoChange = { index -> selectedVideo = playerQueue.getOrNull(index) },
+                onClose = { selectedVideo = null; selectedMovie = null }
+            )
+        }
+    } else if (movieShelfOpen) {
+        BackHandler { movieShelfOpen = false }
+        val library = movieLibrary
+        if (library != null) {
+            NebulaMovieShelfScreen(library, movieUi, videos, hasPermission, scanning,
+                requestPermission = { permissionLauncher.launch(permission) },
+                onBack = { movieShelfOpen = false },
+                onPlay = { record, video -> selectedMovie = record; playerQueue = listOf(video); selectedVideo = video })
+        } else {
+            Column(Modifier.fillMaxSize().background(Color.Black).padding(16.dp)) {
+                Button(onClick = { movieShelfOpen = false }) { Text(stringResource(R.string.explorer_action_back)) }
+                if (movieLibraryFailed) Text(stringResource(R.string.movie_error), color = Color.White)
+                else CircularProgressIndicator(color = DivxBlue)
+            }
+        }
     } else {
         Column(Modifier.fillMaxSize().background(Color.Black)) {
+            Button(
+                onClick = { movieShelfOpen = true },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
+            ) { Text(stringResource(R.string.movie_library_title), fontSize = 17.sp) }
             when {
                 !hasPermission -> Column(
                     Modifier.fillMaxSize().padding(24.dp),
@@ -263,7 +312,7 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
                             items(visibleVideos, key = { "video:${it.id}" }) { video ->
                                 Row(
                                     Modifier.fillMaxWidth().background(DivxPanel, RoundedCornerShape(9.dp))
-                                        .clickable { playerQueue = visibleVideos; selectedVideo = video }
+                                        .clickable { selectedMovie = null; playerQueue = visibleVideos; selectedVideo = video }
                                         .padding(13.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -390,6 +439,8 @@ private fun DivxFullscreenPlayer(
     video: DivxVideo,
     queue: List<DivxVideo>,
     queueIndex: Int,
+    movieResume: Long? = null,
+    onMovieProgress: ((Long, Long, Boolean) -> Unit)? = null,
     onVideoChange: (Int) -> Unit,
     onClose: () -> Unit
 ) {
@@ -435,7 +486,7 @@ private fun DivxFullscreenPlayer(
         ExoPlayer.Builder(context).build().apply {
             setMediaItem(MediaItem.fromUri(video.uri))
             prepare()
-            val savedPosition = prefs.getLong(resumeKey, 0L)
+            val savedPosition = movieResume ?: prefs.getLong(resumeKey, 0L)
             if (savedPosition > 5_000L) seekTo(savedPosition)
             playWhenReady = true
         }
@@ -448,6 +499,39 @@ private fun DivxFullscreenPlayer(
     var vlcDurationMs by remember(video.uri) { mutableLongStateOf(0L) }
     var vlcIsPlaying by remember(video.uri) { mutableStateOf(false) }
     val latestVlcSession by rememberUpdatedState(vlcSession)
+    val latestEngine by rememberUpdatedState(playbackEngine)
+    val latestVlcPosition by rememberUpdatedState(vlcPositionMs)
+    val latestVlcDuration by rememberUpdatedState(vlcDurationMs)
+    // The callback is captured for this keyed player, not a later track.
+    val movieCheckpoint = remember(video.uri) { onMovieProgress }
+    var movieReadyMeasured by remember(video.uri) { mutableStateOf(false) }
+    var vlcEnded by remember(video.uri) { mutableStateOf(false) }
+    val latestVlcEnded by rememberUpdatedState(vlcEnded)
+    DisposableEffect(player) {
+        val listener = object : androidx.media3.common.Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == androidx.media3.common.Player.STATE_ENDED && latestEngine == "Media3" && player.duration > 0L)
+                    movieCheckpoint?.invoke(0L, player.duration, true)
+            }
+        }
+        if (movieCheckpoint != null) player.addListener(listener)
+        onDispose { if (movieCheckpoint != null) runCatching { player.removeListener(listener) } }
+    }
+    LaunchedEffect(player, playbackEngine, vlcSession) {
+        if (movieCheckpoint == null) return@LaunchedEffect
+        while (true) {
+            val position = if (playbackEngine == "LibVLC") vlcSession?.currentPositionMs() ?: 0L else player.currentPosition
+            val duration = if (playbackEngine == "LibVLC") vlcSession?.durationMs() ?: 0L else player.duration
+            val ready = if (playbackEngine == "LibVLC") duration > 0 else
+                player.playbackState == androidx.media3.common.Player.STATE_READY ||
+                    player.playbackState == androidx.media3.common.Player.STATE_ENDED
+            if (ready && duration > 0L) {
+                movieReadyMeasured = true
+                movieCheckpoint(position, duration, false)
+                kotlinx.coroutines.delay(15_000)
+            } else kotlinx.coroutines.delay(800)
+        }
+    }
     LaunchedEffect(playbackEngine, player) {
         if (playbackEngine == "Media3") {
             vlcSession?.currentPositionMs()?.takeIf { it > 0L }?.let { player.seekTo(it) }
@@ -479,11 +563,17 @@ private fun DivxFullscreenPlayer(
     }
     DisposableEffect(player, resumeKey) {
         onDispose {
-            val position = player.currentPosition
-            if (position > 5_000L && player.duration > 0L && position < player.duration - 10_000L) {
-                prefs.edit().putLong(resumeKey, position).apply()
+            if (movieCheckpoint != null) {
+                val position = if (latestEngine == "LibVLC") (if(latestVlcEnded) 0L else latestVlcPosition) else player.currentPosition
+                val duration = if (latestEngine == "LibVLC") latestVlcDuration else player.duration
+                val ready = latestEngine == "LibVLC" || movieReadyMeasured ||
+                    player.playbackState == androidx.media3.common.Player.STATE_READY || player.playbackState == androidx.media3.common.Player.STATE_ENDED
+                if (ready && duration > 0L) movieCheckpoint(position, duration, true)
             } else {
-                prefs.edit().remove(resumeKey).apply()
+                val position = player.currentPosition
+                if (position > 5_000L && player.duration > 0L && position < player.duration - 10_000L) {
+                    prefs.edit().putLong(resumeKey, position).apply()
+                } else prefs.edit().remove(resumeKey).apply()
             }
             player.release()
         }
@@ -540,7 +630,11 @@ private fun DivxFullscreenPlayer(
                                         NebulaLibVlcSession(
                                             viewContext, layout, video.uri,
                                             initialPositionMs = player.currentPosition,
-                                            onPlaying = { player.pause() },
+                                            onPlaying = { vlcEnded = false; player.pause() },
+                                            onEnded = { duration ->
+                                                vlcEnded = true
+                                                if (latestEngine == "LibVLC") movieCheckpoint?.invoke(0L, maxOf(duration, latestVlcDuration), true)
+                                            },
                                             onError = { message ->
                                                 vlcErrorMessage = "LibVLC meldet einen Wiedergabefehler.\n$message"
                                             }

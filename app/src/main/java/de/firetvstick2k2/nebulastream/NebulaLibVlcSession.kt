@@ -18,7 +18,8 @@ class NebulaLibVlcSession(
     initialPositionMs: Long = 0L,
     onPlaying: () -> Unit = {},
     onError: (String) -> Unit = {},
-    options: List<String> = emptyList()
+    options: List<String> = emptyList(),
+    onEnded: (Long) -> Unit = {}
 ) {
     private val appContext = context.applicationContext
     private val diagnosticLog = NebulaVlcDiagnosticLog(appContext, mediaUri)
@@ -68,6 +69,10 @@ class NebulaLibVlcSession(
                 diagnosticLog.write("VLC_EVENT", "$eventName; type=${event.type}; time=${mediaPlayer.time}; length=${mediaPlayer.length}; vout=${if (event.type == MediaPlayer.Event.Vout) event.voutCount else "n/a"}")
                 when (event.type) {
                     MediaPlayer.Event.Playing -> Handler(Looper.getMainLooper()).post { onPlaying() }
+                    MediaPlayer.Event.EndReached -> {
+                        val duration = mediaPlayer.length.coerceAtLeast(0L)
+                        Handler(Looper.getMainLooper()).post { if (!released) onEnded(duration) }
+                    }
                     MediaPlayer.Event.EncounteredError -> Handler(Looper.getMainLooper()).post {
                         onError("LibVLC Event.EncounteredError (eventType=${event.type}); Log=${diagnosticLog.displayName}")
                     }
