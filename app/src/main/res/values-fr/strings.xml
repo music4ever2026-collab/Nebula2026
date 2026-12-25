@@ -710,4 +710,6 @@
     <string name="browser_source_not_found">Introuvable.</string>
     <string name="browser_source_found">Résultat au caractère %1$d</string>
     <string name="browser_source_copy_page">Copier la section</string>
+    <string name="retro_no_pcm">Signal PCM indisponible</string>
+    <string name="retro_cover">Pochette</string>
 </resources>

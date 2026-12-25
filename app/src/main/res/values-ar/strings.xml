@@ -710,4 +710,6 @@
     <string name="browser_source_not_found">لم يتم العثور عليه.</string>
     <string name="browser_source_found">تطابق عند الحرف %1$d</string>
     <string name="browser_source_copy_page">نسخ القسم</string>
+    <string name="retro_no_pcm">إشارة PCM غير متاحة</string>
+    <string name="retro_cover">الغلاف</string>
 </resources>

@@ -720,4 +720,6 @@
     <string name="browser_source_not_found">یافت نشد.</string>
     <string name="browser_source_found">مطابقت در نویسه %1$d</string>
     <string name="browser_source_copy_page">کپی بخش</string>
+    <string name="retro_no_pcm">سیگنال PCM در دسترس نیست</string>
+    <string name="retro_cover">جلد</string>
 </resources>

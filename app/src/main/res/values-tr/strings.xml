@@ -710,4 +710,6 @@
     <string name="browser_source_not_found">Bulunamadı.</string>
     <string name="browser_source_found">%1$d. karakterde eşleşme</string>
     <string name="browser_source_copy_page">Bölümü kopyala</string>
+    <string name="retro_no_pcm">PCM sinyali yok</string>
+    <string name="retro_cover">Kapak</string>
 </resources>

@@ -34,11 +34,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val PlayerBlue = Color(0xFF087BFF)
 private val PlayerCyan = Color(0xFF65E6FF)
 private val PlayerMuted = Color(0xFF929EAF)
 private val PlayerPanel = Color(0xFF0A1428)
+private enum class MusicArtworkMode(val label: String, val retro: RetroMode? = null) {
+    COVER("COVER"), SKULL("NEBULA SKULL BASS"),
+    RETRO_LCD("RETRO LCD", RetroMode.RETRO_LCD), ANALOG_RMS("ANALOG RMS", RetroMode.ANALOG_RMS), CRT_SCOPE("CRT SCOPE", RetroMode.CRT_SCOPE)
+}
 private data class PlayerPlaylistEntry(val name: String, val ids: List<Long>)
 
 @Composable
@@ -55,12 +61,18 @@ fun NebulaMusicPlayerScreen(
     val controlPreferences = remember(context) {
         context.getSharedPreferences("nebula_music_player_controls", android.content.Context.MODE_PRIVATE)
     }
-    var showSkullBass by remember {
-        mutableStateOf(controlPreferences.getBoolean("skull_bass_enabled", false))
+    var artworkMode by remember {
+        mutableStateOf(runCatching {
+            MusicArtworkMode.valueOf(controlPreferences.getString("artwork_mode", null)
+                ?: if(controlPreferences.getBoolean("skull_bass_enabled", false)) "SKULL" else "COVER")
+        }.getOrDefault(MusicArtworkMode.COVER))
     }
-    LaunchedEffect(showSkullBass) {
-        controlPreferences.edit().putBoolean("skull_bass_enabled", showSkullBass).apply()
+    LaunchedEffect(artworkMode) {
+        controlPreferences.edit().putString("artwork_mode", artworkMode.name)
+            .putBoolean("skull_bass_enabled", artworkMode == MusicArtworkMode.SKULL).apply()
     }
+    var retroToken by remember { mutableStateOf<Any?>(null) }
+    var retroFrame by remember { mutableStateOf<RetroFrame?>(null) }
     var boost by remember { mutableIntStateOf(controlPreferences.getInt("boost_percent", 100).coerceIn(100, 200)) }
     val audioManager = remember(context) {
         context.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
@@ -139,6 +151,35 @@ fun NebulaMusicPlayerScreen(
     }
     var isPlaying by remember { mutableStateOf(false) }
     var position by remember { mutableLongStateOf(0L) }
+    val retroMode = artworkMode.retro
+    val retroForeground = rememberRetroForeground()
+    DisposableEffect(retroMode != null, isPlaying, retroForeground) {
+        val token = if (retroMode != null && isPlaying && retroForeground) MusicRetroCapture.start() else null
+        retroToken = token; retroFrame = null
+        onDispose { if (token != null) MusicRetroCapture.stop(token) }
+    }
+    LaunchedEffect(retroToken, retroMode) {
+        val token = retroToken ?: return@LaunchedEffect
+        val mode = retroMode ?: return@LaunchedEffect
+        val fft = if (mode == RetroMode.RETRO_LCD) RetroSpectrumMath() else null
+        var last: RetroPcmBlock? = null
+        retroFrame = null
+        while (true) {
+            val block = MusicRetroCapture.latest(token)
+            if (block == null) { retroFrame = null; last = null }
+            else if (block !== last) {
+                val frame = withContext(Dispatchers.Default) {
+                    RetroFrame(bands = fft?.bands(block.samples, block.sampleRate) ?: FloatArray(24),
+                        waveform = RetroWaveMath.foldSamples(block.samples, block.sampleRate),
+                        firstRms = block.firstRms, secondRms = block.secondRms,
+                        channels = block.channels, hasSpectrum = fft != null)
+                }
+                if (retroToken === token) retroFrame = frame
+                last = block
+            }
+            delay(80)
+        }
+    }
     var duration by remember { mutableLongStateOf(0L) }
     var shuffleEnabled by remember { mutableStateOf(false) }
     var repeatMode by remember { mutableIntStateOf(Player.REPEAT_MODE_OFF) }
@@ -202,9 +243,19 @@ fun NebulaMusicPlayerScreen(
         owner = "MP3",
         actions = listOf(
             NebulaHeaderAction("mp3-cover-toggle") {
-                IconButton(onClick = { showSkullBass = !showSkullBass }) {
-                    Icon(Icons.Default.Image, contentDescription = if (showSkullBass) "Cover anzeigen" else "Skin anzeigen",
-                        tint = PlayerCyan)
+                var expanded by remember { mutableStateOf(false) }
+                Box {
+                    IconButton(onClick = { expanded = true }) {
+                        Icon(Icons.Default.Image, contentDescription = stringResource(R.string.radio_skins), tint = PlayerCyan)
+                    }
+                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                        MusicArtworkMode.entries.forEach { mode ->
+                            DropdownMenuItem(text = {
+                                Text((if(artworkMode == mode) "✓  " else "") +
+                                    if(mode == MusicArtworkMode.COVER) stringResource(R.string.retro_cover) else mode.label)
+                            }, onClick = { artworkMode = mode; expanded = false })
+                        }
+                    }
                 }
             },
             NebulaHeaderAction("mp3-library") {
@@ -229,8 +280,10 @@ fun NebulaMusicPlayerScreen(
                 .border(1.dp, PlayerBlue.copy(alpha = .55f), RoundedCornerShape(18.dp)),
             contentAlignment = Alignment.Center
         ) {
-            if (showSkullBass) {
+            if (artworkMode == MusicArtworkMode.SKULL) {
                 NebulaSkullBassSkin(Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)))
+            } else if (retroMode != null) {
+                NebulaRetroVisualizer(retroMode, if(isPlaying && retroForeground) retroFrame else null, Modifier.fillMaxSize())
             } else if (currentArtworkUri != null) {
                 AsyncImage(
                     model = currentArtworkUri,

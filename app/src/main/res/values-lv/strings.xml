@@ -720,4 +720,6 @@
     <string name="browser_source_not_found">Nav atrasts.</string>
     <string name="browser_source_found">Atbilstība pie rakstzīmes %1$d</string>
     <string name="browser_source_copy_page">Kopēt sadaļu</string>
+    <string name="retro_no_pcm">PCM signāls nav pieejams</string>
+    <string name="retro_cover">Vāks</string>
 </resources>

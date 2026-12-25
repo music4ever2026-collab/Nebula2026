@@ -723,4 +723,6 @@
     <string name="browser_source_not_found">Nicht gefunden.</string>
     <string name="browser_source_found">Treffer bei Zeichen %1$d</string>
     <string name="browser_source_copy_page">Abschnitt kopieren</string>
+    <string name="retro_no_pcm">Kein PCM-Signal verfügbar</string>
+    <string name="retro_cover">Cover</string>
 </resources>

@@ -696,4 +696,6 @@
     <string name="browser_source_not_found">Не найдено.</string>
     <string name="browser_source_found">Совпадение на символе %1$d</string>
     <string name="browser_source_copy_page">Копировать раздел</string>
+    <string name="retro_no_pcm">Нет сигнала PCM</string>
+    <string name="retro_cover">Обложка</string>
 </resources>

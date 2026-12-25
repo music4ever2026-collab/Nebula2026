@@ -566,6 +566,9 @@ private enum class RadioCockpitPage(val label: String) {
     NEBULA_VIKING("NEBULA VIKING"),
     NEBULA_PULSE("NEBULA PULSE"),
     NEBULA_SKULL_BASS("NEBULA SKULL BASS"),
+    RETRO_LCD("RETRO LCD"),
+    ANALOG_RMS("ANALOG RMS"),
+    CRT_SCOPE("CRT SCOPE"),
     TIMER("TIMER"),
     ALARM("WECKER")
 }
@@ -601,21 +604,54 @@ private fun NebulaRadioLandscapeCockpit(
         }
     }
 
-    DisposableEffect(audioSessionId, playing) {
-        var visualizer: Visualizer? = null
-        if (playing && audioSessionId > 0) {
+    val preferences = remember(context) {
+        context.getSharedPreferences("nebula_radio", Context.MODE_PRIVATE)
+    }
+    var selectedPage by remember {
+        mutableStateOf(
             runCatching {
-                visualizer = Visualizer(audioSessionId).apply {
+                RadioCockpitPage.valueOf(preferences.getString("cockpit_page", "DAB_SPACE") ?: "DAB_SPACE")
+            }.getOrDefault(RadioCockpitPage.DAB_SPACE).let { saved ->
+                if (!BuildConfig.PERSONAL_EDITION && saved in setOf(RadioCockpitPage.DJANE, RadioCockpitPage.NEBULA_VIKING)) {
+                    RadioCockpitPage.DAB_SPACE
+                } else saved
+            }
+        )
+    }
+    val retroActive = selectedPage in setOf(RadioCockpitPage.RETRO_LCD, RadioCockpitPage.ANALOG_RMS, RadioCockpitPage.CRT_SCOPE)
+    val wantsWave = selectedPage in setOf(RadioCockpitPage.ANALOG_RMS, RadioCockpitPage.CRT_SCOPE)
+    var spectrumAvailable by remember { mutableStateOf(false) }
+    val lastRetroFft = remember { java.util.concurrent.atomic.AtomicLong(0) }
+    val lastRetroWave = remember { java.util.concurrent.atomic.AtomicLong(0) }
+    var retroWave by remember { mutableStateOf<RetroFrame?>(null) }
+    val retroForeground = rememberRetroForeground()
+    val capturePlaying = playing && (!retroActive || retroForeground)
+    DisposableEffect(audioSessionId, capturePlaying, retroActive, wantsWave) {
+        var visualizer: Visualizer? = null
+        val alive = java.util.concurrent.atomic.AtomicBoolean(true)
+        spectrum = FloatArray(24); spectrumAvailable = false; retroWave = null
+        lastRetroFft.set(0); lastRetroWave.set(0)
+        if (capturePlaying && audioSessionId > 0) {
+            runCatching {
+                val capture = Visualizer(audioSessionId)
+                visualizer = capture
+                capture.apply {
+                    if (retroActive) check(setScalingMode(Visualizer.SCALING_MODE_AS_PLAYED) == Visualizer.SUCCESS)
                     captureSize = Visualizer.getCaptureSizeRange()[1]
-                    setDataCaptureListener(object : Visualizer.OnDataCaptureListener {
+                    check(setDataCaptureListener(object : Visualizer.OnDataCaptureListener {
                         override fun onWaveFormDataCapture(
                             visualizer: Visualizer?, waveform: ByteArray?, samplingRate: Int
-                        ) = Unit
+                        ) {
+                            if (alive.get() && wantsWave && waveform != null && waveform.isNotEmpty()) {
+                                retroWave = RetroWaveMath.visualizerWave(waveform, (samplingRate / 1000).coerceAtLeast(8000))
+                                lastRetroWave.set(System.nanoTime())
+                            }
+                        }
 
                         override fun onFftDataCapture(
                             visualizer: Visualizer?, fft: ByteArray?, samplingRate: Int
                         ) {
-                            if (fft == null || fft.size < 8) return
+                            if (!alive.get() || fft == null || fft.size < 8) return
                             val bins = FloatArray(24)
                             val usable = (fft.size / 2).coerceAtLeast(1)
                             // Android Visualizer reports the capture rate in milli-Hz.
@@ -647,34 +683,34 @@ private fun NebulaRadioLandscapeCockpit(
                                 bins[i] = (kotlin.math.log10(1.0 + peak) * 92.0).toFloat().coerceIn(0f, 255f)
                             }
                             spectrum = bins
+                            spectrumAvailable = samplingRate > 0
+                            lastRetroFft.set(System.nanoTime())
                             NebulaBassMeter.publishSpectrum(bins)
                         }
-                    }, Visualizer.getMaxCaptureRate() / 2, false, true)
+                    }, Visualizer.getMaxCaptureRate() / 2, wantsWave, true) == Visualizer.SUCCESS)
                     enabled = true
                 }
-            }.onFailure { spectrum = FloatArray(24) }
+            }.onFailure {
+                alive.set(false)
+                runCatching { visualizer?.release() }; visualizer = null
+                spectrum = FloatArray(24); spectrumAvailable = false; retroWave = null
+            }
         } else {
             spectrum = FloatArray(24)
             NebulaBassMeter.reset()
         }
         onDispose {
+            alive.set(false)
             runCatching { visualizer?.enabled = false }
             runCatching { visualizer?.release() }
         }
     }
-    val preferences = remember(context) {
-        context.getSharedPreferences("nebula_radio", Context.MODE_PRIVATE)
-    }
-    var selectedPage by remember {
-        mutableStateOf(
-            runCatching {
-                RadioCockpitPage.valueOf(preferences.getString("cockpit_page", "DAB_SPACE") ?: "DAB_SPACE")
-            }.getOrDefault(RadioCockpitPage.DAB_SPACE).let { saved ->
-                if (!BuildConfig.PERSONAL_EDITION && saved in setOf(RadioCockpitPage.DJANE, RadioCockpitPage.NEBULA_VIKING)) {
-                    RadioCockpitPage.DAB_SPACE
-                } else saved
-            }
-        )
+    val retroFrame = remember(spectrum, spectrumAvailable, retroWave, capturePlaying, retroActive) {
+        if (!capturePlaying || !retroActive) null
+        else if (spectrumAvailable || retroWave != null) (retroWave ?: RetroFrame()).copy(
+            bands = FloatArray(24) { (spectrum.getOrElse(it) { 0f } / 255f).coerceIn(0f,1f) },
+            hasSpectrum = spectrumAvailable
+        ) else null
     }
     var clockText by remember { mutableStateOf("") }
     var showSkinMenu by remember { mutableStateOf(false) }
@@ -696,6 +732,9 @@ private fun NebulaRadioLandscapeCockpit(
         while (true) {
             val now = Date()
             clockText = SimpleDateFormat("HH:mm", Locale.GERMANY).format(now)
+            val nanos = System.nanoTime()
+            if (nanos - lastRetroFft.get() > 1_000_000_000L) spectrumAvailable = false
+            if (nanos - lastRetroWave.get() > 1_000_000_000L) retroWave = null
             kotlinx.coroutines.delay(1000)
         }
     }
@@ -819,13 +858,19 @@ private fun NebulaRadioLandscapeCockpit(
                 RadioCockpitPage.DJANE,
                 RadioCockpitPage.NEBULA_VIKING,
                 RadioCockpitPage.NEBULA_PULSE,
-                RadioCockpitPage.NEBULA_SKULL_BASS -> {
+                RadioCockpitPage.NEBULA_SKULL_BASS,
+                RadioCockpitPage.RETRO_LCD,
+                RadioCockpitPage.ANALOG_RMS,
+                RadioCockpitPage.CRT_SCOPE -> {
                     val visualizerSkin = when (selectedPage) {
                         RadioCockpitPage.NEON_BARS -> RadioVisualizerSkin.NEON_BARS
                         RadioCockpitPage.NEBULA_MUSIC -> RadioVisualizerSkin.NEBULA_MUSIC
                         RadioCockpitPage.DJANE -> RadioVisualizerSkin.DJANE
                         RadioCockpitPage.NEBULA_VIKING -> RadioVisualizerSkin.NEBULA_VIKING
                         RadioCockpitPage.NEBULA_SKULL_BASS -> RadioVisualizerSkin.SKULL_BASS
+                        RadioCockpitPage.RETRO_LCD -> RadioVisualizerSkin.RETRO_LCD
+                        RadioCockpitPage.ANALOG_RMS -> RadioVisualizerSkin.ANALOG_RMS
+                        RadioCockpitPage.CRT_SCOPE -> RadioVisualizerSkin.CRT_SCOPE
                         else -> RadioVisualizerSkin.NEBULA_PULSE
                     }
                     Box(
@@ -839,7 +884,8 @@ private fun NebulaRadioLandscapeCockpit(
                             skin = visualizerSkin,
                             landscape = true,
                             resizeMode = if (selectedPage == RadioCockpitPage.NEBULA_VIKING) androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT else androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
+                            retroFrame = retroFrame
                         )
                     }
                 }
@@ -893,7 +939,11 @@ private fun NebulaRadioLandscapeCockpit(
                                 RadioCockpitPage.NEBULA_MUSIC,
                                 RadioCockpitPage.DJANE,
                                 RadioCockpitPage.NEBULA_VIKING,
-                                RadioCockpitPage.NEBULA_PULSE
+                                RadioCockpitPage.NEBULA_PULSE,
+                                RadioCockpitPage.NEBULA_SKULL_BASS,
+                                RadioCockpitPage.RETRO_LCD,
+                                RadioCockpitPage.ANALOG_RMS,
+                                RadioCockpitPage.CRT_SCOPE
                             ).filter { BuildConfig.PERSONAL_EDITION || it !in setOf(RadioCockpitPage.DJANE, RadioCockpitPage.NEBULA_VIKING) }
                                 .forEach { page ->
                                 DropdownMenuItem(
@@ -1003,7 +1053,10 @@ private fun NebulaRadioLandscapeCockpit(
                             RadioCockpitPage.DJANE,
                             RadioCockpitPage.NEBULA_VIKING,
                             RadioCockpitPage.NEBULA_PULSE,
-                            RadioCockpitPage.NEBULA_SKULL_BASS
+                            RadioCockpitPage.NEBULA_SKULL_BASS,
+                            RadioCockpitPage.RETRO_LCD,
+                            RadioCockpitPage.ANALOG_RMS,
+                            RadioCockpitPage.CRT_SCOPE
                         ).filter { BuildConfig.PERSONAL_EDITION || it !in setOf(RadioCockpitPage.DJANE, RadioCockpitPage.NEBULA_VIKING) }
                             .forEach { page ->
                             DropdownMenuItem(

@@ -40,7 +40,10 @@ enum class RadioVisualizerSkin(val label: String) {
     DJANE("NEBULA DJANE"),
     NEBULA_VIKING("NEBULA VIKING"),
     NEBULA_PULSE("NEBULA PULSE"),
-    SKULL_BASS("NEBULA SKULL BASS")
+    SKULL_BASS("NEBULA SKULL BASS"),
+    RETRO_LCD("RETRO LCD"),
+    ANALOG_RMS("ANALOG RMS"),
+    CRT_SCOPE("CRT SCOPE")
 }
 
 private val VisualizerBlue = Color(0xFF00A8FF)
@@ -54,7 +57,8 @@ fun NebulaRadioVisualization(
     frameRatio: Float = 16f / 9f,
     resizeMode: Int = AspectRatioFrameLayout.RESIZE_MODE_FIT,
     onSkinSelected: (RadioVisualizerSkin) -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    retroFrame: RetroFrame? = null
 ) {
     when (skin) {
         RadioVisualizerSkin.NEON_BARS -> NeonBarsSkin(
@@ -73,6 +77,9 @@ fun NebulaRadioVisualization(
             modifier = modifier
         )
         RadioVisualizerSkin.SKULL_BASS -> NebulaSkullBassSkin(modifier = modifier)
+        RadioVisualizerSkin.RETRO_LCD -> NebulaRetroVisualizer(RetroMode.RETRO_LCD, retroFrame, modifier)
+        RadioVisualizerSkin.ANALOG_RMS -> NebulaRetroVisualizer(RetroMode.ANALOG_RMS, retroFrame, modifier)
+        RadioVisualizerSkin.CRT_SCOPE -> NebulaRetroVisualizer(RetroMode.CRT_SCOPE, retroFrame, modifier)
     }
 }
 

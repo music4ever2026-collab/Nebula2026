@@ -51,3 +51,5 @@ This repository is a public development repository. The original `firetvstick2k2
 > Einstellungen: kompakte Medien-, Radio/TV- und Systemrubriken; gespeicherte M3U-Listen erhalten die Umbenennen-Funktion, ohne die Sender oder Auswahl zu verändern. Android-Gerätetest steht aus.
 
 > Der Android-Browser erhält den lokalen DOM-Quellcode-Viewer mit Suche, Kopieren und TXT-Export. Ursprüngliche HTTP-Antworten werden nicht nachträglich abgerufen; es wird nur der verfügbare, begrenzte aktuelle DOM angezeigt.
+
+> RETRO LCD, ANALOG RMS und CRT SCOPE sind für Radio und MP3 vorgesehen. Die neuen Android-Skins zeigen tatsächliche Audiodaten; kein erfundenes Signal bei fehlendem PCM. Bestehende Skulls und andere Skins bleiben erhalten. Geräteabnahme steht aus.

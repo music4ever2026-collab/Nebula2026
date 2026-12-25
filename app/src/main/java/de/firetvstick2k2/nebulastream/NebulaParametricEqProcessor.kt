@@ -63,6 +63,8 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
     private var sampleRate = 0
     private var lastBuiltSettings: Settings? = null
     private var bassLowPassStates = DoubleArray(0)
+    private var retroOwner: Any? = null
+    private var retroCollector: RetroPcmCollector? = null
 
     fun updateSettings(value: Settings) {
         settings.set(value.copy(bands = value.bands.take(6), bassBands = value.bassBands.take(3)))
@@ -72,6 +74,8 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) {
             return AudioProcessor.AudioFormat.NOT_SET
         }
+        MusicRetroCapture.clear(retroOwner)
+        retroOwner = null; retroCollector = null
         sampleRate = inputAudioFormat.sampleRate
         channelCount = inputAudioFormat.channelCount
         bassLowPassStates = DoubleArray(channelCount.coerceAtLeast(1))
@@ -83,6 +87,8 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
     override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
         resetStates()
         limiterGain = 1.0
+        MusicRetroCapture.clear(retroOwner)
+        retroOwner = null; retroCollector = null
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
@@ -97,6 +103,16 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         val outputGain = outputGainPercent.get() / 100.0
         val channels = channelCount.coerceAtLeast(1)
         val sampleCount = input.remaining() / 2
+        val requestedRetro = MusicRetroCapture.currentOwner()
+        if (requestedRetro !== retroOwner || sampleCount % channels != 0) {
+            retroOwner = requestedRetro
+            retroCollector = if (requestedRetro != null && sampleRate in 8000..192000 && channels in 1..8 && sampleCount % channels == 0)
+                RetroPcmCollector(sampleRate, channels) { block -> MusicRetroCapture.publish(requestedRetro, block) }
+            else null
+        } else if (requestedRetro != null && retroCollector == null && sampleRate in 8000..192000 && channels in 1..8 && sampleCount % channels == 0) {
+            retroCollector = RetroPcmCollector(sampleRate, channels) { block -> MusicRetroCapture.publish(requestedRetro, block) }
+        }
+        val retro = retroCollector
         val frameCount = (sampleCount + channels - 1) / channels
         val processed = DoubleArray(sampleCount)
         val bassAlpha = 1.0 - exp(-2.0 * PI * 150.0 / sampleRate.coerceAtLeast(1))
@@ -109,6 +125,7 @@ class NebulaParametricEqProcessor : BaseAudioProcessor() {
         for (sampleIndex in 0 until sampleCount) {
             val channel = sampleIndex % channels
             val rawSample = input.short.toDouble() / 32768.0
+            retro?.sample(rawSample, channel)
             val lowPass = bassLowPassStates[channel] +
                 bassAlpha * (rawSample - bassLowPassStates[channel])
             bassLowPassStates[channel] = lowPass

@@ -696,4 +696,6 @@
     <string name="browser_source_not_found">አልተገኘም።</string>
     <string name="browser_source_found">በቁምፊ %1$d ተገኝቷል</string>
     <string name="browser_source_copy_page">ክፍል ቅዳ</string>
+    <string name="retro_no_pcm">የPCM ምልክት አይገኝም</string>
+    <string name="retro_cover">ሽፋን</string>
 </resources>

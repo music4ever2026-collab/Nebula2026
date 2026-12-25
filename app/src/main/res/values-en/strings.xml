@@ -712,4 +712,6 @@
     <string name="browser_source_not_found">Not found.</string>
     <string name="browser_source_found">Match at character %1$d</string>
     <string name="browser_source_copy_page">Copy section</string>
+    <string name="retro_no_pcm">No PCM signal available</string>
+    <string name="retro_cover">Cover</string>
 </resources>
