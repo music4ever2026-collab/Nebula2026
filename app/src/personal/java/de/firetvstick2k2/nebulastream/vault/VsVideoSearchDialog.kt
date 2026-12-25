@@ -10,6 +10,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -526,6 +527,10 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
     var playerError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     var player by remember { mutableStateOf<ExoPlayer?>(null) }
+    // Results and player are alternative branches. Retain the position for the
+    // current search page only; a new search deliberately resets its position.
+    var resultListRevision by remember { mutableIntStateOf(0) }
+    val resultsListState = remember(resultListRevision) { LazyListState() }
 
     fun closePlayer() {
         player?.release()
@@ -545,6 +550,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
             return
         }
         currentPage = page.coerceAtLeast(1)
+        resultListRevision++
         loading = true
         results = emptyList()
         if (page == 1) {
@@ -635,6 +641,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                     Spacer(Modifier.height(8.dp))
                     LazyColumn(
                         modifier = Modifier.fillMaxWidth().weight(1f),
+                        state = resultsListState,
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(results) { result ->

@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -152,6 +153,12 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
     var streamUrl by remember { mutableStateOf<String?>(null) }
     var playerError by remember { mutableStateOf<String?>(null) }
     var zoomed by remember(streamUrl) { mutableStateOf(false) }
+    // Keep the list state in the dialog, not inside the conditional list branch.
+    // The player replaces that branch; the scroll position must survive the swap.
+    // A genuinely different filter starts from the top. No history is persisted.
+    val roomsListState = remember(selectedGender, selectedTag) { LazyListState() }
+    val genderListState = remember { LazyListState() }
+    val tagsListState = remember(selectedGender) { LazyListState() }
     val scope = rememberCoroutineScope()
     val activity = context as? Activity
     val originalOrientation = remember(activity) { activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
@@ -306,6 +313,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
                         }
 
                         LazyRow(
+                            state = genderListState,
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -332,6 +340,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
 
                         if (tags.isNotEmpty()) {
                             LazyRow(
+                                state = tagsListState,
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 contentPadding = PaddingValues(vertical = 2.dp)
@@ -383,7 +392,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
                                 }
                             }
                         } else {
-                            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            LazyColumn(Modifier.weight(1f), state = roomsListState, verticalArrangement = Arrangement.spacedBy(9.dp)) {
                                 items(rooms, key = { it.username }) { room ->
                                     Surface(color = CbPanel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable {
                                         selectedRoom = room
