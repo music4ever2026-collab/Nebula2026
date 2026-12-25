@@ -1,4 +1,8 @@
 import java.net.URL
+import java.net.HttpURLConnection
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 
 plugins {
@@ -30,12 +34,44 @@ val downloadIadbAars = tasks.register("downloadIadbAars") {
             }
             if (!output.exists() || gitBlobSha(output.readBytes()) != expectedGitSha) {
                 val url = URL("https://raw.githubusercontent.com/FileContainer/iAdb-api/$iadbRevision/release/$name")
-                val connection = url.openConnection()
-                connection.connectTimeout = 20000
-                connection.readTimeout = 30000
-                val bytes = connection.getInputStream().use { it.readBytes() }
+                fun downloadPinned(): ByteArray {
+                    var lastFailure: IOException? = null
+                    repeat(4) { attempt ->
+                        try {
+                            val connection = url.openConnection() as HttpURLConnection
+                            try {
+                                connection.connectTimeout = 20000
+                                connection.readTimeout = 30000
+                                val code = connection.responseCode
+                                if (code == 429 || code in 500..599) throw IOException("HTTP $code")
+                                check(code in 200..299) { "iAdb-Download $name: HTTP $code" }
+                                return connection.inputStream.use { input ->
+                                    val bytes = input.readNBytes(32 * 1024 * 1024 + 1)
+                                    check(bytes.size <= 32 * 1024 * 1024) { "iAdb-Datei $name ist unerwartet groß" }
+                                    bytes
+                                }
+                            } finally {
+                                connection.disconnect()
+                            }
+                        } catch (failure: IOException) {
+                            lastFailure = failure
+                            if (attempt < 3) {
+                                logger.warn("iAdb-Download $name vorübergehend fehlgeschlagen (Versuch ${attempt + 1}/4); erneuter Versuch.")
+                                Thread.sleep(2000L shl attempt)
+                            }
+                        }
+                    }
+                    throw IOException("iAdb-Download $name nach vier Versuchen fehlgeschlagen", lastFailure)
+                }
+                val bytes = downloadPinned()
                 check(gitBlobSha(bytes) == expectedGitSha) { "iAdb-Datei $name hat eine unerwartete Prüfsumme" }
-                output.writeBytes(bytes)
+                val temp = java.io.File.createTempFile("iadb-", ".tmp", outputDir)
+                try {
+                    temp.writeBytes(bytes)
+                    Files.move(temp.toPath(), output.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                } finally {
+                    temp.delete()
+                }
             }
         }
     }
