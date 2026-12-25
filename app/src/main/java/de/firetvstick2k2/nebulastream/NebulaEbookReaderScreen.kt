@@ -147,7 +147,7 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (St
         AlertDialog(
             onDismissRequest = { actionBook = null },
             title = { Text(book.title) },
-            text = { Text("Cover hinzufügen oder ändern – oder das Buch aus dem NEBULA-Regal entfernen.") },
+            text = { Text("Cover hinzufügen oder ändern – oder das Buch aus dem Rocky Media Center-Regal entfernen.") },
             confirmButton = {
                 TextButton(onClick = { onChooseCover(book); actionBook = null }) { Text("Cover hinzufügen/ändern") }
             },
@@ -166,7 +166,7 @@ fun NebulaEbookReaderScreen(books: List<EbookLibraryItem>, onBookDownloaded: (St
         AlertDialog(
             onDismissRequest = { confirmDeleteBook = null },
             title = { Text("Buch löschen?") },
-            text = { Text("„${book.title}“ und die NEBULA-interne Kopie werden entfernt. Die ursprüngliche Datei außerhalb von NEBULA bleibt erhalten.") },
+            text = { Text("„${book.title}“ und die interne Rocky Media Center-Kopie werden entfernt. Die ursprüngliche Datei außerhalb von Rocky Media Center bleibt erhalten.") },
             confirmButton = {
                 TextButton(onClick = { onRemoveBook(book); confirmDeleteBook = null }) { Text("Löschen") }
             },

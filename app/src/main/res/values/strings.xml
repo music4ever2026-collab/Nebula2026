@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nebula Stream</string>
-    <string name="widget_mp3_name">NEBULA · MP3 Player</string>
-    <string name="widget_radio_name">NEBULA · Internet Radio</string>
+    <string name="app_name">Rocky Media Center</string>
+    <string name="widget_mp3_name">Rocky Media Center · MP3 Player</string>
+    <string name="widget_radio_name">Rocky Media Center · Internet Radio</string>
     <string name="menu_title">Menü</string>
     <string name="menu_close">Schließen</string>
     <string name="menu_back">Zurück</string>
@@ -28,7 +28,7 @@
     <string name="menu_license">Lizenz</string>
     <string name="menu_license_hint">Lizenzinformationen und Aktivierungsstatus.</string>
     <string name="menu_about">Über</string>
-    <string name="menu_about_hint">Informationen zu NEBULA und der installierten Version.</string>
+    <string name="menu_about_hint">Informationen zu Rocky Media Center und der installierten Version.</string>
 
     <string name="radio_title">Radio</string>
     <string name="radio_now_playing">Jetzt läuft</string>
@@ -56,7 +56,7 @@
     <string name="action_alarm">Wecker</string>
     <string name="radio_skins">Skins</string>
 
-    <string name="discovery_title">NEBULA DISCOVERY</string>
+    <string name="discovery_title">Rocky Media Center DISCOVERY</string>
     <string name="discovery_subtitle">Dokus, Reportagen &amp; mehr entdecken</string>
     <string name="discovery_search_hint">Dokus, Reportagen &amp; Wissen suchen</string>
     <string name="discovery_example">z. B. Universum, Ozean, Ägypten …</string>
@@ -71,7 +71,7 @@
 
     <string name="browser_title">BROWSER</string>
     <string name="browser_detected_media">Medien erkannt</string>
-    <string name="browser_detected_intro">NEBULA hat folgende öffentlich erkennbare Medienquellen auf dieser Seite gefunden:</string>
+    <string name="browser_detected_intro">Rocky Media Center hat folgende öffentlich erkennbare Medienquellen auf dieser Seite gefunden:</string>
     <string name="browser_download">Herunterladen</string>
     <string name="browser_download_unsupported">Download für Streaming-Playlists noch nicht unterstützt</string>
     <string name="browser_more_sources">Weitere Quellen:</string>
@@ -80,12 +80,12 @@
     <string name="browser_go">Los</string>
     <string name="browser_web_notice">Webseiten-Hinweis:</string>
     <string name="browser_allow_http">HTTP-Streams für diese Sitzung erlauben</string>
-    <string name="browser_home">NEBULA STARTSEITE</string>
-    <string name="browser_favorites">NEBULA FAVORITEN</string>
+    <string name="browser_home">Rocky Media Center STARTSEITE</string>
+    <string name="browser_favorites">Rocky Media Center FAVORITEN</string>
     <string name="browser_favorites_empty">Deine gespeicherten Webseiten erscheinen hier.</string>
     <string name="browser_remove">Entfernen</string>
     <string name="browser_delete_favorite">Favorit löschen?</string>
-    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_title">Rocky Media Center DIVX</string>
     <string name="divx_video_folder">VIDEOORDNER</string>
     <string name="divx_allow_access">Zugriff auf Videos erlauben</string>
     <string name="divx_grant_permission">Berechtigung erteilen</string>
@@ -146,7 +146,7 @@
 
     <string name="music_library_title">MUSIK-KARTEI</string>
     <string name="music_library_search">Titel, Interpret, Album oder Ordner suchen…</string>
-    <string name="music_access_required">NEBULA benötigt Lesezugriff auf deine Audiodateien.</string>
+    <string name="music_access_required">Rocky Media Center benötigt Lesezugriff auf deine Audiodateien.</string>
     <string name="music_access_allow">Musikzugriff erlauben</string>
     <string name="music_tab_all">Alle</string>
     <string name="music_tab_folders">Ordner</string>
@@ -173,12 +173,12 @@
     <string name="music_delete">Löschen</string>
     <string name="music_add_to_playlist_title">Zur Playlist hinzufügen</string>
     <string name="music_create_first_playlist">Erstelle zuerst eine Playlist.</string>
-    <string name="player_title">NEBULA MUSIC</string>
+    <string name="player_title">Rocky Media Center MUSIC</string>
     <string name="player_mp3">MP3 PLAYER</string>
     <string name="player_open_library">Musik-Kartei</string>
     <string name="player_shuffle">Zufallswiedergabe</string>
     <string name="player_repeat">Wiederholmodus</string>
-    <string name="player_volume">NEBULA Lautstärke</string>
+    <string name="player_volume">Rocky Media Center Lautstärke</string>
     <string name="player_done">FERTIG</string>
     <string name="player_sleep_timer">Sleep-Timer</string>
     <string name="player_start">STARTEN</string>
@@ -201,7 +201,7 @@
     <string name="tv_update_off">Automatische Updates: Aus</string>
     <string name="tv_refresh_stations">Senderliste aktualisieren</string>
     <string name="tv_search_hint">Sender oder Begriff suchen …</string>
-    <string name="tv_loading_live">NEBULA Live TV wird geladen …</string>
+    <string name="tv_loading_live">Rocky Media Center Live TV wird geladen …</string>
     <string name="tv_loading_playlist">Playlist wird eingelesen …</string>
     <string name="tv_play">Abspielen  ›</string>
     <string name="playlist_add_url">Neue Playlist per URL</string>
@@ -230,7 +230,7 @@
     <string name="playlist_update_auto">Automatische Updates</string>
 
     <string name="alarm_title">RADIO-WECKER</string>
-    <string name="alarm_subtitle">Mehrere unabhängige Wecker für alle NEBULA-Skins</string>
+    <string name="alarm_subtitle">Mehrere unabhängige Wecker für alle Rocky Media Center-Skins</string>
     <string name="alarm_empty">Noch keine Wecker angelegt. Über „+ Wecker hinzufügen“ kannst du deinen ersten Wecker erstellen.</string>
     <string name="alarm_edit">Bearbeiten</string>
     <string name="alarm_new">NEUER WECKER</string>
@@ -241,7 +241,7 @@
     <string name="alarm_main_station">HAUPTSENDER</string>
     <string name="alarm_choose_station">Radiosender aus Favoriten auswählen</string>
     <string name="alarm_fallback">ERSATZTON BEI STREAM-AUSFALL</string>
-    <string name="alarm_exact_permission">Für minutengenaue Weckzeiten braucht NEBULA den Android-Zugriff „Alarme &amp; Erinnerungen“.</string>
+    <string name="alarm_exact_permission">Für minutengenaue Weckzeiten braucht Rocky Media Center den Android-Zugriff „Alarme &amp; Erinnerungen“.</string>
     <string name="alarm_open_permission">Exakte Wecker-Berechtigung öffnen</string>
     <string name="alarm_notification_permission">Mitteilungen erlauben, damit Android den aktiven Wecker sichtbar anzeigen kann.</string>
     <string name="alarm_allow_notifications">Mitteilungen erlauben</string>
@@ -254,14 +254,14 @@
     <string name="mp3_choose_music">Wähle Musik aus deiner Kartei</string>
 
     <!-- NEBULA first-run permission assistant -->
-    <string name="permissions_title">NEBULA – Berechtigungen</string>
-    <string name="permissions_intro">Damit alle NEBULA-Funktionen richtig arbeiten, erteile die benötigten Berechtigungen bitte manuell unter Einstellungen → Apps → NEBULA → Berechtigungen. Dort kannst du Mikrofon, Musik/Audio, Fotos/Videos und Benachrichtigungen freigeben. Exakte Alarme und der vollständige Dateizugriff für den Explorer werden bei Bedarf in den jeweiligen Android-Sondereinstellungen aktiviert. Du kannst das jetzt über „App-Einstellungen öffnen“ erledigen oder später nachholen.</string>
+    <string name="permissions_title">Rocky Media Center – Berechtigungen</string>
+    <string name="permissions_intro">Damit alle Rocky Media Center-Funktionen richtig arbeiten, erteile die benötigten Berechtigungen bitte manuell unter Einstellungen → Apps → Rocky Media Center → Berechtigungen. Dort kannst du Mikrofon, Musik/Audio, Fotos/Videos und Benachrichtigungen freigeben. Exakte Alarme und der vollständige Dateizugriff für den Explorer werden bei Bedarf in den jeweiligen Android-Sondereinstellungen aktiviert. Du kannst das jetzt über „App-Einstellungen öffnen“ erledigen oder später nachholen.</string>
     <string name="permission_microphone_title">Mikrofon</string>
-    <string name="permission_microphone_body">NEBULA nutzt das Mikrofon, um bassreaktive Skins und Animationen an den Klang anzupassen. Ohne diese Berechtigung bleiben diese Effekte eingeschränkt.</string>
+    <string name="permission_microphone_body">Android benötigt für die Audio-Visualisierung die Mikrofonberechtigung. Die Skins messen das abgespielte Audiosignal; sie zeichnen keine Mikrofonaufnahme auf.</string>
     <string name="permission_audio_title">Musik und Audio</string>
-    <string name="permission_audio_body">Damit NEBULA deine lokale Musikbibliothek lesen und MP3-Titel anzeigen kann. Android 13 und neuer fragt den Audiozugriff separat ab; ältere Versionen verwenden den passenden Medienzugriff.</string>
+    <string name="permission_audio_body">Damit Rocky Media Center deine lokale Musikbibliothek lesen und MP3-Titel anzeigen kann. Android 13 und neuer fragt den Audiozugriff separat ab; ältere Versionen verwenden den passenden Medienzugriff.</string>
     <string name="permission_video_title">Fotos und Videos</string>
-    <string name="permission_video_body">Der Zugriff auf lokale Videos ermöglicht die Videoübersicht in NEBULA. Für einzelne Fotos, Videos oder Dateien kannst du alternativ jederzeit den Android-Dateiauswahldialog verwenden.</string>
+    <string name="permission_video_body">Der Zugriff auf lokale Videos ermöglicht die Videoübersicht in Rocky Media Center. Für einzelne Fotos, Videos oder Dateien kannst du alternativ jederzeit den Android-Dateiauswahldialog verwenden.</string>
     <string name="permission_notifications_title">Benachrichtigungen</string>
     <string name="permission_notifications_body">Benachrichtigungen zeigen den Wiedergabestatus und halten die aktive Wiedergabe sichtbar. Android 13 und neuer benötigt dafür deine Zustimmung.</string>
     <string name="permission_exact_alarm_title">Exakte Alarme</string>
@@ -288,7 +288,7 @@
     <string name="about_edition">Edition</string>
     <string name="about_developer">Entwicklung</string>
     <string name="about_acknowledgements_title">Mit Dank an Open Source</string>
-    <string name="about_acknowledgements_intro">NEBULA nutzt großartige freie Software und Bibliotheken. Unser Dank gilt den Maintainerinnen, Maintainer und Communitys dieser Projekte.</string>
+    <string name="about_acknowledgements_intro">Rocky Media Center nutzt großartige freie Software und Bibliotheken. Unser Dank gilt den Maintainerinnen, Maintainer und Communitys dieser Projekte.</string>
     <string name="about_licenses_note">Die jeweiligen Lizenztexte und Hinweise zu Drittanbieter-Komponenten sind Bestandteil der App bzw. des Quellcodes.</string>
     <string name="player_cover">COVER</string>
     <string name="player_skull_bass">SKULL BASS</string>
@@ -304,8 +304,8 @@
     <string name="player_choose_playlist">Playlist auswählen</string>
     <string name="player_android_volume">ANDROID-MEDIENLAUTSTÄRKE</string>
     <string name="player_android_volume_help">Steuert die Android-Medienlautstärke und zeigt dabei die native Lautstärkeanzeige.</string>
-    <string name="player_volume_booster">NEBULA VOLUME BOOSTER</string>
-    <string name="player_volume_boost_help" formatted="false">100 % = unverstärkt. Bis 200 % wird das Audiosignal direkt in NEBULA angehoben; starke Verstärkung kann hörbar verzerren.</string>
+    <string name="player_volume_booster">Rocky Media Center VOLUME BOOSTER</string>
+    <string name="player_volume_boost_help" formatted="false">100 % = unverstärkt. Bis 200 % wird das Audiosignal direkt in Rocky Media Center angehoben; starke Verstärkung kann hörbar verzerren.</string>
     <string name="player_no_playlists">Noch keine Playlists vorhanden. Erstelle zuerst eine Playlist in der Musik-Kartei.</string>
     <string name="mp3_unknown_title">Unbekannter Titel</string>
 
@@ -317,7 +317,7 @@
     <string name="widget_play_pause">Wiedergabe oder Pause</string>
     <string name="widget_choose_playlist">Playlist auswählen</string>
     <string name="widget_sleep_timer_set">SLEEP TIMER · SETZEN</string>
-    <string name="widget_radio_logo">NEBULA Internet Radio</string>
+    <string name="widget_radio_logo">Rocky Media Center Internet Radio</string>
     <string name="widget_radio_choose_station">Sender auswählen</string>
     <string name="widget_radio_favorites_available">Deine Favoriten verfügbar</string>
     <string name="widget_radio_search_choose">Sender suchen oder auswählen</string>
@@ -332,13 +332,13 @@
     <string name="sleep_timer_description">Die Wiedergabe wird nach Ablauf automatisch beendet.</string>
     <string name="sleep_timer_hours">STUNDEN</string>
     <string name="sleep_timer_minutes">MINUTEN</string>
-    <string name="sleep_timer_exit_app">NEBULA nach Timer beenden</string>
+    <string name="sleep_timer_exit_app">Rocky Media Center nach Timer beenden</string>
     <string name="sleep_timer_exit_app_hint">Wiedergabe stoppen und App-Fenster schließen</string>
     <string name="sleep_timer_pause">Pause</string>
     <string name="sleep_timer_resume">Fortsetzen</string>
     <string name="sleep_timer_start">Timer starten</string>
     <string name="sleep_timer_cancel">Abbrechen</string>
-    <string name="sleep_timer_running_hint">Der Timer läuft app-weit – auch beim Wechsel der NEBULA-Skins.</string>
+    <string name="sleep_timer_running_hint">Der Timer läuft app-weit – auch beim Wechsel der Rocky Media Center-Skins.</string>
     <string name="sleep_timer_remaining">ZEIT VERBLEIBEND</string>
     <string name="sleep_timer_paused_status">TIMER PAUSIERT</string>
     <string name="sleep_timer_ready">BEREIT</string>
@@ -357,11 +357,11 @@
     <string name="widget_timer_start">Start</string>
     <string name="widget_timer_invalid_duration">Bitte 1 bis 720 Minuten eingeben</string>
     <string name="radio_unknown_station">Unbekannter Sender</string>
-    <string name="radio_favorites_empty">Zuerst Sender in NEBULA Radio favorisieren</string>
+    <string name="radio_favorites_empty">Zuerst Sender in Rocky Media Center Radio favorisieren</string>
     <string name="radio_favorites_count">%1$d Favoriten verfügbar</string>
     <string name="radio_sleep_timer">SLEEP TIMER</string>
     <string name="radio_sleep_timer_set">SLEEP TIMER · SETZEN</string>
-    <string name="radio_no_favorites_saved">Es sind noch keine Radio-Favoriten gespeichert. Öffne NEBULA Radio und markiere Sender mit dem Herz.</string>
+    <string name="radio_no_favorites_saved">Es sind noch keine Radio-Favoriten gespeichert. Öffne Rocky Media Center Radio und markiere Sender mit dem Herz.</string>
     <string name="radio_pick_favorite">RADIO-FAVORIT AUSWÄHLEN</string>
     <string name="radio_cancel">Abbrechen</string>
     <string name="mp3_close">SCHLIESSEN</string>
@@ -389,18 +389,18 @@
     <string name="edition_share">Share</string>
 
     <!-- Backup and restore localization -->
-    <string name="backup_intro">Sichere deine persönlichen NEBULA-Daten vor einer Neuinstallation.</string>
-    <string name="backup_created">Backup wurde erstellt und geprüft. Bewahre die Datei sicher außerhalb von NEBULA auf.</string>
+    <string name="backup_intro">Sichere deine persönlichen Rocky Media Center-Daten vor einer Neuinstallation.</string>
+    <string name="backup_created">Backup wurde erstellt und geprüft. Bewahre die Datei sicher außerhalb von Rocky Media Center auf.</string>
     <string name="backup_create_failed">Backup konnte nicht erstellt werden.</string>
     <string name="backup_rejected">Die Backup-Datei ist ungültig oder wird nicht unterstützt.</string>
-    <string name="backup_title">NEBULA Backup und Wiederherstellung</string>
-    <string name="backup_includes">Enthalten sind TV-Playlists, NEBULA Live TV, die sortierte TV-Zeitung-Favoritenliste sowie Radio- und Browser-Favoriten.</string>
+    <string name="backup_title">Rocky Media Center Backup und Wiederherstellung</string>
+    <string name="backup_includes">Enthalten sind TV-Playlists, Rocky Media Center Live TV, die sortierte TV-Zeitung-Favoritenliste sowie Radio- und Browser-Favoriten.</string>
     <string name="backup_excludes">Nicht enthalten sind erneut abrufbare EPG-Programmdaten, Cache-Dateien oder Lizenz- und Aktivierungsdaten.</string>
     <string name="backup_create">Backup erstellen</string>
     <string name="backup_choose">Backup auswählen</string>
     <string name="backup_restore_title">Backup wiederherstellen?</string>
     <string name="backup_restore_description">Folgende gespeicherte Daten werden ersetzt:\n\n%1$s\n\nDie Datei wurde geprüft. Lizenzdaten und Einstellungen bleiben unberührt.</string>
-    <string name="backup_restore_done">Wiederherstellung abgeschlossen. Bitte starte NEBULA neu, damit alle Bereiche die Daten neu einlesen.</string>
+    <string name="backup_restore_done">Wiederherstellung abgeschlossen. Bitte starte Rocky Media Center neu, damit alle Bereiche die Daten neu einlesen.</string>
     <string name="backup_restore_failed">Wiederherstellung fehlgeschlagen.</string>
     <string name="backup_restore">Wiederherstellen</string>
     <string name="backup_summary_playlists">TV-Playlists: %1$d</string>
@@ -413,8 +413,8 @@
     <string name="diagnostic_no_logs">Noch keine Protokolle vorhanden.</string>
     <string name="diagnostic_log_open_failed">Protokolldatei konnte nicht geöffnet werden.</string>
     <string name="diagnostic_log_read_failed">Protokolldatei konnte nicht gelesen werden.</string>
-    <string name="diagnostic_share_subject">NEBULA Stream – Diagnoseprotokoll</string>
-    <string name="diagnostic_share_chooser">NEBULA-Protokolle teilen</string>
+    <string name="diagnostic_share_subject">Rocky Media Center – Diagnoseprotokoll</string>
+    <string name="diagnostic_share_chooser">Rocky Media Center-Protokolle teilen</string>
     <string name="diagnostic_heading">ZENTRALES DIAGNOSE-SYSTEM</string>
     <string name="diagnostic_logging">Logging insgesamt</string>
     <string name="diagnostic_storage_hint">Speichert Protokolle lokal unter Downloads/NEBULA.</string>
@@ -426,9 +426,9 @@
     <string name="diagnostic_share">Teilen</string>
     <string name="diagnostic_delete">Löschen</string>
     <string name="diagnostic_redaction_hint">Passwörter, Tokens und Lizenzgeheimnisse werden vor dem Speichern maskiert.</string>
-    <string name="diagnostic_log_title">NEBULA-Protokoll</string>
+    <string name="diagnostic_log_title">Rocky Media Center-Protokoll</string>
     <string name="diagnostic_delete_title">Protokolle löschen?</string>
-    <string name="diagnostic_delete_description">Die zentralen NEBULA-Diagnoseprotokolle werden gelöscht.</string>
+    <string name="diagnostic_delete_description">Die zentralen Rocky Media Center-Diagnoseprotokolle werden gelöscht.</string>
     <string name="diagnostic_delete_done">Protokolle gelöscht.</string>
     <string name="diagnostic_module_app">App und Navigation</string>
     <string name="diagnostic_module_crash">Abstürze und Exceptions</string>
@@ -535,7 +535,7 @@
     <string name="radio_results_count">%1$d Sender gefunden</string>
     <string name="radio_dab_background">DAB SPACE Weltraum-Hintergrund</string>
     <string name="radio_station_logo_description">Senderlogo von %1$s</string>
-    <string name="radio_placeholder_logo">NEBULA Radio-Platzhalterlogo</string>
+    <string name="radio_placeholder_logo">Rocky Media Center Radio-Platzhalterlogo</string>
 
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">%1$d Sender</string>
@@ -572,7 +572,7 @@
     <string name="browser_search_button">Suchen</string>
     <string name="discovery_source_label">Quelle: %1$s</string>
     <string name="discovery_sources_note">Quellen: MediathekViewWeb und DOKsite / Haus des Dokumentarfilms. DOKsite-Einträge führen zur Originalseite; abgespielt werden nur bestätigte Stream-Adressen.</string>
-    <string name="alarm_notification_title">NEBULA – Radio-Wecker</string>
+    <string name="alarm_notification_title">Rocky Media Center – Radio-Wecker</string>
     <string name="discovery_initial_status">Suche in der deutschsprachigen MediathekView-Sammlung.</string>
     <string name="discovery_no_results">Keine passenden Beiträge gefunden. Probiere einen anderen Begriff.</string>
     <string name="discovery_results_count">%1$d Beiträge gefunden – Streamtests bei Bedarf starten.</string>
@@ -590,7 +590,7 @@
     <string name="discovery_category_true_crime">True Crime</string>
     <string name="discovery_unknown_title">Ohne Titel</string>
     <string name="discovery_duration_minutes">%1$d Min.</string>
-    <string name="widget_timer_title">NEBULA %1$s · SCHLAF-TIMER</string>
+    <string name="widget_timer_title">Rocky Media Center %1$s · SCHLAF-TIMER</string>
     <string name="private_pin_setup_hint">Lege deinen persönlichen PIN fest</string>
     <string name="private_pin_required_hint">Privater Bereich – PIN erforderlich</string>
     <string name="private_pin_too_short">Bitte mindestens 4 Ziffern eingeben.</string>
@@ -598,10 +598,10 @@
     <string name="private_pin_incorrect">PIN ist nicht korrekt.</string>
     <string name="private_pin_save_open">PIN speichern und öffnen</string>
     <string name="private_pin_unlock">Entsperren</string>
-    <string name="sleep_timer_title">NEBULA SLEEP TIMER</string>
+    <string name="sleep_timer_title">Rocky Media Center SLEEP TIMER</string>
     <string name="private_space_title">PRIVATER BEREICH</string>
-    <string name="license_title">NEBULA-LIZENZ</string>
-    <string name="license_prompt">Bitte gib deinen gültigen Lizenzschlüssel ein, um NEBULA zu entsperren.</string>
+    <string name="license_title">Rocky Media Center-LIZENZ</string>
+    <string name="license_prompt">Bitte gib deinen gültigen Lizenzschlüssel ein, um Rocky Media Center zu entsperren.</string>
     <string name="license_serial_label">Lizenzschlüssel</string>
     <string name="license_serial_placeholder">Lizenzschlüssel hier einfügen</string>
     <string name="license_invalid_or_expired">Der Lizenzschlüssel ist ungültig oder abgelaufen.</string>
@@ -624,7 +624,7 @@
     <string name="tv_live_refresh_success">%1$d Sender gespeichert · Update abgeschlossen</string>
     <string name="tv_live_refresh_failed_preserved">Update fehlgeschlagen. Die bisher gespeicherte Liste bleibt erhalten.</string>
     <string name="tv_live_no_search_results">Keine Sender für „%1$s“ gefunden.</string>
-    <string name="tv_live_load_failed">NEBULA Live TV konnte keine Sender laden.\nBitte Internetverbindung prüfen.</string>
+    <string name="tv_live_load_failed">Rocky Media Center Live TV konnte keine Sender laden.\nBitte Internetverbindung prüfen.</string>
     <string name="tv_playlist_empty_state">Noch keine Playlist vorhanden.\nImport über das Menü möglich.</string>
     <string name="tv_category_empty_state">In dieser Kategorie sind keine Sender vorhanden.</string>
     <string name="tv_live_no_saved_list_prompt">Noch keine gespeicherte Senderliste. Bitte manuell aktualisieren.</string>
@@ -671,7 +671,7 @@
     <string name="reader_add_books">Bücher hinzufügen</string>
     <string name="reader_bookshelf_title">Bücherregal</string>
     <string name="reader_empty_title">Deine Bibliothek ist noch leer.</string>
-    <string name="reader_empty_hint">Füge EPUB-, PDF- oder TXT-Dateien über die Nebula-Einstellungen hinzu.</string>
+    <string name="reader_empty_hint">Füge EPUB-, PDF- oder TXT-Dateien über die Rocky Media Center-Einstellungen hinzu.</string>
     <string name="reader_import_success">Buch „%1$s“ wurde hinzugefügt.</string>
     <string name="reader_import_invalid">Dieser Dateityp wird nicht unterstützt. Wähle EPUB, PDF oder TXT.</string>
     <string name="reader_import_failed">Das Buch konnte nicht importiert werden.</string>
@@ -725,4 +725,5 @@
     <string name="browser_source_copy_page">Abschnitt kopieren</string>
     <string name="retro_no_pcm">Kein PCM-Signal verfügbar</string>
     <string name="retro_cover">Cover</string>
+    <string name="edition_app_name" translatable="false">Rocky Media Center</string>
 </resources>

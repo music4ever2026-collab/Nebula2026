@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nebula Stream</string>
+    <string name="app_name">Rocky Media Center</string>
     <string name="mp3_close">AIZVĒRT</string>
     <string name="mp3_timer_off">IZSLĒGT TAIMERI</string>
     <string name="mp3_sleep_active">Miega taimeris ir aktīvs.</string>
@@ -13,12 +13,12 @@
     <string name="mp3_unknown_title">Nezināms nosaukums</string>
     <string name="language_persian">Persiešu</string>
     <string name="language_latvian">Latviešu</string>
-    <string name="player_title">NEBULA MŪZIKA</string>
+    <string name="player_title">Rocky Media Center MŪZIKA</string>
     <string name="player_mp3">MP3 ATSKAŅOTĀJS</string>
     <string name="player_open_library">Mūzikas bibliotēka</string>
     <string name="player_shuffle">Jauktā atskaņošana</string>
     <string name="player_repeat">Atkārtošanas režīms</string>
-    <string name="player_volume">NEBULA skaļums</string>
+    <string name="player_volume">Rocky Media Center skaļums</string>
     <string name="player_done">GATAVS</string>
     <string name="player_sleep_timer">Miega taimeris</string>
     <string name="player_start">SĀKT</string>
@@ -42,8 +42,8 @@
     <string name="language_chechen">Čečenu</string>
 
     <!-- Added missing resource keys; English text prevents German fallback until reviewed. -->
-    <string name="widget_mp3_name">NEBULA · MP3 atskaņotājs</string>
-    <string name="widget_radio_name">NEBULA · interneta radio</string>
+    <string name="widget_mp3_name">Rocky Media Center · MP3 atskaņotājs</string>
+    <string name="widget_radio_name">Rocky Media Center · interneta radio</string>
     <string name="menu_media">Multivide un tiešraides TV</string>
     <string name="menu_program">TV programma</string>
     <string name="menu_language_hint">Jūsu izvēle tiek saglabāta un atjaunota nākamajā lietotnes palaišanas reizē.</string>
@@ -72,7 +72,7 @@
     <string name="menu_license">Licence</string>
     <string name="menu_license_hint">Licences informācija un aktivizācijas statuss.</string>
     <string name="menu_about">Par lietotni</string>
-    <string name="menu_about_hint">Informācija par NEBULA un instalēto versiju.</string>
+    <string name="menu_about_hint">Informācija par Rocky Media Center un instalēto versiju.</string>
     <string name="radio_title">Radio</string>
     <string name="radio_now_playing">Tagad atskaņo</string>
     <string name="radio_playback_active">Atskaņošana ir aktīva</string>
@@ -98,7 +98,7 @@
     <string name="action_timer">Taimeris</string>
     <string name="action_alarm">Modinātājs</string>
     <string name="radio_skins">Izskati</string>
-    <string name="discovery_title">NEBULA ATKLĀJUMI</string>
+    <string name="discovery_title">Rocky Media Center ATKLĀJUMI</string>
     <string name="discovery_subtitle">Atklājiet dokumentālās filmas, reportāžas un daudz ko citu</string>
     <string name="discovery_search_hint">Meklēt dokumentālās filmas, reportāžas un izglītojošu saturu</string>
     <string name="discovery_example">Piemēram: Visums, okeāns, Ēģipte …</string>
@@ -112,7 +112,7 @@
     <string name="discovery_open_source">Atvērt sākotnējo lapu vietnē DOKsite</string>
     <string name="browser_title">PĀRLŪKS</string>
     <string name="browser_detected_media">Noteikts multivides saturs</string>
-    <string name="browser_detected_intro">NEBULA šajā lapā atrada šādus publiski nosakāmus multivides avotus:</string>
+    <string name="browser_detected_intro">Rocky Media Center šajā lapā atrada šādus publiski nosakāmus multivides avotus:</string>
     <string name="browser_download">Lejupielādēt</string>
     <string name="browser_download_unsupported">Straumēšanas atskaņošanas sarakstu lejupielāde vēl netiek atbalstīta.</string>
     <string name="browser_more_sources">Citi avoti:</string>
@@ -121,12 +121,12 @@
     <string name="browser_go">Atvērt</string>
     <string name="browser_web_notice">Vietnes paziņojums:</string>
     <string name="browser_allow_http">Atļaut HTTP straumes šajā sesijā</string>
-    <string name="browser_home">NEBULA SĀKUMS</string>
-    <string name="browser_favorites">NEBULA IZLASE</string>
+    <string name="browser_home">Rocky Media Center SĀKUMS</string>
+    <string name="browser_favorites">Rocky Media Center IZLASE</string>
     <string name="browser_favorites_empty">Šeit tiks parādītas jūsu saglabātās vietnes.</string>
     <string name="browser_remove">Noņemt</string>
     <string name="browser_delete_favorite">Dzēst izlases vienumu?</string>
-    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_title">Rocky Media Center DIVX</string>
     <string name="divx_video_folder">VIDEO MAPE</string>
     <string name="divx_allow_access">Atļaut piekļuvi videoklipiem</string>
     <string name="divx_grant_permission">Piešķirt atļauju</string>
@@ -182,7 +182,7 @@
     <string name="explorer_folder">Mape</string>
     <string name="music_library_title">MŪZIKAS BIBLIOTĒKA</string>
     <string name="music_library_search">Meklēt pēc nosaukuma, izpildītāja, albuma vai mapes…</string>
-    <string name="music_access_required">NEBULA nepieciešama piekļuve jūsu audio failu lasīšanai.</string>
+    <string name="music_access_required">Rocky Media Center nepieciešama piekļuve jūsu audio failu lasīšanai.</string>
     <string name="music_access_allow">Atļaut piekļuvi mūzikai</string>
     <string name="music_tab_all">Viss</string>
     <string name="music_tab_folders">Mapes</string>
@@ -224,7 +224,7 @@
     <string name="tv_update_off">Automātiskā atjaunināšana: izslēgta</string>
     <string name="tv_refresh_stations">Atsvaidzināt staciju sarakstu</string>
     <string name="tv_search_hint">Meklēt stacijas vai vārdus …</string>
-    <string name="tv_loading_live">Ielādē NEBULA tiešraides TV …</string>
+    <string name="tv_loading_live">Ielādē Rocky Media Center tiešraides TV …</string>
     <string name="tv_loading_playlist">Nolasa atskaņošanas sarakstu …</string>
     <string name="tv_play">Atskaņot  ›</string>
     <string name="playlist_add_url">Pievienot atskaņošanas sarakstu pēc URL</string>
@@ -252,7 +252,7 @@
     <string name="playlist_update">Atsvaidzināt</string>
     <string name="playlist_update_auto">Automātiskie atjauninājumi</string>
     <string name="alarm_title">RADIO MODINĀTĀJS</string>
-    <string name="alarm_subtitle">Vairāki neatkarīgi modinātāji visiem NEBULA izskatiem</string>
+    <string name="alarm_subtitle">Vairāki neatkarīgi modinātāji visiem Rocky Media Center izskatiem</string>
     <string name="alarm_empty">Modinātāju vēl nav. Izmantojiet “+ Pievienot modinātāju”, lai izveidotu pirmo modinātāju.</string>
     <string name="alarm_edit">Rediģēt</string>
     <string name="alarm_new">JAUNS MODINĀTĀJS</string>
@@ -263,7 +263,7 @@
     <string name="alarm_main_station">GALVENĀ STACIJA</string>
     <string name="alarm_choose_station">Izvēlieties radio staciju no izlases</string>
     <string name="alarm_fallback">REZERVES SKAŅA, JA STRAUME NEDARBOJAS</string>
-    <string name="alarm_exact_permission">Lai modinātājs ieslēgtos precīzi norādītajā minūtē, NEBULA nepieciešama Android atļauja “Modinātāji un atgādinājumi”.</string>
+    <string name="alarm_exact_permission">Lai modinātājs ieslēgtos precīzi norādītajā minūtē, Rocky Media Center nepieciešama Android atļauja “Modinātāji un atgādinājumi”.</string>
     <string name="alarm_open_permission">Atvērt precīzo modinātāju atļauju</string>
     <string name="alarm_notification_permission">Atļaujiet paziņojumus, lai Android varētu parādīt aktīvo modinātāju.</string>
     <string name="alarm_allow_notifications">Atļaut paziņojumus</string>
@@ -272,14 +272,14 @@
     <string name="alarm_good_morning">LABRĪT</string>
     <string name="alarm_stop">APTURĒT</string>
     <string name="action_save">Saglabāt</string>
-    <string name="permissions_title">NEBULA – Atļaujas</string>
-    <string name="permissions_intro">Lai visas NEBULA funkcijas darbotos pareizi, manuāli piešķiriet nepieciešamās atļaujas sadaļā Iestatījumi → Lietotnes → NEBULA → Atļaujas. Tur varat atļaut piekļuvi mikrofonam, mūzikai un audio, fotoattēliem un videoklipiem, kā arī paziņojumiem. Precīzie modinātāji un Explorer pilna piekļuve failiem vajadzības gadījumā tiek ieslēgta atsevišķi Android īpašās lietotņu piekļuves iestatījumos. Iestatījumus varat atvērt tagad vai izdarīt to vēlāk.</string>
+    <string name="permissions_title">Rocky Media Center – Atļaujas</string>
+    <string name="permissions_intro">Lai visas Rocky Media Center funkcijas darbotos pareizi, manuāli piešķiriet nepieciešamās atļaujas sadaļā Iestatījumi → Lietotnes → Rocky Media Center → Atļaujas. Tur varat atļaut piekļuvi mikrofonam, mūzikai un audio, fotoattēliem un videoklipiem, kā arī paziņojumiem. Precīzie modinātāji un Explorer pilna piekļuve failiem vajadzības gadījumā tiek ieslēgta atsevišķi Android īpašās lietotņu piekļuves iestatījumos. Iestatījumus varat atvērt tagad vai izdarīt to vēlāk.</string>
     <string name="permission_microphone_title">Mikrofons</string>
-    <string name="permission_microphone_body">NEBULA izmanto mikrofonu, lai basu reaģējošie izskati un animācijas reaģētu uz skaņu. Bez šīs atļaujas šie efekti ir ierobežoti.</string>
+    <string name="permission_microphone_body">Android audio vizualizācijai pieprasa mikrofona atļauju. Vizualizācijas mēra atskaņoto skaņu, tās neieraksta mikrofonu.</string>
     <string name="permission_audio_title">Mūzika un audio</string>
-    <string name="permission_audio_body">Ļauj NEBULA lasīt jūsu vietējo mūzikas bibliotēku un parādīt MP3 ierakstus. Android 13 un jaunākās versijās piekļuve audio tiek pieprasīta atsevišķi; vecākās versijās tiek izmantota atbilstošā multivides atļauja.</string>
+    <string name="permission_audio_body">Ļauj Rocky Media Center lasīt jūsu vietējo mūzikas bibliotēku un parādīt MP3 ierakstus. Android 13 un jaunākās versijās piekļuve audio tiek pieprasīta atsevišķi; vecākās versijās tiek izmantota atbilstošā multivides atļauja.</string>
     <string name="permission_video_title">Fotoattēli un videoklipi</string>
-    <string name="permission_video_body">Piekļuve videoklipiem aktivizē vietējo video pārskatu NEBULA lietotnē. Jebkurā laikā varat arī izmantot Android failu atlasītāju, lai izvēlētos atsevišķus fotoattēlus, videoklipus vai failus.</string>
+    <string name="permission_video_body">Piekļuve videoklipiem aktivizē vietējo video pārskatu Rocky Media Center lietotnē. Jebkurā laikā varat arī izmantot Android failu atlasītāju, lai izvēlētos atsevišķus fotoattēlus, videoklipus vai failus.</string>
     <string name="permission_notifications_title">Paziņojumi</string>
     <string name="permission_notifications_body">Paziņojumos tiek rādīts atskaņošanas statuss, un aktīvā atskaņošana paliek redzama. Android 13 un jaunākās versijās nepieciešams jūsu apstiprinājums.</string>
     <string name="permission_exact_alarm_title">Precīzie modinātāji</string>
@@ -303,7 +303,7 @@
     <string name="about_edition">Izdevums</string>
     <string name="about_developer">Izstrādātājs</string>
     <string name="about_acknowledgements_title">Pateicības</string>
-    <string name="about_acknowledgements_intro">NEBULA izstrādē izmantotas šādas atvērtā pirmkoda bibliotēkas un tehnoloģijas:</string>
+    <string name="about_acknowledgements_intro">Rocky Media Center izstrādē izmantotas šādas atvērtā pirmkoda bibliotēkas un tehnoloģijas:</string>
     <string name="about_licenses_note">Informācija par izmantoto bibliotēku licencēm un juridiskajiem nosacījumiem ir pieejama attiecīgajā sadaļā.</string>
     <string name="player_cover">Vāka attēls</string>
     <string name="player_skull_bass">Basu vadīta galvaskausa vizualizācija</string>
@@ -320,7 +320,7 @@
     <string name="player_android_volume">Android skaļums</string>
     <string name="player_android_volume_help">Pielāgot Android sistēmas skaļumu</string>
     <string name="player_volume_booster">Skaļuma pastiprinātājs</string>
-    <string name="player_volume_boost_help" formatted="false">100% nozīmē skaņu bez pastiprinājuma. NEBULA tieši pastiprina audio signālu līdz 200%; liels pastiprinājums var radīt dzirdamus kropļojumus.</string>
+    <string name="player_volume_boost_help" formatted="false">100% nozīmē skaņu bez pastiprinājuma. Rocky Media Center tieši pastiprina audio signālu līdz 200%; liels pastiprinājums var radīt dzirdamus kropļojumus.</string>
     <string name="player_no_playlists">Atskaņošanas sarakstu vēl nav.</string>
     <string name="widget_mp3_album_cover">Albuma vāks</string>
     <string name="widget_mp3_ready">Gatavs atskaņošanai</string>
@@ -345,7 +345,7 @@
     <string name="sleep_timer_hours">Stundas</string>
     <string name="sleep_timer_minutes">Minūtes</string>
     <string name="sleep_timer_exit_app">Pēc taimera beigām aizvērt lietotni</string>
-    <string name="sleep_timer_exit_app_hint">Kad taimeris beigsies, NEBULA tiks aizvērta.</string>
+    <string name="sleep_timer_exit_app_hint">Kad taimeris beigsies, Rocky Media Center tiks aizvērta.</string>
     <string name="sleep_timer_pause">Pauzēt</string>
     <string name="sleep_timer_resume">Turpināt</string>
     <string name="sleep_timer_start">Sākt taimeri</string>
@@ -387,18 +387,18 @@
     <string name="edition_share">Koplietojamā</string>
 
     <!-- Backup and restore localization -->
-    <string name="backup_intro">Aizsargājiet savus NEBULA personas datus pirms atkārtotas instalēšanas.</string>
-    <string name="backup_created">Dublējums ir izveidots un pārbaudīts. Glabājiet failu drošā vietā ārpus NEBULA.</string>
+    <string name="backup_intro">Aizsargājiet savus Rocky Media Center personas datus pirms atkārtotas instalēšanas.</string>
+    <string name="backup_created">Dublējums ir izveidots un pārbaudīts. Glabājiet failu drošā vietā ārpus Rocky Media Center.</string>
     <string name="backup_create_failed">Neizdevās izveidot dublējumu.</string>
     <string name="backup_rejected">Dublējuma fails nav derīgs vai netiek atbalstīts.</string>
-    <string name="backup_title">NEBULA dublēšana un atjaunošana</string>
-    <string name="backup_includes">Iekļauti TV atskaņošanas saraksti, NEBULA Live TV, TV programmas izlase, radio un pārlūka izlase.</string>
+    <string name="backup_title">Rocky Media Center dublēšana un atjaunošana</string>
+    <string name="backup_includes">Iekļauti TV atskaņošanas saraksti, Rocky Media Center Live TV, TV programmas izlase, radio un pārlūka izlase.</string>
     <string name="backup_excludes">EPG dati, kešatmiņas faili un licences vai aktivizācijas dati nav iekļauti.</string>
     <string name="backup_create">Izveidot dublējumu</string>
     <string name="backup_choose">Izvēlēties dublējumu</string>
     <string name="backup_restore_title">Atjaunot dublējumu?</string>
     <string name="backup_restore_description">Tiks aizstāti šādi saglabātie dati:\n\n%1$s\n\nFails ir pārbaudīts. Licences dati un iestatījumi netiks mainīti.</string>
-    <string name="backup_restore_done">Atjaunošana pabeigta. Restartējiet NEBULA, lai sadaļas atkārtoti ielādētu datus.</string>
+    <string name="backup_restore_done">Atjaunošana pabeigta. Restartējiet Rocky Media Center, lai sadaļas atkārtoti ielādētu datus.</string>
     <string name="backup_restore_failed">Atjaunošana neizdevās.</string>
     <string name="backup_restore">Atjaunot</string>
     <string name="backup_summary_playlists">TV atskaņošanas saraksti: %1$d</string>
@@ -411,8 +411,8 @@
     <string name="diagnostic_no_logs">Pagaidām nav žurnālu.</string>
     <string name="diagnostic_log_open_failed">Nevar atvērt žurnāla failu.</string>
     <string name="diagnostic_log_read_failed">Nevar nolasīt žurnāla failu.</string>
-    <string name="diagnostic_share_subject">NEBULA Stream – diagnostikas žurnāls</string>
-    <string name="diagnostic_share_chooser">Kopīgot NEBULA žurnālus</string>
+    <string name="diagnostic_share_subject">Rocky Media Center – diagnostikas žurnāls</string>
+    <string name="diagnostic_share_chooser">Kopīgot Rocky Media Center žurnālus</string>
     <string name="diagnostic_heading">CENTRĀLĀ DIAGNOSTIKAS SISTĒMA</string>
     <string name="diagnostic_logging">Kopējā reģistrēšana</string>
     <string name="diagnostic_storage_hint">Žurnāli tiek glabāti lokāli mapē Downloads/NEBULA.</string>
@@ -424,9 +424,9 @@
     <string name="diagnostic_share">Kopīgot</string>
     <string name="diagnostic_delete">Dzēst</string>
     <string name="diagnostic_redaction_hint">Pirms saglabāšanas paroles, pilnvaras un licences noslēpumi tiek maskēti.</string>
-    <string name="diagnostic_log_title">NEBULA žurnāls</string>
+    <string name="diagnostic_log_title">Rocky Media Center žurnāls</string>
     <string name="diagnostic_delete_title">Dzēst žurnālus?</string>
-    <string name="diagnostic_delete_description">NEBULA centrālie diagnostikas žurnāli tiks dzēsti.</string>
+    <string name="diagnostic_delete_description">Rocky Media Center centrālie diagnostikas žurnāli tiks dzēsti.</string>
     <string name="diagnostic_delete_done">Žurnāli dzēsti.</string>
     <string name="diagnostic_module_app">Programma un navigācija</string>
     <string name="diagnostic_module_crash">Avārijas un izņēmumi</string>
@@ -532,7 +532,7 @@
     <string name="radio_results_count">Atrastas stacijas: %1$d</string>
     <string name="radio_dab_background">DAB SPACE kosmosa fons</string>
     <string name="radio_station_logo_description">Stacijas %1$s logotips</string>
-    <string name="radio_placeholder_logo">NEBULA Radio viettura logotips</string>
+    <string name="radio_placeholder_logo">Rocky Media Center Radio viettura logotips</string>
 
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">%1$d kanāli</string>
@@ -569,7 +569,7 @@
     <string name="browser_search_button">Meklēt</string>
     <string name="discovery_source_label">Avots: %1$s</string>
     <string name="discovery_sources_note">Avoti: MediathekViewWeb un DOKsite / Haus des Dokumentarfilms. DOKsite ieraksti atver sākotnējo lapu; tiek atskaņotas tikai pārbaudītas straumju adreses.</string>
-    <string name="alarm_notification_title">NEBULA – Radio modinātājs</string>
+    <string name="alarm_notification_title">Rocky Media Center – Radio modinātājs</string>
     <string name="discovery_initial_status">Meklēšana vācu valodas MediathekView kolekcijā.</string>
     <string name="discovery_no_results">Atbilstoši raidījumi nav atrasti. Izmēģiniet citu vārdu.</string>
     <string name="discovery_results_count">Atrasti %1$d raidījumi — ja nepieciešams, sāciet straumes pārbaudi.</string>
@@ -587,7 +587,7 @@
     <string name="discovery_category_true_crime">Patiesi noziegumi</string>
     <string name="discovery_unknown_title">Bez nosaukuma</string>
     <string name="discovery_duration_minutes">%1$d min</string>
-    <string name="widget_timer_title">NEBULA %1$s · MIEGA TAIMERIS</string>
+    <string name="widget_timer_title">Rocky Media Center %1$s · MIEGA TAIMERIS</string>
     <string name="private_pin_setup_hint">Iestatiet savu personīgo PIN kodu</string>
     <string name="private_pin_required_hint">Privātā zona — nepieciešams PIN kods</string>
     <string name="private_pin_too_short">Lūdzu, ievadiet vismaz 4 ciparus.</string>
@@ -595,10 +595,10 @@
     <string name="private_pin_incorrect">PIN kods nav pareizs.</string>
     <string name="private_pin_save_open">Saglabāt PIN kodu un atvērt</string>
     <string name="private_pin_unlock">Atbloķēt</string>
-    <string name="sleep_timer_title">NEBULA miega taimeris</string>
+    <string name="sleep_timer_title">Rocky Media Center miega taimeris</string>
     <string name="private_space_title">Privātā telpa</string>
-    <string name="license_title">NEBULA licence</string>
-    <string name="license_prompt">Ievadiet derīgu licences atslēgu, lai atbloķētu NEBULA.</string>
+    <string name="license_title">Rocky Media Center licence</string>
+    <string name="license_prompt">Ievadiet derīgu licences atslēgu, lai atbloķētu Rocky Media Center.</string>
     <string name="license_serial_label">Licences atslēga</string>
     <string name="license_serial_placeholder">Ielīmējiet licences atslēgu šeit</string>
     <string name="license_invalid_or_expired">Licences atslēga nav derīga vai tās derīguma termiņš ir beidzies.</string>
@@ -621,7 +621,7 @@
     <string name="tv_live_refresh_success">Saglabāti %1$d kanāli · atjaunināšana pabeigta</string>
     <string name="tv_live_refresh_failed_preserved">Atjaunināšana neizdevās. Iepriekš saglabātais saraksts joprojām ir pieejams.</string>
     <string name="tv_live_no_search_results">Kanāli vaicājumam “%1$s” nav atrasti.</string>
-    <string name="tv_live_load_failed">NEBULA Live TV neizdevās ielādēt kanālus.\nPārbaudiet interneta savienojumu.</string>
+    <string name="tv_live_load_failed">Rocky Media Center Live TV neizdevās ielādēt kanālus.\nPārbaudiet interneta savienojumu.</string>
     <string name="tv_playlist_empty_state">Pagaidām nav neviena atskaņošanas saraksta.\nTo var importēt izvēlnē.</string>
     <string name="tv_category_empty_state">Šajā kategorijā nav kanālu.</string>
     <string name="tv_live_no_saved_list_prompt">Kanālu saraksts vēl nav saglabāts. Lūdzu, atjauniniet to manuāli.</string>
@@ -668,7 +668,7 @@
     <string name="reader_add_books">Pievienot grāmatas</string>
     <string name="reader_bookshelf_title">Grāmatu plaukts</string>
     <string name="reader_empty_title">Jūsu bibliotēka vēl ir tukša.</string>
-    <string name="reader_empty_hint">Pievienojiet EPUB, PDF vai TXT failus, izmantojot Nebula iestatījumus.</string>
+    <string name="reader_empty_hint">Pievienojiet EPUB, PDF vai TXT failus, izmantojot Rocky Media Center iestatījumus.</string>
     <string name="reader_import_success">“%1$s” pievienota jūsu bibliotēkai.</string>
     <string name="reader_import_invalid">Šis faila tips netiek atbalstīts. Izvēlieties EPUB, PDF vai TXT.</string>
     <string name="reader_import_failed">Grāmatu neizdevās importēt.</string>

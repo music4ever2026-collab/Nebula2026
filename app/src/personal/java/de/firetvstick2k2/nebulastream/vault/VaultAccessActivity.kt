@@ -78,7 +78,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var entries by mutableStateOf<List<File>>(emptyList())
     private var selectedForExport by mutableStateOf<Set<String>>(emptySet())
     private var counts by mutableStateOf(mapOf("Bilder" to 0, "Videos" to 0, "Dateien" to 0))
-    private var status by mutableStateOf("Deine Dateien bleiben im privaten NEBULA-App-Speicher.")
+    private var status by mutableStateOf("Deine Dateien bleiben im privaten Rocky Media Center-App-Speicher.")
     private var busy by mutableStateOf(false)
     private var pendingDelete by mutableStateOf<File?>(null)
     private var previewFile by mutableStateOf<File?>(null)
@@ -243,10 +243,10 @@ class VaultAccessActivity : FragmentActivity() {
                     verticalArrangement = Arrangement.spacedBy(if (isLandscape) 0.dp else 3.dp)
                 ) {
                     if (!isLandscape) {
-                        Text("NEBULA", color = PrivateBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 7.sp)
+                        Text(stringResource(R.string.app_name), color = PrivateBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
                         Text("PRIVATER BEREICH", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                        Text("DEINE DATEIEN – NUR IN NEBULA", color = Color(0xFF79CFFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                    } else Text("NEBULA · PRIVATER BEREICH", color = PrivateBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("DEINE DATEIEN – NUR IN ROCKY MEDIA CENTER", color = Color(0xFF79CFFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    } else Text("Rocky Media Center · PRIVATER BEREICH", color = PrivateBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
 
                 if (selectedCategory == null) {
@@ -310,7 +310,7 @@ class VaultAccessActivity : FragmentActivity() {
                         }
                     }
                     Spacer(Modifier.weight(1f))
-                    Text("Privater Speicher im NEBULA-App-Bereich. Nicht in der Galerie sichtbar.", color = Color(0xFF9EADBC), fontSize = 12.sp)
+                    Text("Privater Speicher im Rocky Media Center-App-Bereich. Nicht in der Galerie sichtbar.", color = Color(0xFF9EADBC), fontSize = 12.sp)
                 } else {
                     val category = selectedCategory!!
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -748,10 +748,10 @@ class VaultAccessActivity : FragmentActivity() {
         if (showBackupPasswordDialog) {
             AlertDialog(
                 onDismissRequest = { showBackupPasswordDialog = false; backupPassword = ""; backupPasswordConfirm = "" },
-                title = { Text("NEBULA-Backup erstellen") },
+                title = { Text("Rocky Media Center-Backup erstellen") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Eigenes Passwort festlegen (mindestens 12 Zeichen). NEBULA speichert es nicht.")
+                        Text("Eigenes Passwort festlegen (mindestens 12 Zeichen). Rocky Media Center speichert es nicht.")
                         OutlinedTextField(value = backupPassword, onValueChange = { backupPassword = it }, label = { Text("Passwort") }, singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
                         OutlinedTextField(value = backupPasswordConfirm, onValueChange = { backupPasswordConfirm = it }, label = { Text("Passwort wiederholen") }, singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
                     }
@@ -764,7 +764,7 @@ class VaultAccessActivity : FragmentActivity() {
                             pendingBackupPassword = backupPassword.toCharArray()
                             showBackupPasswordDialog = false
                             backupPassword = ""; backupPasswordConfirm = ""
-                            backupCreatePicker.launch("NEBULA_Backup_" + System.currentTimeMillis() + ".NFC")
+                            backupCreatePicker.launch("RockyMediaCenter_Backup_" + System.currentTimeMillis() + ".NFC")
                         }
                     }) { Text("Speicherort wählen") }
                 },
@@ -778,7 +778,7 @@ class VaultAccessActivity : FragmentActivity() {
         if (showRestorePasswordDialog) {
             AlertDialog(
                 onDismissRequest = { showRestorePasswordDialog = false; restorePassword = ""; pendingRestoreUri = null },
-                title = { Text("NEBULA-Backup öffnen") },
+                title = { Text("Rocky Media Center-Backup öffnen") },
                 text = {
                     OutlinedTextField(value = restorePassword, onValueChange = { restorePassword = it }, label = { Text("Backup-Passwort") }, singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
                 },
@@ -805,7 +805,7 @@ class VaultAccessActivity : FragmentActivity() {
             val prompts = listOf("", "Möchtest du den Ton wirklich einschalten?", "Bist du dir sicher? Der Tresor startet Videos absichtlich immer lautlos.", "Letzte Sicherheitsabfrage: Ton jetzt ausdrücklich aktivieren?")
             AlertDialog(
                 onDismissRequest = { muteConfirmStep = 0; requestedVolume = 1f },
-                title = { Text("NEBULA · Auto-Mute") },
+                title = { Text("Rocky Media Center · Auto-Mute") },
                 text = { Text(prompts[muteConfirmStep.coerceIn(1, 3)]) },
                 confirmButton = {
                     TextButton(onClick = {
@@ -897,7 +897,7 @@ class VaultAccessActivity : FragmentActivity() {
             password.fill(0.toChar())
             busy = false
             status = result.fold(
-                { "Verschlüsseltes NEBULA-Backup (.NFC) erstellt und geprüft: " + formatSize(it) + "." },
+                { "Verschlüsseltes Rocky Media Center-Backup (.NFC) erstellt und geprüft: " + formatSize(it) + "." },
                 { "Backup fehlgeschlagen: " + (it.message ?: it.javaClass.simpleName) }
             )
         }
@@ -926,7 +926,7 @@ class VaultAccessActivity : FragmentActivity() {
                             check(name.isNotBlank() && !name.startsWith("/") && !name.startsWith("\\") && parts.none { it == ".." || it == "." || it.isBlank() }) {
                                 "Ungültiger oder unsicherer Archivpfad."
                             }
-                            check(parts.firstOrNull()?.let { it in Categories } == true) { "Das Archiv ist kein NEBULA-Vault-Backup." }
+                            check(parts.firstOrNull()?.let { it in Categories } == true) { "Das Archiv ist kein kompatibles privates Backup." }
                         }
                         staging.mkdirs()
                         zip.extractAll(staging.absolutePath)

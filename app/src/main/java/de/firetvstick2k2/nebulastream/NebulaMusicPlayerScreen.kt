@@ -42,7 +42,7 @@ private val PlayerCyan = Color(0xFF65E6FF)
 private val PlayerMuted = Color(0xFF929EAF)
 private val PlayerPanel = Color(0xFF0A1428)
 private enum class MusicArtworkMode(val label: String, val retro: RetroMode? = null) {
-    COVER("COVER"), SKULL("NEBULA SKULL BASS"),
+    COVER("COVER"), SKULL("SKULL BASS"),
     RETRO_LCD("RETRO LCD", RetroMode.RETRO_LCD), ANALOG_RMS("ANALOG RMS", RetroMode.ANALOG_RMS), CRT_SCOPE("CRT SCOPE", RetroMode.CRT_SCOPE)
 }
 private data class PlayerPlaylistEntry(val name: String, val ids: List<Long>)
@@ -296,7 +296,7 @@ fun NebulaMusicPlayerScreen(
                     Icon(Icons.Default.Album, contentDescription = null,
                         tint = PlayerBlue.copy(alpha = .8f), modifier = Modifier.size(88.dp))
                     Spacer(Modifier.height(8.dp))
-                    Text("NEBULA AUDIO", color = PlayerCyan, fontSize = 12.sp,
+                    Text("ROCKY AUDIO", color = PlayerCyan, fontSize = 12.sp,
                         fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                 }
             }

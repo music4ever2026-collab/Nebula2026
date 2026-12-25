@@ -1,55 +1,39 @@
-# Nebula Stream
+# Rocky Media Center
 
-Native Android media center built with Kotlin and Jetpack Compose.
+Ehemals **NEBULA Stream**. Eigenständiges Android-Mediacenter mit Kotlin, Jetpack Compose und Media3. Da bereits andere Medien-Apps Nebula heißen, erhält unser gemeinsames Projekt den neuen Namen **Rocky Media Center**.
 
-> **Planned new name: Rocky Media Center.** There are already media applications using the name Nebula. To avoid confusion, the Android and Windows editions will be renamed together at the end of the current development work. Until then, NEBULA remains the visible app name. Existing Android editions will retain their application IDs and signing identities, with an increased version code, so installed apps can continue to receive updates and retain their data.
->
-> **Geplante Umbenennung:** Da es bereits Medien-Apps mit dem Namen Nebula gibt, erhält unser gemeinsames Projekt am Ende der laufenden Entwicklung den Namen **Rocky Media Center** (Android und Windows). Die Umbenennung wird so vorbereitet, dass bestehende Installationen weiterhin aktualisiert werden können.
+## Funktionen
 
-## Current foundation
+- Live-TV, M3U-Dateien und URL-Listen, Senderkategorien und TV-Zeitung.
+- Internetradio mit Favoriten, Wecker und Sleep-Timer; MP3-Player mit Equalizer, Bass-Lab, Albumcover, Playlists und Widgets.
+- Originale Skins (Viking, Skull u. a.) und drei zusätzliche Retro-Visualisierungen: RETRO LCD, ANALOG RMS und CRT SCOPE.
+- DivX-Videoplayer mit Media3 und LibVLC-Ausweichweg, lokale Videothek mit Filmregalen, manuellen und erkannten Covers, Suche und Weiterschauen ohne Kopie der Filme.
+- E-Book-Regal, Browser mit lokaler DOM-Ansicht und Suche/Kopieren/TXT-Export, Commander-Dateimanager und Archive.
+- Übersichtlich gruppierte Einstellungen; gespeicherte M3U-Listen umbenennen.
+- Personal enthält zusätzlich den getrennten privaten Bereich, interne Mediavorschauen und eigene M3U-Verwaltung. Share enthält diesen Bereich nicht.
+- Zehn Sprachkataloge: Deutsch, Englisch, Französisch, Arabisch, Türkisch, Amharisch, Russisch, Tschetschenisch, Persisch und Lettisch.
 
-- Kotlin with the Compose compiler Gradle plugin
-- Jetpack Compose + Material 3
-- AndroidX Media3 (ExoPlayer) for media playback
-- Room for local persistence
-- Android-only application
-- GitHub Actions build and unit-test workflow
+## Editionen und Aktualisierung
 
-## Project structure
+| Edition | APK |
+| --- | --- |
+| Share | `Rocky-Media-Center-Share.apk` |
+| Personal | `Rocky-Media-Center-Personal.apk` |
 
-- `:app` — Android application
-- `.github/workflows/android.yml` — CI build and test workflow
-- `handoffs/` — project handoff and decisions
+**Version 1.2 / versionCode 3**. Bestehende Installationen der jeweils gleichen Edition von NEBULA Stream sollen durch eine normale Aktualisierung erhalten bleiben. **Nicht deinstallieren.** Die Anwendungs-ID `de.firetvstick2k2.nebulastream`, die vorhandene Release-Signaturkonfiguration, Lizenz-/TSL1-Identität, App-Datenpfade, Backupformate und Widget-/Komponenten-IDs bleiben unverändert. Share und Personal teilen die technische Anwendungs-ID und können deshalb nicht gleichzeitig im selben Android-Profil installiert werden.
 
-## Build
+Der automatische Build prüft zusätzlich jede signierte APK auf Paket-ID, Versionscode, sichtbaren Editionsnamen und vorhandene Signatur. Die Übereinstimmung der beiden aktuellen Signaturzertifikate wird geprüft; die reale Aktualisierung einer bereits installierten früheren APK muss am Gerät getestet werden. Kein automatischer Geräteflash.
 
-The CI workflow installs Gradle 9.6.0 and Android SDK platform 37, runs unit tests, builds the debug APK, and uploads it as the `nebula-stream-debug-apk` artifact.
+Originale Grafiken, Videos und App-Symbol bleiben erhalten. Historische technische Pfade (z. B. `Downloads/NEBULA`), Dateiformate und Schlüssel werden nicht umbenannt, damit vorhandene Daten und Sicherungen weiterverwendet werden können.
 
-## Application identity
+## Build und Entwicklung
 
-Current development application ID: `de.firetvstick2k2.nebulastream`.
+- Android 8 (API 26) oder neuer; Android SDK 36.1, Gradle 9.6.0.
+- `:app` – Android-Anwendung, `.github/workflows/android.yml` – automatischer CI-Build und signierte Entwicklungsreleases, `handoffs/` – Dokumentation.
+- Öffentliche [Entwicklungsreleases](https://github.com/music4ever2026-collab/Nebula2026/releases). Alte NEBULA-Releases bleiben unverändert; die bestehenden Tags `nebula-run-…` werden aus Kompatibilitätsgründen weiter genutzt.
+- Ausschließlich Branch `development`. `main` bleibt unangetastet, solange Andre nicht ausdrücklich „Please Main überschreiben“ sagt. Keine manuell ausgelösten Builds oder Gerätetests durch den Assistenten. Automatisch ausgelöste CI-Ergebnisse werden überprüft.
+- Öffentlicher Entwicklungsstand: Android #1486 verifiziert vor Umbenennung; der neue Marken-Build folgt. Reale Geräteabnahme, Codecs, Radio/MP3, Vorschauen, M3U, Browser-Export und Upgrade bleiben getrennte Tests.
 
-The existing application ID and signing identity of each edition must remain stable for ongoing updates, including during the planned rebranding. Do not change the app package or signing key as part of the name change.
+Die ursprüngliche Referenz `firetvstick2k2-afk/NEBULA` und der bestehende Repositoryname bleiben unangetastet. Historische Dokumentation darf weiterhin den damaligen Namen enthalten.
 
-## Repository migration check
-
-This repository is a public development repository. The original `firetvstick2k2-afk/NEBULA` repository is retained as a reference source. If a missing historical file or decision is needed, consult that source rather than reopening it publicly.
-
-## Development rules
-
-- Work only on `development`.
-- Never change `main` unless the owner explicitly says: **"Please overwrite main"**.
-- Keep Nebula Stream isolated from other repositories and projects.
-- **GitHub Actions / build-minute policy:** Public repositories may run their configured GitHub Actions workflows normally. For private repositories, do not start builds or Actions unless the owner explicitly requests it; preserve limited build minutes.
-- Do not manually dispatch or rerun workflows unless explicitly requested.
-- Report build and test results only after checking the actual GitHub Actions run.
-
-> Entwicklungsstand 25.12.2026: Die gemeinsame Videothek (Filmregale, Cover und Weiterschauen) erhält nun ihren lokalen Android-Metadatenkern. Die Bedienoberfläche und reale Gerätetests folgen; Originalvideos werden nicht kopiert. Siehe [Videothek-Plan](handoffs/VIDEOTHEK_PLAN.md).
-
-> Android: Das Filmregal ist nun unter DivX vorgesehen (lokale Filme, Cover, eigene Regale, „Weiterschauen“ und vorhandener Videoplayer). Die automatische CI und die echte Geräteabnahme stehen noch aus; die Videodateien bleiben unverändert an ihrem Speicherort.
-
-> Einstellungen: kompakte Medien-, Radio/TV- und Systemrubriken; gespeicherte M3U-Listen erhalten die Umbenennen-Funktion, ohne die Sender oder Auswahl zu verändern. Android-Gerätetest steht aus.
-
-> Der Android-Browser erhält den lokalen DOM-Quellcode-Viewer mit Suche, Kopieren und TXT-Export. Ursprüngliche HTTP-Antworten werden nicht nachträglich abgerufen; es wird nur der verfügbare, begrenzte aktuelle DOM angezeigt.
-
-> RETRO LCD, ANALOG RMS und CRT SCOPE sind für Radio und MP3 vorgesehen. Die neuen Android-Skins zeigen tatsächliche Audiodaten; kein erfundenes Signal bei fehlendem PCM. Bestehende Skulls und andere Skins bleiben erhalten. Geräteabnahme steht aus.
+Entwickelt gemeinsam von Andre Schlüter und Robo-Rocky. 🤝

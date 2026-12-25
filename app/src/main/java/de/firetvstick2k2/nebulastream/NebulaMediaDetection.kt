@@ -101,7 +101,7 @@ internal object NebulaMediaDownload {
             val name = (uri.lastPathSegment?.takeIf { it.isNotBlank() } ?: "nebula_media").replace(Regex("[^A-Za-z0-9._-]"), "_")
             val request = DownloadManager.Request(uri)
                 .setTitle(name)
-                .setDescription("NEBULA – Mediendatei")
+                .setDescription("Rocky Media Center – Mediendatei")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 .setAllowedOverMetered(true)
                 .setAllowedOverRoaming(false)

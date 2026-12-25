@@ -138,7 +138,7 @@ fun NebulaVaultExplorerScreen() {
     var busy by remember { mutableStateOf(false) }
     var showAdbRoots by remember { mutableStateOf(false) }
     var adbRoots by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
-    var archiveName by rememberSaveable { mutableStateOf("NEBULA_Archiv") }
+    var archiveName by rememberSaveable { mutableStateOf("RockyMediaCenter_Archiv") }
     var compressionLevel by rememberSaveable { mutableIntStateOf(6) }
     var archiveFormat by rememberSaveable { mutableStateOf("ZIP") }
     var archivePassword by remember { mutableStateOf("") }
@@ -650,7 +650,7 @@ fun NebulaVaultExplorerScreen() {
             }
             ExplorerAction(stringResource(R.string.menu_delete), Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
             ExplorerAction(stringResource(R.string.explorer_action_archive), Icons.Default.Folder, enabled = selectedIds.isNotEmpty() && !busy) {
-                archiveName = activeItems.firstOrNull { it.id in selectedIds }?.name?.substringBeforeLast('.')?.ifBlank { "NEBULA_Archiv" } ?: "NEBULA_Archiv"
+                archiveName = activeItems.firstOrNull { it.id in selectedIds }?.name?.substringBeforeLast('.')?.ifBlank { "RockyMediaCenter_Archiv" } ?: "RockyMediaCenter_Archiv"
                 dialog = "archive"
             }
             }
@@ -886,7 +886,7 @@ fun NebulaVaultExplorerScreen() {
             },
             confirmButton = { TextButton(onClick = {
                 val extension = if (archiveFormat == "7Z") ".7z" else ".zip"
-                val name = archiveName.trim().removeSuffix(".zip").removeSuffix(".7z").ifBlank { "NEBULA_Archiv" } + extension
+                val name = archiveName.trim().removeSuffix(".zip").removeSuffix(".7z").ifBlank { "RockyMediaCenter_Archiv" } + extension
                 dialog = null
                 runOperation(context.getString(R.string.explorer_pack) + " " + archiveFormat) {
                     if (archiveFormat == "7Z") createExplorerSevenZip(context, active, selected, name, compressionLevel)

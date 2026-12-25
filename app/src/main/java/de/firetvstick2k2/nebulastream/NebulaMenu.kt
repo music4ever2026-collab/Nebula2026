@@ -78,7 +78,7 @@ fun NebulaMenuDialog(
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("NEBULA", color = MenuBlue, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
+                        Text(stringResource(R.string.app_name), color = MenuBlue, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
                         Text(
                             when (page) {
                                 "settings" -> stringResource(R.string.menu_settings)
@@ -226,7 +226,7 @@ fun NebulaMenuDialog(
                                 fontWeight = FontWeight.Bold
                             )
                             HorizontalDivider(color = MenuBlue.copy(alpha = 0.25f))
-                            LicenseInfoRow(stringResource(R.string.license_product), "NEBULA STREAM")
+                            LicenseInfoRow(stringResource(R.string.license_product), stringResource(R.string.app_name))
                             LicenseInfoRow(stringResource(R.string.license_type), licenseInfo.licenseType)
                             licenseInfo.validUntil?.let { expiry ->
                                 LicenseInfoRow(stringResource(if (licenseInfo.expired) R.string.license_expired_on else R.string.license_valid_until), expiry)
@@ -246,7 +246,7 @@ fun NebulaMenuDialog(
                                 .getOrDefault("—")
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("NEBULA STREAM", color = MenuBlue, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                            Text(stringResource(R.string.app_name), color = MenuBlue, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                             Text(stringResource(R.string.about_tagline), color = Color.White, fontWeight = FontWeight.SemiBold)
                             Text(stringResource(R.string.menu_about_hint), color = MenuMuted)
                             Column(Modifier.fillMaxWidth().background(MenuPanel, RoundedCornerShape(14.dp)).padding(14.dp),
@@ -284,7 +284,7 @@ fun NebulaMenuDialog(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("NEBULA STREAM", color = MenuMuted, style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(R.string.app_name), color = MenuMuted, style = MaterialTheme.typography.labelSmall)
             }
         }
     }

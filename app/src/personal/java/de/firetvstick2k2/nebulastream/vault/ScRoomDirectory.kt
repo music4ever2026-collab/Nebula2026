@@ -96,7 +96,7 @@ internal fun ScRoomDirectoryDialog(context:Context,onDismiss:()->Unit) {
  Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)){
   Surface(Modifier.fillMaxWidth().fillMaxHeight(.92f).padding(horizontal=12.dp),color=Color(0xFF05080D),shape=RoundedCornerShape(20.dp)){
    Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-    Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("NEBULA · SC",color=ScBlue,fontSize=12.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp);Text("LIVE-RÄUME",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.ExtraBold)};TextButton(onClick=onDismiss){Text("Schließen",color=ScBlue)}}
+    Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Rocky Media Center · SC",color=ScBlue,fontSize=12.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp);Text("LIVE-RÄUME",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.ExtraBold)};TextButton(onClick=onDismiss){Text("Schließen",color=ScBlue)}}
     LazyRow(state=categoryListState,horizontalArrangement=Arrangement.spacedBy(7.dp)){items(listOf("girls" to "Frauen","couples" to "Paare","men" to "Männer","trans" to "Trans")){(key,label)->FilterChip(selected=category==key,onClick={category=key},label={Text(label)},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=ScBlue.copy(alpha=.22f),selectedLabelColor=ScBlue))}}
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
      FilterChip(selected=!showTags,onClick={showTags=false;group=null;tag=null;scope.launch{loadRooms(category,null)}},label={Text("Alle Räume")})

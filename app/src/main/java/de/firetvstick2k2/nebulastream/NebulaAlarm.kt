@@ -414,7 +414,7 @@ class NebulaAlarmService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(
-                NotificationChannel(ALARM_CHANNEL_ID, "NEBULA Radio-Wecker", NotificationManager.IMPORTANCE_HIGH).apply {
+                NotificationChannel(ALARM_CHANNEL_ID, "Rocky Media Center – Radio-Wecker", NotificationManager.IMPORTANCE_HIGH).apply {
                     description = "Aktiver Internetradio-Wecker"
                     setSound(null, null)
                     lockscreenVisibility = Notification.VISIBILITY_PUBLIC
@@ -682,7 +682,7 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
                     OutlinedButton(onClick = {
                         val pick = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
                             putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
-                            putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Ersatzton für NEBULA auswählen")
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Ersatzton für Rocky Media Center auswählen")
                             putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
                             putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI,
                                 RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
@@ -701,7 +701,7 @@ fun NebulaAlarmSettingsPanel(modifier: Modifier = Modifier) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = {
                             if (selectedStation == null) {
-                                status = "Bitte einen Hauptsender aus deinen NEBULA-Favoriten auswählen."
+                                status = "Bitte einen Hauptsender aus deinen Rocky Media Center-Favoriten auswählen."
                             } else if (enabled && !NebulaAlarmScheduler.exactAllowed(context)) {
                                 NebulaAlarmScheduler.requestExactAccess(context)
                                 status = "Bitte die exakte Wecker-Berechtigung erteilen und erneut speichern."
@@ -799,14 +799,14 @@ fun NebulaAlarmRingingScreen(onStop: () -> Unit) {
     val context = LocalContext.current
     val alarm = remember { NebulaAlarmStore.alarm(context, NebulaAlarmStore.activeAlarmId(context)) }
     val fallback = alarm?.fallbackTone
-    val station = alarm?.stationName ?: "NEBULA Radio"
+    val station = alarm?.stationName ?: "Rocky Radio"
     Column(
         Modifier.fillMaxWidth().padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(22.dp)
     ) {
         Spacer(Modifier.size(28.dp))
-        Text("NEBULA", color = Color(0xFF00A8FF), fontSize = 18.sp,
+        Text(stringResource(R.string.app_name), color = Color(0xFF00A8FF), fontSize = 18.sp,
             fontWeight = FontWeight.Black, letterSpacing = 5.sp)
         Text(stringResource(R.string.alarm_good_morning), color = Color.White, fontSize = 30.sp,
             fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)

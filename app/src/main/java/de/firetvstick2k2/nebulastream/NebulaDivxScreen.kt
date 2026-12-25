@@ -122,7 +122,7 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasPermission = granted
-        if (!granted) error = "Ohne Medienberechtigung kann NEBULA keine Videoordner anzeigen."
+        if (!granted) error = "Ohne Medienberechtigung kann Rocky Media Center keine Videoordner anzeigen."
     }
 
     LaunchedEffect(hasPermission, refreshToken) {
@@ -268,7 +268,7 @@ fun NebulaDivxScreen(onFullscreenChanged: (Boolean) -> Unit = {}) {
                     Icon(Icons.Default.Movie, null, tint = DivxBlue, modifier = Modifier.size(54.dp))
                     Text(stringResource(R.string.divx_allow_access), color = Color.White, fontWeight = FontWeight.Bold)
                     Text(
-                        "NEBULA benötigt die Android-Medienberechtigung, um deine Videoordner automatisch einzulesen.",
+                        "Rocky Media Center benötigt die Android-Medienberechtigung, um deine Videoordner automatisch einzulesen.",
                         color = DivxMuted
                     )
                     Button(onClick = { permissionLauncher.launch(permission) }) { Text(stringResource(R.string.divx_grant_permission)) }

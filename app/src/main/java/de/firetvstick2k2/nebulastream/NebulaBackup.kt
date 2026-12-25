@@ -76,7 +76,7 @@ private object NebulaBackupStore {
             out.toByteArray()
         } ?: error("Die Backup-Datei konnte nicht geöffnet werden.")
         val root = JSONObject(String(bytes, Charsets.UTF_8))
-        require(root.optString("format") == "NEBULA_BACKUP") { "Das ist keine NEBULA-Backup-Datei." }
+        require(root.optString("format") == "NEBULA_BACKUP") { "Das ist keine kompatible Rocky Media Center-Backup-Datei." }
         require(root.optInt("version", -1) == VERSION) { "Diese Backup-Version wird nicht unterstützt." }
         val data = root.getJSONObject("data")
         sections.forEach { (name, spec) ->
@@ -246,7 +246,7 @@ fun NebulaBackupDialog(onDismiss: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Button(enabled = !busy && pending == null, onClick = {
                     val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
-                    createBackup.launch("NEBULA-Backup-$stamp.json")
+                    createBackup.launch("Rocky-Media-Center-Backup-$stamp.json")
                 }) { Text(stringResource(R.string.backup_create)) }
                 OutlinedButton(enabled = !busy && pending == null, onClick = {
                     openBackup.launch(arrayOf("application/json", "text/*", "*/*"))

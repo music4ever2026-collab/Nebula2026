@@ -80,7 +80,7 @@ fun NebulaLicenseGate(content: @Composable () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text("NEBULA", color = LicenseBlue, fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 6.sp)
+            Text(stringResource(R.string.app_name), color = LicenseBlue, fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
             Spacer(Modifier.height(12.dp))
             Text(stringResource(R.string.license_title), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))

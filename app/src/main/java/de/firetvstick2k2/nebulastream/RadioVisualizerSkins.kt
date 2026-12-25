@@ -36,11 +36,11 @@ import androidx.compose.ui.unit.sp
 
 enum class RadioVisualizerSkin(val label: String) {
     NEON_BARS("NEON BARS"),
-    NEBULA_MUSIC("NEBULA MUSIC"),
-    DJANE("NEBULA DJANE"),
-    NEBULA_VIKING("NEBULA VIKING"),
-    NEBULA_PULSE("NEBULA PULSE"),
-    SKULL_BASS("NEBULA SKULL BASS"),
+    NEBULA_MUSIC("ROCKY MUSIC"),
+    DJANE("DJANE"),
+    NEBULA_VIKING("VIKING"),
+    NEBULA_PULSE("ROCKY PULSE"),
+    SKULL_BASS("SKULL BASS"),
     RETRO_LCD("RETRO LCD"),
     ANALOG_RMS("ANALOG RMS"),
     CRT_SCOPE("CRT SCOPE")
@@ -309,7 +309,7 @@ private fun NebulaMusicSkin(
         val diameter = minOf(maxWidth * 0.72f, maxHeight * heightFactor)
         Box(Modifier.fillMaxSize()) {
             Text(
-                "NEBULA MUSIC",
+                "ROCKY MUSIC",
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 18.dp else 58.dp),
                 color = VisualizerBlue,
                 style = MaterialTheme.typography.titleLarge,
@@ -482,7 +482,7 @@ fun NebulaPulseSkin(
         }
         if (showTitle) {
             Text(
-                "NEBULA PULSE",
+                "ROCKY PULSE",
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 12.dp else 42.dp),
                 color = Color(0xFF69C9FF).copy(alpha = 0.78f),
                 style = MaterialTheme.typography.labelLarge,
@@ -583,7 +583,7 @@ private fun NebulaDjaneSkin(
         }
         Image(
             painter = painterResource(id = R.drawable.nebula_djane),
-            contentDescription = "NEBULA DJANE",
+            contentDescription = "DJANE",
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {

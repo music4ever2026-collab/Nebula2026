@@ -848,7 +848,7 @@ private fun NebulaHome(
                 persist(playlists.map { if (it.id == current.id) it.copy(channels = it.channels + channel) else it }, current.id)
             }
         } else {
-            val entry = TvPlaylist(UUID.randomUUID().toString(), "Nebula Discovery – Dokus", listOf(channel))
+            val entry = TvPlaylist(UUID.randomUUID().toString(), "Rocky Discovery – Dokus", listOf(channel))
             persist(playlists.toList() + entry, entry.id)
         }
         message = context.getString(R.string.discovery_saved_to_playlist)
@@ -947,10 +947,10 @@ private fun NebulaHome(
             ) {
                 Text("☰", color = NeonBlue, fontSize = 23.sp,
                     modifier = Modifier.clickable { showMainMenu = true }.padding(end = 11.dp))
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Text("NEBULA", color = NeonBlue, fontSize = 14.sp,
-                        fontWeight = FontWeight.Black, letterSpacing = 3.sp, maxLines = 1)
-                    Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.app_name), color = NeonBlue, fontSize = 12.sp,
+                        fontWeight = FontWeight.Black, letterSpacing = 0.5.sp, maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     Text(
                         selectedSection,
                         color = Color.White,
@@ -1022,7 +1022,7 @@ private fun NebulaHome(
                                     )
                                 }
                                 Text(
-                                    "NEBULA Live TV",
+                                    "Rocky Live TV",
                                     color = if (isNebulaLiveTv) NebulaBlack else NeonBlueSoft,
                                     modifier = Modifier.background(
                                         if (isNebulaLiveTv) NeonBlue else NebulaPanel,
@@ -1055,7 +1055,7 @@ private fun NebulaHome(
                         Spacer(Modifier.height(10.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (isNebulaLiveTv) "NEBULA LIVE TV" else stringResource(R.string.tv_live_section_header), color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                            Text(if (isNebulaLiveTv) "ROCKY LIVE TV" else stringResource(R.string.tv_live_section_header), color = NeonBlue, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                             Text(if (isNebulaLiveTv) stringResource(R.string.tv_live_count, channels.size) else stringResource(R.string.tv_live_saved_count, channels.size), color = MutedText,
                                 style = MaterialTheme.typography.labelMedium)
                         }
@@ -1293,7 +1293,7 @@ private fun NebulaHome(
                             val updated = ebookLibrary.filterNot { it.uri == book.uri }
                             persistEbookLibrary(context, updated)
                             ebookLibrary = updated
-                            message = "„${book.title}“ wurde aus NEBULA entfernt."
+                            message = "„${book.title}“ wurde aus Rocky Media Center entfernt."
                         }
                     )
                 }

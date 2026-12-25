@@ -204,7 +204,7 @@ class PrivateSpaceActivity : ComponentActivity() {
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("NEBULA", color = PrivateBlue, fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 6.sp)
+                        Text("Rocky Media Center", color = PrivateBlue, fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
                         Spacer(Modifier.height(8.dp))
                         Text(stringResource(R.string.private_space_title), color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
@@ -370,7 +370,7 @@ class PrivateSpaceActivity : ComponentActivity() {
                     else -> Column(Modifier.fillMaxSize().padding(20.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column {
-                                Text("NEBULA", color = PrivateBlue, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
+                                Text("Rocky Media Center", color = PrivateBlue, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
                                 Text(stringResource(R.string.private_space_title), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                             }
                             Spacer(Modifier.weight(1f))

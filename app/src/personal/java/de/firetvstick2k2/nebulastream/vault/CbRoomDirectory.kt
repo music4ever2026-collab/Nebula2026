@@ -293,7 +293,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
                 Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("NEBULA · CB", color = CbBlue, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                            Text("Rocky Media Center · CB", color = CbBlue, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                             Text("LIVE-RÄUME", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                         }
                         TextButton(onClick = onDismiss) { Text("Schließen", color = CbBlue) }

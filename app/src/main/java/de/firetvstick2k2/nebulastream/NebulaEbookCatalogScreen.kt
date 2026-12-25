@@ -111,7 +111,7 @@ fun NebulaEbookCatalogScreen(existingTitles: List<String>, onBack: () -> Unit, o
                                 AsyncImage(model = coverUrl, contentDescription = "Buchcover", modifier = Modifier.fillMaxSize())
                             } else {
                                 Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("NEBULA", color = Color(0xFF69C9FF), fontSize = 7.sp, fontWeight = FontWeight.Bold)
+                                    Text("ROCKY", color = Color(0xFF69C9FF), fontSize = 7.sp, fontWeight = FontWeight.Bold)
                                     Text(entry.title, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 5, overflow = TextOverflow.Ellipsis)
                                     Text(entry.author, color = Color(0xFFD7C5A5), fontSize = 7.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }

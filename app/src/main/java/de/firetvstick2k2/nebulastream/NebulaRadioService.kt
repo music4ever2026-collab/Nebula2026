@@ -96,7 +96,7 @@ class NebulaRadioService : MediaSessionService() {
                 "play station requested name=$stationName; validUrl=${streamUrl.startsWith("http://") || streamUrl.startsWith("https://")}; url=$streamUrl")
             if (streamUrl.startsWith("http://") || streamUrl.startsWith("https://")) {
                 val metadata = MediaMetadata.Builder()
-                    .setTitle(stationName.ifBlank { "NEBULA RADIO" })
+                    .setTitle(stationName.ifBlank { "Rocky Radio" })
                     .setArtist(intent.getStringExtra(EXTRA_SUBTITLE).orEmpty())
                     .setArtworkUri(intent.getStringExtra(EXTRA_FAVICON)?.takeIf { it.isNotBlank() }?.let(Uri::parse))
                     .build()

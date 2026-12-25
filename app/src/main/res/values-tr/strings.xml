@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nebula Stream</string>
-    <string name="widget_mp3_name">NEBULA · MP3 Çalar</string><string name="widget_radio_name">NEBULA · İnternet Radyosu</string><string name="menu_title">Menü</string><string name="menu_close">Kapat</string><string name="menu_back">Geri</string><string name="menu_settings">Ayarlar</string><string name="menu_media">Medya ve Canlı TV</string><string name="menu_program">TV Aktuell</string><string name="menu_language">Uygulama dili</string><string name="menu_language_hint">Seçiminiz kaydedilir ve uygulama yeniden açıldığında kullanılır.</string>
+    <string name="app_name">Rocky Media Center</string>
+    <string name="widget_mp3_name">Rocky Media Center · MP3 Çalar</string><string name="widget_radio_name">Rocky Media Center · İnternet Radyosu</string><string name="menu_title">Menü</string><string name="menu_close">Kapat</string><string name="menu_back">Geri</string><string name="menu_settings">Ayarlar</string><string name="menu_media">Medya ve Canlı TV</string><string name="menu_program">TV Aktuell</string><string name="menu_language">Uygulama dili</string><string name="menu_language_hint">Seçiminiz kaydedilir ve uygulama yeniden açıldığında kullanılır.</string>
     <string name="language_german">Almanca</string><string name="language_english">İngilizce</string><string name="language_arabic">Arapça</string><string name="language_french">Fransızca</string><string name="language_turkish">Türkçe</string><string name="language_amharic">Amharca</string><string name="language_russian">Rusça</string><string name="language_chechen">Çeçence</string>
     <string name="menu_playlists">Oynatma listelerim</string><string name="menu_no_playlists">Henüz oynatma listesi yok.</string><string name="menu_import_file">Dosyadan oynatma listesi içe aktar</string><string name="menu_import_url">URL üzerinden oynatma listesi içe aktar</string><string name="menu_groups">Kanal kategorileri</string><string name="menu_open_epg">TV Aktuell sayfasını aç</string><string name="menu_future">Diğer bölümler – planlandı</string><string name="menu_browser">Tarayıcı ve yayın siteleri</string><string name="menu_library">Medya kitaplığı ve yerel medya</string><string name="menu_vpn">VPN bağlantısı</string><string name="menu_future_hint">Bu bölümler planlanmıştır ve sonraki geliştirme aşamalarında etkinleştirilecektir.</string>
     <string name="menu_m3u_title">M3U ÇALMA LİSTELERİ</string>
@@ -18,7 +18,7 @@
     <string name="menu_license">Lisans</string>
     <string name="menu_license_hint">Lisans bilgileri ve etkinleştirme durumu.</string>
     <string name="menu_about">Hakkında</string>
-    <string name="menu_about_hint">NEBULA ve yüklü sürüm hakkında bilgiler.</string>
+    <string name="menu_about_hint">Rocky Media Center ve yüklü sürüm hakkında bilgiler.</string>
 
     <string name="radio_title">Radyo</string>
     <string name="radio_now_playing">Şimdi çalıyor</string>
@@ -46,7 +46,7 @@
     <string name="action_alarm">Alarm</string>
     <string name="radio_skins">Temalar</string>
 
-    <string name="discovery_title">NEBULA DISCOVERY</string>
+    <string name="discovery_title">Rocky Media Center DISCOVERY</string>
     <string name="discovery_subtitle">Belgeselleri, röportajları ve daha fazlasını keşfet</string>
     <string name="discovery_search_hint">Belgesel ve bilgi ara</string>
     <string name="discovery_example">örn. evren, okyanus, Mısır …</string>
@@ -61,7 +61,7 @@
 
     <string name="browser_title">TARAYICI</string>
     <string name="browser_detected_media">Medya algılandı</string>
-    <string name="browser_detected_intro">NEBULA bu sayfada herkese açık olarak algılanabilen şu medya kaynaklarını buldu:</string>
+    <string name="browser_detected_intro">Rocky Media Center bu sayfada herkese açık olarak algılanabilen şu medya kaynaklarını buldu:</string>
     <string name="browser_download">İndir</string>
     <string name="browser_download_unsupported">Akış oynatma listeleri için indirme henüz desteklenmiyor</string>
     <string name="browser_more_sources">Diğer kaynaklar:</string>
@@ -70,12 +70,12 @@
     <string name="browser_go">Git</string>
     <string name="browser_web_notice">Web sitesi bildirimi:</string>
     <string name="browser_allow_http">Bu oturum için HTTP yayınlarına izin ver</string>
-    <string name="browser_home">NEBULA ANA SAYFA</string>
-    <string name="browser_favorites">NEBULA FAVORİLER</string>
+    <string name="browser_home">Rocky Media Center ANA SAYFA</string>
+    <string name="browser_favorites">Rocky Media Center FAVORİLER</string>
     <string name="browser_favorites_empty">Kaydettiğiniz web siteleri burada görünür.</string>
     <string name="browser_remove">Kaldır</string>
     <string name="browser_delete_favorite">Favori silinsin mi?</string>
-    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_title">Rocky Media Center DIVX</string>
     <string name="divx_video_folder">VİDEO KLASÖRÜ</string>
     <string name="divx_allow_access">Videolara erişime izin ver</string>
     <string name="divx_grant_permission">İzin ver</string>
@@ -134,7 +134,7 @@
 
     <string name="music_library_title">MÜZİK KÜTÜPHANESİ</string>
     <string name="music_library_search">Başlık, sanatçı, albüm veya klasör ara…</string>
-    <string name="music_access_required">NEBULA ses dosyalarınızı okumak için erişim istiyor.</string>
+    <string name="music_access_required">Rocky Media Center ses dosyalarınızı okumak için erişim istiyor.</string>
     <string name="music_access_allow">Müzik erişimine izin ver</string>
     <string name="music_tab_all">Tümü</string>
     <string name="music_tab_folders">Klasörler</string>
@@ -161,12 +161,12 @@
     <string name="music_delete">Sil</string>
     <string name="music_add_to_playlist_title">Çalma listesine ekle</string>
     <string name="music_create_first_playlist">Önce bir çalma listesi oluştur.</string>
-    <string name="player_title">NEBULA MUSIC</string>
+    <string name="player_title">Rocky Media Center MUSIC</string>
     <string name="player_mp3">MP3 ÇALAR</string>
     <string name="player_open_library">Müzik kütüphanesi</string>
     <string name="player_shuffle">Karışık çal</string>
     <string name="player_repeat">Tekrar modu</string>
-    <string name="player_volume">NEBULA Ses</string>
+    <string name="player_volume">Rocky Media Center Ses</string>
     <string name="player_done">TAMAM</string>
     <string name="player_sleep_timer">Uyku zamanlayıcısı</string>
     <string name="player_start">BAŞLAT</string>
@@ -189,7 +189,7 @@
     <string name="tv_update_off">Otomatik güncellemeler: Kapalı</string>
     <string name="tv_refresh_stations">İstasyon listesini yenile</string>
     <string name="tv_search_hint">İstasyon veya terim ara …</string>
-    <string name="tv_loading_live">NEBULA Live TV yükleniyor …</string>
+    <string name="tv_loading_live">Rocky Media Center Live TV yükleniyor …</string>
     <string name="tv_loading_playlist">Çalma listesi okunuyor …</string>
     <string name="tv_play">Oynat  ›</string>
     <string name="playlist_add_url">URL ile çalma listesi ekle</string>
@@ -218,7 +218,7 @@
     <string name="playlist_update_auto">Otomatik güncellemeler</string>
 
     <string name="alarm_title">RADYO ALARMI</string>
-    <string name="alarm_subtitle">Tüm NEBULA temaları için birden fazla bağımsız alarm</string>
+    <string name="alarm_subtitle">Tüm Rocky Media Center temaları için birden fazla bağımsız alarm</string>
     <string name="alarm_empty">Henüz alarm yok. İlk alarmı oluşturmak için “+ Alarm ekle” seçeneğini kullan.</string>
     <string name="alarm_edit">Düzenle</string>
     <string name="alarm_new">YENİ ALARM</string>
@@ -229,7 +229,7 @@
     <string name="alarm_main_station">ANA İSTASYON</string>
     <string name="alarm_choose_station">Favorilerden radyo istasyonu seç</string>
     <string name="alarm_fallback">YAYIN KESİLİRSE YEDEK SES</string>
-    <string name="alarm_exact_permission">Dakikasi dakikasina alarm icin NEBULA Android Alarmlar ve hatirlaticilar erisimine ihtiyac duyar.</string>
+    <string name="alarm_exact_permission">Dakikasi dakikasina alarm icin Rocky Media Center Android Alarmlar ve hatirlaticilar erisimine ihtiyac duyar.</string>
     <string name="alarm_open_permission">Kesin alarm iznini aç</string>
     <string name="alarm_notification_permission">Android etkin alarmi gosterebilsin diye bildirimlere izin ver.</string>
     <string name="alarm_allow_notifications">Bildirimlere izin ver</string>
@@ -242,14 +242,14 @@
     <string name="mp3_choose_music">Müzik kitaplığınızdan müzik seçin</string>
 
     <!-- NEBULA first-run permission assistant -->
-    <string name="permissions_title">NEBULA – İzinler</string>
-    <string name="permissions_intro">Tüm NEBULA özelliklerinin düzgün çalışması için gerekli izinleri Ayarlar → Uygulamalar → NEBULA → İzinler bölümünden manuel olarak ver. Buradan mikrofon, müzik/ses, fotoğraf/video ve bildirimlere izin verebilirsin. Kesin alarmlar ve Gezgin\'in tüm dosyalara erişimi gerektiğinde Android\'in özel uygulama erişimi ayarlarından ayrıca etkinleştirilir. Uygulama ayarlarını şimdi açabilir veya daha sonra yapabilirsin.</string>
+    <string name="permissions_title">Rocky Media Center – İzinler</string>
+    <string name="permissions_intro">Tüm Rocky Media Center özelliklerinin düzgün çalışması için gerekli izinleri Ayarlar → Uygulamalar → Rocky Media Center → İzinler bölümünden manuel olarak ver. Buradan mikrofon, müzik/ses, fotoğraf/video ve bildirimlere izin verebilirsin. Kesin alarmlar ve Gezgin\'in tüm dosyalara erişimi gerektiğinde Android\'in özel uygulama erişimi ayarlarından ayrıca etkinleştirilir. Uygulama ayarlarını şimdi açabilir veya daha sonra yapabilirsin.</string>
     <string name="permission_microphone_title">Mikrofon</string>
-    <string name="permission_microphone_body">NEBULA, bas tepkili temaların ve animasyonların sese tepki vermesi için mikrofonu kullanır. Bu izin olmadan efektler sınırlı çalışır.</string>
+    <string name="permission_microphone_body">Android, ses görselleştirmesi için mikrofon izni ister. Görselleştirmeler çalınan sesi ölçer; mikrofon kaydı yapmaz.</string>
     <string name="permission_audio_title">Müzik ve ses</string>
-    <string name="permission_audio_body">NEBULA\'nın yerel müzik kitaplığını okumasını ve MP3 parçalarını göstermesini sağlar. Android 13 ve sonrasında ses erişimi ayrı istenir; eski sürümler uygun medya iznini kullanır.</string>
+    <string name="permission_audio_body">Rocky Media Center\'nın yerel müzik kitaplığını okumasını ve MP3 parçalarını göstermesini sağlar. Android 13 ve sonrasında ses erişimi ayrı istenir; eski sürümler uygun medya iznini kullanır.</string>
     <string name="permission_video_title">Fotoğraflar ve videolar</string>
-    <string name="permission_video_body">Video erişimi, NEBULA\'daki yerel video görünümünü etkinleştirir. Tek tek fotoğraf, video veya dosya seçmek için Android dosya seçicisini de kullanabilirsin.</string>
+    <string name="permission_video_body">Video erişimi, Rocky Media Center\'daki yerel video görünümünü etkinleştirir. Tek tek fotoğraf, video veya dosya seçmek için Android dosya seçicisini de kullanabilirsin.</string>
     <string name="permission_notifications_title">Bildirimler</string>
     <string name="permission_notifications_body">Bildirimler oynatma durumunu gösterir ve etkin oynatmayı görünür tutar. Android 13 ve sonrası için onayın gerekir.</string>
     <string name="permission_exact_alarm_title">Kesin alarmlar</string>
@@ -277,7 +277,7 @@
     <string name="about_edition">Sürüm</string>
     <string name="about_developer">Geliştirme</string>
     <string name="about_acknowledgements_title">Açık kaynak topluluğuna teşekkürler</string>
-    <string name="about_acknowledgements_intro">NEBULA harika özgür yazılımlar ve kütüphaneler kullanır. Bu projelerin bakımını yapanlara ve topluluklarına teşekkür ederiz.</string>
+    <string name="about_acknowledgements_intro">Rocky Media Center harika özgür yazılımlar ve kütüphaneler kullanır. Bu projelerin bakımını yapanlara ve topluluklarına teşekkür ederiz.</string>
     <string name="about_licenses_note">İlgili lisans metinleri ve üçüncü taraf bileşenlerine ilişkin bilgiler uygulamanın veya kaynak kodunun parçasıdır.</string>
     <string name="player_cover">KAPAK</string>
     <string name="player_skull_bass">SKULL BASS</string>
@@ -293,8 +293,8 @@
     <string name="player_choose_playlist">Çalma listesi seç</string>
     <string name="player_android_volume">ANDROID MEDYA SESİ</string>
     <string name="player_android_volume_help">Android medya sesini kontrol eder ve yerel ses göstergesini görüntüler.</string>
-    <string name="player_volume_booster">NEBULA SES GÜÇLENDİRİCİ</string>
-    <string name="player_volume_boost_help" formatted="false">%100 = yükseltme yok. %200\'e kadar ses sinyali NEBULA içinde yükseltilir; yüksek güçlendirme seste bozulmaya neden olabilir.</string>
+    <string name="player_volume_booster">Rocky Media Center SES GÜÇLENDİRİCİ</string>
+    <string name="player_volume_boost_help" formatted="false">%100 = yükseltme yok. %200\'e kadar ses sinyali Rocky Media Center içinde yükseltilir; yüksek güçlendirme seste bozulmaya neden olabilir.</string>
     <string name="player_no_playlists">Henüz çalma listesi yok. Önce müzik kitaplığında bir çalma listesi oluşturun.</string>
     <string name="mp3_unknown_title">Bilinmeyen parça</string>
 
@@ -306,7 +306,7 @@
     <string name="widget_play_pause">Oynat veya duraklat</string>
     <string name="widget_choose_playlist">Çalma listesi seç</string>
     <string name="widget_sleep_timer_set">UYKU ZAMANLAYICISINI AYARLA</string>
-    <string name="widget_radio_logo">NEBULA İnternet Radyosu</string>
+    <string name="widget_radio_logo">Rocky Media Center İnternet Radyosu</string>
     <string name="widget_radio_choose_station">İstasyon seç</string>
     <string name="widget_radio_favorites_available">Favorileriniz kullanılabilir</string>
     <string name="widget_radio_search_choose">İstasyon ara veya seç</string>
@@ -321,13 +321,13 @@
     <string name="sleep_timer_description">Süre dolduğunda oynatma otomatik olarak durdurulur.</string>
     <string name="sleep_timer_hours">SAAT</string>
     <string name="sleep_timer_minutes">DAKİKA</string>
-    <string name="sleep_timer_exit_app">Zamanlayıcı bitince NEBULA\'yı kapat</string>
+    <string name="sleep_timer_exit_app">Zamanlayıcı bitince Rocky Media Center\'yı kapat</string>
     <string name="sleep_timer_exit_app_hint">Oynatmayı durdur ve uygulama penceresini kapat</string>
     <string name="sleep_timer_pause">Duraklat</string>
     <string name="sleep_timer_resume">Sürdür</string>
     <string name="sleep_timer_start">Zamanlayıcıyı başlat</string>
     <string name="sleep_timer_cancel">İptal</string>
-    <string name="sleep_timer_running_hint">Zamanlayıcı, NEBULA görünümleri değiştirilse bile uygulama genelinde çalışır.</string>
+    <string name="sleep_timer_running_hint">Zamanlayıcı, Rocky Media Center görünümleri değiştirilse bile uygulama genelinde çalışır.</string>
     <string name="sleep_timer_remaining">KALAN SÜRE</string>
     <string name="sleep_timer_paused_status">ZAMANLAYICI DURAKLATILDI</string>
     <string name="sleep_timer_ready">HAZIR</string>
@@ -346,11 +346,11 @@
     <string name="widget_timer_start">Başlat</string>
     <string name="widget_timer_invalid_duration">1 ile 720 dakika arasında bir değer girin</string>
     <string name="radio_unknown_station">Bilinmeyen istasyon</string>
-    <string name="radio_favorites_empty">Önce NEBULA Radio\'da bir istasyonu favorilere ekleyin</string>
+    <string name="radio_favorites_empty">Önce Rocky Media Center Radio\'da bir istasyonu favorilere ekleyin</string>
     <string name="radio_favorites_count">%1$d favori mevcut</string>
     <string name="radio_sleep_timer">UYKU ZAMANLAYICISI</string>
     <string name="radio_sleep_timer_set">ZAMANLAYICIYI AYARLA</string>
-    <string name="radio_no_favorites_saved">Henüz radyo favorisi kaydedilmedi. NEBULA Radio\'yu açın ve istasyonun kalp simgesine dokunun.</string>
+    <string name="radio_no_favorites_saved">Henüz radyo favorisi kaydedilmedi. Rocky Media Center Radio\'yu açın ve istasyonun kalp simgesine dokunun.</string>
     <string name="radio_pick_favorite">RADYO FAVORİSİ SEÇ</string>
     <string name="radio_cancel">İptal</string>
 
@@ -377,18 +377,18 @@
     <string name="edition_share">Paylaşımlı</string>
 
     <!-- Backup and restore localization -->
-    <string name="backup_intro">Yeniden kurulumdan önce kişisel NEBULA verilerinizi koruyun.</string>
-    <string name="backup_created">Yedek oluşturuldu ve doğrulandı. Dosyayı NEBULA dışında güvenli bir yerde saklayın.</string>
+    <string name="backup_intro">Yeniden kurulumdan önce kişisel Rocky Media Center verilerinizi koruyun.</string>
+    <string name="backup_created">Yedek oluşturuldu ve doğrulandı. Dosyayı Rocky Media Center dışında güvenli bir yerde saklayın.</string>
     <string name="backup_create_failed">Yedek oluşturulamadı.</string>
     <string name="backup_rejected">Yedek dosyası geçersiz veya desteklenmiyor.</string>
-    <string name="backup_title">NEBULA Yedekleme ve Geri Yükleme</string>
-    <string name="backup_includes">TV listeleri, NEBULA Live TV, sıralanmış TV rehberi favorileri, radyo ve tarayıcı favorileri dahildir.</string>
+    <string name="backup_title">Rocky Media Center Yedekleme ve Geri Yükleme</string>
+    <string name="backup_includes">TV listeleri, Rocky Media Center Live TV, sıralanmış TV rehberi favorileri, radyo ve tarayıcı favorileri dahildir.</string>
     <string name="backup_excludes">Yeniden alınabilen EPG verileri, önbellek dosyaları ve lisans veya etkinleştirme verileri dahil değildir.</string>
     <string name="backup_create">Yedek oluştur</string>
     <string name="backup_choose">Yedek seç</string>
     <string name="backup_restore_title">Yedek geri yüklensin mi?</string>
     <string name="backup_restore_description">Aşağıdaki kayıtlı verilerin üzerine yazılacak:\n\n%1$s\n\nDosya doğrulandı. Lisans verileri ve ayarlar değişmeden kalır.</string>
-    <string name="backup_restore_done">Geri yükleme tamamlandı. Tüm bölümlerin verileri yeniden yüklemesi için NEBULA’yı yeniden başlatın.</string>
+    <string name="backup_restore_done">Geri yükleme tamamlandı. Tüm bölümlerin verileri yeniden yüklemesi için Rocky Media Center’yı yeniden başlatın.</string>
     <string name="backup_restore_failed">Geri yükleme başarısız oldu.</string>
     <string name="backup_restore">Geri yükle</string>
     <string name="backup_summary_playlists">TV listeleri: %1$d</string>
@@ -401,8 +401,8 @@
     <string name="diagnostic_no_logs">Henüz günlük kaydı yok.</string>
     <string name="diagnostic_log_open_failed">Günlük dosyası açılamadı.</string>
     <string name="diagnostic_log_read_failed">Günlük dosyası okunamadı.</string>
-    <string name="diagnostic_share_subject">NEBULA Stream – Tanılama günlüğü</string>
-    <string name="diagnostic_share_chooser">NEBULA günlüklerini paylaş</string>
+    <string name="diagnostic_share_subject">Rocky Media Center – Tanılama günlüğü</string>
+    <string name="diagnostic_share_chooser">Rocky Media Center günlüklerini paylaş</string>
     <string name="diagnostic_heading">MERKEZİ TANILAMA SİSTEMİ</string>
     <string name="diagnostic_logging">Genel günlük kaydı</string>
     <string name="diagnostic_storage_hint">Günlükler Downloads/NEBULA konumunda saklanır.</string>
@@ -414,9 +414,9 @@
     <string name="diagnostic_share">Paylaş</string>
     <string name="diagnostic_delete">Sil</string>
     <string name="diagnostic_redaction_hint">Parolalar, belirteçler ve lisans sırları kaydedilmeden önce maskelenir.</string>
-    <string name="diagnostic_log_title">NEBULA günlüğü</string>
+    <string name="diagnostic_log_title">Rocky Media Center günlüğü</string>
     <string name="diagnostic_delete_title">Günlükler silinsin mi?</string>
-    <string name="diagnostic_delete_description">Merkezi NEBULA tanılama günlükleri silinecek.</string>
+    <string name="diagnostic_delete_description">Merkezi Rocky Media Center tanılama günlükleri silinecek.</string>
     <string name="diagnostic_delete_done">Günlükler silindi.</string>
     <string name="diagnostic_module_app">Uygulama ve gezinme</string>
     <string name="diagnostic_module_crash">Çökmeler ve istisnalar</string>
@@ -522,7 +522,7 @@
     <string name="radio_results_count">%1$d istasyon bulundu</string>
     <string name="radio_dab_background">DAB SPACE uzay arka planı</string>
     <string name="radio_station_logo_description">%1$s istasyonunun logosu</string>
-    <string name="radio_placeholder_logo">NEBULA radyo yer tutucu logosu</string>
+    <string name="radio_placeholder_logo">Rocky Media Center radyo yer tutucu logosu</string>
 
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">%1$d kanal</string>
@@ -559,7 +559,7 @@
     <string name="browser_search_button">Ara</string>
     <string name="discovery_source_label">Kaynak: %1$s</string>
     <string name="discovery_sources_note">Kaynaklar: MediathekViewWeb ve DOKsite / Haus des Dokumentarfilms. DOKsite kayıtları özgün sayfayı açar; yalnızca doğrulanmış akış adresleri oynatılır.</string>
-    <string name="alarm_notification_title">NEBULA – Radyo alarmı</string>
+    <string name="alarm_notification_title">Rocky Media Center – Radyo alarmı</string>
     <string name="discovery_initial_status">Almanca MediathekView koleksiyonunda aranıyor.</string>
     <string name="discovery_no_results">Eşleşen içerik bulunamadı. Başka bir terim deneyin.</string>
     <string name="discovery_results_count">%1$d içerik bulundu – gerekirse akış testlerini başlatın.</string>
@@ -577,7 +577,7 @@
     <string name="discovery_category_true_crime">Gerçek suç</string>
     <string name="discovery_unknown_title">Başlıksız</string>
     <string name="discovery_duration_minutes">%1$d dk</string>
-    <string name="widget_timer_title">NEBULA %1$s · UYKU ZAMANLAYICISI</string>
+    <string name="widget_timer_title">Rocky Media Center %1$s · UYKU ZAMANLAYICISI</string>
     <string name="private_pin_setup_hint">Kişisel PIN\'inizi belirleyin</string>
     <string name="private_pin_required_hint">Özel alan – PIN gerekli</string>
     <string name="private_pin_too_short">Lütfen en az 4 rakam girin.</string>
@@ -585,10 +585,10 @@
     <string name="private_pin_incorrect">PIN yanlış.</string>
     <string name="private_pin_save_open">PIN\'i kaydet ve aç</string>
     <string name="private_pin_unlock">Kilidi aç</string>
-    <string name="sleep_timer_title">NEBULA UYKU ZAMANLAYICISI</string>
+    <string name="sleep_timer_title">Rocky Media Center UYKU ZAMANLAYICISI</string>
     <string name="private_space_title">ÖZEL ALAN</string>
-    <string name="license_title">NEBULA LİSANSI</string>
-    <string name="license_prompt">NEBULA\'nın kilidini açmak için geçerli lisans anahtarınızı girin.</string>
+    <string name="license_title">Rocky Media Center LİSANSI</string>
+    <string name="license_prompt">Rocky Media Center\'nın kilidini açmak için geçerli lisans anahtarınızı girin.</string>
     <string name="license_serial_label">Lisans anahtarı</string>
     <string name="license_serial_placeholder">Lisans anahtarınızı buraya yapıştırın</string>
     <string name="license_invalid_or_expired">Lisans anahtarı geçersiz veya süresi dolmuş.</string>
@@ -611,7 +611,7 @@
     <string name="tv_live_refresh_success">%1$d kanal kaydedildi · güncelleme tamamlandı</string>
     <string name="tv_live_refresh_failed_preserved">Güncelleme başarısız. Önceden kaydedilen liste korunuyor.</string>
     <string name="tv_live_no_search_results">“%1$s” için kanal bulunamadı.</string>
-    <string name="tv_live_load_failed">NEBULA Live TV kanal yükleyemedi.\nLütfen internet bağlantınızı kontrol edin.</string>
+    <string name="tv_live_load_failed">Rocky Media Center Live TV kanal yükleyemedi.\nLütfen internet bağlantınızı kontrol edin.</string>
     <string name="tv_playlist_empty_state">Henüz oynatma listesi yok.\nMenüden içe aktarabilirsiniz.</string>
     <string name="tv_category_empty_state">Bu kategoride kanal yok.</string>
     <string name="tv_live_no_saved_list_prompt">Henüz kaydedilmiş kanal listesi yok. Lütfen elle güncelleyin.</string>
@@ -658,7 +658,7 @@
     <string name="reader_add_books">Kitap ekle</string>
     <string name="reader_bookshelf_title">Kitaplık</string>
     <string name="reader_empty_title">Kitaplığınız henüz boş.</string>
-    <string name="reader_empty_hint">Nebula Ayarları üzerinden EPUB, PDF veya TXT dosyaları ekleyin.</string>
+    <string name="reader_empty_hint">Rocky Media Center Ayarları üzerinden EPUB, PDF veya TXT dosyaları ekleyin.</string>
     <string name="reader_import_success">“%1$s” kitaplığınıza eklendi.</string>
     <string name="reader_import_invalid">Bu dosya türü desteklenmiyor. EPUB, PDF veya TXT seçin.</string>
     <string name="reader_import_failed">Kitap içe aktarılamadı.</string>

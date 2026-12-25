@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nebula Stream</string>
-    <string name="widget_mp3_name">NEBULA · MP3 ማጫወቻ</string><string name="widget_radio_name">NEBULA · የኢንተርኔት ሬዲዮ</string><string name="menu_title">ምናሌ</string><string name="menu_close">ዝጋ</string><string name="menu_back">ተመለስ</string><string name="menu_settings">ቅንብሮች</string><string name="menu_media">ሚዲያ እና ቀጥታ ቲቪ</string><string name="menu_program">TV Aktuell</string><string name="menu_language">የመተግበሪያ ቋንቋ</string><string name="menu_language_hint">ምርጫዎ ይቀመጣል እና በሚቀጥለው ጊዜ ሲከፈት ይተገበራል።</string>
+    <string name="app_name">Rocky Media Center</string>
+    <string name="widget_mp3_name">Rocky Media Center · MP3 ማጫወቻ</string><string name="widget_radio_name">Rocky Media Center · የኢንተርኔት ሬዲዮ</string><string name="menu_title">ምናሌ</string><string name="menu_close">ዝጋ</string><string name="menu_back">ተመለስ</string><string name="menu_settings">ቅንብሮች</string><string name="menu_media">ሚዲያ እና ቀጥታ ቲቪ</string><string name="menu_program">TV Aktuell</string><string name="menu_language">የመተግበሪያ ቋንቋ</string><string name="menu_language_hint">ምርጫዎ ይቀመጣል እና በሚቀጥለው ጊዜ ሲከፈት ይተገበራል።</string>
     <string name="language_german">ጀርመንኛ</string><string name="language_english">እንግሊዝኛ</string><string name="language_arabic">ዓረብኛ</string><string name="language_french">ፈረንሳይኛ</string><string name="language_turkish">ቱርክኛ</string><string name="language_amharic">አማርኛ</string><string name="language_russian">ሩሲያኛ</string><string name="language_chechen">ቼችንኛ</string>
     <string name="menu_playlists">የእኔ የዝርዝር ማጫወቻዎች</string><string name="menu_no_playlists">እስካሁን ምንም የዝርዝር ማጫወቻ የለም።</string><string name="menu_import_file">የዝርዝር ማጫወቻን ከፋይል አስገባ</string><string name="menu_import_url">የዝርዝር ማጫወቻን በURL አስገባ</string><string name="menu_groups">የቻናል ምድቦች</string><string name="menu_open_epg">TV Aktuellን ክፈት</string><string name="menu_future">ሌሎች ክፍሎች – በዕቅድ ላይ</string><string name="menu_browser">አሳሽ እና የስትሪሚንግ ድረ-ገጾች</string><string name="menu_library">የሚዲያ ቤተ-መጽሐፍት እና የአካባቢ ሚዲያ</string><string name="menu_vpn">የVPN ግንኙነት</string><string name="menu_future_hint">እነዚህ ክፍሎች በኋለኞቹ የልማት ደረጃዎች ይነቃሉ።</string>
-    <string name="menu_m3u_title">M3U የዝርዝር ማጫወቻዎች</string><string name="menu_m3u_description">M3U ዝርዝሮችን ያክሉ እና የተቀመጡ ዝርዝሮችን ያስተዳድሩ።</string><string name="menu_add_m3u_file">M3U ፋይል አስገባ</string><string name="menu_add_m3u_url">M3U በURL አክል</string><string name="menu_delete">ሰርዝ</string><string name="menu_manage_tv">የቲቪ መመሪያ – ቻናሎችን አስተዳድር</string><string name="menu_diagnostics">ምርመራ እና መዝገቦች</string><string name="menu_backup_restore">ምትኬ እና መመለስ</string><string name="menu_set_alarm">የሬዲዮ ማንቂያ አዘጋጅ</string><string name="menu_set_sleep_timer">የሬዲዮ የእንቅልፍ ሰዓት አዘጋጅ</string><string name="menu_languages">ቋንቋዎች</string><string name="menu_license">ፈቃድ</string><string name="menu_license_hint">የፈቃድ መረጃ እና የማግበር ሁኔታ።</string><string name="menu_about">ስለ</string><string name="menu_about_hint">ስለ NEBULA እና ስለተጫነው ስሪት መረጃ።</string>
+    <string name="menu_m3u_title">M3U የዝርዝር ማጫወቻዎች</string><string name="menu_m3u_description">M3U ዝርዝሮችን ያክሉ እና የተቀመጡ ዝርዝሮችን ያስተዳድሩ።</string><string name="menu_add_m3u_file">M3U ፋይል አስገባ</string><string name="menu_add_m3u_url">M3U በURL አክል</string><string name="menu_delete">ሰርዝ</string><string name="menu_manage_tv">የቲቪ መመሪያ – ቻናሎችን አስተዳድር</string><string name="menu_diagnostics">ምርመራ እና መዝገቦች</string><string name="menu_backup_restore">ምትኬ እና መመለስ</string><string name="menu_set_alarm">የሬዲዮ ማንቂያ አዘጋጅ</string><string name="menu_set_sleep_timer">የሬዲዮ የእንቅልፍ ሰዓት አዘጋጅ</string><string name="menu_languages">ቋንቋዎች</string><string name="menu_license">ፈቃድ</string><string name="menu_license_hint">የፈቃድ መረጃ እና የማግበር ሁኔታ።</string><string name="menu_about">ስለ</string><string name="menu_about_hint">ስለ Rocky Media Center እና ስለተጫነው ስሪት መረጃ።</string>
 
     <string name="radio_title">ሬዲዮ</string>
     <string name="radio_now_playing">አሁን በማጫወት ላይ</string>
@@ -32,7 +32,7 @@
     <string name="action_alarm">ማንቂያ</string>
     <string name="radio_skins">ቆዳዎች</string>
 
-    <string name="discovery_title">NEBULA DISCOVERY</string>
+    <string name="discovery_title">Rocky Media Center DISCOVERY</string>
     <string name="discovery_subtitle">ዘጋቢ ፊልሞችን፣ ሪፖርቶችን እና ሌሎችን ያግኙ</string>
     <string name="discovery_search_hint">ዘጋቢ ፊልሞችንና እውቀትን ፈልግ</string>
     <string name="discovery_example">ለምሳሌ ዩኒቨርስ፣ ውቅያኖስ፣ ግብፅ …</string>
@@ -47,7 +47,7 @@
 
     <string name="browser_title">አሳሽ</string>
     <string name="browser_detected_media">ሚዲያ ተገኝቷል</string>
-    <string name="browser_detected_intro">NEBULA በዚህ ገጽ ላይ የሚታዩ የሚዲያ ምንጮችን አግኝቷል፦</string>
+    <string name="browser_detected_intro">Rocky Media Center በዚህ ገጽ ላይ የሚታዩ የሚዲያ ምንጮችን አግኝቷል፦</string>
     <string name="browser_download">አውርድ</string>
     <string name="browser_download_unsupported">ለስትሪሚንግ ዝርዝሮች ማውረድ ገና አይደገፍም</string>
     <string name="browser_more_sources">ተጨማሪ ምንጮች፦</string>
@@ -56,12 +56,12 @@
     <string name="browser_go">ሂድ</string>
     <string name="browser_web_notice">የድረ-ገጽ ማስታወሻ፦</string>
     <string name="browser_allow_http">ለዚህ ክፍለ ጊዜ HTTP ስትሪሞችን ፍቀድ</string>
-    <string name="browser_home">NEBULA መነሻ</string>
-    <string name="browser_favorites">NEBULA ተወዳጆች</string>
+    <string name="browser_home">Rocky Media Center መነሻ</string>
+    <string name="browser_favorites">Rocky Media Center ተወዳጆች</string>
     <string name="browser_favorites_empty">የተቀመጡ ድረ-ገጾችዎ እዚህ ይታያሉ።</string>
     <string name="browser_remove">አስወግድ</string>
     <string name="browser_delete_favorite">ተወዳጅን ሰርዝ?</string>
-    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_title">Rocky Media Center DIVX</string>
     <string name="divx_video_folder">የቪዲዮ አቃፊ</string>
     <string name="divx_allow_access">የቪዲዮ መዳረሻ ፍቀድ</string>
     <string name="divx_grant_permission">ፈቃድ ስጥ</string>
@@ -120,7 +120,7 @@
 
     <string name="music_library_title">የሙዚቃ ቤተ-መጽሐፍት</string>
     <string name="music_library_search">ርዕስ፣ አርቲስት፣ አልበም ወይም አቃፊ ፈልግ…</string>
-    <string name="music_access_required">NEBULA የድምጽ ፋይሎችዎን ለማንበብ ፈቃድ ይፈልጋል።</string>
+    <string name="music_access_required">Rocky Media Center የድምጽ ፋይሎችዎን ለማንበብ ፈቃድ ይፈልጋል።</string>
     <string name="music_access_allow">የሙዚቃ መዳረሻ ፍቀድ</string>
     <string name="music_tab_all">ሁሉም</string>
     <string name="music_tab_folders">አቃፊዎች</string>
@@ -147,12 +147,12 @@
     <string name="music_delete">ሰርዝ</string>
     <string name="music_add_to_playlist_title">ወደ ፕሌይሊስት ጨምር</string>
     <string name="music_create_first_playlist">መጀመሪያ ፕሌይሊስት ፍጠር።</string>
-    <string name="player_title">NEBULA MUSIC</string>
+    <string name="player_title">Rocky Media Center MUSIC</string>
     <string name="player_mp3">MP3 ማጫወቻ</string>
     <string name="player_open_library">የሙዚቃ ቤተ-መጽሐፍት</string>
     <string name="player_shuffle">በዘፈቀደ</string>
     <string name="player_repeat">የድግግሞሽ ሁኔታ</string>
-    <string name="player_volume">NEBULA ድምጽ</string>
+    <string name="player_volume">Rocky Media Center ድምጽ</string>
     <string name="player_done">ተጠናቋል</string>
     <string name="player_sleep_timer">የእንቅልፍ ቆጣሪ</string>
     <string name="player_start">ጀምር</string>
@@ -175,7 +175,7 @@
     <string name="tv_update_off">ራስ-ሰር ማዘመን፦ ጠፍቷል</string>
     <string name="tv_refresh_stations">የጣቢያ ዝርዝር አድስ</string>
     <string name="tv_search_hint">ጣቢያ ወይም ቃል ፈልግ …</string>
-    <string name="tv_loading_live">NEBULA Live TV በመጫን ላይ …</string>
+    <string name="tv_loading_live">Rocky Media Center Live TV በመጫን ላይ …</string>
     <string name="tv_loading_playlist">ፕሌይሊስት በማንበብ ላይ …</string>
     <string name="tv_play">አጫውት  ›</string>
     <string name="playlist_add_url">በURL ፕሌይሊስት ጨምር</string>
@@ -204,7 +204,7 @@
     <string name="playlist_update_auto">ራስ-ሰር ማዘመን</string>
 
     <string name="alarm_title">የሬዲዮ ማንቂያ</string>
-    <string name="alarm_subtitle">ለሁሉም NEBULA ቆዳዎች ብዙ ገለልተኛ ማንቂያዎች</string>
+    <string name="alarm_subtitle">ለሁሉም Rocky Media Center ቆዳዎች ብዙ ገለልተኛ ማንቂያዎች</string>
     <string name="alarm_empty">ገና ማንቂያ የለም። “+ ማንቂያ ጨምር” ይጠቀሙ።</string>
     <string name="alarm_edit">አርትዕ</string>
     <string name="alarm_new">አዲስ ማንቂያ</string>
@@ -228,14 +228,14 @@
     <string name="mp3_choose_music">ከሙዚቃ ማውጫዎ ሙዚቃ ይምረጡ</string>
 
     <!-- NEBULA first-run permission assistant -->
-    <string name="permissions_title">NEBULA – ፈቃዶች</string>
-    <string name="permissions_intro">ሁሉም የNEBULA ባህሪያት በትክክል እንዲሰሩ፣ አስፈላጊዎቹን ፈቃዶች በቅንብሮች → መተግበሪያዎች → NEBULA → ፈቃዶች ውስጥ በእጅ ይስጡ። ማይክሮፎን፣ ሙዚቃ/ድምፅ፣ ፎቶዎች/ቪዲዮዎች እና ማሳወቂያዎችን እዚያ መፍቀድ ይችላሉ። ትክክለኛ ማንቂያዎችና የአሳሹ ሙሉ የፋይል መዳረሻ ሲያስፈልግ በAndroid ልዩ የመተግበሪያ መዳረሻ ቅንብሮች ውስጥ በተለይ ይነቃሉ። የመተግበሪያ ቅንብሮችን አሁን መክፈት ወይም በኋላ ማድረግ ይችላሉ።</string>
+    <string name="permissions_title">Rocky Media Center – ፈቃዶች</string>
+    <string name="permissions_intro">ሁሉም የRocky Media Center ባህሪያት በትክክል እንዲሰሩ፣ አስፈላጊዎቹን ፈቃዶች በቅንብሮች → መተግበሪያዎች → Rocky Media Center → ፈቃዶች ውስጥ በእጅ ይስጡ። ማይክሮፎን፣ ሙዚቃ/ድምፅ፣ ፎቶዎች/ቪዲዮዎች እና ማሳወቂያዎችን እዚያ መፍቀድ ይችላሉ። ትክክለኛ ማንቂያዎችና የአሳሹ ሙሉ የፋይል መዳረሻ ሲያስፈልግ በAndroid ልዩ የመተግበሪያ መዳረሻ ቅንብሮች ውስጥ በተለይ ይነቃሉ። የመተግበሪያ ቅንብሮችን አሁን መክፈት ወይም በኋላ ማድረግ ይችላሉ።</string>
     <string name="permission_microphone_title">ማይክሮፎን</string>
-    <string name="permission_microphone_body">NEBULA የባስ ምላሽ የሚሰጡ ቆዳዎችና እንቅስቃሴዎች ለድምፅ እንዲመልሱ ማይክሮፎኑን ይጠቀማል። ያለዚህ ፈቃድ ውጤቶቹ ውስን ይሆናሉ።</string>
+    <string name="permission_microphone_body">Android የድምፅ ማሳያ ለማስኬድ የማይክሮፎን ፈቃድ ይፈልጋል። ማሳያዎቹ የሚጫወተውን ድምፅ ይለካሉ፤ ማይክሮፎኑን አይቀዱም።</string>
     <string name="permission_audio_title">ሙዚቃ እና ድምፅ</string>
-    <string name="permission_audio_body">NEBULA የአካባቢዎን የሙዚቃ ቤተ-መጽሐፍት እንዲያነብና MP3 ትራኮችን እንዲያሳይ ይፈቅዳል። Android 13 እና ከዚያ በላይ የድምፅ መዳረሻን በተለይ ይጠይቃል፤ አሮጌ ስሪቶች ተስማሚውን የሚዲያ ፈቃድ ይጠቀማሉ።</string>
+    <string name="permission_audio_body">Rocky Media Center የአካባቢዎን የሙዚቃ ቤተ-መጽሐፍት እንዲያነብና MP3 ትራኮችን እንዲያሳይ ይፈቅዳል። Android 13 እና ከዚያ በላይ የድምፅ መዳረሻን በተለይ ይጠይቃል፤ አሮጌ ስሪቶች ተስማሚውን የሚዲያ ፈቃድ ይጠቀማሉ።</string>
     <string name="permission_video_title">ፎቶዎች እና ቪዲዮዎች</string>
-    <string name="permission_video_body">የቪዲዮ መዳረሻ በNEBULA ውስጥ የአካባቢ ቪዲዮዎችን ማሳያ ያነቃል። ነጠላ ፎቶዎችን፣ ቪዲዮዎችን ወይም ፋይሎችን ለመምረጥ የAndroid ፋይል መምረጫን መጠቀም ይችላሉ።</string>
+    <string name="permission_video_body">የቪዲዮ መዳረሻ በRocky Media Center ውስጥ የአካባቢ ቪዲዮዎችን ማሳያ ያነቃል። ነጠላ ፎቶዎችን፣ ቪዲዮዎችን ወይም ፋይሎችን ለመምረጥ የAndroid ፋይል መምረጫን መጠቀም ይችላሉ።</string>
     <string name="permission_notifications_title">ማሳወቂያዎች</string>
     <string name="permission_notifications_body">ማሳወቂያዎች የማጫወቻ ሁኔታን ያሳያሉ እና ንቁ ማጫወትን ይታያል ያደርጋሉ። Android 13 እና ከዚያ በላይ ፈቃድዎን ይፈልጋል።</string>
     <string name="permission_exact_alarm_title">ትክክለኛ ማንቂያዎች</string>
@@ -263,7 +263,7 @@
     <string name="about_edition">እትም</string>
     <string name="about_developer">ልማት</string>
     <string name="about_acknowledgements_title">ለክፍት ምንጭ ማህበረሰብ ምስጋና</string>
-    <string name="about_acknowledgements_intro">NEBULA ጥራት ያላቸውን ነፃ ሶፍትዌሮችና ቤተ-መጻሕፍት ይጠቀማል። ለእነዚህ ፕሮጀክቶች ጠባቂዎችና ማህበረሰቦች ምስጋናችንን እናቀርባለን።</string>
+    <string name="about_acknowledgements_intro">Rocky Media Center ጥራት ያላቸውን ነፃ ሶፍትዌሮችና ቤተ-መጻሕፍት ይጠቀማል። ለእነዚህ ፕሮጀክቶች ጠባቂዎችና ማህበረሰቦች ምስጋናችንን እናቀርባለን።</string>
     <string name="about_licenses_note">የፈቃድ ጽሑፎችና የሶስተኛ ወገን ክፍሎች መረጃ የመተግበሪያው ወይም የምንጭ ኮዱ አካል ናቸው።</string>
     <string name="player_cover">ሽፋን</string>
     <string name="player_skull_bass">SKULL BASS</string>
@@ -279,8 +279,8 @@
     <string name="player_choose_playlist">የማጫወቻ ዝርዝር ምረጥ</string>
     <string name="player_android_volume">የANDROID ሚዲያ ድምፅ</string>
     <string name="player_android_volume_help">የAndroid ሚዲያ ድምፅን ይቆጣጠራል እና የስርዓቱን የድምፅ ማሳያ ያሳያል።</string>
-    <string name="player_volume_booster">NEBULA የድምፅ ማጠናከሪያ</string>
-    <string name="player_volume_boost_help" formatted="false">100% = ምንም ማጠናከር የለም። እስከ 200% ድረስ የድምፅ ምልክቱ በNEBULA ውስጥ ይጨምራል፤ ከፍተኛ ማጠናከር የድምፅ መዛባት ሊያመጣ ይችላል።</string>
+    <string name="player_volume_booster">Rocky Media Center የድምፅ ማጠናከሪያ</string>
+    <string name="player_volume_boost_help" formatted="false">100% = ምንም ማጠናከር የለም። እስከ 200% ድረስ የድምፅ ምልክቱ በRocky Media Center ውስጥ ይጨምራል፤ ከፍተኛ ማጠናከር የድምፅ መዛባት ሊያመጣ ይችላል።</string>
     <string name="player_no_playlists">እስካሁን የማጫወቻ ዝርዝር የለም። በመጀመሪያ በሙዚቃ ቤተ-መጻሕፍት ውስጥ ዝርዝር ይፍጠሩ።</string>
     <string name="mp3_unknown_title">ያልታወቀ ርዕስ</string>
 
@@ -292,7 +292,7 @@
     <string name="widget_play_pause">አጫውት ወይም አቁም</string>
     <string name="widget_choose_playlist">የማጫወቻ ዝርዝር ምረጥ</string>
     <string name="widget_sleep_timer_set">የእንቅልፍ ሰዓት አዘጋጅ</string>
-    <string name="widget_radio_logo">NEBULA የኢንተርኔት ሬዲዮ</string>
+    <string name="widget_radio_logo">Rocky Media Center የኢንተርኔት ሬዲዮ</string>
     <string name="widget_radio_choose_station">ጣቢያ ምረጥ</string>
     <string name="widget_radio_favorites_available">ተወዳጆችዎ ይገኛሉ</string>
     <string name="widget_radio_search_choose">ጣቢያ ፈልግ ወይም ምረጥ</string>
@@ -307,13 +307,13 @@
     <string name="sleep_timer_description">ጊዜው ሲያበቃ ማጫወቱ በራስ-ሰር ይቆማል።</string>
     <string name="sleep_timer_hours">ሰዓቶች</string>
     <string name="sleep_timer_minutes">ደቂቃዎች</string>
-    <string name="sleep_timer_exit_app">ጊዜ ሲያበቃ NEBULAን ዝጋ</string>
+    <string name="sleep_timer_exit_app">ጊዜ ሲያበቃ Rocky Media Centerን ዝጋ</string>
     <string name="sleep_timer_exit_app_hint">ማጫወቱን አቁም እና የመተግበሪያውን መስኮት ዝጋ</string>
     <string name="sleep_timer_pause">አቁም</string>
     <string name="sleep_timer_resume">ቀጥል</string>
     <string name="sleep_timer_start">ሰዓት ቆጣሪ ጀምር</string>
     <string name="sleep_timer_cancel">ሰርዝ</string>
-    <string name="sleep_timer_running_hint">የNEBULA ቆዳዎችን ቢቀይሩም ቆጣሪው በመተግበሪያው ሁሉ ይሰራል።</string>
+    <string name="sleep_timer_running_hint">የRocky Media Center ቆዳዎችን ቢቀይሩም ቆጣሪው በመተግበሪያው ሁሉ ይሰራል።</string>
     <string name="sleep_timer_remaining">የቀረው ጊዜ</string>
     <string name="sleep_timer_paused_status">ቆጣሪው ቆሟል</string>
     <string name="sleep_timer_ready">ዝግጁ</string>
@@ -332,11 +332,11 @@
     <string name="widget_timer_start">ጀምር</string>
     <string name="widget_timer_invalid_duration">ከ1 እስከ 720 ደቂቃ ያስገቡ</string>
     <string name="radio_unknown_station">ያልታወቀ ጣቢያ</string>
-    <string name="radio_favorites_empty">መጀመሪያ በNEBULA Radio ውስጥ ጣቢያን ወደ ተወዳጆች ያክሉ</string>
+    <string name="radio_favorites_empty">መጀመሪያ በRocky Media Center Radio ውስጥ ጣቢያን ወደ ተወዳጆች ያክሉ</string>
     <string name="radio_favorites_count">%1$d ተወዳጆች ይገኛሉ</string>
     <string name="radio_sleep_timer">የእንቅልፍ ታይመር</string>
     <string name="radio_sleep_timer_set">የእንቅልፍ ታይመር አዘጋጅ</string>
-    <string name="radio_no_favorites_saved">እስካሁን የሬዲዮ ተወዳጆች አልተቀመጡም። NEBULA Radioን ከፍተው በጣቢያው ላይ የልብ ምልክትን ይጫኑ።</string>
+    <string name="radio_no_favorites_saved">እስካሁን የሬዲዮ ተወዳጆች አልተቀመጡም። Rocky Media Center Radioን ከፍተው በጣቢያው ላይ የልብ ምልክትን ይጫኑ።</string>
     <string name="radio_pick_favorite">የሬዲዮ ተወዳጅ ይምረጡ</string>
     <string name="radio_cancel">ሰርዝ</string>
 
@@ -363,18 +363,18 @@
     <string name="edition_share">ማጋራት</string>
 
     <!-- Backup and restore localization -->
-    <string name="backup_intro">እንደገና ከመጫንዎ በፊት የግል NEBULA ውሂብዎን ይጠብቁ።</string>
-    <string name="backup_created">ምትኬው ተፈጥሮ ተረጋግጧል። ፋይሉን ከNEBULA ውጭ በደህና ያስቀምጡ።</string>
+    <string name="backup_intro">እንደገና ከመጫንዎ በፊት የግል Rocky Media Center ውሂብዎን ይጠብቁ።</string>
+    <string name="backup_created">ምትኬው ተፈጥሮ ተረጋግጧል። ፋይሉን ከRocky Media Center ውጭ በደህና ያስቀምጡ።</string>
     <string name="backup_create_failed">ምትኬውን መፍጠር አልተቻለም።</string>
     <string name="backup_rejected">የምትኬ ፋይሉ ትክክል አይደለም ወይም አይደገፍም።</string>
-    <string name="backup_title">NEBULA ምትኬ እና መመለስ</string>
-    <string name="backup_includes">የTV ዝርዝሮች፣ NEBULA Live TV፣ የTV መመሪያ ተወዳጆች፣ የሬዲዮ እና የአሳሽ ተወዳጆች ይካተታሉ።</string>
+    <string name="backup_title">Rocky Media Center ምትኬ እና መመለስ</string>
+    <string name="backup_includes">የTV ዝርዝሮች፣ Rocky Media Center Live TV፣ የTV መመሪያ ተወዳጆች፣ የሬዲዮ እና የአሳሽ ተወዳጆች ይካተታሉ።</string>
     <string name="backup_excludes">የEPG መረጃዎች፣ የመሸጎጫ ፋይሎች እና የፈቃድ ወይም ማግበሪያ መረጃዎች አይካተቱም።</string>
     <string name="backup_create">ምትኬ ፍጠር</string>
     <string name="backup_choose">ምትኬ ምረጥ</string>
     <string name="backup_restore_title">ምትኬውን መመለስ?</string>
     <string name="backup_restore_description">የሚከተሉት የተቀመጡ ውሂቦች ይተካሉ፦\n\n%1$s\n\nፋይሉ ተረጋግጧል። የፈቃድ ውሂብ እና ቅንብሮች አይቀየሩም።</string>
-    <string name="backup_restore_done">መመለሱ ተጠናቋል። NEBULAን እንደገና ያስጀምሩ።</string>
+    <string name="backup_restore_done">መመለሱ ተጠናቋል። Rocky Media Centerን እንደገና ያስጀምሩ።</string>
     <string name="backup_restore_failed">መመለሱ አልተሳካም።</string>
     <string name="backup_restore">መልስ</string>
     <string name="backup_summary_playlists">የTV ዝርዝሮች: %1$d</string>
@@ -387,8 +387,8 @@
     <string name="diagnostic_no_logs">ገና ምንም መዝገብ የለም።</string>
     <string name="diagnostic_log_open_failed">የመዝገብ ፋይሉን መክፈት አልተቻለም።</string>
     <string name="diagnostic_log_read_failed">የመዝገብ ፋይሉን ማንበብ አልተቻለም።</string>
-    <string name="diagnostic_share_subject">NEBULA Stream – የምርመራ መዝገብ</string>
-    <string name="diagnostic_share_chooser">የNEBULA መዝገቦችን አጋራ</string>
+    <string name="diagnostic_share_subject">Rocky Media Center – የምርመራ መዝገብ</string>
+    <string name="diagnostic_share_chooser">የRocky Media Center መዝገቦችን አጋራ</string>
     <string name="diagnostic_heading">ማዕከላዊ የምርመራ ስርዓት</string>
     <string name="diagnostic_logging">አጠቃላይ መዝገብ</string>
     <string name="diagnostic_storage_hint">መዝገቦች Downloads/NEBULA ውስጥ ይቀመጣሉ።</string>
@@ -400,9 +400,9 @@
     <string name="diagnostic_share">አጋራ</string>
     <string name="diagnostic_delete">ሰርዝ</string>
     <string name="diagnostic_redaction_hint">የይለፍ ቃሎች፣ ቶከኖች እና የፈቃድ ሚስጥሮች ከመቀመጣቸው በፊት ይሸፈናሉ።</string>
-    <string name="diagnostic_log_title">የNEBULA መዝገብ</string>
+    <string name="diagnostic_log_title">የRocky Media Center መዝገብ</string>
     <string name="diagnostic_delete_title">መዝገቦችን ሰርዝ?</string>
-    <string name="diagnostic_delete_description">የNEBULA የምርመራ መዝገቦች ይሰረዛሉ።</string>
+    <string name="diagnostic_delete_description">የRocky Media Center የምርመራ መዝገቦች ይሰረዛሉ።</string>
     <string name="diagnostic_delete_done">መዝገቦች ተሰርዘዋል።</string>
     <string name="diagnostic_module_app">መተግበሪያ እና አሰሳ</string>
     <string name="diagnostic_module_crash">ብልሽቶች እና ልዩ ሁኔታዎች</string>
@@ -508,7 +508,7 @@
     <string name="radio_results_count">%1$d ጣቢያዎች ተገኝተዋል</string>
     <string name="radio_dab_background">DAB SPACE የጠፈር ጀርባ</string>
     <string name="radio_station_logo_description">የ%1$s ጣቢያ አርማ</string>
-    <string name="radio_placeholder_logo">NEBULA ሬዲዮ ጊዜያዊ አርማ</string>
+    <string name="radio_placeholder_logo">Rocky Media Center ሬዲዮ ጊዜያዊ አርማ</string>
 
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">%1$d ቻናሎች</string>
@@ -545,7 +545,7 @@
     <string name="browser_search_button">ፈልግ</string>
     <string name="discovery_source_label">ምንጭ: %1$s</string>
     <string name="discovery_sources_note">ምንጮች: MediathekViewWeb እና DOKsite / Haus des Dokumentarfilms። የDOKsite ግቤቶች ዋናውን ገጽ ይከፍታሉ፤ የሚጫወቱት የተረጋገጡ የዥረት አድራሻዎች ብቻ ናቸው።</string>
-    <string name="alarm_notification_title">NEBULA – የሬዲዮ ማንቂያ</string>
+    <string name="alarm_notification_title">Rocky Media Center – የሬዲዮ ማንቂያ</string>
     <string name="discovery_initial_status">በጀርመንኛው MediathekView ስብስብ ውስጥ በመፈለግ ላይ።</string>
     <string name="discovery_no_results">ተዛማጅ ፕሮግራሞች አልተገኙም። ሌላ ቃል ይሞክሩ።</string>
     <string name="discovery_results_count">%1$d ፕሮግራሞች ተገኝተዋል – ካስፈለገ የስትሪም ሙከራዎችን ያስጀምሩ።</string>
@@ -563,7 +563,7 @@
     <string name="discovery_category_true_crime">እውነተኛ ወንጀል</string>
     <string name="discovery_unknown_title">ርዕስ የለም</string>
     <string name="discovery_duration_minutes">%1$d ደቂቃ</string>
-    <string name="widget_timer_title">NEBULA %1$s · የእንቅልፍ ቆጣሪ</string>
+    <string name="widget_timer_title">Rocky Media Center %1$s · የእንቅልፍ ቆጣሪ</string>
     <string name="private_pin_setup_hint">የግል PINዎን ያዘጋጁ</string>
     <string name="private_pin_required_hint">የግል ቦታ – PIN ያስፈልጋል</string>
     <string name="private_pin_too_short">እባክዎ ቢያንስ 4 አሃዞችን ያስገቡ።</string>
@@ -571,10 +571,10 @@
     <string name="private_pin_incorrect">PINው ትክክል አይደለም።</string>
     <string name="private_pin_save_open">PIN አስቀምጥ እና ክፈት</string>
     <string name="private_pin_unlock">ክፈት</string>
-    <string name="sleep_timer_title">የNEBULA የእንቅልፍ ሰዓት ቆጣሪ</string>
+    <string name="sleep_timer_title">የRocky Media Center የእንቅልፍ ሰዓት ቆጣሪ</string>
     <string name="private_space_title">የግል ቦታ</string>
-    <string name="license_title">የNEBULA ፈቃድ</string>
-    <string name="license_prompt">NEBULAን ለመክፈት ትክክለኛውን የፈቃድ ቁልፍ ያስገቡ።</string>
+    <string name="license_title">የRocky Media Center ፈቃድ</string>
+    <string name="license_prompt">Rocky Media Centerን ለመክፈት ትክክለኛውን የፈቃድ ቁልፍ ያስገቡ።</string>
     <string name="license_serial_label">የፈቃድ ቁልፍ</string>
     <string name="license_serial_placeholder">የፈቃድ ቁልፍዎን እዚህ ይለጥፉ</string>
     <string name="license_invalid_or_expired">የፈቃድ ቁልፉ ልክ ያልሆነ ወይም ጊዜው ያለፈ ነው።</string>
@@ -597,7 +597,7 @@
     <string name="tv_live_refresh_success">%1$d ቻናሎች ተቀምጠዋል · ማዘመን ተጠናቋል</string>
     <string name="tv_live_refresh_failed_preserved">ማዘመን አልተሳካም። ቀድሞ የተቀመጠው ዝርዝር አሁንም ይገኛል።</string>
     <string name="tv_live_no_search_results">ለ«%1$s» ምንም ቻናል አልተገኘም።</string>
-    <string name="tv_live_load_failed">NEBULA Live TV ቻናሎችን መጫን አልቻለም።\nእባክዎ የኢንተርኔት ግንኙነትዎን ያረጋግጡ።</string>
+    <string name="tv_live_load_failed">Rocky Media Center Live TV ቻናሎችን መጫን አልቻለም።\nእባክዎ የኢንተርኔት ግንኙነትዎን ያረጋግጡ።</string>
     <string name="tv_playlist_empty_state">ገና የማጫወቻ ዝርዝር የለም።\nከምናሌው ማስገባት ይችላሉ።</string>
     <string name="tv_category_empty_state">በዚህ ምድብ ውስጥ ምንም ቻናል የለም።</string>
     <string name="tv_live_no_saved_list_prompt">ገና የተቀመጠ የቻናል ዝርዝር የለም። እባክዎ በእጅ ያዘምኑ።</string>
@@ -644,7 +644,7 @@
     <string name="reader_add_books">መጻሕፍት አክል</string>
     <string name="reader_bookshelf_title">የመጻሕፍት መደርደሪያ</string>
     <string name="reader_empty_title">ቤተ መጻሕፍትዎ ባዶ ነው።</string>
-    <string name="reader_empty_hint">በNebula ቅንብሮች ውስጥ EPUB፣ PDF ወይም TXT ፋይሎችን ያክሉ።</string>
+    <string name="reader_empty_hint">በRocky Media Center ቅንብሮች ውስጥ EPUB፣ PDF ወይም TXT ፋይሎችን ያክሉ።</string>
     <string name="reader_import_success">“%1$s” ወደ ቤተ መጻሕፍትዎ ታክሏል።</string>
     <string name="reader_import_invalid">ይህ የፋይል አይነት አይደገፍም። EPUB፣ PDF ወይም TXT ይምረጡ።</string>
     <string name="reader_import_failed">መጽሐፉን ማስገባት አልተቻለም።</string>

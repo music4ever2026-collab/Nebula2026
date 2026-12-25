@@ -127,8 +127,26 @@ jobs:
       - name: Prepare edition APKs for release
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
         run: |
-          cp app/build/outputs/apk/share/release/app-share-release.apk NEBULA-Share.apk
-          cp app/build/outputs/apk/personal/release/app-personal-release.apk NEBULA-Personal.apk
+          cp app/build/outputs/apk/share/release/app-share-release.apk Rocky-Media-Center-Share.apk
+          cp app/build/outputs/apk/personal/release/app-personal-release.apk Rocky-Media-Center-Personal.apk
+
+      - name: Verify renamed APK identity and signatures
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        shell: bash
+        run: |
+          tools="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/36.1.0"
+          for edition in Share Personal; do
+            apk="Rocky-Media-Center-$edition.apk"
+            "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/rocky-cert-$edition.txt"
+            "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/rocky-badging-$edition.txt"
+            grep -F "package: name='de.firetvstick2k2.nebulastream' versionCode='3' versionName='1.2'" "$RUNNER_TEMP/rocky-badging-$edition.txt"
+            grep -F "application-label:'Rocky Media Center $edition'" "$RUNNER_TEMP/rocky-badging-$edition.txt"
+            grep '^Signer #1 certificate SHA-256 digest:' "$RUNNER_TEMP/rocky-cert-$edition.txt" > "$RUNNER_TEMP/rocky-digest-$edition.txt"
+            echo "Verified signed Rocky Media Center $edition APK identity"
+            sha256sum "$apk"
+          done
+          cmp "$RUNNER_TEMP/rocky-digest-Share.txt" "$RUNNER_TEMP/rocky-digest-Personal.txt"
+          echo "Verified identical current signing certificate for both editions"
 
       - name: Set release metadata
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
@@ -137,10 +155,10 @@ jobs:
         run: |
           MESSAGE="$(jq -r '.head_commit.message // ""' "$GITHUB_EVENT_PATH")"
           echo "tag=nebula-run-${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
-          echo "release_name=NEBULA – Build #${GITHUB_RUN_NUMBER} (development)" >> "$GITHUB_OUTPUT"
+          echo "release_name=Rocky Media Center – Build #${GITHUB_RUN_NUMBER} (development)" >> "$GITHUB_OUTPUT"
           echo "prerelease=true" >> "$GITHUB_OUTPUT"
 
-      - name: Publish NEBULA release
+      - name: Publish Rocky Media Center release
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
         uses: softprops/action-gh-release@v2
         with:
@@ -148,20 +166,20 @@ jobs:
           name: ${{ steps.release_meta.outputs.release_name }}
           target_commitish: development
           body: |
-            # NEBULA 1.1 – Dein Android-Mediacenter
+            # Rocky Media Center 1.2 – Dein Android-Mediacenter
 
-            **NEBULA Stream** vereint Live-TV, Internetradio, Musik, Medienverwaltung und Webzugriff in einer Android-App. Die Oberfläche basiert auf Kotlin und Jetpack Compose und ist für Smartphones und Tablets ausgelegt.
+            **Rocky Media Center (ehemals NEBULA Stream)** vereint Live-TV, Internetradio, Musik, Medienverwaltung und Webzugriff in einer Android-App. Die Oberfläche basiert auf Kotlin und Jetpack Compose und ist für Smartphones und Tablets ausgelegt.
 
             ## Funktionen im Überblick
 
             ### Live-TV und Senderverwaltung
             - M3U-Playlists aus einer lokalen Datei oder über eine URL importieren.
-            - Mehrere gespeicherte Playlists verwalten, auswählen und entfernen.
+            - Mehrere gespeicherte Playlists verwalten, umbenennen, auswählen und entfernen.
             - Sender nach Kategorien bzw. Gruppen organisieren.
             - TV-Senderverwaltung mit TV-Programm-/EPG-Bereich und anpassbarer Senderauswahl.
             - Wiedergabe über den integrierten Media3-Player.
 
-            ### NEBULA Internet Radio
+            ### Rocky Internet Radio
             - Internetradio-Sender suchen – unter anderem nach Sendername, Land, Sprache oder Genre.
             - Sender vor dem Speichern probehören und Favoriten anlegen.
             - Eigene Stream-Adressen hinzufügen.
@@ -174,15 +192,17 @@ jobs:
             - Eigene Musik-Playlists und Wiedergabesteuerung.
             - Separater Equalizer mit parametrischer Audioverarbeitung.
             - MP3-Player-Widget für den schnellen Zugriff.
+            - Drei neue Retro-Visualisierungen für MP3 und Internetradio.
 
-            ### NEBULA Discovery
+            ### Rocky Discovery
             - Suche nach Dokumentationen, Reportagen und Wissensthemen.
             - Einbindung von Suchergebnissen aus MediathekViewWeb und DOKsite.
             - Direkte Wiedergabe, sofern ein abspielbarer Stream vorhanden ist; reine Katalogeinträge können zur Originalseite führen.
 
             ### Integrierter Browser
-            - Webseiten direkt in NEBULA öffnen und durchsuchen.
+            - Webseiten direkt in Rocky Media Center öffnen und durchsuchen.
             - Bis zu zehn Browser-Favoriten speichern.
+            - Aktuellen DOM-Seitenaufbau anzeigen, durchsuchen, kopieren und als TXT speichern.
             - Öffentlich erkennbare, direkt erreichbare Medienquellen auf Webseiten erkennen.
             - Direkte Dateidownloads nach ausdrücklicher Nutzeraktion.
             - Geschützte Streams oder Bezahlschranken werden nicht umgangen; Downloads von Streaming-Playlists werden nicht unterstützt.
@@ -193,6 +213,9 @@ jobs:
             - Unterstützung für interne Speicher sowie – sofern vom Gerät und Android freigegeben – SD-Karten und USB-Speicher.
             - Archive erstellen und entpacken; die verfügbaren Formate hängen vom Archivtyp ab. RAR wird als Extraktion unterstützt.
             - Passwortgeschützte ZIP-Archive einschließlich AES-256-Unterstützung.
+
+            ### Lokale Videothek
+            - Filmregale, Cover, Suche und Weiterschauen ohne Kopie der Originalvideos.
 
             ### Weitere Werkzeuge
             - Geräte-Codecübersicht mit erkannten Audio-/Videoeinträgen sowie Hardware- und Software-Decodern. Die Anzeige garantiert nicht, dass jedes Medienprofil auf jedem Gerät abspielbar ist.
@@ -205,28 +228,28 @@ jobs:
             Die App enthält Sprachressourcen für Deutsch, Englisch, Arabisch, Französisch, Türkisch, Amharisch, Russisch, Tschetschenisch, Persisch und Lettisch. Der tatsächliche Übersetzungsumfang kann je nach Bereich noch variieren.
 
             ## Editionen
-            - **NEBULA Share:** die Share-Ausgabe ohne privaten Vault-Bereich.
-            - **NEBULA Personal:** die persönliche Ausgabe einschließlich des privaten Vault-Bereichs.
+            - **Rocky Media Center Share:** die Share-Ausgabe ohne privaten Vault-Bereich.
+            - **Rocky Media Center Personal:** die persönliche Ausgabe einschließlich des privaten Vault-Bereichs.
             Beide APKs werden in diesem öffentlichen Repository als direkt installierbare APK-Dateien bereitgestellt.
 
             ## Installation und Updates
             1. Die passende APK herunterladen (Share oder Personal).
             2. Die Installation aus dieser Quelle in Android erlauben, falls Android danach fragt.
             3. APK öffnen und den Installationsdialog bestätigen.
-            4. Für spätere Updates dieselbe Edition verwenden. Die App muss mit der passenden Signatur aktualisiert werden; die Anwendungs-ID bleibt `de.firetvstick2k2.nebulastream`.
+            4. Für Updates von NEBULA Stream dieselbe Edition verwenden und **nicht deinstallieren**. Die Anwendungs-ID `de.firetvstick2k2.nebulastream` und der bestehende Signaturkonfigurationsweg bleiben unverändert. Der Versionscode ist erhöht. Die echte Aktualisierung auf einem vorhandenen Gerät muss noch geprüft werden.
 
             ## Berechtigungen
-            NEBULA kann – abhängig von den verwendeten Funktionen und der Android-Version – Internetzugriff, Medien-/Dateizugriff, Mikrofonzugriff für Audiofunktionen, Benachrichtigungen, genaue Wecker, Hintergrundwiedergabe und Start nach einem Neustart benötigen. Android zeigt Laufzeitberechtigungen bzw. Systemeinstellungen bei Bedarf an. Bitte erteile nur die Berechtigungen, die du für die gewünschten Funktionen freigeben möchtest.
+            Rocky Media Center kann – abhängig von den verwendeten Funktionen und der Android-Version – Internetzugriff, Medien-/Dateizugriff, Mikrofonzugriff für Audiofunktionen, Benachrichtigungen, genaue Wecker, Hintergrundwiedergabe und Start nach einem Neustart benötigen. Android zeigt Laufzeitberechtigungen bzw. Systemeinstellungen bei Bedarf an. Bitte erteile nur die Berechtigungen, die du für die gewünschten Funktionen freigeben möchtest.
 
             ## Technische Angaben
-            - Version: **1.1**
+            - Version: **1.2** (versionCode 3)
             - Android: **8.0 (API 26) oder neuer**
             - Application ID: `de.firetvstick2k2.nebulastream`
             - Ziel-SDK: Android 16 / API 36
             - Beide Release-Varianten werden signiert erstellt.
 
             ## Hinweise
-            NEBULA bündelt unterschiedliche Medienquellen und lokale Werkzeuge. Die Verfügbarkeit und Qualität einzelner Streams, EPG-Daten, Webseiten, Codecs und Archivfunktionen hängt auch von externen Anbietern, Dateiformaten, Gerätehardware und Android-Berechtigungen ab. Nicht jeder Stream oder Codec ist auf jedem Gerät garantiert nutzbar.
+            Rocky Media Center bündelt unterschiedliche Medienquellen und lokale Werkzeuge. Die Verfügbarkeit und Qualität einzelner Streams, EPG-Daten, Webseiten, Codecs und Archivfunktionen hängt auch von externen Anbietern, Dateiformaten, Gerätehardware und Android-Berechtigungen ab. Nicht jeder Stream oder Codec ist auf jedem Gerät garantiert nutzbar.
 
             ---
             **Build-Informationen**
@@ -238,8 +261,8 @@ jobs:
 
             Dieser Release wurde nur nach erfolgreichen Unit-Tests, signiertem Release-Build und Bereitstellung beider APKs veröffentlicht.
           files: |
-            NEBULA-Share.apk
-            NEBULA-Personal.apk
+            Rocky-Media-Center-Share.apk
+            Rocky-Media-Center-Personal.apk
           draft: false
           prerelease: ${{ steps.release_meta.outputs.prerelease }}
           make_latest: false

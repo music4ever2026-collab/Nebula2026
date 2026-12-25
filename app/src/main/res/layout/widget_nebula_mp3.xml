@@ -39,7 +39,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:singleLine="true"
-            android:text="NEBULA MP3"
+            android:text="@string/widget_mp3_name"
             android:textColor="#FFFFFF"
             android:textSize="17sp"
             android:textStyle="bold" />

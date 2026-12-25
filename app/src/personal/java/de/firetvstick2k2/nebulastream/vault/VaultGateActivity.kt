@@ -45,7 +45,7 @@ class VaultGateActivity : FragmentActivity() {
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("NEBULA", color = androidx.compose.ui.graphics.Color(0xFF00A8FF), style = MaterialTheme.typography.titleLarge)
+                        Text("Rocky Media Center", color = androidx.compose.ui.graphics.Color(0xFF00A8FF), style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(12.dp))
                         Text("Geschützter Bereich", color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.headlineSmall)
                         Spacer(Modifier.height(8.dp))
@@ -163,7 +163,7 @@ class VaultGateActivity : FragmentActivity() {
                 }
             })
         val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("NEBULA – geschützter Bereich")
+            .setTitle("Rocky Media Center – geschützter Bereich")
             .setSubtitle("Fingerabdruck zum Öffnen bestätigen")
             .setNegativeButtonText("Abbrechen")
             .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nebula Stream</string>
+    <string name="app_name">Rocky Media Center</string>
     <string name="mp3_close">بستن</string>
     <string name="mp3_timer_off">خاموش کردن زمان‌سنج</string>
     <string name="mp3_sleep_active">زمان‌سنج خواب فعال است.</string>
@@ -13,12 +13,12 @@
     <string name="mp3_unknown_title">عنوان ناشناخته</string>
     <string name="language_persian">فارسی</string>
     <string name="language_latvian">لتونیایی</string>
-    <string name="player_title">موسیقی NEBULA</string>
+    <string name="player_title">موسیقی Rocky Media Center</string>
     <string name="player_mp3">پخش‌کننده MP3</string>
     <string name="player_open_library">کتابخانه موسیقی</string>
     <string name="player_shuffle">پخش تصادفی</string>
     <string name="player_repeat">حالت تکرار</string>
-    <string name="player_volume">صدای NEBULA</string>
+    <string name="player_volume">صدای Rocky Media Center</string>
     <string name="player_done">انجام شد</string>
     <string name="player_sleep_timer">زمان‌سنج خواب</string>
     <string name="player_start">شروع</string>
@@ -42,8 +42,8 @@
     <string name="language_chechen">چچنی</string>
 
     <!-- Added missing resource keys; English text prevents German fallback until reviewed. -->
-    <string name="widget_mp3_name">NEBULA · پخش‌کننده MP3</string>
-    <string name="widget_radio_name">NEBULA · رادیوی اینترنتی</string>
+    <string name="widget_mp3_name">Rocky Media Center · پخش‌کننده MP3</string>
+    <string name="widget_radio_name">Rocky Media Center · رادیوی اینترنتی</string>
     <string name="menu_media">رسانه و تلویزیون زنده</string>
     <string name="menu_program">برنامه‌های تلویزیونی</string>
     <string name="menu_language_hint">انتخاب شما ذخیره می‌شود و در اجرای بعدی برنامه بازیابی خواهد شد.</string>
@@ -72,7 +72,7 @@
     <string name="menu_license">مجوز</string>
     <string name="menu_license_hint">اطلاعات مجوز و وضعیت فعال‌سازی.</string>
     <string name="menu_about">درباره برنامه</string>
-    <string name="menu_about_hint">اطلاعاتی درباره NEBULA و نسخه نصب‌شده.</string>
+    <string name="menu_about_hint">اطلاعاتی درباره Rocky Media Center و نسخه نصب‌شده.</string>
     <string name="radio_title">رادیو</string>
     <string name="radio_now_playing">در حال پخش</string>
     <string name="radio_playback_active">پخش فعال است</string>
@@ -98,7 +98,7 @@
     <string name="action_timer">زمان‌سنج</string>
     <string name="action_alarm">زنگ هشدار</string>
     <string name="radio_skins">پوسته‌ها</string>
-    <string name="discovery_title">کاوش NEBULA</string>
+    <string name="discovery_title">کاوش Rocky Media Center</string>
     <string name="discovery_subtitle">مستندها، گزارش‌ها و مطالب بیشتر را کشف کنید</string>
     <string name="discovery_search_hint">جستجوی مستندها، گزارش‌ها و مطالب آموزشی</string>
     <string name="discovery_example">برای نمونه: جهان، اقیانوس، مصر …</string>
@@ -112,7 +112,7 @@
     <string name="discovery_open_source">باز کردن صفحه اصلی در DOKsite</string>
     <string name="browser_title">مرورگر</string>
     <string name="browser_detected_media">رسانه شناسایی شد</string>
-    <string name="browser_detected_intro">NEBULA منابع رسانه‌ای عمومی و قابل شناسایی زیر را در این صفحه پیدا کرد:</string>
+    <string name="browser_detected_intro">Rocky Media Center منابع رسانه‌ای عمومی و قابل شناسایی زیر را در این صفحه پیدا کرد:</string>
     <string name="browser_download">بارگیری</string>
     <string name="browser_download_unsupported">بارگیری فهرست‌های پخش آنلاین هنوز پشتیبانی نمی‌شود.</string>
     <string name="browser_more_sources">منابع بیشتر:</string>
@@ -121,12 +121,12 @@
     <string name="browser_go">برو</string>
     <string name="browser_web_notice">اطلاعیه وب‌سایت:</string>
     <string name="browser_allow_http">اجازه پخش HTTP در این نشست</string>
-    <string name="browser_home">صفحه اصلی NEBULA</string>
-    <string name="browser_favorites">وب‌سایت‌های محبوب NEBULA</string>
+    <string name="browser_home">صفحه اصلی Rocky Media Center</string>
+    <string name="browser_favorites">وب‌سایت‌های محبوب Rocky Media Center</string>
     <string name="browser_favorites_empty">وب‌سایت‌های ذخیره‌شده شما در اینجا نمایش داده می‌شوند.</string>
     <string name="browser_remove">برداشتن</string>
     <string name="browser_delete_favorite">این مورد از علاقه‌مندی‌ها حذف شود؟</string>
-    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_title">Rocky Media Center DIVX</string>
     <string name="divx_video_folder">پوشه ویدئو</string>
     <string name="divx_allow_access">اجازه دسترسی به ویدئوها</string>
     <string name="divx_grant_permission">اعطای مجوز</string>
@@ -182,7 +182,7 @@
     <string name="explorer_folder">پوشه</string>
     <string name="music_library_title">کتابخانه موسیقی</string>
     <string name="music_library_search">جستجوی عنوان، هنرمند، آلبوم یا پوشه…</string>
-    <string name="music_access_required">NEBULA برای خواندن فایل‌های صوتی به دسترسی نیاز دارد.</string>
+    <string name="music_access_required">Rocky Media Center برای خواندن فایل‌های صوتی به دسترسی نیاز دارد.</string>
     <string name="music_access_allow">اجازه دسترسی به موسیقی</string>
     <string name="music_tab_all">همه</string>
     <string name="music_tab_folders">پوشه‌ها</string>
@@ -224,7 +224,7 @@
     <string name="tv_update_off">به‌روزرسانی خودکار: خاموش</string>
     <string name="tv_refresh_stations">تازه‌سازی فهرست ایستگاه‌ها</string>
     <string name="tv_search_hint">جستجوی ایستگاه‌ها یا عبارت‌ها …</string>
-    <string name="tv_loading_live">در حال بارگذاری تلویزیون زنده NEBULA …</string>
+    <string name="tv_loading_live">در حال بارگذاری تلویزیون زنده Rocky Media Center …</string>
     <string name="tv_loading_playlist">در حال خواندن فهرست پخش …</string>
     <string name="tv_play">پخش  ›</string>
     <string name="playlist_add_url">افزودن فهرست پخش با نشانی اینترنتی</string>
@@ -252,7 +252,7 @@
     <string name="playlist_update">تازه‌سازی</string>
     <string name="playlist_update_auto">به‌روزرسانی خودکار</string>
     <string name="alarm_title">زنگ رادیو</string>
-    <string name="alarm_subtitle">چند زنگ مستقل برای همه پوسته‌های NEBULA</string>
+    <string name="alarm_subtitle">چند زنگ مستقل برای همه پوسته‌های Rocky Media Center</string>
     <string name="alarm_empty">هنوز زنگی تنظیم نشده است. برای ساخت نخستین زنگ، گزینه «+ افزودن زنگ» را انتخاب کنید.</string>
     <string name="alarm_edit">ویرایش</string>
     <string name="alarm_new">زنگ جدید</string>
@@ -263,7 +263,7 @@
     <string name="alarm_main_station">ایستگاه اصلی</string>
     <string name="alarm_choose_station">یک ایستگاه رادیویی از علاقه‌مندی‌ها انتخاب کنید</string>
     <string name="alarm_fallback">صدای جایگزین در صورت قطع پخش زنده</string>
-    <string name="alarm_exact_permission">برای اجرای زنگ در دقیقه دقیق، NEBULA به مجوز «زنگ‌ها و یادآورها» در اندروید نیاز دارد.</string>
+    <string name="alarm_exact_permission">برای اجرای زنگ در دقیقه دقیق، Rocky Media Center به مجوز «زنگ‌ها و یادآورها» در اندروید نیاز دارد.</string>
     <string name="alarm_open_permission">باز کردن مجوز زنگ دقیق</string>
     <string name="alarm_notification_permission">برای نمایش زنگ فعال توسط اندروید، اجازه اعلان‌ها را بدهید.</string>
     <string name="alarm_allow_notifications">اجازه اعلان‌ها</string>
@@ -272,14 +272,14 @@
     <string name="alarm_good_morning">صبح بخیر</string>
     <string name="alarm_stop">توقف</string>
     <string name="action_save">ذخیره</string>
-    <string name="permissions_title">مجوزهای NEBULA</string>
-    <string name="permissions_intro">برای عملکرد صحیح همه قابلیت‌های NEBULA، مجوزهای لازم را از مسیر تنظیمات ← برنامه‌ها ← NEBULA ← مجوزها فعال کنید. در آنجا می‌توانید دسترسی به میکروفون، موسیقی و صدا، عکس‌ها و ویدئوها و اعلان‌ها را مجاز کنید. زنگ‌های دقیق و دسترسی کامل Explorer به فایل‌ها در صورت نیاز جداگانه از تنظیمات دسترسی ویژه اندروید فعال می‌شوند. اکنون می‌توانید تنظیمات برنامه را باز کنید یا این کار را به بعد موکول کنید.</string>
+    <string name="permissions_title">مجوزهای Rocky Media Center</string>
+    <string name="permissions_intro">برای عملکرد صحیح همه قابلیت‌های Rocky Media Center، مجوزهای لازم را از مسیر تنظیمات ← برنامه‌ها ← Rocky Media Center ← مجوزها فعال کنید. در آنجا می‌توانید دسترسی به میکروفون، موسیقی و صدا، عکس‌ها و ویدئوها و اعلان‌ها را مجاز کنید. زنگ‌های دقیق و دسترسی کامل Explorer به فایل‌ها در صورت نیاز جداگانه از تنظیمات دسترسی ویژه اندروید فعال می‌شوند. اکنون می‌توانید تنظیمات برنامه را باز کنید یا این کار را به بعد موکول کنید.</string>
     <string name="permission_microphone_title">میکروفون</string>
-    <string name="permission_microphone_body">NEBULA از میکروفون استفاده می‌کند تا پوسته‌ها و پویانمایی‌های واکنش‌گرا به باس با صدا هماهنگ شوند. بدون این مجوز، این جلوه‌ها محدود خواهند بود.</string>
+    <string name="permission_microphone_body">اندروید برای نمایش بصری صدا به مجوز میکروفون نیاز دارد. جلوه‌ها صدای پخش‌شده را اندازه می‌گیرند و میکروفون را ضبط نمی‌کنند.</string>
     <string name="permission_audio_title">موسیقی و صدا</string>
-    <string name="permission_audio_body">به NEBULA اجازه می‌دهد کتابخانه موسیقی محلی شما را بخواند و قطعه‌های MP3 را نمایش دهد. در اندروید ۱۳ و نسخه‌های جدیدتر، دسترسی به صدا جداگانه درخواست می‌شود؛ نسخه‌های قدیمی‌تر از مجوز رسانه مربوطه استفاده می‌کنند.</string>
+    <string name="permission_audio_body">به Rocky Media Center اجازه می‌دهد کتابخانه موسیقی محلی شما را بخواند و قطعه‌های MP3 را نمایش دهد. در اندروید ۱۳ و نسخه‌های جدیدتر، دسترسی به صدا جداگانه درخواست می‌شود؛ نسخه‌های قدیمی‌تر از مجوز رسانه مربوطه استفاده می‌کنند.</string>
     <string name="permission_video_title">عکس‌ها و ویدئوها</string>
-    <string name="permission_video_body">دسترسی به ویدئو، نمای کلی ویدئوهای محلی را در NEBULA فعال می‌کند. همچنین می‌توانید هر زمان با انتخاب‌گر فایل اندروید، عکس‌ها، ویدئوها یا فایل‌های جداگانه را انتخاب کنید.</string>
+    <string name="permission_video_body">دسترسی به ویدئو، نمای کلی ویدئوهای محلی را در Rocky Media Center فعال می‌کند. همچنین می‌توانید هر زمان با انتخاب‌گر فایل اندروید، عکس‌ها، ویدئوها یا فایل‌های جداگانه را انتخاب کنید.</string>
     <string name="permission_notifications_title">اعلان‌ها</string>
     <string name="permission_notifications_body">اعلان‌ها وضعیت پخش را نشان می‌دهند و پخش فعال را قابل مشاهده نگه می‌دارند. در اندروید ۱۳ و نسخه‌های جدیدتر، تأیید شما لازم است.</string>
     <string name="permission_exact_alarm_title">زنگ‌های دقیق</string>
@@ -303,7 +303,7 @@
     <string name="about_edition">ویرایش</string>
     <string name="about_developer">توسعه‌دهنده</string>
     <string name="about_acknowledgements_title">قدردانی‌ها</string>
-    <string name="about_acknowledgements_intro">NEBULA با کمک کتابخانه‌ها و فناوری‌های متن‌باز زیر ساخته شده است:</string>
+    <string name="about_acknowledgements_intro">Rocky Media Center با کمک کتابخانه‌ها و فناوری‌های متن‌باز زیر ساخته شده است:</string>
     <string name="about_licenses_note">مجوزها و اطلاعات حقوقی کتابخانه‌های استفاده‌شده در بخش مربوطه در دسترس هستند.</string>
     <string name="player_cover">تصویر جلد</string>
     <string name="player_skull_bass">تجسم باس با طرح جمجمه</string>
@@ -320,7 +320,7 @@
     <string name="player_android_volume">صدای اندروید</string>
     <string name="player_android_volume_help">تنظیم صدای سیستم اندروید</string>
     <string name="player_volume_booster">تقویت‌کننده صدا</string>
-    <string name="player_volume_boost_help" formatted="false">در ۱۰۰٪، صدا تقویت نمی‌شود. NEBULA می‌تواند سیگنال صوتی را تا ۲۰۰٪ مستقیماً تقویت کند؛ تقویت زیاد ممکن است باعث اعوجاج شنیداری شود.</string>
+    <string name="player_volume_boost_help" formatted="false">در ۱۰۰٪، صدا تقویت نمی‌شود. Rocky Media Center می‌تواند سیگنال صوتی را تا ۲۰۰٪ مستقیماً تقویت کند؛ تقویت زیاد ممکن است باعث اعوجاج شنیداری شود.</string>
     <string name="player_no_playlists">هنوز فهرست پخشی وجود ندارد.</string>
     <string name="widget_mp3_album_cover">جلد آلبوم</string>
     <string name="widget_mp3_ready">آماده پخش</string>
@@ -345,7 +345,7 @@
     <string name="sleep_timer_hours">ساعت</string>
     <string name="sleep_timer_minutes">دقیقه</string>
     <string name="sleep_timer_exit_app">خروج از برنامه پس از پایان زمان‌سنج</string>
-    <string name="sleep_timer_exit_app_hint">پس از پایان زمان‌سنج، NEBULA بسته خواهد شد.</string>
+    <string name="sleep_timer_exit_app_hint">پس از پایان زمان‌سنج، Rocky Media Center بسته خواهد شد.</string>
     <string name="sleep_timer_pause">مکث</string>
     <string name="sleep_timer_resume">ادامه</string>
     <string name="sleep_timer_start">شروع زمان‌سنج</string>
@@ -387,18 +387,18 @@
     <string name="edition_share">اشتراکی</string>
 
     <!-- Backup and restore localization -->
-    <string name="backup_intro">پیش از نصب دوباره، از داده‌های شخصی NEBULA محافظت کنید.</string>
-    <string name="backup_created">نسخه پشتیبان ایجاد و بررسی شد. فایل را در مکانی امن خارج از NEBULA نگه دارید.</string>
+    <string name="backup_intro">پیش از نصب دوباره، از داده‌های شخصی Rocky Media Center محافظت کنید.</string>
+    <string name="backup_created">نسخه پشتیبان ایجاد و بررسی شد. فایل را در مکانی امن خارج از Rocky Media Center نگه دارید.</string>
     <string name="backup_create_failed">ایجاد نسخه پشتیبان ناموفق بود.</string>
     <string name="backup_rejected">فایل پشتیبان نامعتبر است یا پشتیبانی نمی‌شود.</string>
-    <string name="backup_title">پشتیبان‌گیری و بازیابی NEBULA</string>
-    <string name="backup_includes">فهرست‌های پخش تلویزیون، NEBULA Live TV، موارد دلخواه راهنمای تلویزیون، رادیو و مرورگر گنجانده شده‌اند.</string>
+    <string name="backup_title">پشتیبان‌گیری و بازیابی Rocky Media Center</string>
+    <string name="backup_includes">فهرست‌های پخش تلویزیون، Rocky Media Center Live TV، موارد دلخواه راهنمای تلویزیون، رادیو و مرورگر گنجانده شده‌اند.</string>
     <string name="backup_excludes">داده‌های EPG، فایل‌های حافظه نهان و اطلاعات مجوز یا فعال‌سازی شامل نمی‌شوند.</string>
     <string name="backup_create">ایجاد نسخه پشتیبان</string>
     <string name="backup_choose">انتخاب نسخه پشتیبان</string>
     <string name="backup_restore_title">بازیابی نسخه پشتیبان؟</string>
     <string name="backup_restore_description">داده‌های ذخیره‌شده زیر جایگزین می‌شوند:\n\n%1$s\n\nفایل بررسی شده است. اطلاعات مجوز و تنظیمات بدون تغییر می‌مانند.</string>
-    <string name="backup_restore_done">بازیابی کامل شد. برای بارگذاری دوباره داده‌ها، NEBULA را راه‌اندازی مجدد کنید.</string>
+    <string name="backup_restore_done">بازیابی کامل شد. برای بارگذاری دوباره داده‌ها، Rocky Media Center را راه‌اندازی مجدد کنید.</string>
     <string name="backup_restore_failed">بازیابی ناموفق بود.</string>
     <string name="backup_restore">بازیابی</string>
     <string name="backup_summary_playlists">فهرست‌های پخش تلویزیون: %1$d</string>
@@ -411,8 +411,8 @@
     <string name="diagnostic_no_logs">هنوز گزارشی وجود ندارد.</string>
     <string name="diagnostic_log_open_failed">باز کردن فایل گزارش ممکن نیست.</string>
     <string name="diagnostic_log_read_failed">خواندن فایل گزارش ممکن نیست.</string>
-    <string name="diagnostic_share_subject">NEBULA Stream – گزارش عیب‌یابی</string>
-    <string name="diagnostic_share_chooser">اشتراک‌گذاری گزارش‌های NEBULA</string>
+    <string name="diagnostic_share_subject">Rocky Media Center – گزارش عیب‌یابی</string>
+    <string name="diagnostic_share_chooser">اشتراک‌گذاری گزارش‌های Rocky Media Center</string>
     <string name="diagnostic_heading">سامانه مرکزی عیب‌یابی</string>
     <string name="diagnostic_logging">ثبت گزارش کلی</string>
     <string name="diagnostic_storage_hint">گزارش‌ها در Downloads/NEBULA ذخیره می‌شوند.</string>
@@ -424,9 +424,9 @@
     <string name="diagnostic_share">اشتراک‌گذاری</string>
     <string name="diagnostic_delete">حذف</string>
     <string name="diagnostic_redaction_hint">گذرواژه‌ها، توکن‌ها و اسرار مجوز پیش از ذخیره‌سازی پوشانده می‌شوند.</string>
-    <string name="diagnostic_log_title">گزارش NEBULA</string>
+    <string name="diagnostic_log_title">گزارش Rocky Media Center</string>
     <string name="diagnostic_delete_title">گزارش‌ها حذف شوند؟</string>
-    <string name="diagnostic_delete_description">گزارش‌های مرکزی عیب‌یابی NEBULA حذف خواهند شد.</string>
+    <string name="diagnostic_delete_description">گزارش‌های مرکزی عیب‌یابی Rocky Media Center حذف خواهند شد.</string>
     <string name="diagnostic_delete_done">گزارش‌ها حذف شدند.</string>
     <string name="diagnostic_module_app">برنامه و پیمایش</string>
     <string name="diagnostic_module_crash">ازکارافتادگی‌ها و استثناها</string>
@@ -532,7 +532,7 @@
     <string name="radio_results_count">%1$d ایستگاه پیدا شد</string>
     <string name="radio_dab_background">پس‌زمینه فضایی DAB SPACE</string>
     <string name="radio_station_logo_description">نشان ایستگاه %1$s</string>
-    <string name="radio_placeholder_logo">نشان جایگزین NEBULA Radio</string>
+    <string name="radio_placeholder_logo">نشان جایگزین Rocky Media Center Radio</string>
 
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">%1$d کانال</string>
@@ -569,7 +569,7 @@
     <string name="browser_search_button">جستجو</string>
     <string name="discovery_source_label">منبع: %1$s</string>
     <string name="discovery_sources_note">منابع: MediathekViewWeb و DOKsite / Haus des Dokumentarfilms. ورودی‌های DOKsite صفحه اصلی را باز می‌کنند؛ فقط نشانی‌های جریان تأییدشده پخش می‌شوند.</string>
-    <string name="alarm_notification_title">NEBULA – زنگ رادیو</string>
+    <string name="alarm_notification_title">Rocky Media Center – زنگ رادیو</string>
     <string name="discovery_initial_status">جست‌وجو در مجموعه آلمانی‌زبان MediathekView.</string>
     <string name="discovery_no_results">موردی مطابق پیدا نشد. عبارت دیگری را امتحان کنید.</string>
     <string name="discovery_results_count">%1$d برنامه پیدا شد — در صورت نیاز آزمون پخش را آغاز کنید.</string>
@@ -587,7 +587,7 @@
     <string name="discovery_category_true_crime">جنایت واقعی</string>
     <string name="discovery_unknown_title">بدون عنوان</string>
     <string name="discovery_duration_minutes">%1$d دقیقه</string>
-    <string name="widget_timer_title">تایمر خواب NEBULA · %1$s</string>
+    <string name="widget_timer_title">تایمر خواب Rocky Media Center · %1$s</string>
     <string name="private_pin_setup_hint">پین شخصی خود را تنظیم کنید</string>
     <string name="private_pin_required_hint">فضای خصوصی – پین لازم است</string>
     <string name="private_pin_too_short">لطفاً حداقل ۴ رقم وارد کنید.</string>
@@ -595,10 +595,10 @@
     <string name="private_pin_incorrect">پین نادرست است.</string>
     <string name="private_pin_save_open">ذخیره پین و باز کردن</string>
     <string name="private_pin_unlock">باز کردن قفل</string>
-    <string name="sleep_timer_title">زمان‌سنج خواب NEBULA</string>
+    <string name="sleep_timer_title">زمان‌سنج خواب Rocky Media Center</string>
     <string name="private_space_title">فضای خصوصی</string>
-    <string name="license_title">مجوز NEBULA</string>
-    <string name="license_prompt">برای باز کردن قفل NEBULA، کلید مجوز معتبر خود را وارد کنید.</string>
+    <string name="license_title">مجوز Rocky Media Center</string>
+    <string name="license_prompt">برای باز کردن قفل Rocky Media Center، کلید مجوز معتبر خود را وارد کنید.</string>
     <string name="license_serial_label">کلید مجوز</string>
     <string name="license_serial_placeholder">کلید مجوز را اینجا جای‌گذاری کنید</string>
     <string name="license_invalid_or_expired">کلید مجوز نامعتبر است یا اعتبار آن پایان یافته است.</string>
@@ -621,7 +621,7 @@
     <string name="tv_live_refresh_success">%1$d کانال ذخیره شد · به‌روزرسانی کامل شد</string>
     <string name="tv_live_refresh_failed_preserved">به‌روزرسانی ناموفق بود. فهرست ذخیره‌شده قبلی همچنان در دسترس است.</string>
     <string name="tv_live_no_search_results">برای «%1$s» کانالی پیدا نشد.</string>
-    <string name="tv_live_load_failed">NEBULA Live TV نتوانست کانالی بارگیری کند.\nلطفاً اتصال اینترنت را بررسی کنید.</string>
+    <string name="tv_live_load_failed">Rocky Media Center Live TV نتوانست کانالی بارگیری کند.\nلطفاً اتصال اینترنت را بررسی کنید.</string>
     <string name="tv_playlist_empty_state">هنوز فهرست پخشی وجود ندارد.\nمی‌توانید از منو آن را وارد کنید.</string>
     <string name="tv_category_empty_state">در این دسته کانالی وجود ندارد.</string>
     <string name="tv_live_no_saved_list_prompt">هنوز فهرست کانالی ذخیره نشده است. لطفاً آن را دستی به‌روزرسانی کنید.</string>
@@ -668,7 +668,7 @@
     <string name="reader_add_books">افزودن کتاب</string>
     <string name="reader_bookshelf_title">قفسه کتاب</string>
     <string name="reader_empty_title">کتابخانه شما هنوز خالی است.</string>
-    <string name="reader_empty_hint">فایل‌های EPUB، PDF یا TXT را از تنظیمات Nebula اضافه کنید.</string>
+    <string name="reader_empty_hint">فایل‌های EPUB، PDF یا TXT را از تنظیمات Rocky Media Center اضافه کنید.</string>
     <string name="reader_import_success">«%1$s» به کتابخانه شما اضافه شد.</string>
     <string name="reader_import_invalid">این نوع فایل پشتیبانی نمی‌شود. EPUB، PDF یا TXT را انتخاب کنید.</string>
     <string name="reader_import_failed">وارد کردن کتاب انجام نشد.</string>

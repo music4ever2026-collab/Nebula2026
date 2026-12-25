@@ -114,7 +114,7 @@ fun NebulaMusicEqualizerScreen(onClose: () -> Unit) {
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("NEBULA AUDIO", color = MusicBlue, fontSize = 12.sp,
+                Text("ROCKY AUDIO", color = MusicBlue, fontSize = 12.sp,
                     fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                 Text(stringResource(R.string.eq_title), color = Color.White, fontSize = 22.sp,
                     fontWeight = FontWeight.Bold)

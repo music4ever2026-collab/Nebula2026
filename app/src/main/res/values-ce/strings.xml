@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nebula Stream</string>
-    <string name="widget_mp3_name">NEBULA · MP3-плеер</string><string name="widget_radio_name">NEBULA · Интернет-радио</string><string name="menu_title">Меню</string><string name="menu_close">ДӀакъовла</string><string name="menu_back">Юха</string><string name="menu_settings">Нисдарш</string><string name="menu_media">Медиа а, йуккъера телевидени а</string><string name="menu_program">TV Aktuell</string><string name="menu_language">Программин мотт</string><string name="menu_language_hint">Хьан хилар дӀаяздина хуьлу, тӀаккха программо юха кхоллараллахь лелор ду.</string>
+    <string name="app_name">Rocky Media Center</string>
+    <string name="widget_mp3_name">Rocky Media Center · MP3-плеер</string><string name="widget_radio_name">Rocky Media Center · Интернет-радио</string><string name="menu_title">Меню</string><string name="menu_close">ДӀакъовла</string><string name="menu_back">Юха</string><string name="menu_settings">Нисдарш</string><string name="menu_media">Медиа а, йуккъера телевидени а</string><string name="menu_program">TV Aktuell</string><string name="menu_language">Программин мотт</string><string name="menu_language_hint">Хьан хилар дӀаяздина хуьлу, тӀаккха программо юха кхоллараллахь лелор ду.</string>
     <string name="language_german">Немцойн мотт</string><string name="language_english">Англин мотт</string><string name="language_arabic">ГӀарабийн мотт</string><string name="language_french">Французийн мотт</string><string name="language_turkish">Туркойн мотт</string><string name="language_amharic">Амхарийн мотт</string><string name="language_russian">Оьрсийн мотт</string><string name="language_chechen">Нохчийн мотт</string>
     <string name="menu_playlists">Сан плейлисташ</string><string name="menu_no_playlists">ХӀинца хӀумма а плейлист яц.</string><string name="menu_import_file">Файлах плейлист чулаца</string><string name="menu_import_url">URL тӀера плейлист чулаца</string><string name="menu_groups">Каналийн тобанаш</string><string name="menu_open_epg">TV Aktuell дӀакхайкха</string><string name="menu_future">Кхин долу дакъош — жоп лоьхуш</string><string name="menu_browser">Браузер а, стриминг-сайтш а</string><string name="menu_library">Медиа-библиотека а, локальни медиа а</string><string name="menu_vpn">VPN-бакъдар</string><string name="menu_future_hint">ХӀара дакъош кхин тӀехьарчу разработкан этапашкахь активиза йина хир ю.</string>
-    <string name="menu_m3u_title">M3U ПЛЕЙЛИСТАШ</string><string name="menu_m3u_description">M3U плейлисташ тӀеэца, дӀаяздина йолу листаш кхин нисде.</string><string name="menu_add_m3u_file">M3U файл чулаца</string><string name="menu_add_m3u_url">URL тӀера M3U тӀеэца</string><string name="menu_delete">ДӀадаккха</string><string name="menu_manage_tv">ТВ-гид – каналаш нисдар</string><string name="menu_diagnostics">Диагностика а, журналаш а</string><string name="menu_backup_restore">Резервни копи а, юхадаккхар а</string><string name="menu_set_alarm">Радио-будильник нисде</string><string name="menu_set_sleep_timer">Радио-сонан таймер нисде</string><string name="menu_languages">Мотташ</string><string name="menu_license">Лицензи</string><string name="menu_license_hint">Лицензин хаамаш а, активацин статус а.</string><string name="menu_about">ТӀехь</string><string name="menu_about_hint">NEBULA а, юккъера версия а йохьуш хаам.</string>
+    <string name="menu_m3u_title">M3U ПЛЕЙЛИСТАШ</string><string name="menu_m3u_description">M3U плейлисташ тӀеэца, дӀаяздина йолу листаш кхин нисде.</string><string name="menu_add_m3u_file">M3U файл чулаца</string><string name="menu_add_m3u_url">URL тӀера M3U тӀеэца</string><string name="menu_delete">ДӀадаккха</string><string name="menu_manage_tv">ТВ-гид – каналаш нисдар</string><string name="menu_diagnostics">Диагностика а, журналаш а</string><string name="menu_backup_restore">Резервни копи а, юхадаккхар а</string><string name="menu_set_alarm">Радио-будильник нисде</string><string name="menu_set_sleep_timer">Радио-сонан таймер нисде</string><string name="menu_languages">Мотташ</string><string name="menu_license">Лицензи</string><string name="menu_license_hint">Лицензин хаамаш а, активацин статус а.</string><string name="menu_about">ТӀехь</string><string name="menu_about_hint">Rocky Media Center а, юккъера версия а йохьуш хаам.</string>
 
     <string name="radio_title">Радио</string>
     <string name="radio_now_playing">ХӀинца дӀайолуш</string>
@@ -32,7 +32,7 @@
     <string name="action_alarm">Будильник</string>
     <string name="radio_skins">Скинаш</string>
 
-    <string name="discovery_title">NEBULA DISCOVERY</string>
+    <string name="discovery_title">Rocky Media Center DISCOVERY</string>
     <string name="discovery_subtitle">Документальни фильмаш а, репортажаш а кхин долу а хьажа</string>
     <string name="discovery_search_hint">Документальни фильмаш а, хаамаш а лаха</string>
     <string name="discovery_example">масала, дуьне, хӀорд, Миср …</string>
@@ -47,7 +47,7 @@
 
     <string name="browser_title">Браузер</string>
     <string name="browser_detected_media">Медиа карийна</string>
-    <string name="browser_detected_intro">NEBULA хӀокху агӀон тӀехь юкъара медиа-источник карийна:</string>
+    <string name="browser_detected_intro">Rocky Media Center хӀокху агӀон тӀехь юкъара медиа-источник карийна:</string>
     <string name="browser_download">ДӀаэца</string>
     <string name="browser_download_unsupported">Стриминг-плейлисташ дӀаэцар хӀинца дац</string>
     <string name="browser_more_sources">Кхин источникш:</string>
@@ -56,12 +56,12 @@
     <string name="browser_go">ГӀо</string>
     <string name="browser_web_notice">Сайт хаам:</string>
     <string name="browser_allow_http">ХӀокху сесси чохь HTTP-стримаш тӀеэца</string>
-    <string name="browser_home">NEBULA КХОЛЛАР</string>
-    <string name="browser_favorites">NEBULA БЕЗАМЕХЬ ДОЛУ</string>
+    <string name="browser_home">Rocky Media Center КХОЛЛАР</string>
+    <string name="browser_favorites">Rocky Media Center БЕЗАМЕХЬ ДОЛУ</string>
     <string name="browser_favorites_empty">Хьан дӀаяздина сайтш хӀокху юкъахь хир ю.</string>
     <string name="browser_remove">ДӀадаккха</string>
     <string name="browser_delete_favorite">Безамехь йолу дӀадаккха?</string>
-    <string name="divx_title">NEBULA DIVX</string>
+    <string name="divx_title">Rocky Media Center DIVX</string>
     <string name="divx_video_folder">ВИДЕО ПАПКА</string>
     <string name="divx_allow_access">Видеога доступ тӀеэца</string>
     <string name="divx_grant_permission">Рұхсат тӀеэца</string>
@@ -120,7 +120,7 @@
 
     <string name="music_library_title">МУЗИКАН БИБЛИОТЕКА</string>
     <string name="music_library_search">ЦӀе, артист, альбом я папка лаха…</string>
-    <string name="music_access_required">NEBULA аудио файлш йоьхуш доступ лоьху.</string>
+    <string name="music_access_required">Rocky Media Center аудио файлш йоьхуш доступ лоьху.</string>
     <string name="music_access_allow">Музика тӀеэца</string>
     <string name="music_tab_all">Массара</string>
     <string name="music_tab_folders">Папкаш</string>
@@ -147,12 +147,12 @@
     <string name="music_delete">ДӀадаккха</string>
     <string name="music_add_to_playlist_title">Плейлист чу юкъадала</string>
     <string name="music_create_first_playlist">Хьалха плейлист кхоьлла.</string>
-    <string name="player_title">NEBULA MUSIC</string>
+    <string name="player_title">Rocky Media Center MUSIC</string>
     <string name="player_mp3">MP3 ПЛЕЕР</string>
     <string name="player_open_library">Музыкан библиотека</string>
     <string name="player_shuffle">Юхахьажар</string>
     <string name="player_repeat">Юхадаккха режим</string>
-    <string name="player_volume">NEBULA дӀаьххьара</string>
+    <string name="player_volume">Rocky Media Center дӀаьххьара</string>
     <string name="player_done">Дика</string>
     <string name="player_sleep_timer">Уйлан таймер</string>
     <string name="player_start">СТАРТ</string>
@@ -175,7 +175,7 @@
     <string name="tv_update_off">Автоматически дикахь: ДӀа</string>
     <string name="tv_refresh_stations">Станци лист дикахь</string>
     <string name="tv_search_hint">Станци я термин лаха …</string>
-    <string name="tv_loading_live">NEBULA Live TV дӀайоьлху …</string>
+    <string name="tv_loading_live">Rocky Media Center Live TV дӀайоьлху …</string>
     <string name="tv_loading_playlist">Плейлист деш …</string>
     <string name="tv_play">ДӀайала  ›</string>
     <string name="playlist_add_url">URL тӀехь плейлист юкъаяккха</string>
@@ -204,7 +204,7 @@
     <string name="playlist_update_auto">Автоматически дикахь</string>
 
     <string name="alarm_title">РАДИО-БУДИЛЬНИК</string>
-    <string name="alarm_subtitle">NEBULA скинашна кхин-кхин будильник</string>
+    <string name="alarm_subtitle">Rocky Media Center скинашна кхин-кхин будильник</string>
     <string name="alarm_empty">Будильника яц. «+ Будильник юкъаяккха» тӀехь клик де.</string>
     <string name="alarm_edit">Хийца</string>
     <string name="alarm_new">КЕРЛА БУДИЛЬНИК</string>
@@ -228,14 +228,14 @@
     <string name="mp3_choose_music">Музыка хьажа музикальни библиотекахь</string>
 
     <!-- NEBULA first-run permission assistant -->
-    <string name="permissions_title">NEBULA – Декъаш</string>
-    <string name="permissions_intro">NEBULA массо функцеш дика леларна, деза декъашнаш хьалха нисдаршкахь тӀеэца: Настройки → Приложения → NEBULA → Разрешения. Цу чохь микрофон, музыка/аудио, фотосурташ/видео а, хаамаш а тӀеэца йиш ю. Точни будильникаш а, Эксплореран массо файлан доступ а Android махсусни доступан нисдаршкахь кхин тӀехь тӀеэца деза. Хьо хӀинца программин нисдарш дӀакхайкха йиш ю я тӀаккха дийр ду.</string>
+    <string name="permissions_title">Rocky Media Center – Декъаш</string>
+    <string name="permissions_intro">Rocky Media Center массо функцеш дика леларна, деза декъашнаш хьалха нисдаршкахь тӀеэца: Настройки → Приложения → Rocky Media Center → Разрешения. Цу чохь микрофон, музыка/аудио, фотосурташ/видео а, хаамаш а тӀеэца йиш ю. Точни будильникаш а, Эксплореран массо файлан доступ а Android махсусни доступан нисдаршкахь кхин тӀехь тӀеэца деза. Хьо хӀинца программин нисдарш дӀакхайкха йиш ю я тӀаккха дийр ду.</string>
     <string name="permission_microphone_title">Микрофон</string>
-    <string name="permission_microphone_body">NEBULA микрофон лелош бассца реакци йо скинаш а, анимацеш а хезарца йовзуьйту. ХӀара декъаш йоцуш эффектан гӀуллакх чӀогӀа къасто.</string>
+    <string name="permission_microphone_body">Android аудио-визуализаци лелорхьама микрофонан бакъо йоьгӀу. Визуализацешо ловзош долу аз дусту, микрофон дӀаяз ца до.</string>
     <string name="permission_audio_title">Музыка а, аудио а</string>
-    <string name="permission_audio_body">NEBULA хьан локальни музыкан библиотека деша а, MP3 трекаш гойта а ло. Android 13 тӀехь аудио доступ хьалха деха; тӀехьарчу версияшкахь медиа декъаш лелош ду.</string>
+    <string name="permission_audio_body">Rocky Media Center хьан локальни музыкан библиотека деша а, MP3 трекаш гойта а ло. Android 13 тӀехь аудио доступ хьалха деха; тӀехьарчу версияшкахь медиа декъаш лелош ду.</string>
     <string name="permission_video_title">Фотосурташ а, видео а</string>
-    <string name="permission_video_body">Видеога доступ NEBULA чохь локальни видео лист гойту. Цхьа фотосурт, видео я файл талла Android файлан таллам лелош хила мегар ду.</string>
+    <string name="permission_video_body">Видеога доступ Rocky Media Center чохь локальни видео лист гойту. Цхьа фотосурт, видео я файл талла Android файлан таллам лелош хила мегар ду.</string>
     <string name="permission_notifications_title">Хаамаш</string>
     <string name="permission_notifications_body">Хаамаш дӀайолуш хӀоттам гойту а, активни дӀаяла хӀумма гойту. Android 13 тӀехь хьан тӀехьажар деза.</string>
     <string name="permission_exact_alarm_title">Точни будильникаш</string>
@@ -263,7 +263,7 @@
     <string name="about_edition">Эдици</string>
     <string name="about_developer">Декъаш</string>
     <string name="about_acknowledgements_title">Опен-сорс команде баркалла</string>
-    <string name="about_acknowledgements_intro">NEBULA дика йолу ерриге софт а, библиотекаш а лелош ю. Тхуна хӀокху проектан куьйгалхошна а, команде а баркалла ду.</string>
+    <string name="about_acknowledgements_intro">Rocky Media Center дика йолу ерриге софт а, библиотекаш а лелош ю. Тхуна хӀокху проектан куьйгалхошна а, команде а баркалла ду.</string>
     <string name="about_licenses_note">Лицензин тексташ а, кхечу компонентех лаьцна хаамаш а программан я исходни кодан дакъош ду.</string>
     <string name="player_cover">ОБЛОЖКА</string>
     <string name="player_skull_bass">SKULL BASS</string>
@@ -279,8 +279,8 @@
     <string name="player_choose_playlist">Плейлист талла</string>
     <string name="player_android_volume">ANDROID МЕДИА ДӀАЬХХАРА</string>
     <string name="player_android_volume_help">Android медиа дӀаьххьара нисъйо а, системан дӀаьххьаран индикатор гойту а.</string>
-    <string name="player_volume_booster">NEBULA ДӀАЬХХАРА ЧӀАГӀДАР</string>
-    <string name="player_volume_boost_help" formatted="false">100 % = чӀагӀдар дац. 200 % тӀекхаччалц аудио сигнал NEBULA чохь чӀагӀдо; чӀогӀа чӀагӀдарца хезар гӀалат хила мегар ду.</string>
+    <string name="player_volume_booster">Rocky Media Center ДӀАЬХХАРА ЧӀАГӀДАР</string>
+    <string name="player_volume_boost_help" formatted="false">100 % = чӀагӀдар дац. 200 % тӀекхаччалц аудио сигнал Rocky Media Center чохь чӀагӀдо; чӀогӀа чӀагӀдарца хезар гӀалат хила мегар ду.</string>
     <string name="player_no_playlists">ХӀинца плейлисташ яц. Хьалха музыкан библиотекахь плейлист кхоьлла.</string>
     <string name="mp3_unknown_title">Ца хаьржина трек</string>
 
@@ -292,7 +292,7 @@
     <string name="widget_play_pause">ДӀайала я пауза</string>
     <string name="widget_choose_playlist">Плейлист талла</string>
     <string name="widget_sleep_timer_set">УЙЛАН ТАЙМЕР НИСДЕ</string>
-    <string name="widget_radio_logo">NEBULA интернет-радио</string>
+    <string name="widget_radio_logo">Rocky Media Center интернет-радио</string>
     <string name="widget_radio_choose_station">Станци талла</string>
     <string name="widget_radio_favorites_available">Хьан безамехь йолу станцеш каро</string>
     <string name="widget_radio_search_choose">Станци лаха я талла</string>
@@ -307,13 +307,13 @@
     <string name="sleep_timer_description">Таймер чекхдаьлча дӀайолуш ю автоматически.</string>
     <string name="sleep_timer_hours">САХЬТАШ</string>
     <string name="sleep_timer_minutes">МИНУТ</string>
-    <string name="sleep_timer_exit_app">Таймер чекхдаьлча NEBULA дӀакъовла</string>
+    <string name="sleep_timer_exit_app">Таймер чекхдаьлча Rocky Media Center дӀакъовла</string>
     <string name="sleep_timer_exit_app_hint">ДӀайолуш дӀаяккха а, программан терза дӀакъовла а</string>
     <string name="sleep_timer_pause">Пауза</string>
     <string name="sleep_timer_resume">ТӀехьадаккха</string>
     <string name="sleep_timer_start">Таймер дӀайала</string>
     <string name="sleep_timer_cancel">Юха</string>
-    <string name="sleep_timer_running_hint">Таймер программан массо дакъехь лелаш ю, NEBULA скин хийцича а.</string>
+    <string name="sleep_timer_running_hint">Таймер программан массо дакъехь лелаш ю, Rocky Media Center скин хийцича а.</string>
     <string name="sleep_timer_remaining">ХЕН ЮЬЙЛА</string>
     <string name="sleep_timer_paused_status">ТАЙМЕР ПАУЗА ЙО</string>
     <string name="sleep_timer_ready">ХЬАЖА</string>
@@ -332,11 +332,11 @@
     <string name="widget_timer_start">ДӀадахьа</string>
     <string name="widget_timer_invalid_duration">1-ден 720 минутан юкъара хьажа</string>
     <string name="radio_unknown_station">Ца йовзаш станци</string>
-    <string name="radio_favorites_empty">Хьалха NEBULA Radio чу станци фавориташка дӀаязде</string>
+    <string name="radio_favorites_empty">Хьалха Rocky Media Center Radio чу станци фавориташка дӀаязде</string>
     <string name="radio_favorites_count">%1$d фавориташ хьалха</string>
     <string name="radio_sleep_timer">СОН ТАЙМЕР</string>
     <string name="radio_sleep_timer_set">СОН ТАЙМЕР ДӀАХӀОТТА</string>
-    <string name="radio_no_favorites_saved">ХӀан-хӀа радио фавориташ дӀаязйина яц. NEBULA Radio дӀахӀоттаде а, станци тӀе догӀа сурт тӀе тӀетаӀе.</string>
+    <string name="radio_no_favorites_saved">ХӀан-хӀа радио фавориташ дӀаязйина яц. Rocky Media Center Radio дӀахӀоттаде а, станци тӀе догӀа сурт тӀе тӀетаӀе.</string>
     <string name="radio_pick_favorite">РАДИО ФАВОРИТ ХАРЖА</string>
     <string name="radio_cancel">Цаьрга</string>
 
@@ -363,18 +363,18 @@
     <string name="edition_share">Юкъара</string>
 
     <!-- Backup and restore localization -->
-    <string name="backup_intro">Хьан NEBULA лични даннаш юхайаьлча хьалха ларде.</string>
-    <string name="backup_created">Резервни копи йина, тӀехьажийна. Файл NEBULA чуьра арахьа ларде.</string>
+    <string name="backup_intro">Хьан Rocky Media Center лични даннаш юхайаьлча хьалха ларде.</string>
+    <string name="backup_created">Резервни копи йина, тӀехьажийна. Файл Rocky Media Center чуьра арахьа ларде.</string>
     <string name="backup_create_failed">Резервни копи я ца йиш йолуш.</string>
     <string name="backup_rejected">Резервни копи файл бакъ ца ду я тӀехьажийна дац.</string>
-    <string name="backup_title">NEBULA резервни копи а, юхадаккхар а</string>
-    <string name="backup_includes">TV-плейлисташ, NEBULA Live TV, TV-программа избранни каналаш, радио а, браузер избранни а юкъадогӀу.</string>
+    <string name="backup_title">Rocky Media Center резервни копи а, юхадаккхар а</string>
+    <string name="backup_includes">TV-плейлисташ, Rocky Media Center Live TV, TV-программа избранни каналаш, радио а, браузер избранни а юкъадогӀу.</string>
     <string name="backup_excludes">EPG даннаш, кэш-файлаш, лицензин а активацин а даннаш юкъадогӀу дац.</string>
     <string name="backup_create">Резервни копи дан</string>
     <string name="backup_choose">Резервни копи харжа</string>
     <string name="backup_restore_title">Резервни копи юхадаккха?</string>
     <string name="backup_restore_description">ХӀокху даннаш меттахӀотто деза:\n\n%1$s\n\nФайл тӀехьажийна. Лицензин даннаш а, настройкаш а ца хийца.</string>
-    <string name="backup_restore_done">Юхадаккхар чекхделла. Дерриге секцешка даннаш юха дӀаяздан NEBULA юха хьалха йаккха.</string>
+    <string name="backup_restore_done">Юхадаккхар чекхделла. Дерриге секцешка даннаш юха дӀаяздан Rocky Media Center юха хьалха йаккха.</string>
     <string name="backup_restore_failed">Юхадаккхар ца хили.</string>
     <string name="backup_restore">Юхадаккха</string>
     <string name="backup_summary_playlists">TV-плейлисташ: %1$d</string>
@@ -387,8 +387,8 @@
     <string name="diagnostic_no_logs">ХӀинца протоколаш яц.</string>
     <string name="diagnostic_log_open_failed">Протоколан файл дӀаяхьа ца йиш йолуш.</string>
     <string name="diagnostic_log_read_failed">Протоколан файл дӀаяхьа ца йиш йолуш.</string>
-    <string name="diagnostic_share_subject">NEBULA Stream – диагностикин протокол</string>
-    <string name="diagnostic_share_chooser">NEBULA протоколаш декъашхалла</string>
+    <string name="diagnostic_share_subject">Rocky Media Center – диагностикин протокол</string>
+    <string name="diagnostic_share_chooser">Rocky Media Center протоколаш декъашхалла</string>
     <string name="diagnostic_heading">ЦЕНТРАЛЬНИ ДИАГНОСТИКИН СИСТЕМА</string>
     <string name="diagnostic_logging">Дерриге логировани</string>
     <string name="diagnostic_storage_hint">Протоколаш Downloads/NEBULA чуьра локальни ларло.</string>
@@ -400,9 +400,9 @@
     <string name="diagnostic_share">Декъашхалла</string>
     <string name="diagnostic_delete">ДӀаяккха</string>
     <string name="diagnostic_redaction_hint">Паролаш, токенаш а, лицензин сирла даннаш а лардар хьалха маскировка йо.</string>
-    <string name="diagnostic_log_title">NEBULA протокол</string>
+    <string name="diagnostic_log_title">Rocky Media Center протокол</string>
     <string name="diagnostic_delete_title">Протоколаш дӀаяккха?</string>
-    <string name="diagnostic_delete_description">NEBULA централин диагностикин протоколаш дӀаяккха.</string>
+    <string name="diagnostic_delete_description">Rocky Media Center централин диагностикин протоколаш дӀаяккха.</string>
     <string name="diagnostic_delete_done">Протоколаш дӀаяккхина.</string>
     <string name="diagnostic_module_app">Программа а навигаци а</string>
     <string name="diagnostic_module_crash">Къастамаш а исключенеш а</string>
@@ -508,7 +508,7 @@
     <string name="radio_results_count">%1$d станци карийна</string>
     <string name="radio_dab_background">DAB SPACE космосан фона</string>
     <string name="radio_station_logo_description">%1$s станцин лого</string>
-    <string name="radio_placeholder_logo">NEBULA Radio лого</string>
+    <string name="radio_placeholder_logo">Rocky Media Center Radio лого</string>
 
     <!-- Playlist status localization -->
     <string name="menu_playlist_channel_count">%1$d каналаш</string>
@@ -545,7 +545,7 @@
     <string name="browser_search_button">Лаха</string>
     <string name="discovery_source_label">Хьажар: %1$s</string>
     <string name="discovery_sources_note">Хьажарш: MediathekViewWeb а DOKsite / Haus des Dokumentarfilms. DOKsite запись оригинал сайт чу йо; плейбеканна тешам болуш поток адресаш йиш ю.</string>
-    <string name="alarm_notification_title">NEBULA – Radio alarm</string>
+    <string name="alarm_notification_title">Rocky Media Center – Radio alarm</string>
     <string name="discovery_initial_status">Германхойн меттигаш MediathekView коллекцехь лаха.</string>
     <string name="discovery_no_results">ДогӀуш йолу материалаш яц. Кхин термин хьажа.</string>
     <string name="discovery_results_count">%1$d материал карийна — хьажа деза, стримаш талла.</string>
@@ -563,7 +563,7 @@
     <string name="discovery_category_true_crime">Бакъдерг йолу къинош</string>
     <string name="discovery_unknown_title">ЦӀе йоцу</string>
     <string name="discovery_duration_minutes">%1$d минут</string>
-    <string name="widget_timer_title">NEBULA %1$s · Сона таймер</string>
+    <string name="widget_timer_title">Rocky Media Center %1$s · Сона таймер</string>
     <string name="private_pin_setup_hint">Хьайн PIN белгалде</string>
     <string name="private_pin_required_hint">Жеке меттиг – PIN хӀотто деза</string>
     <string name="private_pin_too_short">Хьажа, 4 цифра тӀехь йазйа.</string>
@@ -571,10 +571,10 @@
     <string name="private_pin_incorrect">PIN бакъ яц.</string>
     <string name="private_pin_save_open">PIN ларъян а, чуяла а</string>
     <string name="private_pin_unlock">Чулаца</string>
-    <string name="sleep_timer_title">NEBULA — САХЬТИЙН ДЕКЪА</string>
+    <string name="sleep_timer_title">Rocky Media Center — САХЬТИЙН ДЕКЪА</string>
     <string name="private_space_title">ХЬАКЪБОЛУ ДЕКЪА</string>
-    <string name="license_title">NEBULA ЛИЦЕНЗИ</string>
-    <string name="license_prompt">NEBULA чулаца, цхьаьна лицензин къепашка кхочушдеш долу код язде.</string>
+    <string name="license_title">Rocky Media Center ЛИЦЕНЗИ</string>
+    <string name="license_prompt">Rocky Media Center чулаца, цхьаьна лицензин къепашка кхочушдеш долу код язде.</string>
     <string name="license_serial_label">Лицензин код</string>
     <string name="license_serial_placeholder">Лицензин код хьажа тӀе язде</string>
     <string name="license_invalid_or_expired">Лицензин код бакъдоцу я цуьнан хан йоьлла.</string>
@@ -597,7 +597,7 @@
     <string name="tv_live_refresh_success">%1$d станци дӀаязйина · юхаяздар чекхдаьлла</string>
     <string name="tv_live_refresh_failed_preserved">Юхаяздар ца тоьар. Хьалха дӀаязйина лист хӀинца а латта.</string>
     <string name="tv_live_no_search_results">«%1$s» лаха станци яц.</string>
-    <string name="tv_live_load_failed">NEBULA Live TV станциаш чуяхаьр ца ло.\nИнтернетан байланы хьажа.</string>
+    <string name="tv_live_load_failed">Rocky Media Center Live TV станциаш чуяхаьр ца ло.\nИнтернетан байланы хьажа.</string>
     <string name="tv_playlist_empty_state">ХӀинца плейлист яц.\nМеню тӀера чулаца йиш ю.</string>
     <string name="tv_category_empty_state">ХӀокху тобанехь станци яц.</string>
     <string name="tv_live_no_saved_list_prompt">Станцийн лист хӀинца дӀаяздина яц. Юхаязде.</string>
@@ -644,7 +644,7 @@
     <string name="reader_add_books">Книжнаш тIе яккха</string>
     <string name="reader_bookshelf_title">Тера книжийн</string>
     <string name="reader_empty_title">Хьан библиотека юьйца ю.</string>
-    <string name="reader_empty_hint">Nebula хьакъехь EPUB, PDF я TXT файлаш тIе а ло.</string>
+    <string name="reader_empty_hint">Rocky Media Center хьакъехь EPUB, PDF я TXT файлаш тIе а ло.</string>
     <string name="reader_import_success">«%1$s» библиотека чу яккхина.</string>
     <string name="reader_import_invalid">Хьан файл тайпа таллар доцуш ду. EPUB, PDF я TXT хьажа.</string>
     <string name="reader_import_failed">Книга тIе яккха ца ло.</string>

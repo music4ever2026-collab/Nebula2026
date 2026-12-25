@@ -155,7 +155,7 @@ fun NebulaExplorerScreen() {
     var busy by remember { mutableStateOf(false) }
     var showAdbRoots by remember { mutableStateOf(false) }
     var adbRoots by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
-    var archiveName by rememberSaveable { mutableStateOf("NEBULA_Archiv") }
+    var archiveName by rememberSaveable { mutableStateOf("RockyMediaCenter_Archiv") }
     var compressionLevel by rememberSaveable { mutableIntStateOf(6) }
     var archiveFormat by rememberSaveable { mutableStateOf("ZIP") }
     var archivePassword by remember { mutableStateOf("") }
@@ -671,7 +671,7 @@ fun NebulaExplorerScreen() {
                 }
                 ExplorerAction(stringResource(R.string.menu_delete), Icons.Default.Delete, enabled = selectedIds.isNotEmpty() && !busy) { dialog = "delete" }
                 ExplorerAction(stringResource(R.string.explorer_action_archive), Icons.Default.Folder, enabled = selectedIds.isNotEmpty() && !busy) {
-                    archiveName = activeItems.firstOrNull { it.id in selectedIds }?.name?.substringBeforeLast('.')?.ifBlank { "NEBULA_Archiv" } ?: "NEBULA_Archiv"
+                    archiveName = activeItems.firstOrNull { it.id in selectedIds }?.name?.substringBeforeLast('.')?.ifBlank { "RockyMediaCenter_Archiv" } ?: "RockyMediaCenter_Archiv"
                     dialog = "archive"
                 }
             }
@@ -971,7 +971,7 @@ fun NebulaExplorerScreen() {
             },
             confirmButton = { TextButton(onClick = {
                 val extension = if (archiveFormat == "7Z") ".7z" else ".zip"
-                val requestedName = archiveName.trim().removeSuffix(".zip").removeSuffix(".7z").ifBlank { "NEBULA_Archiv" }
+                val requestedName = archiveName.trim().removeSuffix(".zip").removeSuffix(".7z").ifBlank { "RockyMediaCenter_Archiv" }
                 val name = requireSafeExplorerName(requestedName) + extension
                 dialog = null
                 runOperation(context.getString(R.string.explorer_pack) + " " + archiveFormat) {
@@ -1098,7 +1098,7 @@ private fun ExplorerPane(
                     }
                     Text("SYSTEMGESCHÜTZT", color = Color(0xFFFFC56E), fontSize = 15.sp, fontWeight = FontWeight.Black)
                     Text(
-                        "Android beschränkt den Zugriff auf diesen Systemordner. Nebula respektiert diese Schutzgrenze.",
+                        "Android beschränkt den Zugriff auf diesen Systemordner. Rocky Media Center respektiert diese Schutzgrenze.",
                         color = ExplorerMuted, fontSize = 12.sp,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
