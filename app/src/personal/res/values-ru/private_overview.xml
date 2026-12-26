@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_overview_storage_hint">Закрытое хранилище приложения. Не отображается в галерее.</string>
+    <string name="private_overview_close">Закрыть личный раздел</string>
+</resources>

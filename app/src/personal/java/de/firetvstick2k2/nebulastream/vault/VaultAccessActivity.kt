@@ -22,6 +22,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.platform.LocalConfiguration
@@ -78,7 +80,7 @@ class VaultAccessActivity : FragmentActivity() {
     private var entries by mutableStateOf<List<File>>(emptyList())
     private var selectedForExport by mutableStateOf<Set<String>>(emptySet())
     private var counts by mutableStateOf(mapOf("Bilder" to 0, "Videos" to 0, "Dateien" to 0))
-    private var status by mutableStateOf("Deine Dateien bleiben im privaten Rocky Media Center-App-Speicher.")
+    private var status by mutableStateOf("")
     private var busy by mutableStateOf(false)
     private var pendingDelete by mutableStateOf<File?>(null)
     private var previewFile by mutableStateOf<File?>(null)
@@ -221,6 +223,28 @@ class VaultAccessActivity : FragmentActivity() {
     }
 
     @Composable
+    private fun PrivateHeader(isLandscape: Boolean) {
+        Column(
+            modifier = Modifier.clickable {
+                val now = System.currentTimeMillis()
+                cbHeaderTapCount = if (now - cbLastHeaderTapAt > 2200L) 1 else cbHeaderTapCount + 1
+                cbLastHeaderTapAt = now
+                if (cbHeaderTapCount >= 6) {
+                    cbHeaderTapCount = 0
+                    showCbInfo = true
+                }
+            },
+            verticalArrangement = Arrangement.spacedBy(if (isLandscape) 0.dp else 3.dp)
+        ) {
+            if (!isLandscape) {
+                Text(stringResource(R.string.app_name), color = PrivateBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
+                Text("PRIVATER BEREICH", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                Text("DEINE DATEIEN – NUR IN ROCKY MEDIA CENTER", color = Color(0xFF79CFFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            } else Text("Rocky Media Center · PRIVATER BEREICH", color = PrivateBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+
+    @Composable
     private fun PrivateScreen() {
         BackHandler(enabled = selectedCategory != null) { selectedCategory = null; entries = emptyList(); refreshStorage() }
         val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -230,88 +254,82 @@ class VaultAccessActivity : FragmentActivity() {
                     .padding(horizontal = if (isLandscape) 12.dp else 18.dp, vertical = if (isLandscape) 4.dp else 16.dp),
                 verticalArrangement = Arrangement.spacedBy(if (isLandscape) 4.dp else 14.dp)
             ) {
-                Column(
-                    modifier = Modifier.clickable {
-                        val now = System.currentTimeMillis()
-                        cbHeaderTapCount = if (now - cbLastHeaderTapAt > 2200L) 1 else cbHeaderTapCount + 1
-                        cbLastHeaderTapAt = now
-                        if (cbHeaderTapCount >= 6) {
-                            cbHeaderTapCount = 0
-                            showCbInfo = true
-                        }
-                    },
-                    verticalArrangement = Arrangement.spacedBy(if (isLandscape) 0.dp else 3.dp)
-                ) {
-                    if (!isLandscape) {
-                        Text(stringResource(R.string.app_name), color = PrivateBlue, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
-                        Text("PRIVATER BEREICH", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                        Text("DEINE DATEIEN – NUR IN ROCKY MEDIA CENTER", color = Color(0xFF79CFFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                    } else Text("Rocky Media Center · PRIVATER BEREICH", color = PrivateBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                }
-
                 if (selectedCategory == null) {
-                    Text("ÜBERSICHT", color = Color(0xFF9EADBC), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { backupPassword = ""; backupPasswordConfirm = ""; showBackupPasswordDialog = true }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Backup erstellen") }
-                        OutlinedButton(onClick = { backupRestorePicker.launch(arrayOf("application/octet-stream", "application/zip", "*/*")) }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Backup einspielen") }
-                    }
-                    Categories.forEach { category ->
-                        val count = counts[category] ?: 0
-                        val icon = when (category) { "Bilder" -> "▧"; "Videos" -> "▶"; else -> "▤" }
-                        Surface(
-                            color = PrivatePanel, shape = RoundedCornerShape(18.dp),
-                            modifier = Modifier.fillMaxWidth().clickable { entries = emptyList(); selectedCategory = category; refreshEntries(category) }
-                        ) {
-                            Row(Modifier.padding(horizontal = 18.dp, vertical = 19.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(icon, color = PrivateBlue, fontSize = 27.sp, modifier = Modifier.width(48.dp))
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(category, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                    Text(if (count == 1) "1 Element" else "$count Elemente", color = Color(0xFF9EADBC), fontSize = 12.sp)
+                    // Reserve space for the close action outside the scrolling content.
+                    // Even short landscape windows and enlarged fonts can reach all controls.
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(if (isLandscape) 6.dp else 12.dp)
+                    ) {
+                        PrivateHeader(isLandscape)
+                        Text("ÜBERSICHT", color = Color(0xFF9EADBC), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { backupPassword = ""; backupPasswordConfirm = ""; showBackupPasswordDialog = true }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Backup erstellen") }
+                            OutlinedButton(onClick = { backupRestorePicker.launch(arrayOf("application/octet-stream", "application/zip", "*/*")) }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Backup einspielen") }
+                        }
+                        Categories.forEach { category ->
+                            val count = counts[category] ?: 0
+                            val icon = when (category) { "Bilder" -> "▧"; "Videos" -> "▶"; else -> "▤" }
+                            Surface(
+                                color = PrivatePanel, shape = RoundedCornerShape(18.dp),
+                                modifier = Modifier.fillMaxWidth().clickable { entries = emptyList(); selectedCategory = category; refreshEntries(category) }
+                            ) {
+                                Row(Modifier.padding(horizontal = 18.dp, vertical = 19.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(icon, color = PrivateBlue, fontSize = 27.sp, modifier = Modifier.width(48.dp))
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(category, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                        Text(if (count == 1) "1 Element" else "$count Elemente", color = Color(0xFF9EADBC), fontSize = 12.sp)
+                                    }
+                                    Text("$count", color = PrivateBlue, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 }
-                                Text("$count", color = PrivateBlue, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                             }
                         }
-                    }
-                    OutlinedButton(onClick = { showPrivateM3u = true }, modifier = Modifier.fillMaxWidth(), enabled = !busy) {
-                        Text(stringResource(R.string.private_m3u_title), color = PrivateBlue)
-                    }
-                    if (showCbInfo) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            OutlinedButton(
-                                onClick = { showCbDirectory = true },
-                                modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = PrivateBlue),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, PrivateBlue),
-                                shape = RoundedCornerShape(16.dp)
+                        OutlinedButton(onClick = { showPrivateM3u = true }, modifier = Modifier.fillMaxWidth(), enabled = !busy) {
+                            Text(stringResource(R.string.private_m3u_title), color = PrivateBlue)
+                        }
+                        if (showCbInfo) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Text("CB", fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                            }
-                            OutlinedButton(
-                                onClick = { showScDirectory = true },
-                                modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFF8A65)),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFF8A65)),
-                                shape = RoundedCornerShape(16.dp)
-                            ) {
-                                Text("SC", fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                            }
-                            OutlinedButton(
-                                onClick = { showVsDirectory = true },
-                                modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF8C9EFF)),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF8C9EFF)),
-                                shape = RoundedCornerShape(16.dp)
-                            ) {
-                                Text("VS", fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                OutlinedButton(
+                                    onClick = { showCbDirectory = true },
+                                    modifier = Modifier.weight(1f),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = PrivateBlue),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, PrivateBlue),
+                                    shape = RoundedCornerShape(16.dp)
+                                ) {
+                                    Text("CB", fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                }
+                                OutlinedButton(
+                                    onClick = { showScDirectory = true },
+                                    modifier = Modifier.weight(1f),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFF8A65)),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFF8A65)),
+                                    shape = RoundedCornerShape(16.dp)
+                                ) {
+                                    Text("SC", fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                }
+                                OutlinedButton(
+                                    onClick = { showVsDirectory = true },
+                                    modifier = Modifier.weight(1f),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF8C9EFF)),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF8C9EFF)),
+                                    shape = RoundedCornerShape(16.dp)
+                                ) {
+                                    Text("VS", fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                }
                             }
                         }
+                        Text(stringResource(R.string.private_overview_storage_hint), color = Color(0xFF9EADBC), fontSize = 12.sp)
+                        if (status.isNotBlank()) Text(status, color = Color(0xFF9EADBC), fontSize = 11.sp)
                     }
-                    Spacer(Modifier.weight(1f))
-                    Text("Privater Speicher im Rocky Media Center-App-Bereich. Nicht in der Galerie sichtbar.", color = Color(0xFF9EADBC), fontSize = 12.sp)
+                    OutlinedButton(
+                        onClick = { finish() },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    ) { Text(stringResource(R.string.private_overview_close)) }
                 } else {
+                    PrivateHeader(isLandscape)
                     val category = selectedCategory!!
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { selectedCategory = null; entries = emptyList(); refreshStorage() }) { Text("‹ Zur Übersicht", color = PrivateBlue) }
@@ -419,10 +437,7 @@ class VaultAccessActivity : FragmentActivity() {
                             }
                         }
                     }
-                }
-                Text(status, color = Color(0xFF9EADBC), fontSize = 11.sp)
-                if (selectedCategory == null) {
-                    OutlinedButton(onClick = { finish() }, modifier = Modifier.fillMaxWidth()) { Text("Privaten Bereich schließen") }
+                    if (status.isNotBlank()) Text(status, color = Color(0xFF9EADBC), fontSize = 11.sp)
                 }
             }
         }

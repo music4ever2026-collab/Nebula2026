@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_overview_storage_hint">فضای ذخیره‌سازی خصوصی برنامه. در گالری دیده نمی‌شود.</string>
+    <string name="private_overview_close">بستن بخش خصوصی</string>
+</resources>

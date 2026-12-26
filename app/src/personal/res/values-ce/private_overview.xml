@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_overview_storage_hint">Приложенин къайла ларам. Галерехь гуш дац.</string>
+    <string name="private_overview_close">Къайла дакъа дӀакъовла</string>
+</resources>

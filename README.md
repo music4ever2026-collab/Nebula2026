@@ -44,3 +44,9 @@ Entwickelt gemeinsam von Andre Schlüter und Robo-Rocky. 🤝
 - [x] Ziel durch System-Dateidialog wählen; Hinweis auf möglicherweise enthaltene Zugangsdaten. Kein erneuter Netzwerkabruf; kein automatischer Upload; private Playlist-Verwaltung bleibt getrennt.
 - [x] Begrenzte, dateibasierte Ausgabe und synthetische Export-/Import-Tests ergänzt.
 - [ ] Automatische CI und echter Export-/Reimport-Test am Gerät prüfen. Es können nur bereits gespeicherte Stream-Adressen exportiert werden, nicht verloren gegangene ursprüngliche Listen-URLs oder nicht gespeicherte Zusatzheader. Abgelaufene Links werden durch Export nicht erneuert.
+
+### Übersicht: Schließen-Knopf sichtbar (26.12.2026)
+- [x] Andre bestätigt Android #1488 M3U-Export und -Import am Samsung. Screenshot des Privatbereichs zeigt unten abgeschnittenen Schließen-Knopf wegen doppelter Hinweise; er wollte die Korrektur erst nach lauffähiger Windows-Version. Windows #133 Personal startet nachweislich am PC (Screenshot 08:19 MEZ).
+- [x] Personal-Übersicht erhält eine begrenzte, gewichtete vertikale Scrollfläche für Kopfzeile, Backup, Kategorien, private M3U, vorhandene Schnellzugriffe und Status. Der Schließen-Knopf sitzt unabhängig davon fest unter der Scrollfläche innerhalb der Systemleisten-Paddings. Kein gewichteter Leerraum innerhalb des Scrollbereichs.
+- [x] Nur ein kurzer Speicherhinweis, kein doppelter Anfangsstatus; tatsächliche Backup-/Dateioperationen melden weiterhin ihren Status. Speicherhinweis und Schließen-Knopf in zehn Personal-only Sprachkatalogen. Unveränderte Kategorie-Listen, Aktionen, Schließen-/Datei-/Backup-Logik, Datenpfade und Signaturen.
+- [ ] Automatische CI und echter S22-Layout-/Scrolltest mit großer Schrift und Querformat.

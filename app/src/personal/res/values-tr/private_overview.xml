@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_overview_storage_hint">Özel uygulama depolama alanı. Galeride görünmez.</string>
+    <string name="private_overview_close">Özel alanı kapat</string>
+</resources>
