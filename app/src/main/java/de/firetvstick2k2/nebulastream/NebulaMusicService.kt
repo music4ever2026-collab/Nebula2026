@@ -63,11 +63,11 @@ class NebulaMusicService : MediaSessionService() {
         }
 
         override fun onRepeatModeChanged(repeatMode: Int) {
-            player?.let(::persistPlaybackState)
+            playbackPreferences.edit().putInt("repeat_mode", repeatMode).apply()
         }
 
         override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
-            player?.let(::persistPlaybackState)
+            playbackPreferences.edit().putBoolean("shuffle_enabled", shuffleModeEnabled).apply()
         }
 
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
@@ -154,8 +154,10 @@ class NebulaMusicService : MediaSessionService() {
         )
         player = exoPlayer
         NebulaWidgetLog.write(this, "MP3_PLAYER", "NebulaMusicService created; session/player initializing")
-        exoPlayer.addListener(widgetPlayerListener)
+        // Restore first: timeline/metadata callbacks must not overwrite saved state
+        // with initial player defaults while the saved queue is being reconstructed.
         restorePlaybackState(exoPlayer)
+        exoPlayer.addListener(widgetPlayerListener)
         mediaSession = MediaSession.Builder(this, exoPlayer)
             .setId("nebula_music_player_session")
             .build()
@@ -171,6 +173,10 @@ class NebulaMusicService : MediaSessionService() {
      * metadata are retained so the selected playlist does not need to be loaded again.
      */
     private fun restorePlaybackState(activePlayer: ExoPlayer) {
+        // Playback modes are preferences, not properties of an existing queue.
+        activePlayer.repeatMode = playbackPreferences.getInt("repeat_mode", Player.REPEAT_MODE_OFF)
+            .coerceIn(Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ALL)
+        activePlayer.shuffleModeEnabled = playbackPreferences.getBoolean("shuffle_enabled", false)
         val rawQueue = playbackPreferences.getString("queue", null) ?: return
         runCatching {
             val savedQueue = JSONArray(rawQueue)
@@ -194,9 +200,6 @@ class NebulaMusicService : MediaSessionService() {
                     .coerceIn(0, restoredItems.lastIndex)
                 val positionMs = playbackPreferences.getLong("position_ms", 0L).coerceAtLeast(0L)
                 activePlayer.setMediaItems(restoredItems, currentIndex, positionMs)
-                activePlayer.repeatMode = playbackPreferences.getInt("repeat_mode", Player.REPEAT_MODE_OFF)
-                    .coerceIn(Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ALL)
-                activePlayer.shuffleModeEnabled = playbackPreferences.getBoolean("shuffle_enabled", false)
                 activePlayer.prepare()
                 activePlayer.pause()
                 NebulaWidgetLog.write(this, "MP3_PLAYER",
@@ -213,7 +216,11 @@ class NebulaMusicService : MediaSessionService() {
         if (!::playbackPreferences.isInitialized) return
         val count = activePlayer.mediaItemCount
         if (count <= 0) {
-            playbackPreferences.edit().clear().apply()
+            playbackPreferences.edit()
+                .remove("queue")
+                .remove("current_index")
+                .remove("position_ms")
+                .apply()
             return
         }
         runCatching {
@@ -236,8 +243,6 @@ class NebulaMusicService : MediaSessionService() {
                 .putString("queue", queue.toString())
                 .putInt("current_index", activePlayer.currentMediaItemIndex.coerceIn(0, count - 1))
                 .putLong("position_ms", activePlayer.currentPosition.coerceAtLeast(0L))
-                .putInt("repeat_mode", activePlayer.repeatMode)
-                .putBoolean("shuffle_enabled", activePlayer.shuffleModeEnabled)
                 .apply()
         }.onFailure { error ->
             NebulaWidgetLog.write(this, "MP3_PLAYER",
