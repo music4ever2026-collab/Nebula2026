@@ -566,7 +566,7 @@ private enum class RadioCockpitPage(val label: String) {
     NEBULA_VIKING("VIKING"),
     NEBULA_PULSE("ROCKY PULSE"),
     NEBULA_SKULL_BASS("SKULL BASS"),
-    RETRO_LCD("RETRO LCD"),
+    RETRO_LCD("RMC FLOW"),
     ANALOG_RMS("ANALOG RMS"),
     CRT_SCOPE("CRT SCOPE"),
     TIMER("TIMER"),
@@ -619,7 +619,7 @@ private fun NebulaRadioLandscapeCockpit(
         )
     }
     val retroActive = selectedPage in setOf(RadioCockpitPage.RETRO_LCD, RadioCockpitPage.ANALOG_RMS, RadioCockpitPage.CRT_SCOPE)
-    val wantsWave = selectedPage in setOf(RadioCockpitPage.ANALOG_RMS, RadioCockpitPage.CRT_SCOPE)
+    val wantsWave = selectedPage in setOf(RadioCockpitPage.RETRO_LCD, RadioCockpitPage.ANALOG_RMS, RadioCockpitPage.CRT_SCOPE)
     var spectrumAvailable by remember { mutableStateOf(false) }
     val lastRetroFft = remember { java.util.concurrent.atomic.AtomicLong(0) }
     val lastRetroWave = remember { java.util.concurrent.atomic.AtomicLong(0) }

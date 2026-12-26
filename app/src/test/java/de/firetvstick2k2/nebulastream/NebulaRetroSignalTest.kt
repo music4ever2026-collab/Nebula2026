@@ -56,6 +56,29 @@ class NebulaRetroSignalTest {
         assertTrue(bass.indices.maxByOrNull { bass[it] }!! < 8)
     }
 
+    @Test fun flowRetainsLegacyKeyAndUsesOnlyMeasuredFrames() {
+        assertEquals("RETRO_LCD",RetroMode.RETRO_LCD.name)
+        assertEquals("RMC FLOW",RetroMode.RETRO_LCD.label)
+        val bands=FloatArray(24); val wave=FloatArray(128)
+        assertEquals(0.0,RmcFlowGeometry.energy(bands,wave,true),0.0)
+        assertEquals(0.0,RmcFlowGeometry.energy(floatArrayOf(1f),floatArrayOf(1f),false),0.0)
+        assertEquals(0.0,RmcFlowGeometry.energy(floatArrayOf(Float.NaN),floatArrayOf(Float.POSITIVE_INFINITY),true),0.0)
+        bands[3]=.8f; wave[4]=.7f
+        val energy=RmcFlowGeometry.energy(bands,wave,true); val phase=RmcFlowGeometry.phase(bands,wave,energy)
+        assertTrue(energy>0)
+        val points=(0 until RmcFlowGeometry.RIBBONS).flatMap { lane ->
+            (0 until RmcFlowGeometry.POINTS).map { point -> RmcFlowGeometry.position(bands,wave,lane,point,phase,energy) }
+        }
+        assertEquals(388,points.size)
+        assertTrue(points.all { it.x in 0.0..1.0 && it.y in 0.0..1.0 } && points.distinct().size>300)
+        assertEquals(points[104],RmcFlowGeometry.position(bands,wave,1,7,RmcFlowGeometry.phase(bands,wave,energy),energy))
+        val coordinates=DoubleArray(2)
+        RmcFlowGeometry.writePosition(bands,wave,1,7,phase,energy,coordinates)
+        assertEquals(points[104].x,coordinates[0],0.0); assertEquals(points[104].y,coordinates[1],0.0)
+        bands[3]=0f; bands[19]=.8f
+        assertTrue(abs(phase-RmcFlowGeometry.phase(bands,wave,energy))>.000001)
+    }
+
     @Test fun staleOwnerCannotPublishIntoNewSelection() {
         val old = MusicRetroCapture.start()
         val newer = MusicRetroCapture.start()

@@ -41,7 +41,7 @@ enum class RadioVisualizerSkin(val label: String) {
     NEBULA_VIKING("VIKING"),
     NEBULA_PULSE("ROCKY PULSE"),
     SKULL_BASS("SKULL BASS"),
-    RETRO_LCD("RETRO LCD"),
+    RETRO_LCD("RMC FLOW"),
     ANALOG_RMS("ANALOG RMS"),
     CRT_SCOPE("CRT SCOPE")
 }

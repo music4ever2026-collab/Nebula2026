@@ -13,7 +13,6 @@ import android.content.ContextWrapper
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -52,20 +51,23 @@ internal fun rememberRetroForeground(): Boolean {
 @Composable
 fun NebulaRetroVisualizer(mode: RetroMode, frame: RetroFrame?, modifier: Modifier = Modifier) {
     val background = when(mode) {
-        RetroMode.RETRO_LCD -> Color(0xFF161D09)
+        RetroMode.RETRO_LCD -> Color(0xFF020510)
         RetroMode.ANALOG_RMS -> Color(0xFF251A10)
         RetroMode.CRT_SCOPE -> Color(0xFF03150E)
     }
     val foreground = when(mode) {
-        RetroMode.RETRO_LCD -> Color(0xFFE2F59A)
+        RetroMode.RETRO_LCD -> Color(0xFF69C9FF)
         RetroMode.ANALOG_RMS -> Color(0xFFFFE6B8)
         RetroMode.CRT_SCOPE -> Color(0xFF80F3A1)
     }
     val actual = when(mode) {
-        RetroMode.RETRO_LCD -> frame?.hasSpectrum == true
+        RetroMode.RETRO_LCD -> frame?.hasSpectrum == true || (frame?.waveform?.isNotEmpty() == true)
         RetroMode.ANALOG_RMS -> (frame?.channels ?: 0) > 0
         RetroMode.CRT_SCOPE -> (frame?.waveform?.size ?: 0) > 0
     }
+    val flowPaths = remember(mode) { if(mode == RetroMode.RETRO_LCD) Array(RmcFlowGeometry.RIBBONS) { Path() } else emptyArray() }
+    val flowPoint = remember { DoubleArray(2) }
+    val flowColors = remember { listOf(Color(0xFF00A8FF),Color(0xFFED54FF),Color(0xFF45FFC6),Color(0xFFA78BFF)) }
     Column(modifier.background(background).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(mode.label, color = foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Canvas(Modifier.weight(1f).fillMaxWidth()) {
@@ -74,19 +76,19 @@ fun NebulaRetroVisualizer(mode: RetroMode, frame: RetroFrame?, modifier: Modifie
             if (w <= 2 || h <= 2) return@Canvas
             when(mode) {
                 RetroMode.RETRO_LCD -> {
-                    val margin = w*.04f
-                    val gap = (w/150f).coerceIn(1f, 6f)
-                    val barWidth = ((w-margin*2-gap*23)/24).coerceAtLeast(0f)
-                    val bottom = h*.92f
-                    val usable = h*.84f
-                    val segment = usable/14
-                    for(i in 0 until 24) {
-                        val value = if(actual) frame?.bands?.getOrNull(i)?.takeIf { it.isFinite() }?.coerceIn(0f,1f) ?: 0f else 0f
-                        for(level in 0 until 14) {
-                            val fill = if(value >= (level+1)/14f) Color(0xFFA8CE36) else Color(0xFF34401A)
-                            drawRect(fill, topLeft = Offset(margin+i*(barWidth+gap), bottom-(level+1)*segment),
-                                size = Size(barWidth,(segment-2f).coerceAtLeast(0f)))
+                    val measured=frame ?: return@Canvas
+                    val energy=RmcFlowGeometry.energy(measured.bands,measured.waveform,actual)
+                    if(energy<=0) return@Canvas
+                    val phase=RmcFlowGeometry.phase(measured.bands,measured.waveform,energy)
+                    val thickness=(minOf(w,h)/180f).coerceIn(1.5f,4f)*(1+energy.toFloat()*.55f)
+                    for(lane in 0 until RmcFlowGeometry.RIBBONS) {
+                        val path=flowPaths[lane]; path.reset()
+                        for(point in 0 until RmcFlowGeometry.POINTS) {
+                            RmcFlowGeometry.writePosition(measured.bands,measured.waveform,lane,point,phase,energy,flowPoint)
+                            val x=(w*flowPoint[0]).toFloat(); val y=(h*flowPoint[1]).toFloat()
+                            if(point==0) path.moveTo(x,y) else path.lineTo(x,y)
                         }
+                        drawPath(path,flowColors[lane],alpha=(.45+.50*energy).toFloat(),style=Stroke(width=thickness))
                     }
                 }
                 RetroMode.ANALOG_RMS -> {

@@ -43,7 +43,7 @@ private val PlayerMuted = Color(0xFF929EAF)
 private val PlayerPanel = Color(0xFF0A1428)
 private enum class MusicArtworkMode(val label: String, val retro: RetroMode? = null) {
     COVER("COVER"), SKULL("SKULL BASS"),
-    RETRO_LCD("RETRO LCD", RetroMode.RETRO_LCD), ANALOG_RMS("ANALOG RMS", RetroMode.ANALOG_RMS), CRT_SCOPE("CRT SCOPE", RetroMode.CRT_SCOPE)
+    RETRO_LCD("RMC FLOW", RetroMode.RETRO_LCD), ANALOG_RMS("ANALOG RMS", RetroMode.ANALOG_RMS), CRT_SCOPE("CRT SCOPE", RetroMode.CRT_SCOPE)
 }
 private data class PlayerPlaylistEntry(val name: String, val ids: List<Long>)
 
