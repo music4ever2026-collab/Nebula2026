@@ -722,4 +722,8 @@
     <string name="browser_source_copy_page">کپی بخش</string>
     <string name="retro_no_pcm">سیگنال PCM در دسترس نیست</string>
     <string name="retro_cover">جلد</string>
+    <string name="menu_export_playlist">صدور</string>
+    <string name="playlist_export_hint">فایل M3U شامل نشانی‌های ذخیره‌شده پخش و احتمالاً اطلاعات ورود است. فایل را خصوصی نگه دارید.</string>
+    <string name="playlist_export_saved">M3U ذخیره شد.</string>
+    <string name="playlist_export_error">ذخیره M3U ممکن نبود.</string>
 </resources>

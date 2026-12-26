@@ -698,4 +698,8 @@
     <string name="browser_source_copy_page">Копировать раздел</string>
     <string name="retro_no_pcm">Нет сигнала PCM</string>
     <string name="retro_cover">Обложка</string>
+    <string name="menu_export_playlist">Экспорт</string>
+    <string name="playlist_export_hint">M3U содержит сохранённые адреса потоков и, возможно, данные доступа. Храните файл втайне.</string>
+    <string name="playlist_export_saved">M3U сохранён.</string>
+    <string name="playlist_export_error">Не удалось сохранить M3U.</string>
 </resources>

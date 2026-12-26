@@ -712,4 +712,8 @@
     <string name="browser_source_copy_page">Bölümü kopyala</string>
     <string name="retro_no_pcm">PCM sinyali yok</string>
     <string name="retro_cover">Kapak</string>
+    <string name="menu_export_playlist">Dışa aktar</string>
+    <string name="playlist_export_hint">M3U kayıtlı yayın adreslerini ve olası erişim bilgilerini içerir. Dosyayı gizli tutun.</string>
+    <string name="playlist_export_saved">M3U kaydedildi.</string>
+    <string name="playlist_export_error">M3U kaydedilemedi.</string>
 </resources>

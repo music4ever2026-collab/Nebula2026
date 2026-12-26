@@ -722,4 +722,8 @@
     <string name="browser_source_copy_page">Kopēt sadaļu</string>
     <string name="retro_no_pcm">PCM signāls nav pieejams</string>
     <string name="retro_cover">Vāks</string>
+    <string name="menu_export_playlist">Eksportēt</string>
+    <string name="playlist_export_hint">M3U satur saglabātās straumju adreses un, iespējams, piekļuves datus. Glabājiet failu privāti.</string>
+    <string name="playlist_export_saved">M3U saglabāts.</string>
+    <string name="playlist_export_error">Neizdevās saglabāt M3U.</string>
 </resources>

@@ -714,4 +714,8 @@
     <string name="browser_source_copy_page">Copy section</string>
     <string name="retro_no_pcm">No PCM signal available</string>
     <string name="retro_cover">Cover</string>
+    <string name="menu_export_playlist">Export</string>
+    <string name="playlist_export_hint">The M3U contains saved stream addresses, possibly including credentials. Keep the file private.</string>
+    <string name="playlist_export_saved">M3U saved.</string>
+    <string name="playlist_export_error">Could not save M3U.</string>
 </resources>

@@ -54,6 +54,7 @@ fun NebulaMenuDialog(
     onOpenPlayer: () -> Unit,
     onDeletePlaylist: (TvPlaylist) -> Unit,
     onRenamePlaylist: (TvPlaylist) -> Unit,
+    onExportPlaylist: (TvPlaylist) -> Unit,
     onImportEbooks: () -> Unit
 ) {
     var page by remember { mutableStateOf("home") }
@@ -136,6 +137,10 @@ fun NebulaMenuDialog(
                                         Text(stringResource(R.string.menu_playlist_channel_count, playlist.channels.size) +
                                             if (activePlaylistId == playlist.id) " · " + stringResource(R.string.menu_playlist_active) else "",
                                             color = MenuMuted, style = MaterialTheme.typography.labelSmall)
+                                    }
+                                    TextButton(onClick = { onExportPlaylist(playlist) }, modifier = Modifier.fillMaxWidth(),
+                                        enabled = playlist.channels.isNotEmpty()) {
+                                        Text(stringResource(R.string.menu_export_playlist), color = MenuBlue)
                                     }
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                                         TextButton(onClick = { onRenamePlaylist(playlist) }, modifier = Modifier.weight(1f)) {

@@ -636,7 +636,7 @@ internal fun parseM3u(content: String): List<TvChannel> {
     for (line in lines) {
         when {
             line.startsWith("#EXTINF", ignoreCase = true) -> {
-                val comma = line.indexOf(',')
+                val comma = m3uMetadataComma(line)
                 val attributes = if (comma >= 0) line.substring(0, comma) else line
                 pendingName = if (comma >= 0) line.substring(comma + 1).trim()
                     .ifBlank { "Unbekannter Sender" } else "Unbekannter Sender"
@@ -773,6 +773,54 @@ private fun NebulaHome(
     var pendingChannels by remember { mutableStateOf<List<TvChannel>?>(null) }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
+    var exportId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmExport by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var exportBusy by remember { mutableStateOf(false) }
+    val exportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("audio/x-mpegurl")) { uri ->
+        val snapshot = playlists.firstOrNull { it.id == exportId }
+        exportId = null
+        if (uri != null && snapshot != null) {
+            exportBusy = true
+            renameScope.launch {
+                try {
+                    val saved = withContext(Dispatchers.IO) {
+                        runCatching {
+                            val temp = File.createTempFile("m3u_export_", ".tmp", context.cacheDir)
+                            try {
+                                temp.outputStream().buffered().use { writeM3u(snapshot, it) }
+                                val output = context.contentResolver.openOutputStream(uri, "wt")
+                                    ?: error("No output")
+                                output.use { to -> temp.inputStream().use { from -> from.copyTo(to) } }
+                            } finally { temp.delete() }
+                        }.isSuccess
+                    }
+                    val feedback = context.getString(if (saved) R.string.playlist_export_saved else R.string.playlist_export_error)
+                    android.widget.Toast.makeText(context, feedback, android.widget.Toast.LENGTH_LONG).show()
+                } finally { exportBusy = false }
+            }
+        }
+    }
+    if (confirmExport) {
+        AlertDialog(
+            onDismissRequest = { confirmExport = false; exportId = null },
+            title = { Text(stringResource(R.string.menu_export_playlist)) },
+            text = { Text(stringResource(R.string.playlist_export_hint)) },
+            confirmButton = { TextButton(onClick = {
+                confirmExport = false
+                val selected = playlists.firstOrNull { it.id == exportId }
+                if (selected != null) {
+                    try { exportPicker.launch(m3uExportFileName(selected.name)) }
+                    catch (_: Exception) {
+                        exportId = null
+                        android.widget.Toast.makeText(context, R.string.playlist_export_error, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                } else exportId = null
+            }) { Text(stringResource(R.string.menu_export_playlist)) } },
+            dismissButton = { TextButton(onClick = { confirmExport = false; exportId = null }) {
+                Text(stringResource(R.string.playlist_cancel))
+            } }
+        )
+    }
     var ebookLibrary by remember {
         mutableStateOf(runCatching {
             val saved = context.getSharedPreferences("nebula_ebook_library", Context.MODE_PRIVATE).getString("books", "[]") ?: "[]"
@@ -1402,6 +1450,11 @@ private fun NebulaHome(
                     if (!loading && !renameBusy) {
                         renamePlaylistId = playlist.id; renameValue = playlist.name
                         renameError = false; showRenameDialog = true
+                    }
+                },
+                onExportPlaylist = { playlist ->
+                    if (!exportBusy && exportId == null) {
+                        showMainMenu = false; exportId = playlist.id; confirmExport = true
                     }
                 },
                 onImportEbooks = { showMainMenu = false; ebookPicker.launch(arrayOf("application/epub+zip", "application/pdf", "text/plain")) }

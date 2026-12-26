@@ -698,4 +698,8 @@
     <string name="browser_source_copy_page">Дакъа копи ян</string>
     <string name="retro_no_pcm">PCM сигнал дац</string>
     <string name="retro_cover">Мукъаяздар</string>
+    <string name="menu_export_playlist">Экспорт</string>
+    <string name="playlist_export_hint">M3U чохь лардина трансляцин адресаш, цхьацца ханна чохь вала хаамаш а долуш ду. Файл къайладаккха.</string>
+    <string name="playlist_export_saved">M3U Ӏалашйина.</string>
+    <string name="playlist_export_error">M3U Ӏалашйина йиш яц.</string>
 </resources>

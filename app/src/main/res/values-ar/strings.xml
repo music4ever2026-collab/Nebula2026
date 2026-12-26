@@ -712,4 +712,8 @@
     <string name="browser_source_copy_page">نسخ القسم</string>
     <string name="retro_no_pcm">إشارة PCM غير متاحة</string>
     <string name="retro_cover">الغلاف</string>
+    <string name="menu_export_playlist">تصدير</string>
+    <string name="playlist_export_hint">يحتوي ملف M3U على عناوين البث المحفوظة وقد يتضمن بيانات الدخول. احتفظ بالملف بشكل خاص.</string>
+    <string name="playlist_export_saved">تم حفظ M3U.</string>
+    <string name="playlist_export_error">تعذر حفظ M3U.</string>
 </resources>

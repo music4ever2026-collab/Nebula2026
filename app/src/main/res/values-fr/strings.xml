@@ -712,4 +712,8 @@
     <string name="browser_source_copy_page">Copier la section</string>
     <string name="retro_no_pcm">Signal PCM indisponible</string>
     <string name="retro_cover">Pochette</string>
+    <string name="menu_export_playlist">Exporter</string>
+    <string name="playlist_export_hint">Le fichier M3U contient les adresses de flux enregistrées, éventuellement des identifiants. Gardez-le privé.</string>
+    <string name="playlist_export_saved">M3U enregistré.</string>
+    <string name="playlist_export_error">Impossible d’enregistrer le M3U.</string>
 </resources>

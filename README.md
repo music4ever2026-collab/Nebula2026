@@ -37,3 +37,10 @@ Originale Grafiken, Videos und App-Symbol bleiben erhalten. Historische technisc
 Die ursprüngliche Referenz `firetvstick2k2-afk/NEBULA` und der bestehende Repositoryname bleiben unangetastet. Historische Dokumentation darf weiterhin den damaligen Namen enthalten.
 
 Entwickelt gemeinsam von Andre Schlüter und Robo-Rocky. 🤝
+
+
+### M3U-Export (26.12.2026)
+- [x] Gespeicherte TV-/Radio-M3U-Playlisten als portable UTF-8-M3U-Datei direkt aus der lokalen Bibliothek exportieren, auch ohne ursprüngliche Import-URL. Die Liste bleibt unverändert; mehrere gespeicherte Quellen werden als einzelne Einträge ausgegeben; Namen, Gruppen, Logo, TVG-ID/-Typ und Stream-Adressen werden übernommen (Steuerzeichen und Anführungszeichen in Metadaten normalisiert).
+- [x] Ziel durch System-Dateidialog wählen; Hinweis auf möglicherweise enthaltene Zugangsdaten. Kein erneuter Netzwerkabruf; kein automatischer Upload; private Playlist-Verwaltung bleibt getrennt.
+- [x] Begrenzte, dateibasierte Ausgabe und synthetische Export-/Import-Tests ergänzt.
+- [ ] Automatische CI und echter Export-/Reimport-Test am Gerät prüfen. Es können nur bereits gespeicherte Stream-Adressen exportiert werden, nicht verloren gegangene ursprüngliche Listen-URLs oder nicht gespeicherte Zusatzheader. Abgelaufene Links werden durch Export nicht erneuert.

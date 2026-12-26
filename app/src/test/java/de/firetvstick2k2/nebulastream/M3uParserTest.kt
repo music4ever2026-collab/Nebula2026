@@ -6,6 +6,26 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 class M3uParserTest {
+    @Test
+    fun portableExportKeepsStoredUrlsAndMetadata() {
+        val original = TvChannel("ÄÖ, HD", "https://example.org/live?token=abc&x=1", "News, local",
+            "https://example.org/logo.png", "station.de", listOf(TvStreamSource("rtsp://example.org/alt", "test")), "tv")
+        val bytes = java.io.ByteArrayOutputStream()
+        writeM3u(TvPlaylist("id", "Online", listOf(original)), bytes)
+        val restored = parseM3u(bytes.toString("UTF-8"))
+        assertEquals(2, restored.size)
+        assertEquals(original.copy(sources = emptyList()), restored.first())
+        assertEquals("rtsp://example.org/alt", restored.last().streamUrl)
+    }
+
+    @Test
+    fun exportRejectsLineInjection() {
+        try {
+            writeM3u(TvPlaylist("id", "Test", listOf(TvChannel("Test", "https://example.org/a\nhttps://example.org/b"))), java.io.ByteArrayOutputStream())
+            fail("Invalid stream URL accepted")
+        } catch (_: IllegalArgumentException) { }
+    }
+
 
     @Test
     fun parsesChannelMetadataAndHlsUrls() {

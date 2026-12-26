@@ -698,4 +698,8 @@
     <string name="browser_source_copy_page">ክፍል ቅዳ</string>
     <string name="retro_no_pcm">የPCM ምልክት አይገኝም</string>
     <string name="retro_cover">ሽፋን</string>
+    <string name="menu_export_playlist">ወደ ውጭ ላክ</string>
+    <string name="playlist_export_hint">M3U የተቀመጡ የዥረት አድራሻዎችን እና ምናልባት የመግቢያ መረጃን ይይዛል። ፋይሉን በግል ያስቀምጡ።</string>
+    <string name="playlist_export_saved">M3U ተቀምጧል።</string>
+    <string name="playlist_export_error">M3U ማስቀመጥ አልተቻለም።</string>
 </resources>
