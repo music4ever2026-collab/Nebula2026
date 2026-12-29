@@ -56,9 +56,12 @@ private const val MAX_BROWSER_FAVORITES = 10
 @Composable
 fun NebulaBrowserScreen(onClose: () -> Unit) {
     val context = LocalContext.current
-    var address by remember { mutableStateOf("") }
+    val browserPrefs = remember { context.getSharedPreferences("nebula_browser_settings", android.content.Context.MODE_PRIVATE) }
+    val session = remember { NebulaBrowserSession(browserPrefs) }
+    val initialUrl = remember { session.startupUrl(browserPrefs.getBoolean("ignore_ssl_errors", false)) }
+    var address by remember { mutableStateOf(initialUrl) }
     var homeSearch by remember { mutableStateOf("") }
-    var startPage by remember { mutableStateOf(true) }
+    var startPage by remember { mutableStateOf(initialUrl.isBlank()) }
     val favorites = remember { mutableStateListOf<BrowserFavorite>().apply {
         val raw = context.getSharedPreferences("nebula_browser_favorites", android.content.Context.MODE_PRIVATE).getString("items", "[]")
         runCatching { JSONArray(raw).let { array -> for (i in 0 until minOf(array.length(), MAX_BROWSER_FAVORITES)) { val item = array.getJSONObject(i); add(BrowserFavorite(item.optString("title"), item.optString("url"))) } } }
@@ -67,7 +70,11 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     var canGoBack by remember { mutableStateOf(false) }
     var canGoForward by remember { mutableStateOf(false) }
     var webView by remember { mutableStateOf<WebView?>(null) }
-    var browserError by remember { mutableStateOf<String?>(null) }
+    var browserError by remember { mutableStateOf<String?>(
+        if (initialUrl.isBlank() && browserPrefs.getBoolean("ignore_ssl_errors", false) &&
+            (session.homeUrl().isNotBlank() || (session.restoreEnabled() && session.lastUrl().isNotBlank())))
+            "Automatischer Start pausiert: Zertifikatsprüfung ist ausgeschaltet." else null
+    ) }
     var consoleIssue by remember { mutableStateOf<String?>(null) }
     var fullScreen by remember { mutableStateOf(false) }
     var fullScreenView by remember { mutableStateOf<View?>(null) }
@@ -78,9 +85,13 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     var showMediaDialog by remember { mutableStateOf(false) }
     var showClearDataDialog by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
-    val browserPrefs = remember { context.getSharedPreferences("nebula_browser_settings", android.content.Context.MODE_PRIVATE) }
     var ignoreSslErrors by remember { mutableStateOf(browserPrefs.getBoolean("ignore_ssl_errors", false)) }
     var favoritesExpanded by remember { mutableStateOf(false) }
+    var showFavoritesDialog by remember { mutableStateOf(false) }
+    var showHomeSettings by remember { mutableStateOf(false) }
+    var homeUrlInput by remember { mutableStateOf("") }
+    var homeUrlError by remember { mutableStateOf(false) }
+    var rememberLastPage by remember { mutableStateOf(session.restoreEnabled()) }
     var sourceEpoch by remember { mutableLongStateOf(0L) }
     var sourceSnapshot by remember { mutableStateOf<BrowserDomSnapshot?>(null) }
     var sourceBusy by remember { mutableStateOf(false) }
@@ -144,6 +155,28 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
         }
     }
 
+    fun showInternalHome() {
+        clearSource()
+        val previous = webView
+        webView = null
+        browserContainer = null
+        startPage = true
+        address = ""
+        progress = 0
+        canGoBack = false
+        canGoForward = false
+        browserError = null
+        consoleIssue = null
+        detectedMedia.clear()
+        previous?.apply {
+            stopLoading()
+            (parent as? ViewGroup)?.removeView(this)
+            webViewClient = WebViewClient()
+            webChromeClient = null
+            destroy()
+        }
+    }
+
     fun clearBrowserData() {
         clearSource()
         webView?.apply {
@@ -154,14 +187,8 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             clearFormData()
             clearSslPreferences()
         }
-        detectedMedia.clear()
-        address = ""
-        startPage = true
-        progress = 0
-        canGoBack = false
-        canGoForward = false
-        browserError = null
-        consoleIssue = null
+        showInternalHome()
+        session.clearLast()
         CookieManager.getInstance().removeAllCookies(null)
         CookieManager.getInstance().flush()
         WebStorage.getInstance().deleteAllData()
@@ -195,10 +222,17 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
         }
         browserError = null
         consoleIssue = null
+        val wasStartPage = startPage
         startPage = false
         detectedMedia.clear()
         address = uri.toString()
-        webView?.loadUrl(address)
+        session.recordLast(address)
+        if (!wasStartPage) webView?.loadUrl(address)
+    }
+
+    fun openConfiguredHome() {
+        val configured = session.homeUrl()
+        if (configured.isBlank()) showInternalHome() else navigate(configured)
     }
 
     fun exitFullScreen() {
@@ -222,7 +256,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             showMediaDialog -> showMediaDialog = false
             fullScreen -> exitFullScreen()
             webView?.canGoBack() == true -> { clearSource(); webView?.goBack() }
-            !startPage -> { clearSource(); startPage = true; address = ""; detectedMedia.clear(); webView?.loadUrl("about:blank") }
+            !startPage -> showInternalHome()
             else -> onClose()
         }
     }
@@ -268,7 +302,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
         AlertDialog(
             onDismissRequest = { showClearDataDialog = false },
             title = { Text("Browserdaten löschen?") },
-            text = { Text("Cookies, Cache, WebStorage, Formular- und Verlaufsdaten werden entfernt. Deine gespeicherten Favoriten bleiben erhalten.") },
+            text = { Text("Cookies, Cache, WebStorage, Formular- und Verlaufsdaten sowie die gespeicherte letzte Seite werden entfernt. Deine Favoriten und die festgelegte Startseite bleiben erhalten.") },
             confirmButton = {
                 TextButton(onClick = {
                     clearBrowserData()
@@ -279,6 +313,66 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
             dismissButton = {
                 TextButton(onClick = { showClearDataDialog = false }) { Text(stringResource(R.string.action_cancel)) }
             }
+        )
+    }
+
+    if (showHomeSettings) {
+        AlertDialog(
+            onDismissRequest = { showHomeSettings = false },
+            title = { Text("Startseite festlegen") },
+            text = {
+                Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = homeUrlInput,
+                        onValueChange = { if (it.length <= 8192) { homeUrlInput = it; homeUrlError = false } },
+                        singleLine = true,
+                        label = { Text("HTTP(S)-Adresse") },
+                        isError = homeUrlError,
+                        placeholder = { Text("https://example.org") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (homeUrlError) Text("Bitte eine gültige HTTP(S)-Adresse eingeben.", color = MaterialTheme.colorScheme.error)
+                    TextButton(
+                        enabled = NebulaBrowserSession.validUrl(webView?.url).isNotBlank(),
+                        onClick = { homeUrlInput = NebulaBrowserSession.validUrl(webView?.url); homeUrlError = false }
+                    ) { Text("Aktuelle Webseite übernehmen") }
+                    TextButton(onClick = { homeUrlInput = ""; homeUrlError = false }) { Text("Rocky-Startseite (Standard)") }
+                    Text("Eine leere Adresse verwendet die interne Startseite.", color = BrowserMuted)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val fixed = NebulaBrowserSession.homeInput(homeUrlInput)
+                    if (homeUrlInput.isNotBlank() && fixed.isBlank()) homeUrlError = true
+                    else { session.setHomeUrl(fixed); showHomeSettings = false }
+                }) { Text("Speichern") }
+            },
+            dismissButton = { TextButton(onClick = { showHomeSettings = false }) { Text(stringResource(R.string.action_cancel)) } }
+        )
+    }
+
+    if (showFavoritesDialog) {
+        AlertDialog(
+            onDismissRequest = { showFavoritesDialog = false },
+            title = { Text(stringResource(R.string.browser_favorites)) },
+            text = {
+                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (favorites.isEmpty()) Text(stringResource(R.string.browser_favorites_empty), color = BrowserMuted)
+                    favorites.forEach { favorite ->
+                        TextButton(onClick = {
+                            showFavoritesDialog = false
+                            navigate(favorite.url)
+                        }, modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.fillMaxWidth()) {
+                                Text(favorite.title, color = BrowserBlue, maxLines = 2)
+                                Text(favorite.url, color = BrowserMuted, style = MaterialTheme.typography.labelSmall, maxLines = 2)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showFavoritesDialog = false }) { Text(stringResource(R.string.action_close)) } }
         )
     }
 
@@ -332,7 +426,17 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                         DropdownMenuItem(text = { Text("Zurück") }, enabled = canGoBack, onClick = { menuExpanded = false; clearSource(); webView?.goBack() })
                         DropdownMenuItem(text = { Text("Vorwärts") }, enabled = canGoForward, onClick = { menuExpanded = false; clearSource(); webView?.goForward() })
                         DropdownMenuItem(text = { Text("Neu laden") }, enabled = webView != null, onClick = { menuExpanded = false; clearSource(); browserError = null; webView?.reload() })
-                        DropdownMenuItem(text = { Text("Startseite") }, onClick = { menuExpanded = false; clearSource(); address = ""; startPage = true; browserError = null; detectedMedia.clear(); webView?.loadUrl("about:blank") })
+                        DropdownMenuItem(text = { Text("Startseite") }, onClick = { menuExpanded = false; openConfiguredHome() })
+                        DropdownMenuItem(text = { Text("Startseite festlegen") }, onClick = {
+                            menuExpanded = false; homeUrlInput = session.homeUrl(); homeUrlError = false; showHomeSettings = true
+                        })
+                        DropdownMenuItem(text = { Text("Letzte Seite merken: ${if (rememberLastPage) "EIN" else "AUS"}") }, onClick = {
+                            menuExpanded = false
+                            rememberLastPage = !rememberLastPage
+                            session.setRestoreEnabled(rememberLastPage)
+                            if (rememberLastPage) session.recordLast(webView?.url)
+                        })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.browser_favorites)) }, onClick = { menuExpanded = false; showFavoritesDialog = true })
                         DropdownMenuItem(text = { Text(if (favorites.any { it.url == webView?.url }) "Favorit gespeichert" else "Zu Favoriten hinzufügen") }, enabled = !webView?.url.isNullOrBlank() && webView?.url != "about:blank", onClick = {
                             menuExpanded = false
                             val current = webView?.url
@@ -384,7 +488,7 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
         }
         if (startPage && !fullScreen) {
             Column(
-                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -432,7 +536,6 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                         if (askDelete) AlertDialog(onDismissRequest = { askDelete = false }, title = { Text(stringResource(R.string.browser_delete_favorite)) }, text = { Text(favorite.title) }, confirmButton = { TextButton(onClick = { favorites.remove(favorite); saveFavorites(); askDelete = false }) { Text(stringResource(R.string.menu_delete)) } }, dismissButton = { TextButton(onClick = { askDelete = false }) { Text(stringResource(R.string.action_cancel)) } })
                     }
                 }
-                Spacer(Modifier.weight(1f))
             }
         } else AndroidView(
             modifier = if (fullScreen) Modifier.fillMaxSize() else Modifier.weight(1f).fillMaxWidth(),
@@ -463,8 +566,9 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                                 return false
                             }
                             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                                if (webView !== view || startPage) return
                                 clearSource()
-                                url?.let { address = it }
+                                url?.let { address = it; session.recordLast(it) }
                                 progress = 5
                                 browserError = null
                                 detectedMedia.clear()
@@ -472,18 +576,21 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
                                 canGoForward = view.canGoForward()
                             }
                             override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                                if (webView !== view || startPage) return
                                 // Includes same-document history changes in SPA navigation.
                                 clearSource()
+                                if (url != null && url == view.url && NebulaBrowserSession.validUrl(url).isNotBlank()) { address = url; session.recordLast(url) }
                             }
                             override fun onLoadResource(view: WebView, url: String?) {
-                                url?.let(::recordMedia)
+                                if (webView === view && !startPage) url?.let(::recordMedia)
                             }
                             override fun onPageFinished(view: WebView, url: String?) {
-                                url?.let { address = it; if (it == "about:blank" && address == "about:blank") startPage = true }
+                                if (webView !== view || startPage || (url != null && url != view.url)) return
+                                url?.let { address = it; session.recordLast(it) }
                                 progress = 100
                                 canGoBack = view.canGoBack()
                                 canGoForward = view.canGoForward()
-                                NebulaMediaDetection.scanPage(view) { mediaUrl, info -> detectedMedia[mediaUrl] = info }
+                                NebulaMediaDetection.scanPage(view) { mediaUrl, info -> if (webView === view && !startPage) detectedMedia[mediaUrl] = info }
                                 view.evaluateJavascript(
                                     "(function(){if(window.__nebulaFsOrientation)return;window.__nebulaFsOrientation=true;document.addEventListener('fullscreenchange',function(){if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(function(){});}else if(screen.orientation&&screen.orientation.unlock){screen.orientation.unlock();}});})();",
                                     null

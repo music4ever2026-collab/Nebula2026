@@ -9,6 +9,7 @@ Ehemals **NEBULA Stream**. Eigenständiges Android-Mediacenter mit Kotlin, Jetpa
 - Originale Skins (Viking, Skull u. a.) und drei zusätzliche Retro-Visualisierungen: RETRO LCD, ANALOG RMS und CRT SCOPE.
 - DivX-Videoplayer mit Media3 und LibVLC-Ausweichweg, lokale Videothek mit Filmregalen, manuellen und erkannten Covers, Suche und Weiterschauen ohne Kopie der Filme.
 - E-Book-Regal, Browser mit lokaler DOM-Ansicht und Suche/Kopieren/TXT-Export, Commander-Dateimanager und Archive.
+- Integrierter Browser: frei wählbare Startseite, optionales Merken der letzten Webseite (Standard EIN), direkte Favoritenliste im Browser-Menü. Nur die URL wird wiederhergestellt, keine Cookies oder Formular-/Tab-Sitzung. Automatischer Start bleibt aus, wenn die bisherige Zertifikatsprüfung-Aus-Option aktiv ist.
 - Übersichtlich gruppierte Einstellungen; gespeicherte M3U-Listen umbenennen.
 - Personal enthält zusätzlich den getrennten privaten Bereich, interne Mediavorschauen und eigene M3U-Verwaltung. Share enthält diesen Bereich nicht.
 - Zehn Sprachkataloge: Deutsch, Englisch, Französisch, Arabisch, Türkisch, Amharisch, Russisch, Tschetschenisch, Persisch und Lettisch.
