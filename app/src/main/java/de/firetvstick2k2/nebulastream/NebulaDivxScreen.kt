@@ -13,6 +13,7 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.os.Build
 import android.view.View
+import android.view.WindowManager
 import android.provider.MediaStore
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -498,6 +499,31 @@ private fun DivxFullscreenPlayer(
     var vlcPositionMs by remember(video.uri) { mutableLongStateOf(0L) }
     var vlcDurationMs by remember(video.uri) { mutableLongStateOf(0L) }
     var vlcIsPlaying by remember(video.uri) { mutableStateOf(false) }
+    fun media3ScreenState(): Boolean = VideoScreenWakePolicy.playback(
+        isPlaying = player.isPlaying,
+        playWhenReady = player.playWhenReady,
+        buffering = player.playbackState == androidx.media3.common.Player.STATE_BUFFERING,
+        failed = player.playerError != null,
+        suppressed = player.playbackSuppressionReason != androidx.media3.common.Player.PLAYBACK_SUPPRESSION_REASON_NONE
+    )
+    var media3KeepsScreen by remember(video.uri) { mutableStateOf(media3ScreenState()) }
+    DisposableEffect(player) {
+        val listener = object : androidx.media3.common.Player.Listener {
+            override fun onEvents(player: androidx.media3.common.Player, events: androidx.media3.common.Player.Events) {
+                media3KeepsScreen = media3ScreenState()
+            }
+        }
+        player.addListener(listener)
+        media3KeepsScreen = media3ScreenState()
+        onDispose { runCatching { player.removeListener(listener) } }
+    }
+    val keepDivxScreenOn = if (playbackEngine == "LibVLC") vlcIsPlaying && vlcErrorMessage == null else media3KeepsScreen
+    DisposableEffect(playerWindow, keepDivxScreenOn) {
+        val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        val ownsFlag = playerWindow != null && keepDivxScreenOn && (playerWindow.attributes.flags and flag) == 0
+        if (ownsFlag) playerWindow?.addFlags(flag)
+        onDispose { if (ownsFlag) playerWindow?.clearFlags(flag) }
+    }
     val latestVlcSession by rememberUpdatedState(vlcSession)
     val latestEngine by rememberUpdatedState(playbackEngine)
     val latestVlcPosition by rememberUpdatedState(vlcPositionMs)

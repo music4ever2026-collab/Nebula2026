@@ -26,6 +26,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -99,6 +103,45 @@ fun NebulaBrowserScreen(onClose: () -> Unit) {
     var sourceMessage by remember { mutableStateOf<String?>(null) }
     var pendingSourceExport by remember { mutableStateOf<BrowserDomSnapshot?>(null) }
     val sourceScope = rememberCoroutineScope()
+    var videoStatus by remember { mutableIntStateOf(VideoScreenWakePolicy.BROWSER_UNKNOWN) }
+    var mediaWindowFocused by remember { mutableStateOf(false) }
+    // Local DOM state only: no media URL, cookie, storage, text or content is read or transferred.
+    LaunchedEffect(webView, browserContainer, fullScreenView, startPage, fullScreen, browserError, progress == 100, sourceEpoch) {
+        videoStatus = VideoScreenWakePolicy.BROWSER_UNKNOWN
+        mediaWindowFocused = false
+        val view = webView ?: return@LaunchedEffect
+        if (startPage || browserError != null) return@LaunchedEffect
+        while (true) {
+            val visibleView = fullScreenView ?: browserContainer ?: view
+            mediaWindowFocused = visibleView.isShown && visibleView.rootView.hasWindowFocus()
+            val status = if (mediaWindowFocused && (progress == 100 || fullScreen)) {
+                withTimeoutOrNull(1_200L) {
+                    suspendCancellableCoroutine<Int> { continuation ->
+                        try {
+                            view.evaluateJavascript(VideoScreenWakePolicy.browserVideoStateScript) { raw ->
+                                if (continuation.isActive) continuation.resume(raw?.toIntOrNull() ?: VideoScreenWakePolicy.BROWSER_UNKNOWN)
+                            }
+                        } catch (_: RuntimeException) {
+                            if (continuation.isActive) continuation.resume(VideoScreenWakePolicy.BROWSER_UNKNOWN)
+                        }
+                    }
+                } ?: VideoScreenWakePolicy.BROWSER_UNKNOWN
+            } else VideoScreenWakePolicy.BROWSER_UNKNOWN
+            videoStatus = status
+            delay(2_500L)
+        }
+    }
+    val wakeVideoView = fullScreenView ?: browserContainer
+    val keepBrowserScreenOn = VideoScreenWakePolicy.browser(
+        status = videoStatus, nativeFullscreen = fullScreen && fullScreenView != null,
+        visible = mediaWindowFocused && !startPage && browserError == null
+    )
+    DisposableEffect(wakeVideoView, keepBrowserScreenOn) {
+        // This is the visible dialog's view, not the activity window behind it.
+        val ownsFlag = wakeVideoView != null && keepBrowserScreenOn && !wakeVideoView.keepScreenOn
+        if (ownsFlag) wakeVideoView?.keepScreenOn = true
+        onDispose { if (ownsFlag) wakeVideoView?.keepScreenOn = false }
+    }
 
     fun clearSource() {
         sourceEpoch++

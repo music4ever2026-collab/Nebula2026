@@ -3,9 +3,11 @@ package de.firetvstick2k2.nebulastream.vault
 import android.net.Uri
 import androidx.compose.ui.res.stringResource
 import de.firetvstick2k2.nebulastream.R
+import de.firetvstick2k2.nebulastream.VideoScreenWakePolicy
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
+import android.view.WindowManager
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.media.AudioManager
@@ -92,6 +94,8 @@ class VaultAccessActivity : FragmentActivity() {
     private var requestedVolume by mutableFloatStateOf(1f)
     private var videoVolume by mutableFloatStateOf(0f)
     private var videoPlaying by mutableStateOf(false)
+    private var privateVideoKeepsScreen by mutableStateOf(false)
+    private var privateActivityVisible by mutableStateOf(false)
     private var videoToolsVisible by mutableStateOf(true)
     private var videoControllerVisible by mutableStateOf(true)
     private var videoFullscreen by mutableStateOf(false)
@@ -170,6 +174,7 @@ class VaultAccessActivity : FragmentActivity() {
         restoreSystemMusicVolume()
         videoVolume = 0f
         videoPlaying = false
+        privateVideoKeepsScreen = false
         videoFullscreen = false
         imageFullscreen = false
         videoToolsVisible = true
@@ -178,13 +183,21 @@ class VaultAccessActivity : FragmentActivity() {
         requestedVolume = 1f
     }
 
+    override fun onStart() {
+        super.onStart()
+        privateActivityVisible = true
+    }
+
     override fun onStop() {
+        privateActivityVisible = false
         // Private streams do not keep playing when the private activity is hidden.
         if (previewStream != null) closePrivateMedia()
         super.onStop()
     }
 
     override fun onDestroy() {
+        privateActivityVisible = false
+        privateVideoKeepsScreen = false
         pendingBackupPassword?.fill(0.toChar())
         pendingBackupPassword = null
         restoreSystemMusicVolume()
@@ -497,6 +510,15 @@ class VaultAccessActivity : FragmentActivity() {
                 properties = DialogProperties(usePlatformDefaultWidth = !isMediaFullscreen)
             ) {
                 val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+                val keepVideoScreenOn = VideoScreenWakePolicy.visibleVideo(isVideoPreview, privateActivityVisible, privateVideoKeepsScreen)
+                DisposableEffect(dialogWindow, keepVideoScreenOn) {
+                    val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                    // The video lives in a Dialog window, not in the activity's main window.
+                    val ownsFlag = dialogWindow != null && keepVideoScreenOn &&
+                        (dialogWindow.attributes.flags and flag) == 0
+                    if (ownsFlag) dialogWindow?.addFlags(flag)
+                    onDispose { if (ownsFlag) dialogWindow?.clearFlags(flag) }
+                }
                 DisposableEffect(dialogWindow, isMediaFullscreen) {
                     if (dialogWindow != null) {
                         val insetsController = WindowInsetsControllerCompat(dialogWindow, dialogWindow.decorView)
@@ -662,9 +684,22 @@ class VaultAccessActivity : FragmentActivity() {
                                             val item = if (stream != null) MediaItem.Builder().setUri(stream.url).apply {
                                                 if (stream.hls) setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
                                             }.build() else MediaItem.fromUri(file!!.toUri())
-                                            if (stream != null) created.addListener(object : androidx.media3.common.Player.Listener {
+                                            created.addListener(object : androidx.media3.common.Player.Listener {
+                                                override fun onEvents(player: androidx.media3.common.Player, events: androidx.media3.common.Player.Events) {
+                                                    if (videoPlayer !== created) return
+                                                    privateVideoKeepsScreen = VideoScreenWakePolicy.playback(
+                                                        isPlaying = player.isPlaying,
+                                                        playWhenReady = player.playWhenReady,
+                                                        buffering = player.playbackState == androidx.media3.common.Player.STATE_BUFFERING,
+                                                        failed = player.playerError != null,
+                                                        suppressed = player.playbackSuppressionReason != androidx.media3.common.Player.PLAYBACK_SUPPRESSION_REASON_NONE
+                                                    )
+                                                }
                                                 override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-                                                    if (videoPlayer === created) { privateStreamFailed = true; videoPlaying = false }
+                                                    if (videoPlayer === created) {
+                                                        privateVideoKeepsScreen = false
+                                                        if (stream != null) { privateStreamFailed = true; videoPlaying = false }
+                                                    }
                                                 }
                                             })
                                             created.setMediaItem(item)
@@ -676,6 +711,7 @@ class VaultAccessActivity : FragmentActivity() {
                                     }
                                 },
                                 update = {
+                                    it.keepScreenOn = dialogWindow == null && keepVideoScreenOn
                                     it.player = videoPlayer
                                     it.videoSurfaceView?.apply {
                                         scaleX = videoScale
