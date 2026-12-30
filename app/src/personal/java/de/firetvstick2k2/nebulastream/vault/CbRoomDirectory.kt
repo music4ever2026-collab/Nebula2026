@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -17,13 +18,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import de.firetvstick2k2.nebulastream.VideoScreenWakePolicy
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -140,7 +146,7 @@ private object CbApi {
 }
 
 @Composable
-internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
+internal fun CbRoomDirectoryDialog(context: Context, activityVisible: Boolean, onDismiss: () -> Unit) {
     var adultConfirmed by remember { mutableStateOf(true) }
     var rooms by remember { mutableStateOf<List<CbRoom>>(emptyList()) }
     var tags by remember { mutableStateOf<List<CbTag>>(emptyList()) }
@@ -227,8 +233,34 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
                 }
         }
     }
+    var activeVideoPlayback by remember(exoPlayer) { mutableStateOf(false) }
     DisposableEffect(exoPlayer) {
-        onDispose { exoPlayer?.release() }
+        val trackedPlayer = exoPlayer
+        fun updateScreenWake(player: Player) {
+            activeVideoPlayback = VideoScreenWakePolicy.playback(
+                isPlaying = player.isPlaying,
+                playWhenReady = player.playWhenReady,
+                buffering = player.playbackState == Player.STATE_BUFFERING,
+                failed = player.playerError != null,
+                suppressed = player.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE
+            )
+        }
+        val listener = object : Player.Listener {
+            override fun onEvents(player: Player, events: Player.Events) {
+                updateScreenWake(player)
+            }
+            override fun onPlayerError(error: PlaybackException) {
+                activeVideoPlayback = false
+            }
+        }
+        if (trackedPlayer != null) {
+            trackedPlayer.addListener(listener)
+            updateScreenWake(trackedPlayer)
+        }
+        onDispose {
+            trackedPlayer?.removeListener(listener)
+            trackedPlayer?.release()
+        }
     }
 
     BackHandler(enabled = streamUrl != null) {
@@ -252,6 +284,20 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         val inPlayer = streamUrl != null && exoPlayer != null
+        // Keep only this visible video dialog awake, never the directory.
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val keepVideoScreenOn = VideoScreenWakePolicy.visibleVideo(
+            isVideo = inPlayer,
+            activityVisible = activityVisible,
+            activePlayback = activeVideoPlayback
+        )
+        DisposableEffect(dialogWindow, keepVideoScreenOn) {
+            val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            val ownsFlag = dialogWindow != null && keepVideoScreenOn &&
+                (dialogWindow.attributes.flags and flag) == 0
+            if (ownsFlag) dialogWindow?.addFlags(flag)
+            onDispose { if (ownsFlag) dialogWindow?.clearFlags(flag) }
+        }
         Surface(
             modifier = if (inPlayer) Modifier.fillMaxSize() else Modifier.fillMaxWidth().fillMaxHeight(0.92f).padding(horizontal = 12.dp),
             color = Color(0xFF05080D),
@@ -273,6 +319,7 @@ internal fun CbRoomDirectoryDialog(context: Context, onDismiss: () -> Unit) {
                         },
                         update = {
                             it.player = exoPlayer
+                            it.keepScreenOn = dialogWindow == null && keepVideoScreenOn
                             it.resizeMode = if (zoomed) AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                                 else AspectRatioFrameLayout.RESIZE_MODE_FIT
                         }

@@ -458,6 +458,7 @@ class VaultAccessActivity : FragmentActivity() {
         if (showCbDirectory) {
             CbRoomDirectoryDialog(
                 context = this@VaultAccessActivity,
+                activityVisible = privateActivityVisible,
                 onDismiss = { showCbDirectory = false }
             )
         }
