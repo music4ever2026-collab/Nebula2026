@@ -471,6 +471,7 @@ class VaultAccessActivity : FragmentActivity() {
 
         if (showVsDirectory) {
             VsVideoSearchDialog(
+                activityVisible = privateActivityVisible,
                 onDismiss = { showVsDirectory = false }
             )
         }

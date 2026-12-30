@@ -1,8 +1,10 @@
 package de.firetvstick2k2.nebulastream.vault
 
 import de.firetvstick2k2.nebulastream.NebulaDiagnosticLogger
+import de.firetvstick2k2.nebulastream.VideoScreenWakePolicy
 
 import android.net.Uri
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,11 +25,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
@@ -509,7 +513,7 @@ private object VsSearchEngine {
 }
 
 @Composable
-internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
+internal fun VsVideoSearchDialog(activityVisible: Boolean, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<VsResult>>(emptyList()) }
@@ -527,12 +531,25 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
     var playerError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     var player by remember { mutableStateOf<ExoPlayer?>(null) }
+    var activeVideoPlayback by remember { mutableStateOf(false) }
     // Results and player are alternative branches. Retain the position for the
     // current search page only; a new search deliberately resets its position.
     var resultListRevision by remember { mutableIntStateOf(0) }
     val resultsListState = remember(resultListRevision) { LazyListState() }
 
+    fun updateScreenWake(source: ExoPlayer, observed: Player) {
+        if (player !== source) return
+        activeVideoPlayback = VideoScreenWakePolicy.playback(
+            isPlaying = observed.isPlaying,
+            playWhenReady = observed.playWhenReady,
+            buffering = observed.playbackState == Player.STATE_BUFFERING,
+            failed = observed.playerError != null,
+            suppressed = observed.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE
+        )
+    }
+
     fun closePlayer() {
+        activeVideoPlayback = false
         player?.release()
         player = null
         selected = null
@@ -587,6 +604,20 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
         // Treat dismissal as a stack pop: player -> results -> close VS.
         if (selected != null) closePlayer() else onDismiss()
     }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        // VS has its own dialog window, separate from the private file preview.
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val keepVideoScreenOn = VideoScreenWakePolicy.visibleVideo(
+            isVideo = selected != null && !resolving && player != null,
+            activityVisible = activityVisible,
+            activePlayback = activeVideoPlayback && playerError == null
+        )
+        DisposableEffect(dialogWindow, keepVideoScreenOn) {
+            val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            val ownsFlag = dialogWindow != null && keepVideoScreenOn &&
+                (dialogWindow.attributes.flags and flag) == 0
+            if (ownsFlag) dialogWindow?.addFlags(flag)
+            onDispose { if (ownsFlag) dialogWindow?.clearFlags(flag) }
+        }
         Surface(Modifier.fillMaxSize(), color = VsBackground) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -649,6 +680,7 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                 modifier = Modifier.fillMaxWidth()
                                     .background(VsPanel, RoundedCornerShape(8.dp))
                                     .clickable {
+                                        activeVideoPlayback = false
                                         selected = result
                                         vsLog(context, "RESULT_TAP source=${result.source} host=${runCatching { URL(result.pageUrl).host }.getOrDefault("unknown")}")
                                         resolving = true
@@ -678,7 +710,11 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                                 } else MediaItem.fromUri(url)
                                                 exo.setMediaItem(mediaItem)
                                                 exo.addListener(object : Player.Listener {
+                                                    override fun onEvents(player: Player, events: Player.Events) {
+                                                        updateScreenWake(exo, player)
+                                                    }
                                                     override fun onPlayerError(error: PlaybackException) {
+                                                        if (player === exo) activeVideoPlayback = false
                                                         playerError = error.message ?: "Stream konnte nicht abgespielt werden."
                                                         vsError(context, "PLAYER_ERROR code=${error.errorCode} name=${error.errorCodeName}", error)
                                                     }
@@ -768,7 +804,10 @@ internal fun VsVideoSearchDialog(onDismiss: () -> Unit) {
                                     de.firetvstick2k2.nebulastream.NebulaPlayerZoom.install(this)
                                 }
                             },
-                            update = { it.player = player },
+                            update = {
+                                it.player = player
+                                it.keepScreenOn = dialogWindow == null && keepVideoScreenOn
+                            },
                             modifier = Modifier.fillMaxWidth().weight(1f)
                         )
                         playerError?.let { Text(it, color = Color(0xFFFF8A80), modifier = Modifier.padding(8.dp)) }

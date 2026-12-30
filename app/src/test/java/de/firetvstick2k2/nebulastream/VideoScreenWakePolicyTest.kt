@@ -23,6 +23,19 @@ class VideoScreenWakePolicyTest {
         assertFalse(VideoScreenWakePolicy.visibleVideo(true, false, true))
         assertFalse(VideoScreenWakePolicy.visibleVideo(true, true, false))
     }
+    @Test fun separateVideoDialogOnlyHoldsDisplayDuringVisiblePlayback() {
+        fun wake(open: Boolean, foreground: Boolean, playing: Boolean, buffering: Boolean = false,
+                 intended: Boolean = playing, failed: Boolean = false, suppressed: Boolean = false): Boolean =
+            VideoScreenWakePolicy.visibleVideo(open, foreground,
+                VideoScreenWakePolicy.playback(playing, intended, buffering, failed, suppressed))
+        assertFalse(wake(false, true, true)) // results/closed player
+        assertTrue(wake(true, true, false, buffering = true, intended = true))
+        assertTrue(wake(true, true, true))
+        assertFalse(wake(true, true, false)) // pause/end
+        assertFalse(wake(true, false, true)) // background
+        assertFalse(wake(true, true, true, failed = true))
+        assertFalse(wake(true, true, true, suppressed = true))
+    }
     @Test fun normalBrowserReadingOrPausedVideoDoesNotHoldDisplay() {
         assertFalse(VideoScreenWakePolicy.browser(VideoScreenWakePolicy.BROWSER_UNKNOWN, false, true))
         assertFalse(VideoScreenWakePolicy.browser(VideoScreenWakePolicy.BROWSER_INACTIVE, false, true))
