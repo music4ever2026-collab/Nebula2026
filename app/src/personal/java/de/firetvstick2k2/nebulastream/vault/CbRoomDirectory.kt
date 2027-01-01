@@ -10,7 +10,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -20,6 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import android.widget.Toast
+import kotlinx.coroutines.CancellationException
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -55,7 +57,6 @@ private val CbBlue = Color(0xFF00A8FF)
 private val CbPanel = Color(0xFF101A27)
 
 private data class CbRoom(val username: String, val viewers: Int, val subject: String, val imageUrl: String)
-private data class CbTag(val name: String, val roomCount: Int = 0)
 
 private object CbApi {
     private fun openJson(url: String): JSONObject {
@@ -79,10 +80,11 @@ private object CbApi {
         }
     }
 
-    suspend fun tags(gender: String = ""): List<CbTag> = withContext(Dispatchers.IO) {
-        val query = "g=${URLEncoder.encode(gender, "UTF-8")}&page=1&limit=100&sort=ht"
+    suspend fun tags(gender: String = "", page: Int = 1): List<CbTag> = withContext(Dispatchers.IO) {
+        require(page in 1..CbTagCatalog.MAX_PAGES)
+        val query = "g=${URLEncoder.encode(gender, "UTF-8")}&page=$page&limit=${CbTagCatalog.PAGE_SIZE}&sort=ht"
         val root = openJson("https://chaturbate.com/api/ts/hashtags/tag-table-data/?$query")
-        val array = root.optJSONArray("hashtags") ?: return@withContext emptyList()
+        val array = root.optJSONArray("hashtags") ?: error("Rubriken konnten nicht gelesen werden.")
         buildList {
             for (index in 0 until array.length()) {
                 val item = array.optJSONObject(index) ?: continue
@@ -149,11 +151,23 @@ private object CbApi {
 internal fun CbRoomDirectoryDialog(context: Context, activityVisible: Boolean, onDismiss: () -> Unit) {
     var adultConfirmed by remember { mutableStateOf(true) }
     var rooms by remember { mutableStateOf<List<CbRoom>>(emptyList()) }
-    var tags by remember { mutableStateOf<List<CbTag>>(emptyList()) }
     var selectedTag by remember { mutableStateOf<String?>(null) }
     var selectedGender by remember { mutableStateOf("") }
+    var tagCatalog by remember(selectedGender) { mutableStateOf(CbTagCatalog()) }
+    var loadingTags by remember(selectedGender) { mutableStateOf(false) }
+    var tagError by remember(selectedGender) { mutableStateOf<String?>(null) }
+    var tagLoadRequest by remember(selectedGender) { mutableIntStateOf(0) }
+    var tagTarget by remember(selectedGender) { mutableStateOf<String?>(null) }
+    var forceTagPages by remember(selectedGender) { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
-    var loadingTags by remember { mutableStateOf(false) }
+    var roomReload by remember { mutableIntStateOf(0) }
+    var showFavorites by remember { mutableStateOf(false) }
+    var requestingRoom by remember { mutableStateOf(false) }
+    val favoriteStore = remember(context) { CbFavoriteStore(context) }
+    var favorites by remember { mutableStateOf<List<String>>(emptyList()) }
+    var favoritesReady by remember { mutableStateOf(false) }
+    var favoriteBusy by remember { mutableStateOf(false) }
+    var favoriteError by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var selectedRoom by remember { mutableStateOf<CbRoom?>(null) }
     var streamUrl by remember { mutableStateOf<String?>(null) }
@@ -163,45 +177,117 @@ internal fun CbRoomDirectoryDialog(context: Context, activityVisible: Boolean, o
     // The player replaces that branch; the scroll position must survive the swap.
     // A genuinely different filter starts from the top. No history is persisted.
     val roomsListState = remember(selectedGender, selectedTag) { LazyListState() }
-    val genderListState = remember { LazyListState() }
-    val tagsListState = remember(selectedGender) { LazyListState() }
+    val favoriteListState = remember { LazyListState() }
     val scope = rememberCoroutineScope()
     val activity = context as? Activity
     val originalOrientation = remember(activity) { activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
 
-    suspend fun loadTags() {
+    fun requestTags(letter: String?, force: Boolean = false) {
+        if (!tagCatalog.hasMore && letter != null) return
+        if (letter == null) loadingTags = false
+        tagTarget = letter
+        forceTagPages = force
+        tagLoadRequest++
+    }
+
+    // One first page; a selected letter or explicit "more" requests a bounded batch.
+    // Stop on empty/repeated pages and discard late results from previous filters.
+    LaunchedEffect(adultConfirmed, selectedGender, tagLoadRequest) {
+        if (!adultConfirmed || !tagCatalog.hasMore) return@LaunchedEffect
+        val gender = selectedGender
+        val request = tagLoadRequest
+        val target = tagTarget
+        val force = forceTagPages
+        if (request != 0 && target == null) return@LaunchedEffect
+        val batchSize = if (request == 0) 1 else CbTagCatalog.BATCH_PAGES
         loadingTags = true
+        tagError = null
         try {
-            tags = CbApi.tags(selectedGender)
+            for (i in 0 until batchSize) {
+                if (!tagCatalog.hasMore || selectedGender != gender || tagLoadRequest != request) break
+                if (!force && target != null && target.isNotEmpty() && tagCatalog.pastLetter(target)) break
+                val page = CbApi.tags(gender, tagCatalog.nextPage)
+                if (selectedGender != gender || tagLoadRequest != request) break
+                tagCatalog = tagCatalog.append(page)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
-            tags = emptyList()
+            if (selectedGender == gender && tagLoadRequest == request) tagError = "Rubriken konnten nicht weiter geladen werden."
         } finally {
-            loadingTags = false
+            if (selectedGender == gender && tagLoadRequest == request) loadingTags = false
         }
     }
 
-    suspend fun loadRooms(tag: String? = selectedTag, gender: String = selectedGender) {
+    LaunchedEffect(adultConfirmed, selectedGender, selectedTag, roomReload, showFavorites) {
+        if (!adultConfirmed || showFavorites) { loading = false; return@LaunchedEffect }
+        val gender = selectedGender
+        val tag = selectedTag
+        val request = roomReload
         loading = true
         error = null
-        selectedRoom = null
+        fun current() = selectedGender == gender && selectedTag == tag && roomReload == request && !showFavorites
         try {
-            rooms = CbApi.rooms(tag, gender)
-            if (rooms.isEmpty()) error = if (tag == null) {
-                "Aktuell wurden keine öffentlichen Live-Räume geliefert."
-            } else {
-                "In dieser Kategorie sind momentan keine öffentlichen Live-Räume verfügbar."
+            val result = CbApi.rooms(tag, gender)
+            if (current()) {
+                rooms = result
+                if (result.isEmpty()) error = if (tag == null)
+                    "Aktuell wurden keine öffentlichen Live-Räume geliefert."
+                else "In dieser Kategorie sind momentan keine öffentlichen Live-Räume verfügbar."
             }
-        } catch (exception: Exception) {
-            error = exception.message ?: "Die CB-Raumliste konnte nicht geladen werden."
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            if (current()) error = "Die CB-Raumliste konnte nicht geladen werden."
         } finally {
-            loading = false
+            if (current()) loading = false
         }
     }
 
-    LaunchedEffect(adultConfirmed) {
-        if (adultConfirmed) {
-            loadTags()
-            loadRooms(null, selectedGender)
+    LaunchedEffect(favoriteStore) {
+        try {
+            favorites = withContext(Dispatchers.IO) { favoriteStore.read() }
+            favoritesReady = true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            favoriteError = "Private Favoriten konnten nicht gelesen werden. Gespeicherte Daten bleiben unangetastet."
+        }
+    }
+
+    fun toggleFavorite(username: String) {
+        if (!favoritesReady || favoriteBusy || !CbFavoriteIds.valid(username)) return
+        favoriteBusy = true
+        scope.launch {
+            try {
+                favorites = withContext(Dispatchers.IO) { favoriteStore.toggle(username) }
+                favoriteError = null
+                Toast.makeText(context, if (CbFavoriteIds.contains(favorites, username)) "Privater Favorit gespeichert" else "Privater Favorit entfernt", Toast.LENGTH_SHORT).show()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                favoriteError = "Favorit konnte nicht gespeichert werden."
+                Toast.makeText(context, "Favorit konnte nicht gespeichert werden.", Toast.LENGTH_SHORT).show()
+            } finally { favoriteBusy = false }
+        }
+    }
+
+    fun openRoom(room: CbRoom) {
+        if (requestingRoom || streamUrl != null) return
+        selectedRoom = room
+        requestingRoom = true
+        playerError = "Stream wird angefordert …"
+        scope.launch {
+            try {
+                // Resolve the current public stream only after an explicit selection.
+                streamUrl = CbApi.stream(room.username)
+                playerError = null
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                playerError = "Der Raum ist momentan nicht öffentlich verfügbar oder der Stream konnte nicht gestartet werden."
+                selectedRoom = null
+            } finally { requestingRoom = false }
         }
     }
 
@@ -328,6 +414,15 @@ internal fun CbRoomDirectoryDialog(context: Context, activityVisible: Boolean, o
                         modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        selectedRoom?.let { room ->
+                            val saved = CbFavoriteIds.contains(favorites, room.username)
+                            TextButton(
+                                onClick = { toggleFavorite(room.username) },
+                                enabled = favoritesReady && !favoriteBusy && CbFavoriteIds.valid(room.username)
+                            ) {
+                                Text(if (saved) "★ Gemerkt" else "☆ Merken", color = if (saved) CbBlue else Color.White, fontWeight = FontWeight.Bold)
+                            }
+                        }
                         TextButton(onClick = { zoomed = !zoomed }) {
                             Text(if (zoomed) "Einpassen" else "Zoom", color = Color.White, fontWeight = FontWeight.Bold)
                         }
@@ -341,7 +436,7 @@ internal fun CbRoomDirectoryDialog(context: Context, activityVisible: Boolean, o
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Rocky Media Center · CB", color = CbBlue, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                            Text("LIVE-RÄUME", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(if (showFavorites) "PRIVATE FAVORITEN" else "LIVE-RÄUME", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                         }
                         TextButton(onClick = onDismiss) { Text("Schließen", color = CbBlue) }
                     }
@@ -354,114 +449,86 @@ internal fun CbRoomDirectoryDialog(context: Context, activityVisible: Boolean, o
                         OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Abbrechen") }
                         Spacer(Modifier.weight(1f))
                     } else {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Öffentliche Räume", color = Color(0xFFB8C3CF), modifier = Modifier.weight(1f))
-                            TextButton(onClick = { scope.launch { loadRooms() } }, enabled = !loading) { Text("Aktualisieren", color = CbBlue) }
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            TextButton(
+                                onClick = { showFavorites = !showFavorites; playerError = null },
+                                enabled = !requestingRoom
+                            ) { Text(if (showFavorites) "‹ Live-Räume" else "★ Favoriten (${favorites.size})", color = CbBlue, fontWeight = FontWeight.Bold) }
+                            Spacer(Modifier.weight(1f))
+                            if (!showFavorites) {
+                                TextButton(onClick = { roomReload++ }, enabled = !loading && !requestingRoom) {
+                                    Text("Aktualisieren", color = CbBlue)
+                                }
+                            }
                         }
 
-                        LazyRow(
-                            state = genderListState,
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            val genders = listOf("Alle" to "", "Frauen" to "f", "Männer" to "m", "Paare" to "c", "Trans" to "t")
-                            items(genders, key = { it.second }) { (label, code) ->
-                                FilterChip(
-                                    selected = selectedGender == code,
-                                    onClick = {
-                                        selectedGender = code
-                                        selectedTag = null
-                                        scope.launch {
-                                            loadTags()
-                                            loadRooms(null, code)
+                        if (showFavorites) {
+                            Text("Nur lokal gespeichert. Beim Öffnen wird der aktuelle öffentliche Stream angefragt.",
+                                color = Color(0xFFB8C3CF), fontSize = 12.sp)
+                            favoriteError?.let { Text(it, color = Color(0xFFB8C3CF), fontSize = 12.sp) }
+                            if (!favoritesReady && favoriteError == null) {
+                                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator(color = CbBlue)
+                                }
+                            } else if (favorites.isEmpty()) {
+                                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    Text("Noch keine privaten Favoriten. Im Player auf ☆ Merken tippen.", color = Color(0xFFB8C3CF))
+                                }
+                            } else {
+                                LazyColumn(Modifier.weight(1f), state = favoriteListState, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    items(favorites, key = { it.lowercase(java.util.Locale.ROOT) }) { username ->
+                                        Surface(color = CbPanel, shape = RoundedCornerShape(14.dp),
+                                            modifier = Modifier.fillMaxWidth().clickable(enabled = !requestingRoom) { openRoom(CbRoom(username, 0, "", "")) }) {
+                                            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                Text(username, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                TextButton(onClick = { toggleFavorite(username) }, enabled = favoritesReady && !favoriteBusy && !requestingRoom) {
+                                                    Text("Entfernen", color = CbBlue)
+                                                }
+                                                Text("▶", color = CbBlue, fontSize = 20.sp)
+                                            }
                                         }
-                                    },
-                                    label = { Text(label) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = CbBlue.copy(alpha = 0.22f),
-                                        selectedLabelColor = CbBlue
-                                    )
-                                )
-                            }
-                        }
-
-                        if (tags.isNotEmpty()) {
-                            LazyRow(
-                                state = tagsListState,
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                contentPadding = PaddingValues(vertical = 2.dp)
-                            ) {
-                                item(key = "all") {
-                                    FilterChip(
-                                        selected = selectedTag == null,
-                                        onClick = {
-                                            selectedTag = null
-                                            scope.launch { loadRooms(null, selectedGender) }
-                                        },
-                                        label = { Text("Alle") },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = CbBlue.copy(alpha = 0.22f),
-                                            selectedLabelColor = CbBlue
-                                        )
-                                    )
-                                }
-                                items(tags, key = { it.name }) { tag ->
-                                    FilterChip(
-                                        selected = selectedTag == tag.name,
-                                        onClick = {
-                                            selectedTag = tag.name
-                                            scope.launch { loadRooms(tag.name, selectedGender) }
-                                        },
-                                        label = {
-                                            Text(if (tag.roomCount > 0) "${tag.name} · ${tag.roomCount}" else tag.name, maxLines = 1)
-                                        },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = CbBlue.copy(alpha = 0.22f),
-                                            selectedLabelColor = CbBlue
-                                        )
-                                    )
-                                }
-                            }
-                        } else if (loadingTags) {
-                            LinearProgressIndicator(Modifier.fillMaxWidth(), color = CbBlue)
-                        }
-
-                        if (loading) {
-                            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator(color = CbBlue)
-                            }
-                        } else if (error != null) {
-                            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Text(error!!, color = Color(0xFFB8C3CF))
-                                    Button(onClick = { scope.launch { loadRooms() } }) { Text("Erneut versuchen") }
+                                    }
                                 }
                             }
                         } else {
-                            LazyColumn(Modifier.weight(1f), state = roomsListState, verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                                items(rooms, key = { it.username }) { room ->
-                                    Surface(color = CbPanel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable {
-                                        selectedRoom = room
-                                        playerError = "Stream wird angefordert …"
-                                        scope.launch {
-                                            try {
-                                                streamUrl = CbApi.stream(room.username)
-                                                playerError = null
-                                            } catch (exception: Exception) {
-                                                playerError = exception.message ?: "Der Stream konnte nicht gestartet werden."
+                            CbFilterMenus(
+                                gender = selectedGender, selectedTag = selectedTag, catalog = tagCatalog,
+                                loadingTags = loadingTags, tagError = tagError, enabled = !requestingRoom,
+                                onGender = { code ->
+                                    if (selectedGender != code) { selectedGender = code; selectedTag = null; playerError = null }
+                                },
+                                onTag = { tag ->
+                                    if (selectedTag != tag) { selectedTag = tag; playerError = null }
+                                },
+                                onLetter = { letter -> requestTags(letter) },
+                                onMore = { letter -> requestTags(letter, true) }
+                            )
+                            if (loading) {
+                                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator(color = CbBlue)
+                                }
+                            } else if (error != null) {
+                                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Text(error!!, color = Color(0xFFB8C3CF))
+                                        Button(onClick = { roomReload++ }, enabled = !requestingRoom) { Text("Erneut versuchen") }
+                                    }
+                                }
+                            } else {
+                                LazyColumn(Modifier.weight(1f), state = roomsListState, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    items(rooms, key = { it.username }) { room ->
+                                        Surface(color = CbPanel, shape = RoundedCornerShape(14.dp),
+                                            modifier = Modifier.fillMaxWidth().clickable(enabled = !requestingRoom) { openRoom(room) }) {
+                                            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                AsyncImage(model = room.imageUrl, contentDescription = "Vorschaubild von ${room.username}", modifier = Modifier.size(76.dp), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                                                Spacer(Modifier.width(12.dp))
+                                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                    Text(room.username, color = Color.White, fontWeight = FontWeight.Bold)
+                                                    Text("${room.viewers} Zuschauer", color = CbBlue, fontSize = 12.sp)
+                                                    if (room.subject.isNotBlank()) Text(room.subject, color = Color(0xFFB8C3CF), fontSize = 11.sp, maxLines = 2)
+                                                }
+                                                Text(if (CbFavoriteIds.contains(favorites, room.username)) "★" else "▶", color = CbBlue, fontSize = 20.sp)
                                             }
-                                        }
-                                    }) {
-                                        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            AsyncImage(model = room.imageUrl, contentDescription = "Vorschaubild von ${room.username}", modifier = Modifier.size(76.dp), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-                                            Spacer(Modifier.width(12.dp))
-                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                                Text(room.username, color = Color.White, fontWeight = FontWeight.Bold)
-                                                Text("${room.viewers} Zuschauer", color = CbBlue, fontSize = 12.sp)
-                                                if (room.subject.isNotBlank()) Text(room.subject, color = Color(0xFFB8C3CF), fontSize = 11.sp, maxLines = 2)
-                                            }
-                                            Text("▶", color = CbBlue, fontSize = 20.sp)
                                         }
                                     }
                                 }
@@ -469,6 +536,140 @@ internal fun CbRoomDirectoryDialog(context: Context, activityVisible: Boolean, o
                         }
 
                         playerError?.let { Text(it, color = Color(0xFFB8C3CF), fontSize = 12.sp) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun CbFilterMenus(
+    gender: String,
+    selectedTag: String?,
+    catalog: CbTagCatalog,
+    loadingTags: Boolean,
+    tagError: String?,
+    enabled: Boolean,
+    onGender: (String) -> Unit,
+    onTag: (String?) -> Unit,
+    onLetter: (String?) -> Unit,
+    onMore: (String) -> Unit
+) {
+    val genders = listOf("Alle" to "", "Frauen" to "f", "Männer" to "m", "Paare" to "c", "Trans" to "t")
+    var genderOpen by remember { mutableStateOf(false) }
+    var tagOpen by remember(gender) { mutableStateOf(false) }
+    // null = alphabet index, "" = all loaded, "#" = other initial characters.
+    var group by remember(gender) { mutableStateOf<String?>(null) }
+    var query by remember(gender) { mutableStateOf("") }
+    var segment by remember(gender) { mutableIntStateOf(0) }
+    val pageSize = 60
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+        Column(Modifier.weight(1f)) {
+            Text("Personen", color = Color(0xFFB8C3CF), fontSize = 12.sp)
+            Box(Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = { tagOpen = false; genderOpen = true },
+                    enabled = enabled, modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Text(genders.firstOrNull { it.second == gender }?.first ?: "Alle",
+                        color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text("▾", color = CbBlue)
+                }
+                DropdownMenu(expanded = genderOpen, onDismissRequest = { genderOpen = false }) {
+                    genders.forEach { (label, code) ->
+                        DropdownMenuItem(text = { Text(if (gender == code) "✓ $label" else label) }, onClick = {
+                            genderOpen = false
+                            onGender(code)
+                        })
+                    }
+                }
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Text("Rubrik", color = Color(0xFFB8C3CF), fontSize = 12.sp)
+            Box(Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = { genderOpen = false; group = null; query = ""; segment = 0; tagOpen = true },
+                    enabled = enabled, modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Text(selectedTag ?: "Alle Rubriken", color = Color.White,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text("▾", color = CbBlue)
+                }
+                // Reset the popup's scroll position when entering a letter or another result page.
+                key(group, segment) {
+                    DropdownMenu(expanded = tagOpen, onDismissRequest = { tagOpen = false; if (group != null) onLetter(null) },
+                        modifier = Modifier.widthIn(min = 220.dp, max = 288.dp).heightIn(max = 440.dp)) {
+                        if (group == null) {
+                            DropdownMenuItem(
+                                text = { Text(if (selectedTag == null) "✓ Alle Rubriken" else "Alle Rubriken") },
+                                onClick = { tagOpen = false; onTag(null) }
+                            )
+                            DropdownMenuItem(text = { Text("🔎  Alle / Suche") }, onClick = {
+                                group = ""; query = ""; segment = 0; onLetter("")
+                            })
+                            Text("A–Z · ${catalog.entries.size} geladen", color = CbBlue,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontWeight = FontWeight.Bold)
+                            ('A'..'Z').map { it.toString() }.chunked(4).forEach { letters ->
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+                                    letters.forEach { letter ->
+                                        TextButton(onClick = { group = letter; query = ""; segment = 0; onLetter(letter) },
+                                            modifier = Modifier.weight(1f), contentPadding = PaddingValues(0.dp)) {
+                                            Text(letter, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                    repeat(4 - letters.size) { Spacer(Modifier.weight(1f)) }
+                                }
+                            }
+                            DropdownMenuItem(text = { Text("0–9 / Sonstige") }, onClick = {
+                                group = "#"; query = ""; segment = 0; onLetter("#")
+                            })
+                            if (loadingTags) LinearProgressIndicator(Modifier.fillMaxWidth(), color = CbBlue)
+                            tagError?.let {
+                                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp))
+                                DropdownMenuItem(text = { Text("Erneut versuchen") }, onClick = { onMore("") }, enabled = !loadingTags && catalog.hasMore)
+                            }
+                        } else {
+                            val letter = group.orEmpty()
+                            val matches = remember(catalog, letter, query) { catalog.matching(query, letter) }
+                            DropdownMenuItem(text = { Text("‹  A–Z", color = CbBlue, fontWeight = FontWeight.Bold) },
+                                onClick = { group = null; query = ""; segment = 0; onLetter(null) })
+                            val section = when (letter) { "" -> "Alle Rubriken"; "#" -> "Sonstige"; else -> "Rubrik $letter" }
+                            Text("$section · ${matches.size} geladen", fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                            OutlinedTextField(
+                                value = query, onValueChange = { query = it.take(100); segment = 0 },
+                                singleLine = true, label = { Text("Suchen") },
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                            if (loadingTags) LinearProgressIndicator(Modifier.fillMaxWidth(), color = CbBlue)
+                            tagError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(10.dp)) }
+                            if (catalog.hasMore) {
+                                DropdownMenuItem(text = { Text(if (loadingTags) "Rubriken werden geladen …" else "Weitere Rubriken laden", color = CbBlue) },
+                                    onClick = { onMore(letter) }, enabled = !loadingTags)
+                            } else if (catalog.capped) {
+                                Text("Abrufgrenze erreicht.", color = Color.Gray, modifier = Modifier.padding(10.dp))
+                            }
+                            if (segment > 0) DropdownMenuItem(text = { Text("‹ Vorherige $pageSize") }, onClick = { segment-- })
+                            if (matches.isEmpty() && !loadingTags) {
+                                Text(if (catalog.hasMore) "Noch kein Treffer in geladenen Seiten." else "Keine passende Rubrik geliefert.",
+                                    modifier = Modifier.padding(12.dp), color = Color.Gray)
+                            }
+                            matches.drop(segment * pageSize).take(pageSize).forEach { tag ->
+                                val label = if (tag.roomCount > 0) "${tag.name} · ${tag.roomCount}" else tag.name
+                                DropdownMenuItem(
+                                    text = { Text(if (tag.name == selectedTag) "✓ $label" else label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                    onClick = { tagOpen = false; onLetter(null); onTag(tag.name) }
+                                )
+                            }
+                            if ((segment + 1) * pageSize < matches.size) {
+                                DropdownMenuItem(text = { Text("Nächste $pageSize ›") }, onClick = { segment++ })
+                            }
+                        }
                     }
                 }
             }
